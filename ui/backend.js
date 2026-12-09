@@ -9,7 +9,7 @@ import { demoParse, demoRecommend } from "./demo.js";
 import { mockParse } from "./mock_parse.js";
 
 export const DEFAULT_API = "http://127.0.0.1:8000";
-export const CHECK_LABELS = { budget: "預算", transit: "交通", hours: "營業" };
+export const CHECK_LABELS = { budget: "預算", transit: "交通", boarding: "上車", transfer: "轉乘", hours: "營業" };
 const GROUPS = ["recommended", "uncertain", "rejected"];
 
 // relevance 分級（暫定，待與組員討論）。relevance 是 BM25 除以理論上限、夾在 0–1，

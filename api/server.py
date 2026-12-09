@@ -126,7 +126,9 @@ class Route(BaseModel):
 
 class Checks(BaseModel):
     budget: Check
-    transit: Check
+    transit: Check = Field(description="步行上限、不含開車、不早於出發時間")
+    boarding: Check = Field(description="式 4.1：趕得上第一班公車且候車不超過上限（有即時資料用 N1，否則用表定）")
+    transfer: Check = Field(description="式 4.2：轉乘次數上限與轉乘緩衝")
     hours: Check
 
 
@@ -138,6 +140,7 @@ class Restaurant(BaseModel):
     lng: float
     state: State = Field(description="T 全部通過、U 有條件查不到、F 有條件不符合")
     relevance: float = Field(description="情境符合程度 0–1")
+    score: Optional[float] = Field(None, description="式 4.4 排序分數（情境加分、餐費與交通負擔扣分）；只有全部通過的有，權重為暫定值")
     explanation: Optional[str] = Field(None, description="推薦說明，可直接顯示；只有 recommended 有，其他組是 null")
     explanation_source: Optional[Literal["llm", "template"]] = Field(None, description="llm：Gemini 寫且通過事實查核；template：固定模板（離線、失敗或查核沒過）")
     evidence: Optional[str] = Field(None, description="支持情境的原文引文；開頭【面向｜標籤】可拆成徽章")
@@ -209,11 +212,11 @@ def route_json(route):
 
 def item_json(x):
     r = x["r"]
-    checks = {key: {"state": st, "reason": why} for key, (st, why) in
-              zip(("budget", "transit", "hours"), (x["checks"].get(k, (proto.U, "未查核")) for k in ("預算", "交通", "營業")))}
+    keys = {"budget": "預算", "transit": "交通", "boarding": "上車", "transfer": "轉乘", "hours": "營業"}
+    checks = {key: dict(zip(("state", "reason"), x["checks"].get(k, (proto.U, "未查核")))) for key, k in keys.items()}
     return {
         "id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r["lat"], "lng": r["lng"],
-        "state": x["state"], "relevance": x["rel"],
+        "state": x["state"], "relevance": x["rel"], "score": x.get("score"),
         "explanation": x.get("explanation"), "explanation_source": x.get("explanation_source"),
         "evidence": x["quote"],
         "counter_evidence": r.get("counter", []), "price": r.get("price"), "hours": r.get("hours"),
@@ -325,6 +328,8 @@ def selftest():
     assert res["recommended"] and res["uncertain"], res   # 示意資料：A 推薦；C 缺價格、D 跨預算 → 不確定
     for x in res["recommended"]:
         assert x["checks"]["budget"]["state"] == "T" and x["evidence"]
+        assert x["checks"]["boarding"]["state"] == "T" and x["checks"]["transfer"]["state"] == "T"   # 式 4.1、4.2
+        assert -1 <= x["score"] <= 1   # 式 4.4：加分項減扣分項，權重和為 1，可能為負
         assert x["explanation_source"] == "template" and x["explanation"].startswith(x["name"])   # offline → 模板
         assert "from" in x["route"]["sections"][1] and x["route"]["sections"][1]["bus"]   # 欄位名是 from，不是 from_
     assert res["request"]["origin"] == [24.1372, 120.6869] and res["request"]["meal_min"] == 90

@@ -12,6 +12,11 @@ walk_min = 10   # 單段步行上限（分）
 recall_k = 5    # 情境召回幾家
 max_travel_min = 180  # 粗篩假設的最長車程（分）：出發後這段時間內到店都來不及用餐的店，不查公車就判不通過
 max_results = 3 # 最多推薦幾家
+boarding_buffer_min = 2   # 式 4.1 上車緩衝（分）；暫定，O008
+transfer_buffer_min = 3   # 式 4.2 轉乘緩衝（分）；暫定，O008
+wait_max_min = 20         # 式 4.1 候車上限 W_max（分，從可上車時刻起算，O004）；暫定
+max_transfers = 2         # 轉乘次數上限 N_max；暫定
+realtime_horizon_min = 60 # 出發時間在這之內才查 N1 即時到站，否則用表定發車；暫定
 
 [gemini]   # corpus/2_餐廳抽取.ipynb 與 prototype/parse.py、explain.py 用；金鑰 GEMINI_API_KEY 放 .env
 model = "gemini-3.5-flash-lite"            # 可用 .env 的 GEMINI_MODEL 覆寫

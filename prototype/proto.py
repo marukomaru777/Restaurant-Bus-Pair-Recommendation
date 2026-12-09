@@ -44,7 +44,8 @@ def plans_offline(origin, r, depart, walk_min):
     routes = json.loads((TDX_DIR / "samples" / "trip_walk_gc0.json").read_text(encoding="utf-8"))["data"]["routes"]
     out = []
     for route in routes:
-        shift = depart - datetime.fromisoformat(route["start_time"])
+        # 實測方案從發車往回推出發時刻，通常比 depart 晚一點；留 5 分，讓上車緩衝（式 4.1）在離線模式也能通過
+        shift = depart + timedelta(minutes=5) - datetime.fromisoformat(route["start_time"])
         mv = lambda t: (datetime.fromisoformat(t) + shift).isoformat()
         rr = json.loads(json.dumps(route))
         rr["start_time"], rr["end_time"] = mv(rr["start_time"]), mv(rr["end_time"])
@@ -208,8 +209,17 @@ def combine(states):
 
 
 # ---------- 4. 主流程 ----------
-def recommend(args, restaurants, get_plans):
-    """回傳 (推薦, 不確定, 不通過, notes)；每筆有 r（餐廳）、rel（情境分數）、quote（支持評論）、state、checks。"""
+def boarding(route, depart, get_eta):
+    bus = next((s for s in route["sections"] if s["type"] == "transit"), None)
+    if bus is None:
+        return T, "不用搭公車"
+    etas = get_eta(bus["transport"]["name"], depart)
+    return check_boarding(route, etas, depart, setting("defaults", "boarding_buffer_min"), setting("defaults", "wait_max_min"))
+
+
+def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: None):
+    """回傳 (推薦, 不確定, 不通過, notes)；每筆有 r（餐廳）、rel（情境分數）、quote（支持評論）、state、checks。
+    get_eta(路線號, 出發時刻) 回傳 N1 紀錄；None 表示沒有即時資料，上車查核改用表定發車。"""
     depart = datetime.fromisoformat(args.depart)
     # 情境完全不相符的店不進候選，交通再好也不推薦（D002：先情境、後交通）
     hits, notes = retrieve(args.context, restaurants)
@@ -238,7 +248,10 @@ def recommend(args, restaurants, get_plans):
         options = []
         for route in routes:
             arrive = datetime.fromisoformat(route["end_time"])
-            checks = {"預算": budget, "交通": check_route(route, args.walk, depart), "營業": check_hours(r["hours"], arrive, args.meal, r.get("closed_weekdays", ()))}
+            checks = {"預算": budget, "交通": check_route(route, args.walk, depart),
+                      "上車": boarding(route, depart, get_eta),
+                      "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
+                      "營業": check_hours(r["hours"], arrive, args.meal, r.get("closed_weekdays", ()))}
             state = combine([c[0] for c in checks.values()])
             s = score(hits[r["id"]]["score"], r["price"], args.budget, transit_burden(route, depart)) if state == T else None
             options.append((state, route["travel_time"], checks, route, s))
@@ -365,18 +378,23 @@ def selftest():
     assert check_boarding(first, None, dep19, 2, 15)[0] == T
     assert check_boarding(first, None, dep19, 2, 1)[0] == F                       # 19:09 > 19:07 + 1
     # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
-    leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00"},
-                                     "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs}}
+    leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00", "place": {"name": "站"}},
+                                     "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs},
+                                     "transport": {"name": "300"}}
     plan = lambda walk_end, bus_end: {"start_time": "2026-11-20T19:00:00", "end_time": f"2026-11-20T{bus_end}:00",
                                       "travel_time": 1800, "transfers": 0, "sections": [
                                           leg("pedestrian", "19:00", walk_end, 300), leg("transit", walk_end, bus_end)]}
     shop2 = lambda i: {"id": i, "name": i, "lat": 24.1, "lng": 120.6, "price": [200, 400],
                        "hours": [["11:00", "23:00"]], "closed_weekdays": [], "reviews": ["慶生很適合"]}
     routes = {"FAR": [plan("19:09", "19:30")], "NEAR": [plan("19:09", "19:30"), plan("19:02", "19:30")]}
-    args2 = argparse.Namespace(context="慶生", budget=600, depart="2026-11-20T19:00", origin="24.13,120.68", walk=10, meal=90, k=5)
+    args2 = argparse.Namespace(context="慶生", budget=600, depart="2026-11-20T18:50", origin="24.13,120.68", walk=10, meal=90, k=5)
     ok_, _, _, _ = recommend(args2, [shop2("FAR"), shop2("NEAR")], lambda o, r, d, w: routes[r["id"]])
     assert [x["r"]["id"] for x in ok_] == ["NEAR", "FAR"]
     assert ok_[0]["route"]["sections"][0]["arrival"]["time"].endswith("19:02:00") and ok_[0]["score"] > ok_[1]["score"]
+    # 上車與轉乘查核接進主流程：要等 35 分（超過候車上限）的方案 → 上車 F
+    late = {**plan("19:05", "19:50"), "sections": [leg("pedestrian", "19:00", "19:05", 300), leg("transit", "19:40", "19:50")]}
+    _, _, no_, _ = recommend(argparse.Namespace(**{**vars(args2), "depart": "2026-11-20T19:00"}), [shop2("LATE")], lambda *a: [late])
+    assert no_[0]["checks"]["上車"][0] == F and no_[0]["checks"]["轉乘"][0] == T
     print("selftest ok")
 
 

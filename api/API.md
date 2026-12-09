@@ -89,6 +89,7 @@ python server.py                  # http://127.0.0.1:8000
   "lat": 24.151, "lng": 120.6635,
   "state": "T",
   "relevance": 1.0,
+  "score": 0.21,
   "explanation": "示意餐廳 A 的包廂「很適合慶生」，搭 309 約 24 分鐘、19:23 到店，每人 450–580 元在預算內。",
   "explanation_source": "llm",
   "evidence": "包廂很適合慶生，店家會幫忙準備蛋糕",
@@ -98,8 +99,10 @@ python server.py                  # http://127.0.0.1:8000
   "closed_weekdays": [],
   "checks": {
     "budget":  { "state": "T", "reason": "450–580 元，在 600 元內" },
-    "transit": { "state": "T", "reason": "全程公車＋步行" },
-    "hours":   { "state": "T", "reason": "19:23 到、20:53 吃完，21:30 打烊前" }
+    "transit":  { "state": "T", "reason": "全程公車＋步行" },
+    "boarding": { "state": "T", "reason": "309（班表）預估 19:06 到「臺中車站(A月台)」，你 19:03 可上車" },
+    "transfer": { "state": "T", "reason": "轉乘 0 次，每次至少留 3 分緩衝" },
+    "hours":    { "state": "T", "reason": "19:23 到、20:53 吃完，21:30 打烊前" }
   },
   "route": {
     "depart": "2026-11-20T19:00:00", "arrive": "2026-11-20T19:23:32",
@@ -129,6 +132,8 @@ python server.py                  # http://127.0.0.1:8000
 | `price` | `[最低, 最高]` 或 `null`（查不到） |
 | `hours` | 當天營業時段，可能有多段；打烊早於開店表示營業到隔天 |
 | `closed_weekdays` | 公休日，`0`＝週一、`6`＝週日 |
+| `score` | 式 4.4 排序分數：情境加分，減去餐費、步行、候車、乘車與轉乘負擔；**只有全部通過的店有**，其他是 `null`。權重在 `config.toml [ranking]`，是暫定值（O006） |
+| `checks` | `budget` 預算、`transit` 步行與路線、`boarding` 上車（式 4.1：趕得上且候車不超過上限，出發時間在即時範圍內用 N1 即時到站，否則用表定發車）、`transfer` 轉乘（式 4.2：次數上限與轉乘緩衝）、`hours` 營業 |
 | `checks.*.reason` | 給使用者看的判定理由，請照原文顯示 |
 | `route` | 公車方案；查不到時是 `null`（看 `checks.transit.reason`）。預算或營業已確定不符的店**不會去查公車**（省時間），`route` 是 `null`、`checks.transit.reason` 是「未查（其他條件已不符）」 |
 | `route.sections` | 依序的每一段：`walk` 走路、`bus` 公車（`bus` 路線號、`headsign` 往哪個方向）。要畫地圖就用 `from_location` → `to_location` 連線 |
