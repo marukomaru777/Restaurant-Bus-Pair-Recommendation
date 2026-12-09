@@ -24,7 +24,8 @@ class GuardrailError(Exception):
     """工具呼叫違反護欄：不執行，把原因回給模型讓它改做別的事。"""
 
 
-TOOLS = ("retrieve_candidates", "check_restaurants", "finish")
+TOOLS = ("retrieve_candidates", "check_restaurants", "ask_user", "finish")
+ADJUSTABLE = ("context", "budget", "depart", "walk", "meal")   # 使用者同意後 agent 可以改的需求欄位
 
 
 class Session:
@@ -36,6 +37,7 @@ class Session:
         self.candidates = None        # 最近一次召回：{id: {"score", "quote"}}
         self.checked = {}             # id → proto.recommend 的單店結果
         self.trace = []
+        self.pending = None           # 等使用者回答的 ask_user
 
     # ---------- 工具 ----------
     def retrieve_candidates(self):
@@ -61,6 +63,23 @@ class Session:
         return {"results": [{"id": x["r"]["id"], "state": x["state"],
                              "checks": {k: f"{st} {why}" for k, (st, why) in x["checks"].items()}}
                             for x in ok + maybe + no], "notes": notes}
+
+    def ask_user(self, question, options=(), proposal=None):
+        """補問或提出替代方案。proposal＝{"field", "value"}：使用者同意後才套用（D007）。"""
+        if proposal and proposal.get("field") not in ADJUSTABLE:
+            raise GuardrailError(f"只能提議修改 {ADJUSTABLE}，不能改 {proposal.get('field')}")
+        self.pending = {"question": question, "options": list(options), "proposal": proposal}
+        return {"asked": True}
+
+    def answer(self, text, accept=None):
+        """使用者回答 ask_user。accept=True 表示同意 proposal：套用並清掉召回與查核結果，要重做。"""
+        proposal, applied = (self.pending or {}).get("proposal"), False
+        if proposal and accept:
+            self.query[proposal["field"]] = proposal["value"]
+            self.candidates, self.checked, applied = None, {}, True
+        self.trace.append({"tool": "user_answer", "args": {"text": text, "accept": accept},
+                           "result": {"applied": applied, "query": dict(self.query)}})
+        self.pending = None
 
     def finish(self):
         if not self.checked:
@@ -90,6 +109,8 @@ class Session:
             self.trace.append({"tool": tool, "args": args, "result": result})
             if tool == "finish":
                 return {"status": "done", "trace": self.trace, **result}
+            if tool == "ask_user":
+                return {"status": "asking", "trace": self.trace, **self.pending}
         return {"status": "step_limit", "trace": self.trace, **self.results()}
 
 
@@ -134,6 +155,24 @@ def selftest():
     errors = [t for t in out["trace"] if "error" in t]
     assert [t["tool"] for t in errors] == ["check_restaurants", "check_restaurants", "finish", "rm_rf"], out["trace"]
     assert out["status"] == "done" and [x["r"]["id"] for x in out["recommended"]] == ["R1"]
+    # 補問與替代方案（D007、D019）：agent 只能提議，使用者同意才改需求；改了之後要重新召回與查核
+    s = Session(query, restaurants, proto.plans_offline)
+    llm = scripted({"tool": "retrieve_candidates", "args": {}},
+                   {"tool": "ask_user", "args": {"question": "改 19:15 出發？", "options": ["好", "不要"],
+                                                 "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}})
+    out = s.run(llm)
+    assert out["status"] == "asking" and out["question"] == "改 19:15 出發？" and out["options"] == ["好", "不要"]
+    s.answer("不要", accept=False)
+    assert s.query["depart"] == "2026-11-20T19:00" and s.candidates is not None
+    s.pending = {"question": "q", "options": [], "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}
+    s.answer("好", accept=True)
+    assert s.query["depart"] == "2026-11-20T19:15" and s.candidates is None and s.checked == {}
+    assert [t["tool"] for t in s.trace[-2:]] == ["user_answer", "user_answer"] and s.trace[-1]["result"]["applied"]
+    # 不能提議改不存在或不允許的欄位（例如偷改出發地以外的內部設定）
+    s.pending = None
+    out = s.run(scripted({"tool": "ask_user", "args": {"question": "q", "proposal": {"field": "k", "value": 99}}},
+                         {"tool": "ask_user", "args": {"question": "從哪裡出發？"}}))
+    assert "error" in s.trace[-2] and out["status"] == "asking" and out["proposal"] is None
     # 步數上限：模型一直不結束 → 停下來，仍回傳目前已查證的結果
     s = Session(query, restaurants, proto.plans_offline)
     out = s.run(lambda history: {"tool": "retrieve_candidates", "args": {}})
