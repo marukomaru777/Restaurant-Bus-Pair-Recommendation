@@ -144,20 +144,25 @@ def check_transfers(route, buffer_min, max_transfers):
     return T, f"轉乘 {route['transfers']} 次，每次至少留 {buffer_min} 分緩衝"
 
 
-def check_boarding(route, etas, buffer_min, wait_max_min):
-    """式 4.1：ready = 走到上車站的時刻 + 緩衝；需有一班車 ready ≤ 到站 ≤ ready + W_max。
+def check_boarding(route, etas, depart, buffer_min, wait_max_min):
+    """式 4.1：t_ready = 出發時刻 + 走到上車站 + 緩衝；需有一班車 t_ready ≤ 到站 ≤ t_ready + W_max。
     etas：該路線的 N1 預估到站紀錄；到站時刻 = SrcUpdateTime（業者端）+ 倒數秒數（DESIGN §4.1）。
+    etas 為 None（出發時間超出即時預估範圍）時，改用方案的表定發車時刻。
     已知班次涵蓋到窗口結束仍沒有可搭的才判 F；預估沒涵蓋到窗口結束就判 U。
     ponytail: 只比站名與路線號，不比方向與子路線；第一段公車才查，轉乘段用班表（check_transfers）。"""
     i, bus = next((i, s) for i, s in enumerate(route["sections"]) if s["type"] == "transit")
     stop, name = bus["departure"]["place"].get("name", ""), bus["transport"]["name"]
-    at_stop = datetime.fromisoformat(route["sections"][i - 1]["arrival"]["time"] if i else route["start_time"])
-    ready = at_stop + timedelta(minutes=buffer_min)
+    walk = sum((datetime.fromisoformat(s["arrival"]["time"]) - datetime.fromisoformat(s["departure"]["time"])
+                for s in route["sections"][:i]), timedelta())
+    ready = depart + walk + timedelta(minutes=buffer_min)
     latest = ready + timedelta(minutes=wait_max_min)
-    times = sorted(
-        (datetime.fromisoformat(e["SrcUpdateTime"]).replace(tzinfo=None) + timedelta(seconds=x["EstimateTime"]), x.get("PlateNumb", ""))
-        for e in etas if e["StopName"]["Zh_tw"] == stop and e["RouteName"]["Zh_tw"] == name
-        for x in e.get("Estimates") or [] if x.get("EstimateTime") is not None)
+    if etas is None:
+        times = [(datetime.fromisoformat(bus["departure"]["time"]), "班表")]
+    else:
+        times = sorted(
+            (datetime.fromisoformat(e["SrcUpdateTime"]).replace(tzinfo=None) + timedelta(seconds=x["EstimateTime"]), x.get("PlateNumb", ""))
+            for e in etas if e["StopName"]["Zh_tw"] == stop and e["RouteName"]["Zh_tw"] == name
+            for x in e.get("Estimates") or [] if x.get("EstimateTime") is not None)
     if not times:
         return U, f"{name} 在「{stop}」沒有即時到站資料"
     if ok := [(t, p) for t, p in times if ready <= t <= latest]:
@@ -349,11 +354,16 @@ def selftest():
     eta = lambda *secs, stop="臺中車站", route_no="300": {"StopName": {"Zh_tw": stop}, "RouteName": {"Zh_tw": route_no},
         "SrcUpdateTime": "2026-11-20T19:00:00+08:00", "Estimates": [{"PlateNumb": f"P{i}", "EstimateTime": x} for i, x in enumerate(secs)]}
     # ready 19:07（19:05 到站＋2 分）；W_max 15 → 19:07–19:22
-    assert check_boarding(first, [eta(600)], 2, 15)[0] == T                        # 19:10 到站
-    assert check_boarding(first, [eta(300, 1500)], 2, 15)[0] == F                  # 19:05 趕不上、19:25 等太久
-    assert check_boarding(first, [eta(300)], 2, 15)[0] == U                        # 只知道 19:05 那班，之後不知道
-    assert check_boarding(first, [eta(600, stop="別站")], 2, 15)[0] == U            # 對不到站位
-    assert check_boarding(first, [], 2, 15)[0] == U
+    assert check_boarding(first, [eta(600)], dep19, 2, 15)[0] == T                        # 19:10 到站
+    assert check_boarding(first, [eta(300, 1500)], dep19, 2, 15)[0] == F                  # 19:05 趕不上、19:25 等太久
+    assert check_boarding(first, [eta(300)], dep19, 2, 15)[0] == U                        # 只知道 19:05 那班，之後不知道
+    assert check_boarding(first, [eta(600, stop="別站")], dep19, 2, 15)[0] == U            # 對不到站位
+    assert check_boarding(first, [], dep19, 2, 15)[0] == U
+    # 式 4.1 的 t_ready 從使用者出發時刻算：18:55 出發、走 5 分、緩衝 2 分 → 19:02 可上車，19:03 那班趕得上
+    assert check_boarding(first, [eta(180)], dep19 - timedelta(minutes=5), 2, 15)[0] == T
+    # 沒有即時資料（出發時間超出即時預估範圍）時用方案的表定發車 19:09
+    assert check_boarding(first, None, dep19, 2, 15)[0] == T
+    assert check_boarding(first, None, dep19, 2, 1)[0] == F                       # 19:09 > 19:07 + 1
     # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
     leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00"},
                                      "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs}}
