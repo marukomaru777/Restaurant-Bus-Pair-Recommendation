@@ -154,6 +154,9 @@ export function normalize(raw, extraNotes = []) {
   };
 }
 
+/** API 只收每人預算（整數）；整團時換算（無條件捨去，不超過原預算）。 */
+const perPersonBudget = (b) => (b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount));
+
 // ---------------- 對外介面 ----------------
 /** 一句話 → /recommend 欄位與補問。mock 用簡單規則；api 會呼叫 Gemini，免費方案一天只有 20 次。 */
 export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_API, demo } = {}) {
@@ -169,13 +172,8 @@ export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_AP
 /** query 欄位：context、depart、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?、k。 */
 export async function getRecommendations(query, { source = "mock", mock, demo, scenario = "all_kinds", baseUrl = DEFAULT_API, offline = true } = {}) {
   const b = query.budget;
-  const extra = [];
-  let perPerson = Math.trunc(b.amount);
-  // API 只收每人預算（整數）；整團時換算並提醒使用者（無條件捨去，不超過原預算）
-  if (b.unit === "group") {
-    perPerson = Math.max(1, Math.floor(b.amount / b.party_size));
-    extra.push(`預算 ${b.amount} 元是 ${b.party_size} 人總共，換算每人 ${perPerson} 元`);
-  }
+  const perPerson = perPersonBudget(b);
+  const extra = b.unit === "group" ? [`預算 ${b.amount} 元是 ${b.party_size} 人總共，換算每人 ${perPerson} 元`] : [];
   let raw;
   if (source === "mock") {
     raw = mock.scenarios[scenario];
@@ -233,10 +231,9 @@ export async function runAgent(query, opts = {}) {
     return { sessionId: null, status: "done", question: null, options: [], proposal: null,
       query, trace: fixedTrace(result), result };
   }
-  const b = query.budget;
   const body = {
     context: query.context,
-    budget: b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount),
+    budget: perPersonBudget(query.budget),
     depart: query.depart, origin: [query.origin.lat, query.origin.lng],
     offline: Boolean(offline), walk_min: query.walk_max_min, recall_k: query.k, planner,
   };
