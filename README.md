@@ -26,6 +26,94 @@ Restaurant-Bus-Pair-Recommendation 是物聯網應用與資料分析課程專題
 
 初版聚焦單次查詢。行程中監控、延誤重規劃及回程檢查為後續擴充。
 
+## 開發者快速開始
+
+### 1. 需要的環境
+
+| 工具 | 版本 | 用途 |
+|---|---|---|
+| Python | 3.11 以上（已用 3.12 測試；`settings.py` 用到 `tomllib`） | 後端 API、原型、agent |
+| Node.js | 18 以上（只用內建模組，不用 `npm install`） | 畫面 `ui/` |
+| 瀏覽器 | Chrome 等現代瀏覽器 | 地圖需要網路（Leaflet、OpenStreetMap 圖磚） |
+
+### 2. 安裝
+
+```bash
+git clone https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation.git
+cd Restaurant-Bus-Pair-Recommendation
+python3 -m venv .venv
+source .venv/bin/activate          # Windows：.venv\Scripts\activate
+pip install -r api/requirements.txt
+cp .env.example .env               # Windows：copy .env.example .env
+```
+
+Windows 中文環境請先設 `$env:PYTHONUTF8 = "1"`，否則 pip 讀中文註解會失敗。
+
+### 3. 設定放哪裡
+
+| 檔案 | 放什麼 | 進 git |
+|---|---|---|
+| `.env` | **只放機密**：`TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`、`GEMINI_API_KEY`；也可以臨時覆寫任何預設值 | 不進 |
+| `config.toml` | **一般預設值**：TDX 網址、用餐 90 分、召回方法、Gemini 模型、排序權重（`[ranking]`）、上車與轉乘緩衝（`[defaults]`）、agent 上限（`[agent]`）、畫面開發設定（`[ui]`） | 進 |
+
+覆寫規則：環境變數 > `.env` > `config.toml`。Python 的設定用 `區段_鍵` 大寫覆寫，例如 `DEFAULTS_MEAL_MIN=120`；畫面的 `[ui]` 用沒前綴的名稱覆寫，例如 `DEMO=true`、`DATA_SOURCE=api`。所有程式都透過 `settings.py` 取設定，不要自己讀檔。
+
+金鑰申請：TDX 到 [TDX 會員中心](https://tdx.transportdata.tw/) 註冊免費會員；Gemini 到 [Google AI Studio](https://aistudio.google.com/apikey)。**沒有金鑰也能跑**，見下面的模式。
+
+### 4. 啟動
+
+開兩個終端機，都在 repo 根目錄、已啟用 `.venv`：
+
+```bash
+cd api && python server.py         # 後端 http://127.0.0.1:8000，API 文件 /docs
+```
+
+```bash
+node ui/serve.js                   # 畫面 http://localhost:5173
+```
+
+畫面標題下方會顯示目前模式。改 `.env` 或 `config.toml [ui]` 後重新整理頁面即可；改 Python 設定要重開後端。
+
+### 5. 三種跑法
+
+| 模式 | `.env` 要加的設定 | 需要的金鑰 | 說明 |
+|---|---|---|---|
+| 只看畫面 | 不用加（預設 `data_source = "mock"`） | 無 | 讀 `ui/mock_result.json`，不用開後端 |
+| 後端離線 | `DATA_SOURCE=api`、`OFFLINE=true`、`PLANNER=rule` | 無 | 走真的後端與 agent 護欄；公車路線是同一份樣本，規劃器用固定策略 |
+| 完整 | `DATA_SOURCE=api`、`OFFLINE=false`、`PLANNER=llm`、`PARSE_SOURCE=api` | TDX、Gemini | Gemini 決定 agent 下一步、真的查 TDX（每家約 13 秒、每分鐘 5 次，出發時間要晚於現在） |
+
+Gemini 免費方案一天約 20 次；一次 agent 查詢約用 4–8 次。`DEMO=true` 會改用預存結果，不呼叫任何服務。
+
+### 6. 不開畫面直接試
+
+```bash
+cd prototype
+python proto.py --context 慶生 --budget 600 --depart 2026-11-20T19:00 --origin 24.1372,120.6869 --offline   # 固定流程
+python agent.py --context 慶生 --budget 400 --depart 2026-11-20T19:00 --origin 24.1372,120.6869 --offline   # agent，需要 GEMINI_API_KEY
+```
+
+### 7. 測試
+
+每次修改後跑全部測試（都不呼叫 TDX 與 Gemini）：
+
+```bash
+cd prototype && for m in proto retrieve parse explain graph agent; do python $m.py selftest; done; cd ..
+cd api && python server.py selftest; cd ..
+cd ui && node --test; cd ..
+```
+
+開發流程依 `CLAUDE.md`：TDD（先寫失敗的測試）與 Tidy First（結構與行為的修改分開 commit）。
+
+### 8. 程式在哪裡
+
+| 路徑 | 內容 |
+|---|---|
+| `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `api/API.md` |
+| `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`graph.py` SQLite 證據圖譜（D020）；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
+| `ui/` | 畫面：左欄對話、右欄推薦／暫定／排除／Agent 過程（D021）；說明見 `ui/README.md` |
+| `corpus/` | YouTube 影片 → 餐廳語料（notebook）；產出不進 git（D017） |
+| `tdx/` | TDX 呼叫程式、實測紀錄與回應樣本 |
+
 ## 論文連結
 
 - [Overleaf 線上檢視](https://www.overleaf.com/read/dvdycnsdfbhd#adf99d)
@@ -114,4 +202,4 @@ LaTeX 修改範圍限 `abs/`、`alg/`、`bib/`、`chapters/`、`figures/`、`tab
 
 目前處於 Proposal 階段。摘要及第一至四章已同步 LaTeX，文獻限制已核對，第三章改採正式論述，架構主流程已改為由左至右。簡報提供 19 頁 PDF，`DESIGN.md` 自本階段開始維護。
 
-尚未實作系統、尚未執行實驗。正式評論來源、TDX 實際回應、技術棧、參數、權重、緩衝及部分輸入定義仍待確認，詳見 [DESIGN.md §16](DESIGN.md#16-待確認事項)。文件中的示例與計畫值均不代表實測成果。
+已有可執行的原型（`prototype/`、`api/`、`ui/`），包含固定流程與選餐 agent（D019）；店家資料仍是示意資料，尚未執行實驗。正式評論來源、TDX 實際回應、技術棧、參數、權重、緩衝及部分輸入定義仍待確認，詳見 [DESIGN.md §16](DESIGN.md#16-待確認事項)。文件中的示例與計畫值均不代表實測成果。
