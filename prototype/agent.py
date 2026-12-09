@@ -15,6 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
+import graph  # noqa: E402
 import proto  # noqa: E402
 from retrieve import retrieve  # noqa: E402
 from settings import setting  # noqa: E402
@@ -24,7 +25,7 @@ class GuardrailError(Exception):
     """工具呼叫違反護欄：不執行，把原因回給模型讓它改做別的事。"""
 
 
-TOOLS = ("retrieve_candidates", "check_restaurants", "ask_user", "finish")
+TOOLS = ("retrieve_candidates", "get_evidence", "check_restaurants", "ask_user", "finish")
 ADJUSTABLE = ("context", "budget", "depart", "walk", "meal")   # 使用者同意後 agent 可以改的需求欄位
 
 
@@ -38,6 +39,7 @@ class Session:
         self.checked = {}             # id → proto.recommend 的單店結果
         self.trace = []
         self.pending = None           # 等使用者回答的 ask_user
+        self.graph = graph.build(restaurants)
 
     # ---------- 工具 ----------
     def retrieve_candidates(self):
@@ -47,6 +49,10 @@ class Session:
         names = {r["id"]: r["name"] for r in self.restaurants}
         return {"candidates": [{"id": i, "name": names[i], "relevance": hits[i]["score"], "quote": hits[i]["quote"]}
                                for i in ranked], "notes": notes}
+
+    def get_evidence(self, restaurant_id):
+        """沿證據圖譜取一間店的評論片段（支持與反證）、面向、情境標籤與來源影片。"""
+        return {"evidence": graph.evidence(self.graph, restaurant_id)}
 
     def check_restaurants(self, ids):
         if self.candidates is None:
@@ -143,6 +149,11 @@ def selftest():
         raise AssertionError("超過 max_checks 應該被擋")
     except GuardrailError:
         pass
+    # 取證據走圖譜（D020）：片段、支持或反證、來源
+    s = Session(query, restaurants, proto.plans_offline)
+    s.retrieve_candidates()
+    ev = s.get_evidence("R1")["evidence"]
+    assert ev[0]["text"] == "包廂很適合慶生，店家會幫忙準備蛋糕" and ev[0]["stance"] == "支持"
     # 護欄：沒召回就查公車、查沒召回到的店、沒查過就結束、不存在的工具 → 不執行，把錯誤回給模型
     s = Session(query, restaurants, proto.plans_offline)
     out = s.run(scripted({"tool": "check_restaurants", "args": {"ids": ["R1"]}},
