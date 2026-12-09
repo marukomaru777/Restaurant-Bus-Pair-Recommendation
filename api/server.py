@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_
 HERE = Path(__file__).parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "prototype")]
+import agent  # noqa: E402
 import explain  # noqa: E402
 import parse as parser  # noqa: E402
 import proto  # noqa: E402
@@ -68,6 +69,15 @@ class RecommendRequest(BaseModel):
         if not self.offline and self.depart.replace(tzinfo=None) <= datetime.now():
             raise ValueError("depart in past")
         return self
+
+
+class AgentRequest(RecommendRequest):
+    planner: Literal["llm", "rule"] = Field("llm", description="llm：Gemini 決定下一步（D019）；rule：固定策略（召回 → 查前 recall_k 家 → 結束），不需要 Gemini")
+
+
+class AnswerRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=500, description="使用者的回答（按鈕文字或自己打的字）")
+    accept: Optional[StrictBool] = Field(None, description="有 proposal 時：true 同意、false 不同意；沒有 proposal 時不用給")
 
 
 class ParseRequest(BaseModel):
@@ -160,6 +170,27 @@ class RecommendResponse(BaseModel):
     rejected: List[Restaurant] = Field(description="有條件不符合")
     notes: List[str] = Field(description="要讓使用者看到的提醒，照原文顯示")
     data: str = Field(description="目前用的餐廳資料檔")
+
+
+class Step(BaseModel):
+    tool: str = Field(description="retrieve_candidates／get_evidence／check_restaurants／ask_user／finish／user_answer")
+    args: dict
+    result: Optional[dict] = Field(None, description="工具結果（finish 的結果在外層，這裡省略）")
+    error: Optional[str] = Field(None, description="違反護欄時的原因；該步沒有執行")
+
+
+class AgentResponse(BaseModel):
+    session_id: str
+    status: Literal["asking", "done", "step_limit"] = Field(description="asking：等使用者回答，送 /agent/{session_id}/answer")
+    question: Optional[str] = None
+    options: List[str] = Field(default_factory=list, description="回答按鈕；有 proposal 時固定為 同意、不要")
+    proposal: Optional[dict] = Field(None, description="替代方案 {field, value}；使用者同意後才會套用到需求")
+    query: dict = Field(description="目前的需求（同意提議後會變）")
+    trace: List[Step] = Field(description="Agent 過程：每一步呼叫的工具、參數與程式判定")
+    recommended: List[Restaurant] = Field(default_factory=list)
+    uncertain: List[Restaurant] = Field(default_factory=list)
+    rejected: List[Restaurant] = Field(default_factory=list)
+    notes: List[str] = Field(default_factory=list)
 
 
 class Question(BaseModel):
@@ -275,6 +306,56 @@ def recommend(req: RecommendRequest):
     }
 
 
+SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就沒了，多台部署要改放外部儲存
+
+
+def agent_json(session_id, s, out, offline):
+    done = out["status"] != "asking"
+    found = explain.explain(out["recommended"], s.query["context"], use_llm=not offline) if done else []
+    return {
+        "session_id": session_id, "status": out["status"],
+        "question": out.get("question"), "options": out.get("options", []), "proposal": out.get("proposal"),
+        "query": s.query,
+        "trace": [{k: v for k, v in t.items() if k != "_model" and not (k == "result" and t["tool"] == "finish")}
+                  for t in out["trace"]],
+        **({k: [item_json(x) for x in out[k]] for k in ("recommended", "uncertain", "rejected")} if done else {}),
+        "notes": found + (["offline：所有店套用同一份路線樣本，交通結果不是真的"] if offline else []),
+    }
+
+
+@app.post("/agent", response_model=AgentResponse, responses={400: {"model": Error}, 502: {"model": Error}},
+          summary="選餐 agent：Gemini 決定查哪些店、要不要提替代方案；判定與排序由程式產生（D019）")
+def agent_start(req: AgentRequest):
+    import uuid
+    args = proto_args(req)
+    query = {k: getattr(args, k) for k in ("context", "budget", "depart", "origin", "walk", "meal")}
+    restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
+    s = (agent.Session(query, restaurants, proto.plans_offline) if req.offline
+         else agent.Session(query, restaurants, proto.plans_online, proto.eta_fetcher()))
+    llm = agent.rule_llm(req.recall_k) if req.planner == "rule" else agent.gemini_llm(query)
+    session_id = uuid.uuid4().hex
+    SESSIONS[session_id] = (s, llm, req.offline)
+    return run_agent(session_id)
+
+
+@app.post("/agent/{session_id}/answer", response_model=AgentResponse,
+          responses={404: {"model": Error}, 502: {"model": Error}}, summary="回答 agent 的問題後繼續")
+def agent_answer(session_id: str, req: AnswerRequest):
+    if session_id not in SESSIONS:
+        return JSONResponse({"error": "找不到這次對話（可能伺服器重開過），請重新開始"}, status_code=404)
+    SESSIONS[session_id][0].answer(req.text, req.accept)
+    return run_agent(session_id)
+
+
+def run_agent(session_id):
+    s, llm, offline = SESSIONS[session_id]
+    try:
+        out = s.run(llm)
+    except Exception as e:
+        return JSONResponse({"error": f"agent 執行失敗（{parser.gemini_error(e)}），可改用固定流程 /recommend"}, status_code=502)
+    return agent_json(session_id, s, out, offline)
+
+
 @app.post("/parse", response_model=ParseResponse,
           responses={400: {"model": Error, "description": "text 缺漏或太長"},
                      502: {"model": Error, "description": "Gemini 忙線或失敗；請使用者稍後再試或直接填表單"},
@@ -354,6 +435,32 @@ def selftest():
     assert status == 200 and pres["request"] == {"context": "慶生", "budget": 600}, pres
     assert not pres["ready"] and pres["questions"][0]["field"] == "depart"
     assert post_parse({"text": ""}) == (400, {"error": HINTS["text"]})
+    # /agent：規則版規劃器，一次跑完
+    def post_to(path, body):
+        req = urllib.request.Request(base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
+    status, ag = post_to("/agent", {**good, "planner": "rule"})
+    assert status == 200 and ag["status"] == "done" and ag["session_id"], ag
+    assert [x["id"] for x in ag["recommended"]] == [x["id"] for x in res["recommended"]]
+    assert [t["tool"] for t in ag["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
+    assert "_model" not in ag["trace"][0] and ag["trace"][-1]["result"] is None   # 不外洩模型原始回應、不重複結果
+    # /agent 問問題 → /agent/{id}/answer 回答（換成寫好劇本的假模型，不打 Gemini）
+    script = iter([{"tool": "retrieve_candidates", "args": {}},
+                   {"tool": "ask_user", "args": {"question": "改 19:15？", "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}},
+                   {"tool": "retrieve_candidates", "args": {}},
+                   {"tool": "check_restaurants", "args": {"ids": ["R1"]}},
+                   {"tool": "finish", "args": {}}])
+    agent.gemini_llm = lambda query: (lambda trace: next(script))
+    status, ag = post_to("/agent", good)
+    assert status == 200 and ag["status"] == "asking" and ag["options"] == ["同意", "不要"], ag
+    assert ag["proposal"] == {"field": "depart", "value": "2026-11-20T19:15"}
+    status, ag2 = post_to(f"/agent/{ag['session_id']}/answer", {"text": "同意", "accept": True})
+    assert status == 200 and ag2["status"] == "done" and ag2["query"]["depart"] == "2026-11-20T19:15", ag2
+    assert post_to("/agent/nope/answer", {"text": "x"})[0] == 404
     with urllib.request.urlopen(base + "/health") as r:
         assert json.load(r)["ok"]
     with urllib.request.urlopen(base + "/openapi.json") as r:

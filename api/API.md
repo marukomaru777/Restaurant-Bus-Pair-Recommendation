@@ -178,6 +178,32 @@ python server.py                  # http://127.0.0.1:8000
 - 每次約 5–15 秒（呼叫 Gemini），畫面要有「解析中」。
 - 錯誤：`400` text 空的或超過 500 字；`502` Gemini 忙線（請使用者稍後再試或直接填表單）；`503` 伺服器沒設 `GEMINI_API_KEY`。
 
+## `POST /agent`（選餐 agent，D019）
+
+請求欄位同 `/recommend`，多一個 `planner`：`llm`（預設，Gemini 決定下一步）或 `rule`（固定策略：召回 → 查前 `recall_k` 家 → 結束，不需要 Gemini）。
+
+agent 每一步呼叫一個工具：`retrieve_candidates`（召回）、`get_evidence`（證據圖譜）、`check_restaurants`（查公車並判定 T／U／F）、`ask_user`（補問或提替代方案）、`finish`（程式依式 4.4 排序）。判定與排序都由程式產生；agent 不能自己放寬條件，要改需求只能用 `ask_user` 提議，使用者同意才套用。
+
+回應：
+
+| 欄位 | 說明 |
+|---|---|
+| `session_id` | 這次對話的 id，回答問題時要用 |
+| `status` | `asking` 等使用者回答；`done` 完成；`step_limit` 步數用完，回傳目前已查證的結果 |
+| `question`、`options` | `asking` 時的問題與按鈕；有 `proposal` 時按鈕固定為「同意」「不要」 |
+| `proposal` | 替代方案 `{field, value}`，例如 `{"field": "depart", "value": "2026-11-20T19:15"}` |
+| `query` | 目前的需求（同意提議後會變） |
+| `trace` | Agent 過程：每一步的 `tool`、`args`、`result`；違反護欄的步驟有 `error`、沒有執行 |
+| `recommended`、`uncertain`、`rejected` | 同 `/recommend`，`done`／`step_limit` 時才有 |
+
+### `POST /agent/{session_id}/answer`
+
+```json
+{ "text": "同意", "accept": true }
+```
+
+`accept` 只在有 `proposal` 時給。回應格式同 `/agent`。對話存在伺服器記憶體，重開伺服器就沒了（回 404，請重新開始）。
+
 ## 直接複製的範例
 
 ```js
