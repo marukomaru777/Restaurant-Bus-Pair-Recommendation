@@ -141,6 +141,22 @@ class Session:
         return {"status": "step_limit", "trace": self.trace, **self.results()}
 
 
+# ---------- 規則版規劃器 ----------
+def rule_llm(k=None):
+    """不呼叫語言模型的固定策略：召回 → 查情境分數最高的 k 家 → 結束。沒有 Gemini 或離線 demo 時用。"""
+    k = k or setting("defaults", "recall_k")
+
+    def llm(trace):
+        done = [t["tool"] for t in trace if "error" not in t]
+        if "retrieve_candidates" not in done:
+            return {"tool": "retrieve_candidates", "args": {}}
+        if "check_restaurants" not in done:
+            ids = [c["id"] for c in next(t for t in trace if t["tool"] == "retrieve_candidates")["result"]["candidates"]][:k]
+            return {"tool": "check_restaurants", "args": {"ids": ids}} if ids else {"tool": "finish", "args": {}}
+        return {"tool": "finish", "args": {}}
+    return llm
+
+
 # ---------- Gemini 驅動（函式呼叫） ----------
 SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的規劃 agent。每一步只能呼叫一個工具，用工具決定下一步，不要自己判斷條件是否通過。
 流程與原則：
@@ -307,6 +323,11 @@ def selftest():
     assert cs[4].parts[0].function_response.response == {"error": "還沒有查核"}
     assert "同意" in cs[5].parts[0].text
     assert {d.name for d in declarations()} == set(TOOLS)
+    # 規則版規劃器（沒有 Gemini 或離線 demo 時用；也是做法 A 的對照）：召回 → 查前 k 家 → 結束
+    s = Session(query, restaurants, proto.plans_offline)
+    out = s.run(rule_llm(k=2))
+    assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
+    assert out["trace"][1]["args"]["ids"] == ["R4", "R3"]
     # 步數上限：模型一直不結束 → 停下來，仍回傳目前已查證的結果
     s = Session(query, restaurants, proto.plans_offline)
     out = s.run(lambda history: {"tool": "retrieve_candidates", "args": {}})
