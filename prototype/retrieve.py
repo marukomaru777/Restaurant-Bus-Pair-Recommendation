@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 from settings import setting  # noqa: E402
 
 K1, B = 1.5, 0.75
-CACHE = ROOT / "offline-data" / "raw" / "embeddings.json"   # 由語料衍生，不進 git（D017）
+CACHE = ROOT / "offline-data" / "raw" / "embeddings.json"   # 由語料衍生，可重新產生
 
 
 def grams(s):

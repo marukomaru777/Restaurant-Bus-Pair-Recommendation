@@ -1,0 +1,4533 @@
+{
+ "_note": "由 2_餐廳抽取.ipynb 步驟 9 產生，請勿手改（重跑會覆蓋）。",
+ "restaurants": [
+  {
+   "id": "ext-abaa601344",
+   "name": "夜間部爌肉飯",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個湯是中和湯，料超級多，超多，豬血，對，還有大腸粉腸",
+    "【料理風味】肉真的是比它的油脂，更讓人驚豔…完全不會，但裡面都是很像蔬粉，這樣非常的嫩，那個滷汁也是跟它一樣，就是不會太鹹，但是很香",
+    "【料理風味】很香的胡椒香…這個好像是我，吃過最強的滷排骨，真的假的",
+    "【料理風味】不怕肥肉的直接點全肥，你不會後悔…一定要去加酸菜，通常我是直接加爆啦…你看這個肥肉，滷得多爛，一夾就散，再配上三圈東泉…湯的部分也很舒服，非常好喝的骨頭湯",
+    "【料理風味】它的肉真的很 肥肉嫩到 你在吸果凍 超嫩",
+    "【CP 值】這個綜合量65 我覺得很划算 65塊料超多的 新的 豬血 腸子 花蓮 粉腸 要什麼有什麼 真的 每一口這樣 絕對都會有料"
+   ],
+   "counter": [
+    "【服務品質】每天下午5點開，開到凌晨2點，然後就是5點到2點，這間就會爆滿…你看那個人潮…他們在排隊"
+   ],
+   "source_count": 3,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-41784565f4",
+   "name": "功夫上海手工魚丸",
+   "aliases": [
+    "上海手工魚丸牛肉麵"
+   ],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個蔥油麵，我覺得好好吃喔…超香…它這中油跟醬油，弄得蠻好，對 它比例調得很好",
+    "【料理風味】他的抄手真的，第一口進去就知道，這是厲害的…醬汁真的好，花椒粉，最後在舌尖上留一點那種，有沒有 那個麻麻的魚味",
+    "【料理風味】它雖然是細麵，但它還是有，麵的那個，勁道在裡面…它才是有任性的，所以你是它的那個，蔥油一下，你剛剛就是光這樣拌，就聞得到，對 燒香",
+    "【料理風味】白豆乾，豆乾的口感，要入味…它看起來，白白的那個味道很重，味道重大是又不會，膩，不是鹹的那種，很清爽"
+   ],
+   "counter": [],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-84683b82d6",
+   "name": "可口牛肉麵",
+   "aliases": [],
+   "district": "西屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】牛筋…棉中帶Q的齒地…湯底…辣度還是不是說過重,反而是有一種同燒的甘甜香氣,同時呢尾韻又帶了一點淡淡的重要風味…麵體…屬於大油一定Q勁的腳趕…健脂肉…粗,欸又長一大塊"
+   ],
+   "counter": [],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-8683d1ca5d",
+   "name": "吳記脆皮肉圓",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】酥脆的皮，已經被淨濕了，可是它表面，還有皮肉的焦味，那種脆感…肉很大塊，而且肉的調味，好像有點淡淡的胡椒香氣",
+    "【料理風味】它是叫脆皮肉丸,，炸到恰恰恰…外酥內軟…完全沒有油耗味",
+    "【料理風味】它的辣椒很辣的…加辣椒之後,，味道不一樣，他辣椒很好吃"
+   ],
+   "counter": [
+    "【用餐氛圍】相當美食啊,，他們就有一個共通點,，沒有冷氣"
+   ],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=UZh9gi_nC_M",
+     "published_at": "2024-08-23",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-77861f8ae6",
+   "name": "桂蘭麵",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】滷肉是非常的大方，很大塊，爆亮香菜或爆亮蔥…中藥材的香氣很強…肥肉是比例是滿多，它好處是要化開，它是化開，它不用舉起，就整個很Juicy",
+    "【料理風味】麵除了Q之外，我覺得它還是有點脆脆的，我覺得它醬汁，也是那種薄醃醬油的味道…雞腿還就軟硬製中，不會太脆，這是什麼，很嫩耶，而且入口有Juicy會噴出來",
+    "【料理風味】桂蘭麵…完全吃到有豬油，蔥油，那種香，再配搭麵，是很香很香…整個臺中MVP是它"
+   ],
+   "counter": [
+    "【用餐氛圍】裡面用餐環境，可以要做點新的準備…因為它就是，你內用它沒有給你號碼牌，所以你要在那邊等，等，所以你先到不一定可以先吃…建議外帶啦"
+   ],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-a7734415f0",
+   "name": "洪家回春堂鹽酥雞",
+   "aliases": [
+    "微糖純鹹酥雞",
+    "紅茄回春堂"
+   ],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】非常非常嫩嫩，真的很嫩，如果吃過鹹雞，皮薄，汁，甜料入味，胡椒菜有夠重，它還有一個醬香",
+    "【料理風味】它刷醬菜很辣，你們很好吃…豆皮豆包，很好吃",
+    "【料理風味】炸肉魚…表面的，脆度，然後混合的裡面，Oreo的甜香，牛奶的濃鬱",
+    "【料理風味】雞皮超頂的喔…它又脆 可是它又有嚼勁，還是很Q彈…表皮脆脆的，然後裡面Q很弱很軟，你用舌頭，就可以把那個肉跟骨頭分開",
+    "【料理風味】外皮是脆的跟鹹的，可是裡面的話，因為它被炸過，裡面變得非常的綿密…推炸Oreal"
+   ],
+   "counter": [],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=UZh9gi_nC_M",
+     "published_at": "2024-08-23",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-1aa9d7d754",
+   "name": "范記金之園草袋飯（總店）",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它最有名的是雞扒，第二就是排骨…它的雞本身又滑，炸到金黃色，很脆身、很香…排骨正經上上，因為它很瘦，吃下去就比較乾身一點",
+    "【料理風味】排骨就是它比較薄…外面非常酥脆，麵皮也不會過厚，通常會配它的白飯，它白飯是用台梗九號 霧峰的，一顆顆非常飽滿，米真的很香"
+   ],
+   "counter": [
+    "【服務品質】現在下午03:00來所以不用排隊，不然其實中午都要拿號碼牌排很久"
+   ],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=Q0PQE4TrToo",
+     "published_at": "2025-07-12",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-9b957b157f",
+   "name": "阿坤麵",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】煸飯已經聞到那個香味了，那個豬油的香味很香…它嘴它的肉燥，可是它自己調的那個嘴辣，這樣出來，它其實是麵，所以吃麵有一個香味",
+    "【料理風味】肉燥醬,它絕對是靈魂人物…甜辣醬,跟肉燥乳汁的風味,來達到一個鹹香,甜辣的平衡…中和湯…一碗裡面,可以感受到各種口感,有緊實綿密的浮作丸,QQ帶當水晶餃,還有非常滑嫩的豬血"
+   ],
+   "counter": [],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-89d892cf99",
+   "name": "龜友雞蛋糕",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它的模具比較圓，牠可以做到皮是酥的，可是裡面是很濕潤很軟的，很鮮明的兩個口感，整體不會太甜，奶香味也蠻重的，它外面是接近微焦的薄脆感",
+    "【料理風味】外面是有酥的，不會太乾，有奶香味，沒有蛋香味"
+   ],
+   "counter": [],
+   "source_count": 2,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    },
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-c7c8c05bd2",
+   "name": "TAKU 牛丼專賣",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】連辣椒都有調味過…有蒜香跟鹹味，在裡面",
+    "【用餐氛圍】在這裡吃飯，也太舒服了吧，這一袋有，好多好漂亮的小店喔…桌子都是那種早期的，縫任機改的耶"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=A845qyRFQ-8",
+     "published_at": "2026-12-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-df9f0dbb9d",
+   "name": "Tasty Bites 土耳其卡霸捲",
+   "aliases": [
+    "土耳其卡霸捲"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】肉薯盒子它是，用薯條再舖一層肉，一層一層堆疊上，再最後淋一點優格…它的雞肉不是用炸的，它是用烤的",
+    "【料理風味】一吃進去就是咖哩的辣味…你會吃到餅皮的Q度之外，你會吃到高麗菜的脆度，最後就是雞肉跟薯條"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-4a0fa3758f",
+   "name": "Zidan 錫丹深紅茶",
+   "aliases": [
+    "錫丹"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】荷式歐雷，有一個蜜香的韻味，抿一下嘴巴中會有，微微的巧克力的味道，再來才是奶味…它是比較偏清爽型的",
+    "【料理風味】有很特殊的一個玫瑰花香在…香氣是非常十足，感覺會有甘甜甘甜的味道"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-a38ca9a25a",
+   "name": "but.we love butter 奶油飯店",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍】很有美式的感覺，挺有趣…這裡真的好像酒店…很奶油風，我相信妹豬會很喜歡在這裡打卡"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-95935a98ce",
+   "name": "ttk",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍｜約會、朋友聚餐、朋友、情侶】進來的環境我覺得非常優美，如果你一個下午帶朋友來聊聊天，或是帶女生約會都非常適合，而且裡面擺了非常多莫內的畫，覺得整體很有藝術感",
+    "【料理風味】雞腿排可以看到煎到非常焦脆…外面雞皮好像脆到像炸過一樣，那裡面雞肉一樣多汁，保有汁水…這個麵體真的是你去外面一般的意大利麵店，很難吃到這樣子的水準，超好吃",
+    "【料理風味】表層是微焦的蛋香，像鬆餅一樣的口感，中心就像舒芙蕾，屋莎的感覺，那它的楓糖不會到很甜"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q0PQE4TrToo",
+     "published_at": "2025-07-12",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-b6196efb20",
+   "name": "一中夜市福州包",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它裡面的味道 也算是夠味 咬下去滿多菜 口感也滿好的 它那個水煎包 我覺得還滿香的 真的 就是底部煎到超級脆的那種"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-b9f0ccdfa7",
+   "name": "三代爌肉飯（南屯黎明）",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】搭配上碎肉飯燙青菜﹑跟伴手的荷包蛋﹑整盤只要兩百出頭﹑那是有點划算",
+    "【料理風味】肥的非常剛好到位﹑基本上你用含的﹑它就會往它解開來﹑隨之而來呢﹑就是一股鮮香為主的醬的風味﹑跟豬皮的油脂香氣融合在一起",
+    "【料理風味】如果你是怕吃肥肉的人﹑鎖定它的滷肉飯那是最沒錯﹑而且感覺因為是﹑醬汁足夠的豐沛﹑口感上﹑就不會說到﹑故意乾爽"
+   ],
+   "counter": [
+    "【料理風味】瘦肉部分呢﹑就會有點稍嫌微塞牙"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=y9VRvyxPI3I",
+     "published_at": "2026-11-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-442387d357",
+   "name": "三明主義",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】先吃這個卡拉雞腿三民主義，雙層吐司，一來的時候就聞到那種蜜糖的香氣，甜甜的…肉汁，也很多 它的腿排也還不錯，剛好那個腿排是有辣味，所以有一點點可以平衡 鹹甜鹹甜",
+    "【料理風味】花生醬很香，脆感感更明顯了耶…氣質的鹹味跟花生醬的甜味就融合在一起，這個很豐富 這個超讚，全部的食材都很協調…這超好吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9eb4d92309",
+   "name": "三鮮湯包",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它的湯汁很滿多耶…薄皮到這樣…那邊的肉，非常的多，是柔軟型的，你咬下去，那滿滿新鮮的肉，就會慢慢爆出來…整個就是非常細，非常柔軟的",
+    "【料理風味】我點的是玉米濃湯，我覺得好像滿多的耶，馬鈴薯火腿玉米粒，還有放點奶油，還有洋蔥，還有南瓜耶，奶香十足",
+    "【料理風味】內餡裡面，是一小塊的那個瓜瓜，但是那個絲瓜的味道，超級甜…它的湯汁，比剛剛那個豬肉，爆炸的更多",
+    "【用餐氛圍】它的味子不多，但是呢，翻桌率超高，人都奶奶咻咻的，客人好多喔"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=A845qyRFQ-8",
+     "published_at": "2026-12-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-1c4d432fd9",
+   "name": "上海未名麵點酸梅湯",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】豬排…好嫩喔 而且好夠味，但是它味道，不是到很強烈，很舒服",
+    "【酒水飲料】味 名 牛肉麵 蒜苺湯…這個蒜苺湯也滿解辣的，這個超搭的，真的很搭耶"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-619eb2e67c",
+   "name": "不一樣饅頭",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個紅豆餅可以買18塊一個，麵本身很香，裡面的紅豆真的是爆料，但也因為餡料很多，有點甜喔"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-269b053137",
+   "name": "中美薄皮炸雞",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】3支50塊，7支100，現在還有是你價錢的店嗎，好像，找不到",
+    "【料理風味】它皮沒有很厚，它的醃料，醃得非常的入味，別導致於，它整個味道，在你的嘴巴裡面，一咬下去的時候，它本身的醃料的香氣，就會非常的出來"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-00b255c8d3",
+   "name": "丸樂晨坊早午餐",
+   "aliases": [
+    "丸楽",
+    "丸樂"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個叫做煉乳起司丹麥…起司的鹹味，剛剛好跟煉乳的甜味，做一個完美的抵消…除了有蛋香味之外，又有丹麥吐司的麥香味",
+    "【料理風味】蘿蔔糕先煎好之後，上面再加一層蛋…超脆對不對，它是嘎蹦脆啊…它是屬於那種蘿蔔泥的感覺，就是每一塊都很軟很軟很軟",
+    "【料理風味】上層是花生醬，加一塊這個是牛肉，再加一塊薯餅，下面是生菜…薯餅太脆了…牛肉跟花生醬的味道一起跑出來…肉量也夠"
+   ],
+   "counter": [
+    "【用餐氛圍】我覺得他們這間店，比較小缺點就是他沒有冷氣"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-b5d74448b6",
+   "name": "井築商號",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這裡除了飯糰以外，也是有賣蛋餅，而且蛋餅選擇好多，原味、玉米、肉鬆、泡菜，生菜、蛋餅通通都有",
+    "【料理風味】去骨雞腿三杯雞飯糰，裡面有菜脯、酸菜、肉鬆，花生粉、滷蛋、豆皮、油條、海苔絲，它的料也是非常的多…外面居然有藜麥耶…飯，那口感是彈的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-d2a9030f59",
+   "name": "六六雞排",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】先炸過以後，再炭烤…炸雞排以後，一點點炭烤香，多了一個泰式清新的感覺"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-31be18b259",
+   "name": "加1魯肉飯",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】蛋漿完全融入了我的飯，再加一些花椒味，其實是挺香的，但跟傳統吃的老肉飯比，又真的完全兩回事"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-dc3f15878d",
+   "name": "原子街阿明紅茶",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】表皮等於會有點…不到脆…但是會有一點口感在…吃得到豬油的香味…雞血 很紮實 很大顆…咬的時候…會有脆脆的感覺…加上蒜頭就很過癮"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=mWN3KAGUpcY",
+     "published_at": "2026-04-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-415604da5b",
+   "name": "台中日光溫泉會館 花見西餐廳",
+   "aliases": [],
+   "district": "北屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": [
+    790,
+    1280
+   ],
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】剩一片是採用限定線切，單次以分是兩片，故意的表現讓你驚豔，出流之分不非常美麗…重點剩一片的溫度，細刀工都很厲害，另外鯛魚沒有腥味，黃金鮑魚我有嘗試，一樣是切法刀工不錯",
+    "【料理風味】這款雞蝶烤蔬菜，有櫛瓜、玉米筍、甜椒等等…外表有裹上松露醬，不過實際品嚐下來，松露味其實沒有到太明顯，線上度方面也是中等",
+    "【料理風味】它的外觀相似的越是春捲，不過內餡則感謝軟殼蟹…搭配內裡的胡蘿蔔絲，以及些許果香美乃滋點綴，我覺得相當清爽，有興趣的話，推薦各位，可以食事",
+    "【料理風味】雖然切片偏薄，但這裡的鴨胸，都是完全去骨呈現，重點它的調味，也不由想像中的重度醃漬感，能夠吃到鴨肉本身的肉質與香氣",
+    "【料理風味】當中這個迷迭餐包，會表著細顆粒的螺麥質地，腰下有著滿滿的迷迭香氣…如果溫柔量還有空間，麵包類絕對不能錯過",
+    "【料理風味】這裡的乳烤牛排，是比較偏法式的調理手法…永遠牛排加上玫瑰鹽，我覺得就非常美味，而且底部的牛排也會持續加熱，收度也相對較高，個人給予中上好評",
+    "【料理風味】樣拍的表現很讓你驚豔，它的本體相當厚實，咬下後也完全不會乾硬，中甜肉之纖維是軟嫩的，嘴點相當加分…這道推薦必拿",
+    "【用餐氛圍】因為週一到週四的晚餐時段，沒有營業，所以晚餐是週五到週六的提供，不過因為家人會分段，週五週晚餐不分段，重點還有住場活動，這點相當加分"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=S2_uArC5ijE",
+     "published_at": "2026-12-08",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-e851d9224f",
+   "name": "台中肉員",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-4ac7d54b9f",
+   "name": "台中鵝城",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】肉的煙燻煙很香，肉質也算嫩…麵線非常的涮嘴…最猛的是這個燙青菜，超級超級超級超級超級好吃，青菜鵝油配上現拍的大蒜…湯也是隨便你喝，喔 很好喝，回甘喔"
+   ],
+   "counter": [
+    "【服務品質】請記得喔 12點前一定要去喔，不然保證你撲空，老闆就一個人，忙前忙後，真的是要快來快不起來",
+    "【CP 值】我們就點這樣子，因為我們窮，鵝肉真的是很貴"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-bfbd05801c",
+   "name": "台灣陳沙茶火鍋",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】豆皮…新鮮的沙拉有自己炸的…吃起來這個有家鄉的味道…燕丸…用扁食皮去包豬肉…煮越久越好吃…宜蘭酸菜料…用胡瓜瓜…去綁豬肉跟紅蘿蔔…香菇丸…肉吃一顆香菇就飽了…溫體牛…有咬勁 有口感"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=mWN3KAGUpcY",
+     "published_at": "2026-04-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-2f3d8e073d",
+   "name": "吃尛漢堡",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它的漢堡麵包本體，也是煎烤得非常徹底，外圓的部分是可以感受到，非常省住的一層薄脆，但是整體的還是非常的鬆軟，而且焦糖的飽酥程度，那真的是意外的優秀",
+    "【料理風味】它們的薯條看起來，也是一種，整顆代體的版本…即使小胖了一下，那真的還是脆到歪頭，跟它中性收軟的馬鈴薯，確實是有爽啊"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=bGJMwvNySZI",
+     "published_at": "2026-10-28",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-494153a258",
+   "name": "合作街大麵羹",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】大米雞裡面必備的，就是一定要有紅蔥頭，還有韭菜，末到超香的…大米雞就是比較容易，軟爛，然後大家帶一點Q的口感",
+    "【料理風味】愛吃辣的朋友，不要錯過他們家辣菜脯，鹹香夠味，菜脯又夠脆",
+    "【料理風味】豬頭皮，也算是薄切啦，包公不錯，他們家小菜，基本上，我覺得都比較加醬，吃魚會比較好吃"
+   ],
+   "counter": [
+    "【服務品質】但是好像還賣完了，所以10碗沒得包，大家晚來真的沒得吃"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=A845qyRFQ-8",
+     "published_at": "2026-12-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-71b5e116dc",
+   "name": "向上水餃",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】一顆3.5元…以現在來說真的超便宜…水餃沒有到那麼大顆，但是就是，我覺得要試試看",
+    "【料理風味】菜頭湯…30塊，然後慢慢的蘿蔔，還有附一顆丸子…它已經燉到非常軟爛，哇 清甜"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9359407e8c",
+   "name": "味泉米糕",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-037deb263f",
+   "name": "味泉米糕店",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】米糕，濕濕的米糕最好吃，這個也是從小吃到大的米糕，超好吃…你看旁邊，這邊還有一個小鳥蛋…你等一下光吃它的米，超好吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-7396eb7225",
+   "name": "咖哩魂蛋（興大店）",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】豬排他們炸的我覺得很嫩很好吃，他不會太乾而且炸的酥脆都是剛好，還有一個特點是，他們下面有這個很大塊的烘蛋",
+    "【CP 值】我們學生可以加飯加到爆炸，吃到爽"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-b5e9406624",
+   "name": "咚叭手作蛋捲",
+   "aliases": [],
+   "district": "北屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】原味的，很紮實耶，可是我覺得很疏鬆耶，疏鬆紮實的，它其實很多層…皮很酥很鬆，它很有份量，可是在嘴裡就直接這樣子鬆開化開，然後蛋香奶香都很重"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-0d49f1ef04",
+   "name": "品燒炭烤美食",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】口感變成脆的，第一次看到雞屁股這樣烤…裡面下去之後，裡面的脂肪還是在，所以就變成他，表皮那一層，是封住他的脆的",
+    "【料理風味】鹹不辣，目前第一名…他是集合了，我們高雄烤黑輪攤，的那個炭火薑製，然後再加上魚薑的飽滿"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-4669796aca",
+   "name": "啡墨",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】巧脈冷麵…酸酸的裹香跟醬油，好吃不爽喔…它麵好Q好彈喔，很Q…很清爽 很清爽，夏天吃到這個很舒服"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-3126b0504f",
+   "name": "喂喂,四聲喂",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】生魚捲 這個是焦糖芝麻口味…好濕軟，它很蓬鬆耶…它是濕濕的蓬鬆，就很像雲朵桿，很綿很綿的海綿，在嘴裡這樣子化開的感覺",
+    "【料理風味】胡蘿蔔蛋糕…上面是什麼，乳酪醬那種感覺，微酸甜甜，它整體味道有點，肉桂跟蘿蔔香，它是我以往吃到蘿蔔蛋糕的麵，蘿蔔比例算很高的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-6a9f7e87f4",
+   "name": "嘉味軒太陽餅",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】他跟一般太陽餅不一樣，就是他其實屑，比較沒有掉的那麼誇張，好好吃喔…他的餡，超厚…那個奶香，麥芽的味道，真的跟其他家不太一樣，超香的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-987c82a6d6",
+   "name": "圓滿意粥品",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】大家的料真的很多 因為你一口吃下去 是肉絲肉塊 還有魚肉的那種感覺…基本上就是海帶牙的 魚肉的本身的那個香氣"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-2130b7d1ea",
+   "name": "在來碗粿米糕專門",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】那個米糕米呢…中間都有點油亮小黏膩，這濕度很好耶,，很神奇的口感,，因為它有點鬆軟,，又有點濃稻…它看起來 no清爽感"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-327206af5a",
+   "name": "地坊餐廳 TUPANG",
+   "aliases": [
+    "TUPANG"
+   ],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】他可以用台灣各種在地食材，做出看到跟吃到，完全不一樣的料理…今天幫你準備的是鴨胸…非常的脆，然後肉非常的細緻軟嫩…龍眼乾做成的米糕粥…做成一個龍眼乾粥的米布丁…它這有米的感覺"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-e7af1b4043",
+   "name": "塩雪",
+   "aliases": [],
+   "district": "西屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】花莓苦瓜…硬入口不會苦耶，明太子香氣大得很清爽，然後冰冰涼涼的，有一點微苦，可是那個苦是會回甘的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c875858cca",
+   "name": "多多茶坊",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】反正我點的這個是何費料啦，綠豆沙加什麼，可可粉，他們Match嗎…阿華田加綠豆沙，雖然好像沒很搭，但是會不小心又一直喝一口對不對"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-59dc97ed38",
+   "name": "大胖排骨飯",
+   "aliases": [
+    "大胖"
+   ],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】大胖我們從小吃，它就是一個大排骨，飯這樣子，它是吃粗飽的，所以如果今天你是，也沒有特別想要吃什麼，樸實無華的一餐的話，那我算推薦你可以吃大胖"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-5b6b44d35c",
+   "name": "大里雞母古早味炒麵",
+   "aliases": [],
+   "district": "大里區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [
+    "【地點交通】有一個問題是這邊停車非常難停，對，所以可能在騎摩托車那裡，其實不難停啦，因為你要停遠一點走過來"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-8b6ef77063",
+   "name": "天使雞排",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】外表很脆 肌肉很嫩，味道不錯，但是說要低嘛，好像也跟別的雞排沒什麼大差別"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-568ca1203c",
+   "name": "天才炸雞排",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】講真的它雞排70元算便宜，重點是它超大一片的",
+    "【料理風味】一咬下去的時候，感覺外皮炸得非常的酥…裡面的芋泥是整個塗滿的…上面有撒微微的胡椒鹽，吃起來有胡椒味，然後芋泥的香氣也有…不會太甜，我覺得它贏過雞排"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-8efaf956e7",
+   "name": "天津苟不理湯包",
+   "aliases": [
+    "苟不理包子"
+   ],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】一顆很大 筷子很難夾起來…簡單的肉餡，不玩花俏的那種，鹹 鮮，再配上薑汁醬油，這世界居然如此完美的食物",
+    "【料理風味】包子非常多汁 要小心，一不小心褲子上都是肉汁"
+   ],
+   "counter": [
+    "【服務品質】每次來都需要小排一下"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-493b1215cd",
+   "name": "好菜Küisine",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】香檳奶油燒…這個牛肉，搭配他的蒜片…很嫩，這樣應該是絕對的，白飯很好吃",
+    "【CP 值｜朋友（推論）、朋友聚餐（推論）】而且我家分量超高，對，這個四個來吃都很棒，而且因為這樣分量，所以它可以結合不到…可以吃很多不同"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-4cac28474d",
+   "name": "宮原眼科",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】鳳梨，跟芭樂混在一起味道…其實我覺得冰淇淋，就是中規中矩，沒有到什麼經驗的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-5f4c88deb2",
+   "name": "富狀元豬腳",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】豬腳那個底的部分，就有一個帶Q，然後咬一咬，就有它那個甜味，而且那個滷汁不會太鹹…豬腳超好吃的",
+    "【料理風味】肉的部分比較有進食，它有一個彈性…越配這個辣椒，超好吃，它有一個刺激感，我覺得反而是那種，瞬間酗油的感覺，所以在裡面，沒有油感"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-8e3b4b9406",
+   "name": "富貴亭飲食店",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】當歸的香…淡淡的當歸香，它鴨肉更接近，很像幫你直接看好，接近原味，可是你會覺得，它那個表面那層，有跟它的湯汁當歸味很搭，很好吃…它的鴨肉，它有一個甜",
+    "【料理風味】豬腳，很像，它豬腳的滷汁是種那種，它有微微的甜…然後它的豬腳，是那種膠質超級多…它就是輕盈 但是味道順，香氣很深的",
+    "【料理風味】它的那個煙燻味…咬下去的那個醇味，跟它肉本身的甜味，完全搭在一起，這個超好吃的…咬下去就會裡面…一直它的肉汁會分出來"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-867b552d2d",
+   "name": "富鼎旺豬腳",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】帶油定厚度的軟Q腳感…表皮的Q,瘦肉的水嫩…滷香風味,真的就是以一個鹹香為主,而且因為它有淋上非常多的醬汁…小滷…肥肉部分,那真的就是處理到側底的綿密"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-17b5b0ad2e",
+   "name": "小丸子壽司",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【服務品質】小丸子壽司，只要一開攤,人潮就爆滿",
+    "【料理風味】超多口味的花壽司，多款軍艦壽司，還有當日新鮮縣區的生魚片，有鮭魚、鮪魚、鰭魚"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ea77a9a43a",
+   "name": "小初店",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】老肉飯和飯融合，好像一匹東西一樣，口感我就不太喜歡…牛肉麵的湯…濃鬱的…偏酸一點點的湯底"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-cfd793dd37",
+   "name": "小次男 咖哩所",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】咖哩口味的牛肉，這整個味道都很重，香味也很重…它料理有比較重鹹一點的日式咖哩，它比較沒有蔬菜的味道，然後帶一點溫溫的微辣",
+    "【料理風味】烤布勒…它整體是那個牛奶糖的感覺，它很日系的口味，香氣滿特別的，口感有點水狀水狀…牛奶糖奶粉感，喔，這深得我們是，這個佈雷可以點錢"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-8f6838c711",
+   "name": "小魚兒野菜雞湯",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】鹹豬肉…先蒸過再水煮再烤所以他說不會很油…非常入味…點的是鳳梨菇啊…肉很嫩喔…湯也好好喝喔"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=VsiGnMVOPbM",
+     "published_at": "2026-11-25",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-b308b5e004",
+   "name": "山東蔥花千層大餅",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】大餅表面撒滿白芝麻，煎得焦脆，咬下去會有卡滋卡滋的聲音，內層滿蔥花，整體有蔥花、芝麻跟胡椒的香氣"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c2277fd92b",
+   "name": "山河魯肉飯",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】山河滷肉飯點的時候沒說肥瘦，來了一塊幾乎全肥的，肥肉軟糯，就是有點鹹…山河滷香味最濃，肉滷的最到位"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-537e0531ab",
+   "name": "嵨峝 voûte",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】貓山王流連千層…切下去，它的流連味就跟著一層一層散出來，很像在吃流連本人，就是那麼臭，可是它就有點千層的那樣子，綿綿一層一層的口感，像是冰心的感覺，然後再帶一點奶香",
+    "【料理風味】桂花金鮮蛋糕…茶缸很重，它就反而不會有那個蛋糕的膩感，現的厚度很像冰淇淋蛋糕耶，中間那一層茶奶油，它有核桃耶，苦苦甜甜的這樣子，欸 這個很好吃耶"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c643eafa69",
+   "name": "巨人傳統早餐",
+   "aliases": [
+    "巨人早餐店"
+   ],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】首先鹹豆漿是35塊…它吃起來有點像蒸蛋，之後還有很脆的油條",
+    "【料理風味】可以看到它的米是不會過多的…這款它不會，之後裏面包了肉鬆非常的香，菜脯不會過鹹，搭配起來，哇很好吃，而且油條又很脆，蔥蛋煎得很香",
+    "【料理風味】他的燒餅薄脆不會過厚，那油條的部分不會過油可是脆…搭配上他們的豬排里肌豬排，這一道一定要點",
+    "【料理風味】可以看到它的酥皮非常薄，裡面包了熱狗，非常傳統的臺式的熱狗，再搭配它的香蔥醬有蔥香，裡面也有蛋香，放了一陣子它還是脆的，非常好吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q0PQE4TrToo",
+     "published_at": "2025-07-12",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-f0868d56ec",
+   "name": "平禄壽司（五權店）",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [
+    "【料理風味】吃起來的鮮味好像，都流失光了，我覺得三點蟹本身還好，肉質都還好…等於是吃一個口感而已"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-55721bd0c2",
+   "name": "張波餐室",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】烤肉沙拉起手…調味部分那是真的有態，甜辣風味，雞骨焦香間俱…同時保有著，酥嫩酥嫩的咀嚼口感",
+    "【料理風味】辣炒豬肉飯…香辣中落帶了一點微甜，跟它那點嬌香的洋蔥融合在一起，配上這種油脂相當豐富的，豬花肉片，爽度真的也是很夠"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=bGJMwvNySZI",
+     "published_at": "2026-10-28",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-508d326e0e",
+   "name": "彭城堂台菜海鮮餐廳",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】帶入一點，威士忌酒的話，會讓味道整個提升上來…香氣直接從口腔，噴射到那個口腔上面，它好吃",
+    "【料理風味】豬油它是拌在香米飯旁邊，那個香米的那個味道，它掉了出來了，好好吃喔",
+    "【料理風味】它煮過的時候，湯真的非常清甜…一入口，是那個濃醇的香氣…吃雞肉啦 雞肉好好吃喔，超Q超嫩"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-a5054ee67c",
+   "name": "徐大姐炸香香",
+   "aliases": [
+    "忠孝路徐大姐炸香香"
+   ],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】個人極度推薦，魷魚、鹹酥雞一定要點，雞排好吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-68c56de335",
+   "name": "徐家莊手打麵",
+   "aliases": [],
+   "district": "北屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】我可以形容，我沒吃過這個口感的烏冬，它好像年糕的烏冬，很好吃…炒烏冬…最主要是吃烏冬，即是手打麵的口感，這個口感值得大家來試試"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ef3d453639",
+   "name": "微豆豆花",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】我點了綜合口味，有豆腐花，有戶園…形容做很高質，我覺得戶園是，很好吃，很大粒，很滿足"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-2e013ee655",
+   "name": "德記東山鴨頭",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】上面那個胡椒，蠻辣的…它杏鮑菇還是軟軟的很多汁，它裡面是有鎖住的，我覺得這間是好吃的耶…大腸也是皮脆中間濕濕的…除了炸公好之外，它的那個滷汁的中藥味也都咬得出來"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-05b035cd1a",
+   "name": "忠鵝肉",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】中額肉，這家的額肉滿鮮嫩的，而且價格平時"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-68dd1bcc54",
+   "name": "怪獸披薩",
+   "aliases": [
+    "Monster Pizza"
+   ],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】徐大姐炸香香旁邊，怪獸披薩…這個很適合大家買回去當成，睡前點心，還有當成那個隔天早餐，而且它的一塊披薩，一塊披薩這個size，極推"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-b320055a84",
+   "name": "手工臭豆腐（一中商圈）",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味｜情侶】手工臭豆腐是我女友的愛店，炸功沒有像濃香那麼的厲害，但是它豆腐本身真的是很純香，配上它的獨門辣椒"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-eeecd32cde",
+   "name": "手工臭豆腐",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它看起來是炸豆腐，非常酥的那種路線，然後中間也是沾滿蒜汁，那蒜泥汁多，蒜泥汁超爆臭的…豆腐中間，有點像豆腐渣的感覺，很鬆很散，然後旁邊的皮非常酥脆，然後也夠臭…吃起來完全不會刮，然後整個就是也是很鬆軟"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-1de9d3dce8",
+   "name": "新興綜合冷凍豆花",
+   "aliases": [
+    "新興綜合豆花"
+   ],
+   "district": "龍井區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [
+    "【服務品質】它這個外帶的那個排隊人，超多的…預估最少要等，20 30分鐘應該要"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=f0DlU_E_bc4",
+     "published_at": "2026-12-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-40237ac775",
+   "name": "日芙洋菓子（台中中友店）",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】很酥皮，它是有點飽皮，真的很飽，它真的很酥脆…奶餡做得也不錯，非常滑順，卡士達蠻香甜的，很好吃耶"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-f109914414",
+   "name": "旱溪肉圓",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】蒜的味道會比較重一點，那酸甜滋味是平衡的…屬於低溫油泡，所以Q度也比較好，肉的香氣又贏上一家了…有吃到筍絲跟筍丁都有，是脆脆的口感",
+    "【料理風味】酸菜加豬血，它的湯頭就正常表現，淡淡的酸味，就酸菜的味道…剛好配肉圓，剛剛好，豬血的話，中規中矩"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-2364325b69",
+   "name": "春水堂（創始店）",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】107的珍奶，到底喝起來如何…跟一般外面賣的珍奶，真沒什麼差別…105的芭拉綠茶，確實 紅心芭拉味蠻甜的，最後90塊錢的米鞋，口味又是不錯的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-4917a85944",
+   "name": "時漏裏 豆花",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】炒糖冰沙…它融化不會吸掉…我家口味不會像一般，市面上的糖水那麼淡衣，有個香氣…我們一致的心得就是，他們家不甜，完全不甜，這是比較天然的味道"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-a40c1dfc8d",
+   "name": "晴 冰鎮煙燻滷味",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-3b59ce2208",
+   "name": "有心臭豆腐",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】香酥是撿一半，它會讓四個邊邊嚼一嚼，都炸得非常濕脆…發酵味，然後再加上那個滷水味，越嚼，好臭喔…咬到後面是，它的那個脆度，反而會有一種，另類的餅乾香氣"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-0c62b084fc",
+   "name": "朝日鵝",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】消失第一,就是招牌鵝肉，另外,港式三寶也是招牌，烤鴨、叉燒、港式玫瑰油雞腿"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-f396b2f8a8",
+   "name": "柳川屋麵包店~柳川 や",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [
+    "【料理風味】包包不是特別軟軟，不是特別香港的味道，加點cream，布丁是不好吃"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-3fd7dd3f07",
+   "name": "桐生日式可麗餅",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它裡面有檸檬的味道 檸檬 所以會帶一點酸度…所以它做成甜的反而就有點把 可麗餅的餅皮 當成是甜筒的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-eec788118d",
+   "name": "植人炸雞（忠孝總店）",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】他搶箱真的是雞腿…這雞腿真的是一絕…放這麼久，還那麼輸啊，好強哦"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-f63496c335",
+   "name": "樂成宮孫可麗餅",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】這個超大一份的，超像捧花的…非常大",
+    "【料理風味】裡面主食算是鮪魚，居然還有地瓜…蘋果包甜的…好吃…皮看起來也是脆脆的…整個從下面鋪到滿的，我覺得這一家很不錯吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-223f709e77",
+   "name": "正老牌臭豆腐麵線糊",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】一般的麵線糊，就是大腸麵線 對不對，這邊沒有大腸，它就是肉羹，蚵仔跟這個魷魚嘴，少見了吧",
+    "【料理風味】臭豆腐坦白講…它也不是我的第一名，但是在這邊吃的就是一個，老味道"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-8b928724b6",
+   "name": "水湳臭豆腐",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】外面炸得很剛好，也不會到過硬…裡面那個孔洞，就很多，它可以把醬汁，都吸得飽飽飽的，一個外酥內柔的感覺",
+    "【料理風味】泡菜好好吃喔，不酸，又很脆…這個微酸，微甜，也沒有很重的醋味，很好吃",
+    "【料理風味】麻辣口味的，它這個辣味，還挺溫柔的…是很順口的麻辣湯…它們家的豆腐，都很鎖水，很鎖湯汁…一咬，它的這個，糖汁，就從四面八方的這樣散開來"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=A845qyRFQ-8",
+     "published_at": "2026-12-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-e1c0783bf8",
+   "name": "沁園春",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】無錫肉骨頭…大關厚切,也不會讓你感受到有那種塞牙的質地…雖然說色澤看是濃醇,但其實風味上,那絕對不會說過於鹹膩，甚至比較偏向一股淡淡的甘甜香氣",
+    "【料理風味】排骨蛋炒飯…炒飯整理的風味吃起來真的是比較偏向清淡型的,，不會說什麼特別濃烈的鍋氣感,，而是淡淡的雞蛋香清重的風味…炒飯，那這人就是正常發揮",
+    "【料理風味】用玫瑰醬搭配上豬板油,，所以說你咬下去,絕對是充分會流湯的，然後整體的風味呢,真的就是玫瑰的花香帶一點微甜…同時又會在補上外層麵皮帶有一定厚度的Q勁"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-daa923984d",
+   "name": "洄味牛肉麵",
+   "aliases": [],
+   "district": "西屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-1fa9233a52",
+   "name": "涮屋馬（惠中店）",
+   "aliases": [],
+   "district": "西屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【服務品質】連服務都很好…差點太貼心了，他無緣無故走過來夾，然後幫我們切粟米，服務真的無得訂購"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-3a366a7202",
+   "name": "清心水果牛乳大王",
+   "aliases": [
+    "清心"
+   ],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】台中人從小時候，吃到大的忠孝路甜點，木瓜牛奶加吐司，加吐司，那個吐司外酥內嫩，基本上好吃的就是這樣子"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-2ab8b77ecc",
+   "name": "湖南老兵臭豆腐",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】裡面很，很QC耶，很多角色爆汁耶…醬油的味道，跟蒜淋的味道，會更明顯，吃到後面嘴巴，還是有那個，感覺到臭豆腐，那個臭的清水"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c48704fd3a",
+   "name": "湯棧（公益店）",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】五百五十八元臺幣，你就會有一個冷藏的牛小排…整個牛小排…湯底…一杯飲品，還有一個的白髮…便宜到，你不信 嚇到你了"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9b2baf3ed2",
+   "name": "濃厚青草茶",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個青草茶也是我從小喝到大的，濃厚青草茶，真的是厚的喔，這青草茶真的是厚的，不加糖的喔，用藥在裡面的，我覺得很值得大推，清涼退火"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-f9fc842abf",
+   "name": "濃鄉臭豆腐",
+   "aliases": [
+    "濃香"
+   ],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】他非常的酥 炸功了得，不刮嘴 但可以有極致的酥脆體驗，配上泡菜，強力推薦",
+    "【CP 值】他居然有紅茶跟味噌都隨便給你喝欸，太佛心了"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-691e69e116",
+   "name": "炎伯紅茶",
+   "aliases": [
+    "阿義紅茶冰"
+   ],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】徐大姐的對面，有一個超好喝的阿義紅茶冰，買完徐大姐就要來對面，買紅茶，我要一個水果茶微糖…什麼叫水果茶，裡面還有蘋果，還有百香果"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-a3df0864df",
+   "name": "烏龍路邊攤",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】看它的那上面的肥肉比較多，瘦肉比較少，一開始以為會很膩，結果沒有超清爽，超級好吃",
+    "【料理風味】肉的時候會覺得是硬的，結果咬下去馬上化開是真的…完全不會，你沒有浮誇真的很好吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q0PQE4TrToo",
+     "published_at": "2025-07-12",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-870e97b0d4",
+   "name": "無限好油飯",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-51245cb834",
+   "name": "熹湯舖子（台中英才店）",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個老肉飯我覺得很好吃…老肉做得很好，是口即融的…這個是算用鹹雞湯，淡淡都是鹹的鮮甜味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-4bf8db5f30",
+   "name": "燒肉政宗（北屯）",
+   "aliases": [],
+   "district": "北屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】選單上面很簡約，價效比很高…100多元可以吃到很飽，很抵食"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-e1226e4b94",
+   "name": "燒肉風間（公益本店）",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": [
+    499,
+    499
+   ],
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【酒水飲料】先來上杯奶油啤酒開局﹑那是真的有爽﹑有點像是奶蓋大皮上生皮﹑苦乾苦乾又冰涼",
+    "【料理風味】基底用的竟然是和牛老饕所做成的塔塔…以肉香油脂為主…軟滑帶點Q度的快撞口感﹑咬爆魚脂醬又再釋放出了一點，淡淡的鮮香海味",
+    "【料理風味】極度厚切的澳洲牛舌根﹑搭配上日本A5核牛的菲利﹑還有老饕﹑以及澳洲的核牛小排﹑真的就是把最爽的部位通通給你了",
+    "【料理風味】澳洲牛小排的部分﹑你就可以感受到更加突出的咀嚼口感﹑表酥內嫩且多汁",
+    "【料理風味】用湯匙搓一下﹑它就會往下解開來﹑配上打魚的薯泥…兩者都是一個徹底﹑細緻綿密的質地",
+    "【料理風味】非常精美﹑粉嫩又人的五分熟狀態…細緻的一圈薄脆﹑但是中心還是一個徹底﹑選擇帶Q的嚼感﹑嚼著嚼著﹑一股濃鬱的牛舌跟﹑肉汁油香風味﹑就會徹底釋放",
+    "【料理風味】加入了一點水果醬汁醃漬的雞鬆版…果香酸甜的風味﹑融合了製烤的焦香﹑配上最均勻的嫩的雞鬆版",
+    "【料理風味】冰涼綿綿的香草冰淇淋﹑搭配上千層酥蔥的蘋果派﹑這一個組合那之人﹑就是經典不敗﹑而且搭配蘋果派的口感處理﹑絕對是沒有在馬虎﹑脆的非常有層次"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=y9VRvyxPI3I",
+     "published_at": "2026-11-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-65deca29b2",
+   "name": "牛庵",
+   "aliases": [],
+   "district": "西屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它牛肉叉燒很鮮嫩,，中間有點粉紅色…感覺有嫩又有彈,，帶一點微微的那種大肉那種熟成感，可是它本身又是很重的這個牛肉鮮肉,，我就口感很好吃，肉香也很重",
+    "【料理風味】咖哩質地很濃稠耶,，很像XO醬那樣子…剛才那個肉,，配咖哩…真的就這樣不知道說什麼，而且咖哩飯可以續飯,，續這樣各一次"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-a9b5964cc2",
+   "name": "王子神谷日式厚鬆餅",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它的粗感很蓬鬆很軟耶，好綿喔，好像空氣喔，進到嘴巴裡就這樣化開…比起來調味的話，我比較喜歡這一個，因為它的海鹽有鹹，然後它蘋果有夠酸，這層次我覺得比較多的鹹，酸甜鹹都有"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ea8325735f",
+   "name": "玩菓鳳梨冰茶",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它這個是自己煮的，很像那種就是南部的蜜鳳梨的味道…吃得到它蜜鳳梨的顆粒，很多…重點是不會死甜，然後喝起來順順的這樣，有古早味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-45994a8b29",
+   "name": "男子漢炸雞",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍】男子漢炸雞，炸臺乾淨,油鍋清晰可見,油很清透",
+    "【料理風味】雞翅金黃酥脆,適必買美食"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-6fc0e18f6d",
+   "name": "皮諾可可",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】吸入口中﹑就可以感受到一股﹑非常突出的蒜味衝擊﹑同時又再多了一點﹑剛剛有的青香陳刺﹑以及一股非常迷人的﹑香辣味淨",
+    "【料理風味】表面撒上去的﹑這些餅乾碎﹑會在整體的那種﹑冰性綿密感之外﹑補上非常顯著的﹑顆粒脆度﹑含化以後就是一股﹑非常突出的﹑馬斯卡同奶香甜味﹑跟可可粉的微苦",
+    "【用餐氛圍｜約會（推論）、情侶（推論）】整體的氛圍﹑那是相當的好﹑來到南屯想要來點﹑優質以大力菜的話﹑批諾可可﹑但是絕對可以滿足你"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=y9VRvyxPI3I",
+     "published_at": "2026-11-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ab5a97d478",
+   "name": "神仙堂嫩仙草專賣店",
+   "aliases": [
+    "神仙草"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】我們點了這裡的兩個招牌一個是奶球嫩仙草然後另外一個是仙草冰…料有五種…仙草真的很嫩而且不甜…仙草冰本身很那種清涼的感覺"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=VsiGnMVOPbM",
+     "published_at": "2026-11-25",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-db48b4e583",
+   "name": "祥戎華·茶餐室",
+   "aliases": [
+    "祥戎華"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": [
+    500,
+    500
+   ],
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍】裡面的裝潢非常典雅，它是用老宅去改建的，所以從外面看起來會很像咖啡廳的感覺，可是裡面的桌子用的非常典雅，大量的花紋設計，那加上寬裕的用餐空間",
+    "【料理風味】一入口還沒咬到蛋的時候，是肉的Q彈，接着鵪鶉蛋溏心蛋香味，最後是黑松露，滿滿的瓦斯味，好吃",
+    "【料理風味】一咬下是巧克力的香味，因為上面很多巧克力粉嘛，那中間是它們奶香味，它們是一種淡煉乳的香味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q0PQE4TrToo",
+     "published_at": "2025-07-12",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-be5bfcd48a",
+   "name": "空也素麵食",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍｜朋友聚餐、朋友、一個人（推論）、獨自（推論）】很適合聚餐耶，對很適合，然後又一人一份",
+    "【料理風味】臭豆腐超級入味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-862b755edb",
+   "name": "立偉麵食",
+   "aliases": [
+    "天天意麵"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】花生醬很黏口，配當點肉燥的香，蠻特別的…加的麻醬好吃，不過整體口味，有點重，有點鹹"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-0527a4316e",
+   "name": "第一名地瓜球",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ade950e893",
+   "name": "粿來買",
+   "aliases": [],
+   "district": "太平",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】油蔥咬下去也是脆口…它的鴨肉有皮…也有肉…然後它的皮是那種…很Q彈的…不會很油膩…肉就是先的這樣子…厚薄剛好…特別香…鴨油又加油蔥",
+    "【料理風味】菜尾湯…合在一起…蘿蔔…跟白菜的甜度…引菜出來的鹹香味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=mWN3KAGUpcY",
+     "published_at": "2026-04-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-b46ed8a025",
+   "name": "紅品炭烤牛排",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】二級盎司的，Prime等級美國沙朗…可以在它的牛排表面﹑感受到非常顯著﹑炭烤出來的一點薄脆﹑覆蓋在它軟嫩可嚼﹑且多汁的沙朗牛排表面",
+    "【料理風味】炭烤雞腿盤收尾﹑表皮的那種金黃香酥感…表酥內嫩且多汁﹑而且雞皮表面的香料﹑那是有點特別﹑感覺不太像是純粹的胡椒﹑有點像是孜然﹑又帶了一點微辣"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=y9VRvyxPI3I",
+     "published_at": "2026-11-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-b43c64b7e3",
+   "name": "紅旗地瓜球",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】好酥喔，好吃耶…薯條切超大塊…看起來很鬆軟耶，很鬆軟，顧口的話，它那個搭扯的感覺也不錯"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-8684a67c0f",
+   "name": "網客香雞排",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這真的是滿重的味道 那我覺得它比炒的 那種更脆的…油亮油亮 但是吃起來不會油膩感 對 好吃"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-d1adf8cf68",
+   "name": "綻Zhan coffee",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】關東煮…裡面是昆布，柴魚小魚乾下去咬的…好鮮甜喔，很鮮甜對不對…白蘿蔔的味道也很重，很重，香菇也有對不對，甜味，整碗都很清甜耶，然後食物的原味都要煮進去"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-111ede4ac5",
+   "name": "繡球麵店",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】酸了又土豆絲…極度的鮮脆,同時在酸香的風味之外,補上一點藤膠的微微嗆味微淨,解膩效果絕對是頂天…紅燒蓮藕…讓你的舌頭感受到持續，蕉馬刺激的那種型別",
+    "【用餐氛圍｜一個人（推論）、獨自（推論）】整體的氛圍真正是我以往,完全沒有感受過的麵館,霸臺區幾乎比拉麵店還緊,但是整體呢又是一個很輕鬆,很秀的感覺"
+   ],
+   "counter": [
+    "【服務品質】排隊人潮最為洶湧的一間…每週呢只有開五六日三天"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-11ee612885",
+   "name": "羅家古早味",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】麻油炒中和…濃醇的麻油香氣之外,又在補上非常突出,下飯的鹹香微甜層次…梅花肉…質地,搭配上濃醇的麻油香那是確實優爽…滷肉飯…肥肉丁絕對也是滷得徹底的綿密化口"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-11e2ec6e9f",
+   "name": "美村點頭冰",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它有椰奶，然後它下面是，放新鮮的水果…它下面放紫糯米跟西米…椰香很香，然後冰很冰"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=UZh9gi_nC_M",
+     "published_at": "2024-08-23",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-7ae107ae9d",
+   "name": "翁記剝骨鵝肉",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】煙燻版本的鵝胸…它的煙燻外皮碰到你的嘴唇的時候，就可以感受到一股，非常顯著的煙燻風味…極度香濃的煙燻風味",
+    "【料理風味】淋上了點這種，帶點酸香風味的和風醬底，跟它損子本身的清甜，融合在一起，而且口感上，那真的是非常的鮮脆多汁哦"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=bGJMwvNySZI",
+     "published_at": "2026-10-28",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-6daba0a464",
+   "name": "老士官擀麵",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】雙醬麵…搭配它那個麻醬，跟它那個肉醬的那個香味，油蔥的那個香，一直噴鼻耶，而且你的麵條，看起來有一點那個透透的感覺，看起來就很漂亮 很可口，好吃",
+    "【料理風味】酸辣豆腐，它的發想是從鹹豆花，因為吃完麵會有一點油膩，配上一點清爽的豆腐，就收尾這樣還滿不錯…吃完真的是瞬間，讓你的味蕾歸零"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-231346f667",
+   "name": "老常在麻辣鍋",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】如果說麻辣來說，這個麻辣湯底是最好，最好吃，很香，我很喜歡它的湯底"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-19f8a041a1",
+   "name": "老棠酸辣粉",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】粉超滑順的，而且吃起來，也是有一點Q度跟嚼勁…麻辣鮮香，超級有趣過癮，而且喝進去，那個酸的味道，其實有點環點辣…最後還是有，那種花椒的麻…肥腸…爐得很夠味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-031ba88012",
+   "name": "老窗白糖粿",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】中間很軟很鬆，這是我第一次吃到這種口感的白糖櫃，就是完全沒有那種炸物感，很像很軟很軟的麻花…不會黏牙…可可…味有重耶，不會有便宜的感覺，然後口口也很香，就苦的巧克力",
+    "【用餐氛圍】它的油超乾淨，整個是透明到鍋底，看到鍋底"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-4a029ee8fc",
+   "name": "老陳海南雞飯（復興總店）",
+   "aliases": [
+    "老陳"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】海南雞其實它是做舒肥的形式啊，吃起來它很嫩…打拋豬…超好吃，非常下飯，米粒屬於長條狀的，非常的香，而且煮的算粒粒分明"
+   ],
+   "counter": [
+    "【用餐氛圍】內用空間也是比較狹小一點，所以位置沒有到很多"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q0PQE4TrToo",
+     "published_at": "2025-07-12",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-20c7d2bcdd",
+   "name": "聖水洞水芹燒酒屋",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它好像煮熟之後 不會把水晶的骨味煮掉 可是它煮熟之後 反而讓湯有一個 檸檬的清香感…每一口吃下去的時候 再咬一些那種 脆口脆口的感覺之後 水晶的香味就出來了",
+    "【料理風味】咬起來會很香…撕心比皮裡面的那種感覺 所以咬下去的時候 它會有那種Q度 然後就咬一咬 起司香味滿滿的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-de8d848f7e",
+   "name": "聰明三代醬爆排骨",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】聰明三代，這可能是肉最瘦的，滷的味道差距不大，就是肉瘦的臉，不過這家的米，是最好吃的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c22e0d6822",
+   "name": "肉圓林",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這碗肉圓的，肉好多，而且很大塊…裡面包的是筍丁，我個人覺得吃起來不會死鹹，肉是屬於有嚼勁型的，但是它的皮是不是偏軟，比較沒有嚼勁…加了甜米醬，十分的話，應該有七八分有，蠻甜的",
+    "【料理風味】多了酸菜，是會咬到酸菜的脆，然後多一股鮮甜味，雖然說有一點點鹹，但整體來說肉算多，我個人覺得OK"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=Q7NbOMP0lmg",
+     "published_at": "2026-02-25",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-d9aba1180e",
+   "name": "肉料理·福",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】牛舌下根的炭火炸燒…油脂綿密，握掉了一點舌頭的Q度…表面的刷角，感覺還會再增添了一股，但那個梅子香甜風味",
+    "【料理風味】招牌，茄子沙拉…綿密中又帶了一點軟Q感，同時又非常的飽水多汁…雞肝醉裝餅…奶香微甜，融合了肥乾的，內臟油脂香氣"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=bGJMwvNySZI",
+     "published_at": "2026-10-28",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-267e457da2",
+   "name": "胖子雞丁雞排",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】我覺得它的麵衣有點奶味…中間的雞肉也是剝雞的，然後沒有骨頭這樣，一口一口吃是蠻開心的，所以大家要配飲料，比較鹹一些"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-d35c71e04a",
+   "name": "興北平烤鴨",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-736ebc1daf",
+   "name": "舒粒珍",
+   "aliases": [
+    "蘇麗珍飲料店"
+   ],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】芭樂檸檬…芭樂的清爽，再加上檸檬的酸甜，它是新鮮水果…清爽的，新鮮芭樂的在裡面，然後有微糖",
+    "【料理風味】珍珠又好咬，也不會太硬，也不會過軟，鮮奶的香，紅茶，檸檬茶的，茶味，都有"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-bc8a3c518d",
+   "name": "艾得咖啡",
+   "aliases": [
+    "愛得咖啡"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=VsiGnMVOPbM",
+     "published_at": "2026-11-25",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-5d5d9565b4",
+   "name": "花甜囍室",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍｜朋友聚餐（推論）、朋友（推論）】他們二樓空間，真的滿寬敞的…一個韓式風，但是六人桌",
+    "【料理風味】層次真的很多…烏花果反而是解膩的存在…塔皮真的好吃，顏色比較深，吃起來是酥脆，要帶一點焦香味…好吃耶",
+    "【料理風味】紙米戚風，然後再塔上，然後再加上芒果…紙米的香氣之外，它後面口水退掉之後，那個米香氣在，但前面它會先跟芒果的酸甜，去搭配，而且我覺得它奶油用得也不錯，然後它漆風很濕潤"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=EPEB5I6IeoM",
+     "published_at": "2025-06-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-03a226baf6",
+   "name": "茗陽甘蔗牛奶大王",
+   "aliases": [],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它甘蔗可以加牛奶可以加檸檬，你看像那個PH在4以下的，它全部混在一起，很好喝，如果你是外國的朋友到台中，極度推薦大家甘蔗牛奶"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=IOjrVixJlmo",
+     "published_at": "2024-10-17",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-321c1d4599",
+   "name": "荔茲燒鵝",
+   "aliases": [],
+   "district": "南屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這是我第一名烤鴨，那個油脂真的，油脂超爽…鴨子的油香很香…這皮真的超脆的"
+   ],
+   "counter": [
+    "【服務品質】一定要提早先訂喔，不然很容易撲孔，我已經撲孔過兩次了"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-0af5f06e9f",
+   "name": "莊家火雞肉飯",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】那種雞油拌了整碗飯，很香，這個雞油很亂，很香雞味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9ec2b17674",
+   "name": "蘇記健康滷味（一中店）",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】因為他們都是用，純中藥材下去的…蠻古早味的…清爽沒有布丹的，不會太鹹…玉米筍…是滿滿的乳汁…豆皮也是吃很多乳汁在裡面，這間很好吃耶，它上盒的乳汁，豆皮必點，玉米筍也必點"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ad123ef791",
+   "name": "蘭桂泰 泰國河粉",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】泰國人大多是用這種麵體…在嘴巴裡面…是說多了一個口感在那邊…那個Q度…咬起來我覺得…口感更生動很多…會覺得它更Q"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=mWN3KAGUpcY",
+     "published_at": "2026-04-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-cc3fa0f23d",
+   "name": "行家蜜汁燒烤",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9664eac3b0",
+   "name": "裡小樓小料理",
+   "aliases": [],
+   "district": "西屯區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】老肉飯很好吃，它是重口味的老肉飯，它的五花一入口，就已經和我飯融合在一起"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-e097b1b01e",
+   "name": "豆哥冰淇淋豆腐（一心店）",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】他去吃會爆汁的那種豆腐 因為裡面還有一點像那種 小小的那種嫩豆腐的感覺 它又很滑口 然後外面炸得這樣很舒服 而且香度滿香的",
+    "【料理風味】加了以後味道完全又不一樣 的口感 這個辣真的蠻好吃的 這個很香 這個感覺加什麼都不錯"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c5f111f36e",
+   "name": "豐仁冰創始店",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】把不味道的百香果，像有吃蛋冰淇淋是什麼味道，濃奶，奶味很濃耶…木瓜牛奶60元…它奶香很重，但口感還不錯"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-e9cb21af73",
+   "name": "豬哥湯",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它豬骨超濃…不太會膩…反而很香…豬神經…QQ的樣子…大腸好了…這樣吃也沒有腥味…那Q素又很好…豬血…是屬於脆口那種"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=mWN3KAGUpcY",
+     "published_at": "2026-04-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-c5e3c4fc1c",
+   "name": "豬肉榮小料理",
+   "aliases": [],
+   "district": "東區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍｜約會（推論）、情侶（推論）】竹肉龍小料理，很像深夜食材 很可愛耶…我覺得這間氣氛很好耶，這樣做很像居酒偶物這樣…氣氛很棒耶 好浪漫喔，就在車站附近耶",
+    "【料理風味】麻婆牛肉飯，有麻豆，我覺得小辣，它主要是那個，花椒的香味很重，很香，它裡面的那個碎肉是牛肉，香氣也很重，配上嫩嫩的豆腐，有兩種厚感"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-283519dfa2",
+   "name": "財迷螺螄粉",
+   "aliases": [
+    "柴米螺螄粉"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它的粉非常Q…它裡面，酸筍的香的酸味，非常的重…酸辣不是那種，直接攻擊式的"
+   ],
+   "counter": [
+    "【用餐氛圍】它唯一的吃法，就是冷氣不夠涼"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=UZh9gi_nC_M",
+     "published_at": "2024-08-23",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-34dec4b05c",
+   "name": "貴族世家mini（台中大雅店）",
+   "aliases": [],
+   "district": "大雅區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": [
+    280,
+    280
+   ],
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】炸物區…還有這個地瓜…超甜…肉燥…滷肉飯…滿喜歡的…它的特色就是，濕濕的，然後肉就肥肥的…鐵板麵還滿好吃的",
+    "【料理風味】這第一項我覺得，他就是有種像麵包口感，但上面的焗烤給的非常薄…我是覺得他的肉蠻好吃的，然後就可以嚼得出那種，牛肉的味道，不過他那條雞是真的太硬了",
+    "【料理風味】我覺得鮭魚就是，中鮭中鮭的，就是好吃的鮭魚，就是正常我們去全聯買，到自己煎的鮭魚",
+    "【CP 值】點個那個豬排，加十幾塊，你就只有一個主餐，再一個自助爸對不對，自助爸 你的那個，自助爸就要兩百八了",
+    "【用餐氛圍】我們之前其實，我排過別家，貴族世家秘密，好像就覺得，他們的環境，就沒有這裡那麼棒…這間的話，是在中間，所以它看起來很豐富，然後我環境回去，覺得這裡比較好"
+   ],
+   "counter": [
+    "【服務品質】要吃之前的外面呢，是排爆，爆到不行的那種爆…禮拜五 下午一點半，我們剛木蘭說，他等了七煮前面，然後聽說他們假日真的是，非常誇張那種"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=r489iaCNggM",
+     "published_at": "2026-12-07",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-3471c52a1a",
+   "name": "路上Camino",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】虎耳跟肉桂可以這麼搭，而且它的肉桂是辣辣刺刺的…茶味道，但是它不會澀，是順口的…它的茶很香耶，然後乳味也夠重，就很順口"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9539a71327",
+   "name": "路邊炸蝦天婦羅",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-33337bbebe",
+   "name": "酷企鵝冰品",
+   "aliases": [],
+   "district": "大里區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它的水果口味的真的有讚…我在吃慄汁耶，真的好吃…的味道可以這麼濃耶"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-aa13c3cc82",
+   "name": "醉月樓台灣菜",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍】整體的裝潢,那真的是非常的精美好排,有點像是哈利波特的魔法世界哦",
+    "【料理風味】螞蟻配蜂蜜這個組合…苦甜苦甜的…補上中心起司條的,奶感鹹香風味…但有時候到真的特別好吃,我覺得就是還OK啦",
+    "【料理風味】表皮肥肉的部分已經是燉煮到非常的綿密…可以感受到一股非常突出的紹興酒香,跟它鹹香為主,帶點紅棗感的降低,融合在一起…白葉節…口感上真的就是脆Q脆Q的質地"
+   ],
+   "counter": [
+    "【料理風味】肉塊,不是每一塊都是最完美的那種三層,有幾塊是那種很肥,有幾塊是很瘦,所以說夾到那幾塊的人,口感上可能就會有點打折扣"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-5544db97e7",
+   "name": "銘芫手打丸",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】芋頭很多汁耶…芋頭跟丸子好好吃…塔香木耳 我跟你講，有夠塔，一大片整個在嘴裡炸開，手工丸子真好吃…不會太鹹…香菇好香喔，很好吃欸，是有入味的那種香菇"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=dqZ9LseJ5dU",
+     "published_at": "2025-03-02",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-b3d8fb8cfa",
+   "name": "錢 水煎包/韭菜盒",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】拿到手非常燙，內餡撒滿滿的韭菜跟粉絲，調味剛剛好"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-bdb380d506",
+   "name": "錦州豆花",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】超大碗…有點太大…CP值超高，好扯喔",
+    "【料理風味】豆花好吃耶…豆花也很好吃，因為豆花加入冰水之後，它也不會變醇，對 沒有，它也是入口即化的那種口感"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=wTRuBKYqmLY",
+     "published_at": "2026-08-19",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-6920823f09",
+   "name": "阿嬤的相思麵店（第二市場）",
+   "aliases": [
+    "相思麵"
+   ],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】唯一推薦麻醬麵，像我一樣直接點大的，非常爆量的麻醬，可以直接噎死那種，再加上辣椒"
+   ],
+   "counter": [
+    "【料理風味】我從始至終都吃不懂這些，蘿蔔糕啊 米腸跟碗粿，吃完飽得要命，但我不知道在吃什麼"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-7debd45344",
+   "name": "阿斗伯冷凍芋",
+   "aliases": [
+    "阿斗伯玉米冰"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】純純的芋頭本人，滑，彈，玉香非常甜甜的滋味，這我喜歡"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=0mSXqIi7OkI",
+     "published_at": "2024-05-18",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-d3db5694c1",
+   "name": "阿頭林爌肉飯",
+   "aliases": [
+    "阿頭（林）控肉飯"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】爌肉他是這個算帶皮的腳庫，瘦肉跟肥肉比例算蠻不錯的…上面的肉是屬於Q可是不膩，它吃起來很彈牙…瘦肉看起來很柴，可是一咬就化開"
+   ],
+   "counter": [
+    "【CP 值】就他們的價位其實偏貴，像這一碗爌肉飯的話是65塊，肉燥飯跟碎肉飯都55塊"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-5c4d945578",
+   "name": "陳平臭豆腐",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】外屬內卵…它的泡菜好吃…它弄得好脆…它雖然很脆…可是它不會油…泡菜…不是那種酸度極高的…清爽多吃的"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=mWN3KAGUpcY",
+     "published_at": "2026-04-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-0a7af0fbc3",
+   "name": "陳記蚵仔麵線（第三市場）",
+   "aliases": [
+    "陳記"
+   ],
+   "district": "南區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [
+    "【服務品質】但我們一樣等半小時，我真的嚴重懷疑是老闆弄得太慢了",
+    "【料理風味】你都排隊半小時，怎麼麵線還不好吃餒，就完全不符合我的胃口啦…然後它的辣椒喔，真的很像維力炸醬的醬，真的是普普通通耶"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=SSwX7Ln4_3s",
+     "published_at": "2026-12-01",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-cb0f446f00",
+   "name": "青日本料理",
+   "aliases": [
+    "青"
+   ],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】粒粒分明，不會到太油，有點偏煙燻鮭魚，那個每個飯粒都是它鮭魚的味道，真的是相當夠勁，咬的每一口都會咬到鮭魚鬆",
+    "【料理風味】油花分佈非常均勻…厚度，超厚…超軟，入口即化，而且非常新鮮，沒有一絲的魚腥味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-6333529ea0",
+   "name": "順慶饅頭店",
+   "aliases": [],
+   "district": "北區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5Jpv14AHIjc",
+     "published_at": "2026-11-21",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-4d2c8cb2ee",
+   "name": "食初-職人雞肉飯",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=t0c2siueyoM",
+     "published_at": "2026-11-05",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-2fdf9731d3",
+   "name": "馨苑咖啡廳",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [
+    "【料理風味】克洋菩呢…感覺克洋菩是稍微有壓好放過一下下，所以它比較接近麵包的感覺，已經有點回到可頌的口感，少了那個克洋菩熱熱的那種感覺…餐點比較像，復合壽司景觀那種，對…比較普遍一點點"
+   ],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=CGW9SKw5OdM",
+     "published_at": "2023-08-27",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-edd57289ea",
+   "name": "馨苑小料理",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【用餐氛圍｜一個人、獨自】極少數,，一個人也可以爽吃的型別",
+    "【料理風味】玉霓鮮嫩雞骨球套餐…因為它有加入椰奶的元素…偏向鹹香還有椰奶的微甜…你要我說它有到極度下飯,，不至於",
+    "【料理風味】越劍蝦仁與萊菇,，海味濃厚,，口感又很豐富…打底的會一直射著雖然說看似蛋,，但絕對是充分的融合了蒜香、，海藻風味以及雞蛋的香氣，搭配上脆嫩帶Q的大蝦仁"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=MRa9rdR7rCk",
+     "published_at": "2024-09-10",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-9f8e52bb38",
+   "name": "魚日內人-炸蛋魯肉飯專賣店",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=K00g-ebKicI",
+     "published_at": "2025-05-22",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-ee444e3c82",
+   "name": "鳳記鵝肉老店",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【CP 值】你看 我們真的是很平價的，你看我們這樣，就知道，你看 現在誰還有，額外攤花之攤，一碗三十塊的，這麼便宜",
+    "【料理風味】蚵肉基本上有點類似，像到雞腿肉那種，那麼嫩，對，它肉汁的那個，純嫩之外，它肉汁的甜，對，就直接就是噴出來…我覺得它的油香味，是非常迷人的，很甜",
+    "【料理風味】最好吃的明顯…它都有淋過他們的湯，對，所以它真的會有，那種鵝油的香氣，然後它又油，我覺得它醬汁，也加得剛剛好，它完全可以帶出，那個明顯的甜味"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
+     "published_at": "2026-08-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-bbb3478ef2",
+   "name": "鹿港扁食",
+   "aliases": [],
+   "district": "中區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】這個是豬肉炒手，小巧精緻…皮非常的薄，然後它的醬料，加得很好…吃起來特別的鮮甜",
+    "【料理風味】鮮蝦魂盾…它裡面會剛好，包了一整隻蝦…蝦子好彈牙，好新鮮喔…非常的鎖在，這個魂盾裡面",
+    "【料理風味】肉絲蛋炒飯…鍋氣非常的十足…蛋的焦香味，會吸在米的裡面…比較算是濕軟的飯，是我喜歡的…肉絲給得很大塊…這個真的是大推"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=A845qyRFQ-8",
+     "published_at": "2026-12-09",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  },
+  {
+   "id": "ext-49b33c53e3",
+   "name": "麻醬滷味",
+   "aliases": [],
+   "district": "",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】它是刷麻醬的滷味…微濕的，而且有用麻醬再加點酸菜…有那個辣油的香味之後再來是，麻醬的味道"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=YJTkD7JXLIE",
+     "published_at": "2023-09-23",
+     "fetched_at": "",
+     "transcript_source": "人工字幕"
+    }
+   ]
+  },
+  {
+   "id": "ext-fa8f0d509f",
+   "name": "麻雀Squat雞蛋糕",
+   "aliases": [],
+   "district": "西區",
+   "address": null,
+   "lat": null,
+   "lng": null,
+   "price": null,
+   "hours": null,
+   "closed_weekdays": [],
+   "reviews": [
+    "【料理風味】傳統雞蛋糕…甜度的Balance，是抓得比較淡一點，對，沒有那麼甜，口味沒有到很重，但是反而比較吃得到，雞蛋的香氣"
+   ],
+   "counter": [],
+   "source_count": 1,
+   "sources": [
+    {
+     "video": "https://www.youtube.com/watch?v=5J4exVWnK8M",
+     "published_at": "2026-11-29",
+     "fetched_at": "",
+     "transcript_source": "Whisper語音辨識(small)"
+    }
+   ]
+  }
+ ]
+}

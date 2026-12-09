@@ -112,7 +112,7 @@ cd ui && node --test; cd ..
 | `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `docs/API.md` |
 | `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
 | `ui/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `docs/開發說明.md` |
-| `offline-data/` | YouTube 影片 → 餐廳語料（notebook）；產出不進 git（D017） |
+| `offline-data/` | YouTube 影片 → 餐廳語料（notebook） |
 | `tdx/` | TDX 呼叫程式與回應樣本 |
 | `docs/` | 文件：`DESIGN.md` 設計與決策、`API.md` API 格式、`開發說明.md` 各模組細節（語料、原型、畫面）、`TDX實測紀錄.md` |
 
