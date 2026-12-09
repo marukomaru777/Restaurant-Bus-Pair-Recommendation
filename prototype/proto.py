@@ -239,12 +239,14 @@ def boarding(route, depart, get_eta):
     return check_boarding(route, etas, depart, setting("defaults", "boarding_buffer_min"), setting("defaults", "wait_max_min"))
 
 
-def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: None):
+def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: None, hits=None):
     """回傳 (推薦, 不確定, 不通過, notes)；每筆有 r（餐廳）、rel（情境分數）、quote（支持評論）、state、checks。
-    get_eta(路線號, 出發時刻) 回傳 N1 紀錄；None 表示沒有即時資料，上車查核改用表定發車。"""
+    get_eta(路線號, 出發時刻) 回傳 N1 紀錄；None 表示沒有即時資料，上車查核改用表定發車。
+    hits：已召回的 {id: {"score", "quote"}}；不給就依 args.context 召回。"""
     depart = datetime.fromisoformat(args.depart)
     # 情境完全不相符的店不進候選，交通再好也不推薦（D002：先情境、後交通）
-    hits, notes = retrieve(args.context, restaurants)
+    # hits：已召回的結果（agent 只查部分候選時傳入，分數才和整批召回一致）
+    hits, notes = (hits, []) if hits is not None else retrieve(args.context, restaurants)
     relevant = sorted((r for r in restaurants if r["id"] in hits), key=lambda r: (-hits[r["id"]]["score"], r["id"]))
     tag = lambda r: dict(r=r, rel=hits[r["id"]]["score"], quote=hits[r["id"]]["quote"])
     results, cands = [], []

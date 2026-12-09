@@ -51,9 +51,11 @@ class Session:
             raise GuardrailError("要先 retrieve_candidates 召回情境相符的店，才能查交通（D002）")
         if bad := [i for i in ids if i not in self.candidates]:
             raise GuardrailError(f"{bad} 不在這次召回的候選裡，不能查（D002）")
+        if len(set(self.checked) | set(ids)) > setting("agent", "max_checks"):
+            raise GuardrailError(f"一次查詢最多查 {setting('agent', 'max_checks')} 家公車（TDX 每分鐘 5 次），請用已查的結果 finish")
         shops = [r for r in self.restaurants if r["id"] in ids]
         args = argparse.Namespace(**self.query, k=len(shops))
-        ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta)
+        ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta, hits=self.candidates)
         for x in ok + maybe + no:
             self.checked[x["r"]["id"]] = x
         return {"results": [{"id": x["r"]["id"], "state": x["state"],
@@ -108,6 +110,18 @@ def selftest():
                          {"tool": "finish", "args": {}}))
     assert out["status"] == "done" and [x["r"]["id"] for x in out["recommended"]] == ["R1"], out
     assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
+    # 只查部分候選時，情境分數仍是整批召回時的分數（BM25 的 IDF 不能因查核子集合而改變）
+    s = Session(query, restaurants, proto.plans_offline)
+    hits = s.retrieve_candidates()["candidates"]
+    s.check_restaurants(["R1"])
+    assert s.checked["R1"]["rel"] == next(h["relevance"] for h in hits if h["id"] == "R1")
+    # 一次查詢最多查 max_checks 家公車（TDX 頻率限制）
+    s.checked = {f"X{i}": None for i in range(setting("agent", "max_checks"))}
+    try:
+        s.check_restaurants(["R3"])
+        raise AssertionError("超過 max_checks 應該被擋")
+    except GuardrailError:
+        pass
     # 護欄：沒召回就查公車、查沒召回到的店、沒查過就結束、不存在的工具 → 不執行，把錯誤回給模型
     s = Session(query, restaurants, proto.plans_offline)
     out = s.run(scripted({"tool": "check_restaurants", "args": {"ids": ["R1"]}},
