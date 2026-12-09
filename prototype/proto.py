@@ -56,6 +56,28 @@ def plans_offline(origin, r, depart, walk_min):
     return out
 
 
+def tdx_get(path):
+    import tdx  # 延後載入：selftest／offline 不需要金鑰
+    status, text = tdx.call(path)
+    time.sleep(tdx.INTERVAL)  # 免費方案每分鐘 5 次
+    return status, text
+
+
+def eta_fetcher(call=tdx_get, now=datetime.now):
+    """回傳 get_eta(路線號, 出發時刻)：出發時間在 realtime_horizon_min 內才查 N1（同一路線只查一次），
+    否則回 None（上車查核改用表定發車）；查詢失敗回空清單（上車判 U）。"""
+    cache = {}
+
+    def get(route_name, depart):
+        if depart - now() > timedelta(minutes=setting("defaults", "realtime_horizon_min")):
+            return None
+        if route_name not in cache:
+            status, text = call(f"/basic/v2/Bus/EstimatedTimeOfArrival/City/Taichung/{route_name}")
+            cache[route_name] = json.loads(text) if status == 200 else []
+        return cache[route_name]
+    return get
+
+
 # ---------- 3. 查核 ----------
 def check_budget(price, budget):
     if not price:
@@ -377,6 +399,13 @@ def selftest():
     # 沒有即時資料（出發時間超出即時預估範圍）時用方案的表定發車 19:09
     assert check_boarding(first, None, dep19, 2, 15)[0] == T
     assert check_boarding(first, None, dep19, 2, 1)[0] == F                       # 19:09 > 19:07 + 1
+    # N1 只在出發時間落在即時範圍內才查（否則回 None → 用表定），同一路線只查一次；失敗回空清單 → U
+    fetched = []
+    fake_call = lambda path: fetched.append(path) or (200, "[1]")
+    get = eta_fetcher(fake_call, now=lambda: dep19 - timedelta(minutes=10))
+    assert get("300", dep19) == [1] and get("300", dep19) == [1] and len(fetched) == 1
+    assert get("309", dep19 + timedelta(hours=3)) is None and len(fetched) == 1
+    assert eta_fetcher(lambda path: (429, ""), now=lambda: dep19)("300", dep19) == []
     # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
     leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00", "place": {"name": "站"}},
                                      "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs},
