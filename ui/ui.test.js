@@ -201,3 +201,8 @@ test("agent 的提問：有提議時附上要改哪一項、改成什麼", async
   assert.equal(agentNote({ question: "晚一點出發？", proposal: { field: "depart", value: "2026-12-10T19:15" } }),
     "晚一點出發？（提議：出發時間 → 12/10 19:15）");
 });
+
+test("「一個人500元」的一個人是預算人數，不是用餐場合", () => {
+  assert.equal(mockParse("後天晚上六點半從勤美出發去聚餐，一個人500元", now).request.context, "聚餐");
+  assert.equal(mockParse("今天晚上一個人吃飯，預算最多三百", now).request.context, "一個人"); // 單純說一個人吃飯仍是場合
+});

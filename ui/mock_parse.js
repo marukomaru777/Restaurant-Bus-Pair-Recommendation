@@ -82,7 +82,9 @@ export function mockParse(text, now = new Date()) {
   const ask = (field, question) => questions.push({ field, question });
 
   // 情境：取最後出現的；同一位置結束時取較長的詞
-  const found = CONTEXTS.filter((c) => text.includes(c))
+  // 「去聚餐，一個人 500 元」的「一個人」是在講預算人數，不是場合：後面緊接金額時不當情境
+  const isOccasion = (c) => c !== "一個人" || !/一個人\s*[，,]?\s*(\d|[一二兩三四五六七八九十]+[百千元塊])/.test(text);
+  const found = CONTEXTS.filter((c) => text.includes(c) && isOccasion(c))
     .map((c) => ({ end: text.lastIndexOf(c) + c.length, c }))
     .sort((a, b) => a.end - b.end || a.c.length - b.c.length);
   const mealWord = MEALS.find((w) => text.includes(w)) || (CASUAL.test(text) ? "吃飯" : null);

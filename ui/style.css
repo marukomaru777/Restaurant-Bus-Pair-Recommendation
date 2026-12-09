@@ -16,6 +16,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: system
 
 .layout { display: flex; min-height: 100vh; }
 aside { width: 240px; flex: none; background: var(--side); padding: 20px 16px; }
+aside:has(#dev:not([open])) { width: 108px; padding: 20px 12px; } /* 開發面板收合時縮窄 */
 aside input:not([type=radio]):not([type=checkbox]), aside select { background: var(--bg); }
 main { flex: 1; min-width: 0; padding: 24px 32px 48px; }
 .columns { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 40px; max-width: 1200px; }

@@ -79,6 +79,7 @@ async function runParse() {
 }
 
 function startParse() {
+  if ($("parseBtn").disabled) return; // 解析中再按 Enter 不重複送
   parsed = null;
   answers = [];
   runParse();
@@ -373,7 +374,8 @@ function traceView(trace) {
 function resultView(res, trace) {
   const top = [
     ...res.notes.map((n) => note(`ℹ️ ${n}`)),
-    res.derived && el("p", { class: "meta" }, `（開發提醒：此為推導樣本，非實測。${res.derived}）`),
+    // 開發提醒在 Demo（展示）時不顯示
+    res.derived && !cfg.demo && el("p", { class: "meta" }, `（開發提醒：此為推導樣本，非實測。${res.derived}）`),
   ];
   const { recommended: rec, uncertain: unc, rejected: rej } = res.groups;
   const empty = res.status === "no_candidates" && note(res.empty_reason || "沒有情境相符的餐廳。", "warn");
@@ -471,6 +473,7 @@ async function submit() {
   $("submitBtn").disabled = true;
   show(el("p", { class: "meta" }, "agent 查詢中…（真的查 TDX 時每家店約 13 秒）"));
   $("agentChat").replaceChildren();
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" }); // 結果在畫面下方時自動捲過去
   try {
     renderAgent(await runAgent(query, { ...options, mock, demo, planner: cfg.planner }), options);
   } catch (e) {
@@ -547,6 +550,13 @@ async function main() {
   for (const name of Object.keys(PRESETS)) $("preset").append(el("option", { value: name }, name));
   $("parseBtn").onclick = startParse;
   $("answerBtn").onclick = answer;
+  $("sentence").onkeydown = (e) => {
+    // Enter 解析、Shift+Enter 換行；isComposing：中文輸入法選字的 Enter 不算
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      startParse();
+    }
+  };
   $("answer").onkeydown = (e) => {
     if (e.key === "Enter" && !e.isComposing) answer(); // isComposing：中文輸入法選字的 Enter 不算
   };
@@ -584,6 +594,11 @@ async function main() {
     refresh();
   } catch (e) {
     show(note(`讀不到 mock_result.json：${e.message}`, "error"));
+  }
+  // 網址加 ?demo 直接進入 Demo 模式（展示用），不必改設定檔
+  if (new URLSearchParams(location.search).has("demo")) {
+    cfg.demo = true;
+    $("mode").textContent = modeText(cfg);
   }
   if (cfg.demo) toggleDemo();
 }

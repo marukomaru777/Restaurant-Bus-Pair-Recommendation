@@ -499,6 +499,291 @@
      "預算 3000 元是 3 人總共，換算每人 1000 元"
     ]
    }
+  },
+  "今天一個人想吃拉麵，300元": {
+   "id": "15",
+   "collected_at": "2026-12-09T08:07:50.943Z",
+   "response": {
+    "request": {
+     "context": "拉麵"
+    },
+    "tags": {
+     "occasions": [
+      "一個人"
+     ],
+     "companions": [
+      "獨自"
+     ],
+     "aspects": []
+    },
+    "people": 1,
+    "origin_text": null,
+    "questions": [
+     {
+      "field": "budget",
+      "question": "預算 300 元是每人還是總共？"
+     },
+     {
+      "field": "depart",
+      "question": "12/09（週三）幾點出發？"
+     }
+    ],
+    "ready": false,
+    "notes": []
+   }
+  },
+  "今天一個人想吃拉麵，300元\n每人": {
+   "id": "15",
+   "collected_at": "2026-12-09T08:07:52.769Z",
+   "response": {
+    "request": {
+     "context": "拉麵",
+     "budget": 300
+    },
+    "tags": {
+     "occasions": [
+      "一個人"
+     ],
+     "companions": [
+      "獨自"
+     ],
+     "aspects": []
+    },
+    "people": 1,
+    "origin_text": null,
+    "questions": [
+     {
+      "field": "depart",
+      "question": "12/09（週三）幾點出發？"
+     }
+    ],
+    "ready": false,
+    "notes": []
+   }
+  },
+  "今天一個人想吃拉麵，300元\n每人\n明天中午12點": {
+   "id": "15",
+   "collected_at": "2026-12-09T08:07:55.928Z",
+   "response": {
+    "request": {
+     "context": "拉麵",
+     "budget": 300,
+     "depart": "2026-12-10T12:00"
+    },
+    "tags": {
+     "occasions": [
+      "一個人"
+     ],
+     "companions": [
+      "獨自"
+     ],
+     "aspects": []
+    },
+    "people": 1,
+    "origin_text": null,
+    "questions": [],
+    "ready": true,
+    "notes": []
+   }
+  },
+  "週五晚上約會，每人700元": {
+   "id": "16",
+   "collected_at": "2026-12-09T08:07:57.824Z",
+   "response": {
+    "request": {
+     "context": "約會",
+     "budget": 700
+    },
+    "tags": {
+     "occasions": [
+      "約會"
+     ],
+     "companions": [],
+     "aspects": []
+    },
+    "people": null,
+    "origin_text": null,
+    "questions": [
+     {
+      "field": "depart",
+      "question": "12/11（週五）幾點出發？"
+     }
+    ],
+    "ready": false,
+    "notes": []
+   }
+  },
+  "明天晚上八點跟老婆吃牛排，總共兩千元": {
+   "id": "17",
+   "collected_at": "2026-12-09T08:08:01.536Z",
+   "response": {
+    "request": {
+     "context": "牛排",
+     "budget": 1000,
+     "depart": "2026-12-10T20:00"
+    },
+    "tags": {
+     "occasions": [],
+     "companions": [
+      "情侶"
+     ],
+     "aspects": []
+    },
+    "people": 2,
+    "origin_text": null,
+    "questions": [],
+    "ready": true,
+    "notes": [
+     "預算 2000 元是 2 人總共，換算每人 1000 元"
+    ]
+   }
+  },
+  "明天中午想吃古早味，每人150元": {
+   "id": "18",
+   "collected_at": "2026-12-09T08:08:18.165Z",
+   "response": {
+    "request": {
+     "context": "古早味",
+     "budget": 150
+    },
+    "tags": {
+     "occasions": [],
+     "companions": [],
+     "aspects": []
+    },
+    "people": null,
+    "origin_text": null,
+    "questions": [
+     {
+      "field": "depart",
+      "question": "12/10（週四）幾點出發？"
+     }
+    ],
+    "ready": false,
+    "notes": []
+   }
+  },
+  "晚餐吃什麼": {
+   "id": "19",
+   "collected_at": "2026-12-09T08:09:22.382Z",
+   "response": {
+    "request": {
+     "context": "晚餐"
+    },
+    "tags": {
+     "occasions": [],
+     "companions": [],
+     "aspects": []
+    },
+    "people": null,
+    "origin_text": null,
+    "questions": [
+     {
+      "field": "budget",
+      "question": "每人預算大概多少元？"
+     },
+     {
+      "field": "depart",
+      "question": "哪一天幾點出發？"
+     }
+    ],
+    "ready": false,
+    "notes": []
+   }
+  },
+  "週日晚上六點從逢甲出發，四個朋友聚餐，每人450元": {
+   "id": "20",
+   "collected_at": "2026-12-09T08:09:26.943Z",
+   "response": {
+    "request": {
+     "context": "聚餐",
+     "budget": 450,
+     "depart": "2026-12-13T18:00"
+    },
+    "tags": {
+     "occasions": [
+      "朋友聚餐"
+     ],
+     "companions": [
+      "朋友"
+     ],
+     "aspects": []
+    },
+    "people": 4,
+    "origin_text": "逢甲",
+    "questions": [],
+    "ready": true,
+    "notes": [
+     "你提到從「逢甲」出發，請在出發地確認位置"
+    ]
+   }
+  },
+  "週五晚上約會，每人700元\n週五晚上七點": {
+   "id": "16",
+   "collected_at": "2026-12-09T08:09:50.667Z",
+   "response": {
+    "request": {
+     "context": "約會",
+     "budget": 700,
+     "depart": "2026-12-11T19:00"
+    },
+    "tags": {
+     "occasions": [
+      "約會"
+     ],
+     "companions": [
+      "情侶"
+     ],
+     "aspects": []
+    },
+    "people": null,
+    "origin_text": null,
+    "questions": [],
+    "ready": true,
+    "notes": []
+   }
+  },
+  "明天中午想吃古早味，每人150元\n明天中午12點": {
+   "id": "18",
+   "collected_at": "2026-12-09T08:09:52.673Z",
+   "response": {
+    "request": {
+     "context": "古早味",
+     "budget": 150,
+     "depart": "2026-12-10T12:00"
+    },
+    "tags": {
+     "occasions": [],
+     "companions": [],
+     "aspects": []
+    },
+    "people": null,
+    "origin_text": null,
+    "questions": [],
+    "ready": true,
+    "notes": []
+   }
+  },
+  "晚餐吃什麼\n每人300元，明天晚上七點": {
+   "id": "19",
+   "collected_at": "2026-12-09T08:09:54.709Z",
+   "response": {
+    "request": {
+     "context": "晚餐",
+     "budget": 300,
+     "depart": "2026-12-10T19:00"
+    },
+    "tags": {
+     "occasions": [],
+     "companions": [],
+     "aspects": []
+    },
+    "people": null,
+    "origin_text": null,
+    "questions": [],
+    "ready": true,
+    "notes": []
+   }
   }
  },
  "recommend": {
@@ -2935,6 +3220,688 @@
      "offline：所有店套用同一份路線樣本，交通結果不是真的",
      "用餐時長未指定，假設 90 分鐘",
      "語料裡沒有提到「商務午餐」的餐廳，換個說法或等語料擴充"
+    ],
+    "data": "prototype/restaurants.json"
+   }
+  },
+  "{\"context\":\"拉麵\",\"budget\":300,\"depart\":\"2026-12-10T12:00\",\"origin\":[24.1372,120.6869],\"offline\":true}": {
+   "id": "15",
+   "collected_at": "2026-12-09T08:07:55.946Z",
+   "response": {
+    "request": {
+     "context": "拉麵",
+     "budget": 300,
+     "depart": "2026-12-10T12:00",
+     "origin": [
+      24.1372,
+      120.6869
+     ],
+     "offline": true,
+     "meal_min": 90,
+     "walk_min": 10,
+     "recall_k": 5
+    },
+    "recommended": [],
+    "uncertain": [],
+    "rejected": [],
+    "notes": [
+     "offline：所有店套用同一份路線樣本，交通結果不是真的",
+     "用餐時長未指定，假設 90 分鐘",
+     "語料裡沒有提到「拉麵」的餐廳，換個說法或等語料擴充"
+    ],
+    "data": "prototype/restaurants.json"
+   }
+  },
+  "{\"context\":\"牛排\",\"budget\":1000,\"depart\":\"2026-12-10T20:00\",\"origin\":[24.1372,120.6869],\"offline\":true}": {
+   "id": "17",
+   "collected_at": "2026-12-09T08:08:01.544Z",
+   "response": {
+    "request": {
+     "context": "牛排",
+     "budget": 1000,
+     "depart": "2026-12-10T20:00",
+     "origin": [
+      24.1372,
+      120.6869
+     ],
+     "offline": true,
+     "meal_min": 90,
+     "walk_min": 10,
+     "recall_k": 5
+    },
+    "recommended": [],
+    "uncertain": [],
+    "rejected": [],
+    "notes": [
+     "offline：所有店套用同一份路線樣本，交通結果不是真的",
+     "用餐時長未指定，假設 90 分鐘",
+     "語料裡沒有提到「牛排」的餐廳，換個說法或等語料擴充"
+    ],
+    "data": "prototype/restaurants.json"
+   }
+  },
+  "{\"context\":\"聚餐\",\"budget\":450,\"depart\":\"2026-12-13T18:00\",\"origin\":[24.1797,120.6462],\"offline\":true}": {
+   "id": "20",
+   "collected_at": "2026-12-09T08:09:26.963Z",
+   "response": {
+    "request": {
+     "context": "聚餐",
+     "budget": 450,
+     "depart": "2026-12-13T18:00",
+     "origin": [
+      24.1797,
+      120.6462
+     ],
+     "offline": true,
+     "meal_min": 90,
+     "walk_min": 10,
+     "recall_k": 5
+    },
+    "recommended": [
+     {
+      "id": "R5",
+      "name": "示意餐廳 E（台中車站）",
+      "address": null,
+      "lat": 24.1385,
+      "lng": 120.684,
+      "state": "T",
+      "relevance": 0.44,
+      "explanation": "示意餐廳 E（台中車站）：影片提到「家庭聚餐空間有點小」；走 1 分，18:01 搭 309 到 中正國小(專用道)，走 8 分（18:23 到店，0 次轉乘）；200–400 元，在 450 元內；18:23 到、19:53 吃完，20:00 打烊前。",
+      "explanation_source": "template",
+      "evidence": "家庭聚餐空間有點小",
+      "counter_evidence": [],
+      "price": [
+       200,
+       400
+      ],
+      "hours": [
+       [
+        "10:00",
+        "20:00"
+       ]
+      ],
+      "closed_weekdays": [],
+      "checks": {
+       "budget": {
+        "state": "T",
+        "reason": "200–400 元，在 450 元內"
+       },
+       "transit": {
+        "state": "T",
+        "reason": "全程公車＋步行"
+       },
+       "hours": {
+        "state": "T",
+        "reason": "18:23 到、19:53 吃完，20:00 打烊前"
+       }
+      },
+      "route": {
+       "depart": "2026-12-13T18:00:00",
+       "arrive": "2026-12-13T18:23:32",
+       "travel_min": 24,
+       "transfers": 0,
+       "fare": 18,
+       "summary": "走 1 分，18:01 搭 309 到 中正國小(專用道)，走 8 分（18:23 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 1,
+         "depart": "2026-12-13T18:00:00",
+         "arrive": "2026-12-13T18:01:17",
+         "from": null,
+         "to": "臺中車站(A月台)",
+         "from_location": {
+          "lat": 24.137199,
+          "lng": 120.686897
+         },
+         "to_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "bus": null,
+         "headsign": null
+        },
+        {
+         "type": "bus",
+         "minutes": 14,
+         "depart": "2026-12-13T18:01:17",
+         "arrive": "2026-12-13T18:15:17",
+         "from": "臺中車站(A月台)",
+         "to": "中正國小(專用道)",
+         "from_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "to_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "bus": "309",
+         "headsign": "梧棲觀光漁港"
+        },
+        {
+         "type": "walk",
+         "minutes": 8,
+         "depart": "2026-12-13T18:15:17",
+         "arrive": "2026-12-13T18:23:32",
+         "from": "中正國小(專用道)",
+         "to": null,
+         "from_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "to_location": {
+          "lat": 24.150999,
+          "lng": 120.663498
+         },
+         "bus": null,
+         "headsign": null
+        }
+       ]
+      },
+      "sources": []
+     },
+     {
+      "id": "R2",
+      "name": "示意餐廳 B（一中街）",
+      "address": null,
+      "lat": 24.1496,
+      "lng": 120.6853,
+      "state": "T",
+      "relevance": 0.4,
+      "explanation": "示意餐廳 B（一中街）：影片提到「學生聚餐首選，便宜大碗」；走 1 分，18:01 搭 309 到 中正國小(專用道)，走 8 分（18:23 到店，0 次轉乘）；150–300 元，在 450 元內；18:23 到、19:53 吃完，23:30 打烊前。",
+      "explanation_source": "template",
+      "evidence": "學生聚餐首選，便宜大碗",
+      "counter_evidence": [],
+      "price": [
+       150,
+       300
+      ],
+      "hours": [
+       [
+        "16:00",
+        "23:30"
+       ]
+      ],
+      "closed_weekdays": [],
+      "checks": {
+       "budget": {
+        "state": "T",
+        "reason": "150–300 元，在 450 元內"
+       },
+       "transit": {
+        "state": "T",
+        "reason": "全程公車＋步行"
+       },
+       "hours": {
+        "state": "T",
+        "reason": "18:23 到、19:53 吃完，23:30 打烊前"
+       }
+      },
+      "route": {
+       "depart": "2026-12-13T18:00:00",
+       "arrive": "2026-12-13T18:23:32",
+       "travel_min": 24,
+       "transfers": 0,
+       "fare": 18,
+       "summary": "走 1 分，18:01 搭 309 到 中正國小(專用道)，走 8 分（18:23 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 1,
+         "depart": "2026-12-13T18:00:00",
+         "arrive": "2026-12-13T18:01:17",
+         "from": null,
+         "to": "臺中車站(A月台)",
+         "from_location": {
+          "lat": 24.137199,
+          "lng": 120.686897
+         },
+         "to_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "bus": null,
+         "headsign": null
+        },
+        {
+         "type": "bus",
+         "minutes": 14,
+         "depart": "2026-12-13T18:01:17",
+         "arrive": "2026-12-13T18:15:17",
+         "from": "臺中車站(A月台)",
+         "to": "中正國小(專用道)",
+         "from_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "to_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "bus": "309",
+         "headsign": "梧棲觀光漁港"
+        },
+        {
+         "type": "walk",
+         "minutes": 8,
+         "depart": "2026-12-13T18:15:17",
+         "arrive": "2026-12-13T18:23:32",
+         "from": "中正國小(專用道)",
+         "to": null,
+         "from_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "to_location": {
+          "lat": 24.150999,
+          "lng": 120.663498
+         },
+         "bus": null,
+         "headsign": null
+        }
+       ]
+      },
+      "sources": []
+     }
+    ],
+    "uncertain": [
+     {
+      "id": "R1",
+      "name": "示意餐廳 A（勤美）",
+      "address": null,
+      "lat": 24.151,
+      "lng": 120.6635,
+      "state": "U",
+      "relevance": 0.39,
+      "explanation": null,
+      "explanation_source": null,
+      "evidence": "氣氛溫馨，朋友聚餐很熱鬧",
+      "counter_evidence": [],
+      "price": [
+       450,
+       580
+      ],
+      "hours": [
+       [
+        "11:30",
+        "21:30"
+       ]
+      ],
+      "closed_weekdays": [],
+      "checks": {
+       "budget": {
+        "state": "U",
+        "reason": "450–580 元跨過預算 450 元"
+       },
+       "transit": {
+        "state": "T",
+        "reason": "全程公車＋步行"
+       },
+       "hours": {
+        "state": "T",
+        "reason": "18:23 到、19:53 吃完，21:30 打烊前"
+       }
+      },
+      "route": {
+       "depart": "2026-12-13T18:00:00",
+       "arrive": "2026-12-13T18:23:32",
+       "travel_min": 24,
+       "transfers": 0,
+       "fare": 18,
+       "summary": "走 1 分，18:01 搭 309 到 中正國小(專用道)，走 8 分（18:23 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 1,
+         "depart": "2026-12-13T18:00:00",
+         "arrive": "2026-12-13T18:01:17",
+         "from": null,
+         "to": "臺中車站(A月台)",
+         "from_location": {
+          "lat": 24.137199,
+          "lng": 120.686897
+         },
+         "to_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "bus": null,
+         "headsign": null
+        },
+        {
+         "type": "bus",
+         "minutes": 14,
+         "depart": "2026-12-13T18:01:17",
+         "arrive": "2026-12-13T18:15:17",
+         "from": "臺中車站(A月台)",
+         "to": "中正國小(專用道)",
+         "from_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "to_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "bus": "309",
+         "headsign": "梧棲觀光漁港"
+        },
+        {
+         "type": "walk",
+         "minutes": 8,
+         "depart": "2026-12-13T18:15:17",
+         "arrive": "2026-12-13T18:23:32",
+         "from": "中正國小(專用道)",
+         "to": null,
+         "from_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "to_location": {
+          "lat": 24.150999,
+          "lng": 120.663498
+         },
+         "bus": null,
+         "headsign": null
+        }
+       ]
+      },
+      "sources": []
+     }
+    ],
+    "rejected": [],
+    "notes": [
+     "offline：所有店套用同一份路線樣本，交通結果不是真的",
+     "用餐時長未指定，假設 90 分鐘"
+    ],
+    "data": "prototype/restaurants.json"
+   }
+  },
+  "{\"context\":\"約會\",\"budget\":700,\"depart\":\"2026-12-11T19:00\",\"origin\":[24.1372,120.6869],\"offline\":true}": {
+   "id": "16",
+   "collected_at": "2026-12-09T08:09:50.680Z",
+   "response": {
+    "request": {
+     "context": "約會",
+     "budget": 700,
+     "depart": "2026-12-11T19:00",
+     "origin": [
+      24.1372,
+      120.6869
+     ],
+     "offline": true,
+     "meal_min": 90,
+     "walk_min": 10,
+     "recall_k": 5
+    },
+    "recommended": [
+     {
+      "id": "R2",
+      "name": "示意餐廳 B（一中街）",
+      "address": null,
+      "lat": 24.1496,
+      "lng": 120.6853,
+      "state": "T",
+      "relevance": 0.4,
+      "explanation": "示意餐廳 B（一中街）：影片提到「人多很吵，不太適合約會」；走 1 分，19:01 搭 309 到 中正國小(專用道)，走 8 分（19:23 到店，0 次轉乘）；150–300 元，在 700 元內；19:23 到、20:53 吃完，23:30 打烊前。",
+      "explanation_source": "template",
+      "evidence": "人多很吵，不太適合約會",
+      "counter_evidence": [],
+      "price": [
+       150,
+       300
+      ],
+      "hours": [
+       [
+        "16:00",
+        "23:30"
+       ]
+      ],
+      "closed_weekdays": [],
+      "checks": {
+       "budget": {
+        "state": "T",
+        "reason": "150–300 元，在 700 元內"
+       },
+       "transit": {
+        "state": "T",
+        "reason": "全程公車＋步行"
+       },
+       "hours": {
+        "state": "T",
+        "reason": "19:23 到、20:53 吃完，23:30 打烊前"
+       }
+      },
+      "route": {
+       "depart": "2026-12-11T19:00:00",
+       "arrive": "2026-12-11T19:23:32",
+       "travel_min": 24,
+       "transfers": 0,
+       "fare": 18,
+       "summary": "走 1 分，19:01 搭 309 到 中正國小(專用道)，走 8 分（19:23 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 1,
+         "depart": "2026-12-11T19:00:00",
+         "arrive": "2026-12-11T19:01:17",
+         "from": null,
+         "to": "臺中車站(A月台)",
+         "from_location": {
+          "lat": 24.137199,
+          "lng": 120.686897
+         },
+         "to_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "bus": null,
+         "headsign": null
+        },
+        {
+         "type": "bus",
+         "minutes": 14,
+         "depart": "2026-12-11T19:01:17",
+         "arrive": "2026-12-11T19:15:17",
+         "from": "臺中車站(A月台)",
+         "to": "中正國小(專用道)",
+         "from_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "to_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "bus": "309",
+         "headsign": "梧棲觀光漁港"
+        },
+        {
+         "type": "walk",
+         "minutes": 8,
+         "depart": "2026-12-11T19:15:17",
+         "arrive": "2026-12-11T19:23:32",
+         "from": "中正國小(專用道)",
+         "to": null,
+         "from_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "to_location": {
+          "lat": 24.150999,
+          "lng": 120.663498
+         },
+         "bus": null,
+         "headsign": null
+        }
+       ]
+      },
+      "sources": []
+     }
+    ],
+    "uncertain": [
+     {
+      "id": "R3",
+      "name": "示意餐廳 C（審計新村）",
+      "address": null,
+      "lat": 24.144,
+      "lng": 120.662,
+      "state": "U",
+      "relevance": 0.33,
+      "explanation": null,
+      "explanation_source": null,
+      "evidence": "燈光美氣氛佳，約會和慶生都很適合",
+      "counter_evidence": [],
+      "price": null,
+      "hours": [
+       [
+        "11:00",
+        "21:00"
+       ]
+      ],
+      "closed_weekdays": [],
+      "checks": {
+       "budget": {
+        "state": "U",
+        "reason": "查不到價格"
+       },
+       "transit": {
+        "state": "T",
+        "reason": "全程公車＋步行"
+       },
+       "hours": {
+        "state": "T",
+        "reason": "19:23 到、20:53 吃完，21:00 打烊前"
+       }
+      },
+      "route": {
+       "depart": "2026-12-11T19:00:00",
+       "arrive": "2026-12-11T19:23:32",
+       "travel_min": 24,
+       "transfers": 0,
+       "fare": 18,
+       "summary": "走 1 分，19:01 搭 309 到 中正國小(專用道)，走 8 分（19:23 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 1,
+         "depart": "2026-12-11T19:00:00",
+         "arrive": "2026-12-11T19:01:17",
+         "from": null,
+         "to": "臺中車站(A月台)",
+         "from_location": {
+          "lat": 24.137199,
+          "lng": 120.686897
+         },
+         "to_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "bus": null,
+         "headsign": null
+        },
+        {
+         "type": "bus",
+         "minutes": 14,
+         "depart": "2026-12-11T19:01:17",
+         "arrive": "2026-12-11T19:15:17",
+         "from": "臺中車站(A月台)",
+         "to": "中正國小(專用道)",
+         "from_location": {
+          "lat": 24.137749,
+          "lng": 120.686462
+         },
+         "to_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "bus": "309",
+         "headsign": "梧棲觀光漁港"
+        },
+        {
+         "type": "walk",
+         "minutes": 8,
+         "depart": "2026-12-11T19:15:17",
+         "arrive": "2026-12-11T19:23:32",
+         "from": "中正國小(專用道)",
+         "to": null,
+         "from_location": {
+          "lat": 24.152529,
+          "lng": 120.667992
+         },
+         "to_location": {
+          "lat": 24.150999,
+          "lng": 120.663498
+         },
+         "bus": null,
+         "headsign": null
+        }
+       ]
+      },
+      "sources": []
+     }
+    ],
+    "rejected": [],
+    "notes": [
+     "offline：所有店套用同一份路線樣本，交通結果不是真的",
+     "用餐時長未指定，假設 90 分鐘"
+    ],
+    "data": "prototype/restaurants.json"
+   }
+  },
+  "{\"context\":\"古早味\",\"budget\":150,\"depart\":\"2026-12-10T12:00\",\"origin\":[24.1372,120.6869],\"offline\":true}": {
+   "id": "18",
+   "collected_at": "2026-12-09T08:09:52.679Z",
+   "response": {
+    "request": {
+     "context": "古早味",
+     "budget": 150,
+     "depart": "2026-12-10T12:00",
+     "origin": [
+      24.1372,
+      120.6869
+     ],
+     "offline": true,
+     "meal_min": 90,
+     "walk_min": 10,
+     "recall_k": 5
+    },
+    "recommended": [],
+    "uncertain": [],
+    "rejected": [],
+    "notes": [
+     "offline：所有店套用同一份路線樣本，交通結果不是真的",
+     "用餐時長未指定，假設 90 分鐘",
+     "語料裡沒有提到「古早味」的餐廳，換個說法或等語料擴充"
+    ],
+    "data": "prototype/restaurants.json"
+   }
+  },
+  "{\"context\":\"晚餐\",\"budget\":300,\"depart\":\"2026-12-10T19:00\",\"origin\":[24.1372,120.6869],\"offline\":true}": {
+   "id": "19",
+   "collected_at": "2026-12-09T08:09:54.715Z",
+   "response": {
+    "request": {
+     "context": "晚餐",
+     "budget": 300,
+     "depart": "2026-12-10T19:00",
+     "origin": [
+      24.1372,
+      120.6869
+     ],
+     "offline": true,
+     "meal_min": 90,
+     "walk_min": 10,
+     "recall_k": 5
+    },
+    "recommended": [],
+    "uncertain": [],
+    "rejected": [],
+    "notes": [
+     "offline：所有店套用同一份路線樣本，交通結果不是真的",
+     "用餐時長未指定，假設 90 分鐘",
+     "語料裡沒有提到「晚餐」的餐廳，換個說法或等語料擴充"
     ],
     "data": "prototype/restaurants.json"
    }
