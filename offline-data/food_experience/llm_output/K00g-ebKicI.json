@@ -1,0 +1,435 @@
+{
+ "video_id": "K00g-ebKicI",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:53:09",
+ "usage": {
+  "prompt": 15332,
+  "output": 4085,
+  "total": 19417
+ },
+ "restaurants": [
+  {
+   "name": "范記金之園草袋飯",
+   "name_raw": "飯記金資源",
+   "branch": "總店",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 1.0,
+   "evidence": "第一站帶大家來到我身後，這一間飯記金資源的一間餐廳"
+  },
+  {
+   "name": "徐家莊手打麵",
+   "name_raw": "徐家湯手打麵",
+   "branch": "",
+   "aliases": [],
+   "district": "北屯區",
+   "confidence": 1.0,
+   "evidence": "下一站帶大家來到哪裡，徐家湯手打麵"
+  },
+  {
+   "name": "燒肉政宗",
+   "name_raw": "正宗燒肉",
+   "branch": "北屯",
+   "aliases": [],
+   "district": "北屯區",
+   "confidence": 1.0,
+   "evidence": "來到下一站，就是吃這間叫正宗燒肉"
+  },
+  {
+   "name": "but.we love butter 奶油飯店",
+   "name_raw": "Butter Hotel",
+   "branch": "",
+   "aliases": [
+    "奶油酒店"
+   ],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "現在是什麼，現在叫做Butter Hotel，奶油酒店"
+  },
+  {
+   "name": "柳川屋麵包店~柳川 や",
+   "name_raw": "柳村",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "兩分鐘路程，轉個彎，走到這間柳村，吃什麼，吃包"
+  },
+  {
+   "name": "莊家火雞肉飯",
+   "name_raw": "莊家果雞飯",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "我們應該是第六盞，我們就吃這個，莊家果雞飯"
+  },
+  {
+   "name": "微豆豆花",
+   "name_raw": "微豆豆花",
+   "branch": "",
+   "aliases": [],
+   "district": "南區",
+   "confidence": 0.9,
+   "evidence": "剛才看到這間，微豆豆花，這輛車，它賣這個戶園的甜品"
+  },
+  {
+   "name": "唯二設計文旅",
+   "name_raw": "維爾設計問女",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 1.0,
+   "evidence": "它就叫做維爾設計問女，我們是時候進去Woom Tour一下"
+  },
+  {
+   "name": "洄味牛肉麵",
+   "name_raw": "回味牛肉麵",
+   "branch": "",
+   "aliases": [],
+   "district": "西屯區",
+   "confidence": 1.0,
+   "evidence": "今次找的這一間…就叫做回味牛肉麵"
+  },
+  {
+   "name": "涮屋馬",
+   "name_raw": "屋馬",
+   "branch": "惠中店",
+   "aliases": [],
+   "district": "西屯區",
+   "confidence": 1.0,
+   "evidence": "很多人都會去屋馬吃燒肉…但其實集團旗下，有一間火鍋店"
+  },
+  {
+   "name": "湯棧",
+   "name_raw": "湯站",
+   "branch": "公益店",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "我們來到這間，叫湯站"
+  },
+  {
+   "name": "老常在麻辣鍋",
+   "name_raw": "老常在",
+   "branch": "",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "旁邊還有一間，老常在"
+  },
+  {
+   "name": "熹湯舖子",
+   "name_raw": "熹湯舖子",
+   "branch": "台中英才店",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "有沒有想過我會介紹大家喝燉湯…它最主打就是喝它不同的燉湯"
+  },
+  {
+   "name": "可口牛肉麵",
+   "name_raw": "可口牛肉麵",
+   "branch": "",
+   "aliases": [],
+   "district": "西屯區",
+   "confidence": 1.0,
+   "evidence": "在這餐廳帶大家吃牛肉麵，這間可口牛肉麵"
+  },
+  {
+   "name": "小初店",
+   "name_raw": "小初店",
+   "branch": "",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "其實有一間叫小初店，這一間出名吃什麼呢"
+  },
+  {
+   "name": "裡小樓小料理",
+   "name_raw": "女小樓",
+   "branch": "",
+   "aliases": [],
+   "district": "西屯區",
+   "confidence": 1.0,
+   "evidence": "這次來到這間，叫做女小樓的老肉飯"
+  },
+  {
+   "name": "魚日內人-炸蛋魯肉飯專賣店",
+   "name_raw": "如日內人",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "來到這間如日內人的店，專門吃的是炸蛋老肉飯"
+  },
+  {
+   "name": "桂蘭麵",
+   "name_raw": "桂蘭麵",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "帶大家吃一間比較猛烈的，叫做桂蘭麵"
+  },
+  {
+   "name": "加1魯肉飯",
+   "name_raw": "加1魯肉飯",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "最後一間，和大家分享的老肉飯"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "范記金之園草袋飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸雞排",
+    "排骨"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它最有名的是雞扒，第二就是排骨…它的雞本身又滑，炸到金黃色，很脆身、很香…排骨正經上上，因為它很瘦，吃下去就比較乾身一點"
+  },
+  {
+   "restaurant_name": "徐家莊手打麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "炒烏龍麵",
+    "藥膳湯麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我可以形容，我沒吃過這個口感的烏冬，它好像年糕的烏冬，很好吃…炒烏冬…最主要是吃烏冬，即是手打麵的口感，這個口感值得大家來試試"
+  },
+  {
+   "restaurant_name": "燒肉政宗",
+   "aspect": "CP 值",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "選單上面很簡約，價效比很高…100多元可以吃到很飽，很抵食"
+  },
+  {
+   "restaurant_name": "but.we love butter 奶油飯店",
+   "aspect": "用餐氛圍",
+   "dishes": [
+    "奶油餅乾"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "很有美式的感覺，挺有趣…這裡真的好像酒店…很奶油風，我相信妹豬會很喜歡在這裡打卡"
+  },
+  {
+   "restaurant_name": "柳川屋麵包店~柳川 や",
+   "aspect": "料理風味",
+   "dishes": [
+    "布丁菠蘿麵包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "包包不是特別軟軟，不是特別香港的味道，加點cream，布丁是不好吃"
+  },
+  {
+   "restaurant_name": "莊家火雞肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "火雞肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "那種雞油拌了整碗飯，很香，這個雞油很亂，很香雞味"
+  },
+  {
+   "restaurant_name": "微豆豆花",
+   "aspect": "料理風味",
+   "dishes": [
+    "芋圓豆花"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我點了綜合口味，有豆腐花，有戶園…形容做很高質，我覺得戶園是，很好吃，很大粒，很滿足"
+  },
+  {
+   "restaurant_name": "洄味牛肉麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛小排麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個牛肉麵是NVP，我會令到，我會掛念它…這個湯頭是有一種花椒味…粗有麵的選擇…完全是掛上我整個湯，很好吃"
+  },
+  {
+   "restaurant_name": "涮屋馬",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "連服務都很好…差點太貼心了，他無緣無故走過來夾，然後幫我們切粟米，服務真的無得訂購"
+  },
+  {
+   "restaurant_name": "湯棧",
+   "aspect": "CP 值",
+   "dishes": [
+    "麻油湯底",
+    "牛小排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "五百五十八元臺幣，你就會有一個冷藏的牛小排…整個牛小排…湯底…一杯飲品，還有一個的白髮…便宜到，你不信 嚇到你了"
+  },
+  {
+   "restaurant_name": "老常在麻辣鍋",
+   "aspect": "料理風味",
+   "dishes": [
+    "麻辣鍋"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "如果說麻辣來說，這個麻辣湯底是最好，最好吃，很香，我很喜歡它的湯底"
+  },
+  {
+   "restaurant_name": "熹湯舖子",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷肉飯",
+    "蒜頭雞湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個老肉飯我覺得很好吃…老肉做得很好，是口即融的…這個是算用鹹雞湯，淡淡都是鹹的鮮甜味"
+  },
+  {
+   "restaurant_name": "可口牛肉麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "紅燒牛肉麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "最喜歡原汁原味的紅燒牛肉麵…很重牛的香味，麵是掛了湯的，完全是和牛肉麵，融為一齊"
+  },
+  {
+   "restaurant_name": "小初店",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷肉飯",
+    "牛肉麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "老肉飯和飯融合，好像一匹東西一樣，口感我就不太喜歡…牛肉麵的湯…濃鬱的…偏酸一點點的湯底"
+  },
+  {
+   "restaurant_name": "裡小樓小料理",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "老肉飯很好吃，它是重口味的老肉飯，它的五花一入口，就已經和我飯融合在一起"
+  },
+  {
+   "restaurant_name": "桂蘭麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "桂蘭麵",
+    "滷肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "桂蘭麵…完全吃到有豬油，蔥油，那種香，再配搭麵，是很香很香…整個臺中MVP是它"
+  },
+  {
+   "restaurant_name": "加1魯肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "花椒魯肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "蛋漿完全融入了我的飯，再加一些花椒味，其實是挺香的，但跟傳統吃的老肉飯比，又真的完全兩回事"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "燒肉政宗",
+   "low": 520,
+   "high": 520,
+   "per_person": false,
+   "evidence": "說520元，你可以選四款，items"
+  },
+  {
+   "restaurant_name": "燒肉政宗",
+   "low": 540,
+   "high": 540,
+   "per_person": false,
+   "evidence": "包含在540元臺幣，任選四個的item"
+  },
+  {
+   "restaurant_name": "but.we love butter 奶油飯店",
+   "low": 3640,
+   "high": 3640,
+   "per_person": false,
+   "evidence": "買完餅乾，3640元臺幣"
+  },
+  {
+   "restaurant_name": "微豆豆花",
+   "low": 55,
+   "high": 55,
+   "per_person": false,
+   "evidence": "一碗只需要55元的臺幣"
+  },
+  {
+   "restaurant_name": "涮屋馬",
+   "low": 1480,
+   "high": 1480,
+   "per_person": false,
+   "evidence": "連湯底都是1480"
+  },
+  {
+   "restaurant_name": "涮屋馬",
+   "low": 2080,
+   "high": 2080,
+   "per_person": false,
+   "evidence": "日本A5的和牛，再加美國牛小排，就是2080元"
+  },
+  {
+   "restaurant_name": "湯棧",
+   "low": 558,
+   "high": 558,
+   "per_person": false,
+   "evidence": "五百五十八元臺幣，你就會有一個冷藏的牛小排"
+  },
+  {
+   "restaurant_name": "可口牛肉麵",
+   "low": 240,
+   "high": 240,
+   "per_person": false,
+   "evidence": "我們就選半斤半腩，都是240元臺幣"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "video_id": "VsiGnMVOPbM",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:07:02",
+ "usage": {
+  "prompt": 6020,
+  "output": 657,
+  "total": 6677
+ },
+ "restaurants": [
+  {
+   "name": "愛得咖啡",
+   "name_raw": "愛德咖啡",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.95,
+   "evidence": "這個是愛德咖啡…只有這間店嗎…只有這一間"
+  },
+  {
+   "name": "神仙草",
+   "name_raw": "神仙堂",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.85,
+   "evidence": "附近有一間嫩仙草的店神仙堂"
+  },
+  {
+   "name": "小魚兒野菜雞湯",
+   "name_raw": "小魚兒",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "晚餐要來吃小胃推薦的這一間叫做小魚兒…它是聚餃雞湯"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "愛得咖啡",
+   "aspect": "酒水飲料",
+   "dishes": [
+    "咖啡凍奶茶",
+    "雙Q奶茶",
+    "金桔蘆薈"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "咖啡凍奶茶對咖啡凍是他最主打…雙Q有點特別…是珍珠加咖啡凍…雙Q奶茶它咖啡凍其實是這種比較有韌性的咖啡凍…它的奶味很香"
+  },
+  {
+   "restaurant_name": "神仙草",
+   "aspect": "料理風味",
+   "dishes": [
+    "奶球嫩仙草",
+    "仙草冰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我們點了這裡的兩個招牌一個是奶球嫩仙草然後另外一個是仙草冰…料有五種…仙草真的很嫩而且不甜…仙草冰本身很那種清涼的感覺"
+  },
+  {
+   "restaurant_name": "小魚兒野菜雞湯",
+   "aspect": "料理風味",
+   "dishes": [
+    "鹹豬肉",
+    "鳳梨苦瓜雞湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "鹹豬肉…先蒸過再水煮再烤所以他說不會很油…非常入味…點的是鳳梨菇啊…肉很嫩喔…湯也好好喝喔"
+  }
+ ],
+ "prices": []
+}

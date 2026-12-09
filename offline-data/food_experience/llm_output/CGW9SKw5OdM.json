@@ -1,0 +1,385 @@
+{
+ "video_id": "CGW9SKw5OdM",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:54:03",
+ "usage": {
+  "prompt": 10962,
+  "output": 4289,
+  "total": 15251
+ },
+ "restaurants": [
+  {
+   "name": "牛庵",
+   "name_raw": "牛鵪拉麵咖哩",
+   "branch": "",
+   "aliases": [],
+   "district": "西屯區",
+   "confidence": 1.0,
+   "evidence": "牛庵-咖喱、牛骨拉麵 - 台中市西屯區文心路三段107-16號…第一天要帶大家吃牛骨拉麵，他就在文興櫻花站門口的，牛鵪拉麵咖哩"
+  },
+  {
+   "name": "在來碗粿米糕專門",
+   "name_raw": "再來",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "在來碗粿米糕專門 - 台中市西區向上路一段231號…娃桂米糕再來"
+  },
+  {
+   "name": "啡墨",
+   "name_raw": "肥沫",
+   "branch": "",
+   "aliases": [
+    "coffeeink"
+   ],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "啡墨 書法咖啡 coffeeink - 台中市西區五權西六街82巷21號…接下來是一間，聽說老闆很會寫書法，很漂亮的咖啡廳，肥沫"
+  },
+  {
+   "name": "嵨峝 voûte",
+   "name_raw": "烏桶",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "嵨峝 voûte - 台中市西區五權西六街104號…第二間咖啡廳，這一間很特別"
+  },
+  {
+   "name": "喂喂,四聲喂",
+   "name_raw": "胃胃，死神胃",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "喂喂,四聲喂 - 台中市西區美村路一段576巷15號…今天我們的目的地是這個，胃胃，死神胃，這是一間很可愛的烘焙店"
+  },
+  {
+   "name": "時漏裏 豆花",
+   "name_raw": "Slowly",
+   "branch": "",
+   "aliases": [
+    "謝依內Slowly"
+   ],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "時漏裏 豆花 - 台中市西區三民路一段28號…接下來呢是在五全車站對面的，豆花專賣店，Slowly，謝依內Slowly"
+  },
+  {
+   "name": "豬肉榮小料理",
+   "name_raw": "竹肉龍",
+   "branch": "",
+   "aliases": [
+    "豬肉絨"
+   ],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "豬肉榮小料理 - 台中市東區復興路四段17巷10-2號一樓…有一間很可愛的餐酒館，竹肉龍小料理"
+  },
+  {
+   "name": "小次男 咖哩所",
+   "name_raw": "小次男",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 1.0,
+   "evidence": "小次男 咖哩所 - 台中市中區成功路156號…就是在直光旁邊的小次男，我們真的很會找，因為店都很可愛，因為會筆記記一下，它是一間很可愛的咖哩專賣店"
+  },
+  {
+   "name": "綻Zhan coffee",
+   "name_raw": "讚",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "綻Zhan coffee - 台中市西區綠川西街25巷4號…這間，讚，是個老宅咖啡廳耶"
+  },
+  {
+   "name": "龜友雞蛋糕",
+   "name_raw": "龜友雞蛋糕",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "龜友雞蛋糕 - 台中市東區旱溪三街7號…有人自己實現排了一個，雞蛋糕的小酷，吃乾小酷，好啦 滿可愛的，它叫做，龜友雞蛋糕"
+  },
+  {
+   "name": "咚叭手作蛋捲",
+   "name_raw": "東方",
+   "branch": "",
+   "aliases": [],
+   "district": "北屯區",
+   "confidence": 0.8,
+   "evidence": "咚叭手作蛋捲 - 台中市北屯區安順東八街3號…聽說是五星的蛋捲，東方"
+  },
+  {
+   "name": "馨苑咖啡廳",
+   "name_raw": "新院咖啡廳",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "馨苑咖啡廳 - 台中市西區民生北路106號…那我們下一個點，就是這裡，新院咖啡廳"
+  },
+  {
+   "name": "塩雪",
+   "name_raw": "鹽學",
+   "branch": "",
+   "aliases": [],
+   "district": "西屯區",
+   "confidence": 1.0,
+   "evidence": "塩雪 - 台中市西屯區西屯路二段175號1樓…帶大家來吃一間，很可愛的日式料理，鹽學"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "牛庵",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛骨白湯拉麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它湯質地看起來非常的厚重…湯膚有勾芡感，除了高湯,，有一點奶味,，然後帶一點牛肉的香氣，所以牛奶好像有一點白醬的感覺"
+  },
+  {
+   "restaurant_name": "牛庵",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛肉叉燒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它牛肉叉燒很鮮嫩,，中間有點粉紅色…感覺有嫩又有彈,，帶一點微微的那種大肉那種熟成感，可是它本身又是很重的這個牛肉鮮肉,，我就口感很好吃，肉香也很重"
+  },
+  {
+   "restaurant_name": "牛庵",
+   "aspect": "料理風味",
+   "dishes": [
+    "香料咖哩飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "咖哩質地很濃稠耶,，很像XO醬那樣子…剛才那個肉,，配咖哩…真的就這樣不知道說什麼，而且咖哩飯可以續飯,，續這樣各一次"
+  },
+  {
+   "restaurant_name": "在來碗粿米糕專門",
+   "aspect": "料理風味",
+   "dishes": [
+    "米糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "那個米糕米呢…中間都有點油亮小黏膩，這濕度很好耶,，很神奇的口感,，因為它有點鬆軟,，又有點濃稻…它看起來 no清爽感"
+  },
+  {
+   "restaurant_name": "在來碗粿米糕專門",
+   "aspect": "料理風味",
+   "dishes": [
+    "碗粿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個菜脯有打到我的心裡…這菜脯很好吃，這是阿嬤弄的那種味道，那個蒜香辣椒，他的菜脯不會太鹹，好順口，每一顆那個菜脯，會咬得出水耶"
+  },
+  {
+   "restaurant_name": "在來碗粿米糕專門",
+   "aspect": "料理風味",
+   "dishes": [
+    "奶糖碗粿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "奶糖娃櫃，它這個是黑糖去做成的娃櫃…它有淡淡的黑糖醬，可是它最後又撒上那個黑糖粉，就像黑糖有點脆脆，又有兩種口感…很像紮實版的黑糖糕，濕潤版的花櫃"
+  },
+  {
+   "restaurant_name": "啡墨",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一樓是的桌位區很可愛耶，有一點殘憶，然後那個塗料牆的空間，還有一些古董傢俱啊，還有轉牆啊 書法，很舒服的一個空間"
+  },
+  {
+   "restaurant_name": "啡墨",
+   "aspect": "料理風味",
+   "dishes": [
+    "蕎麥冷麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "巧脈冷麵…酸酸的裹香跟醬油，好吃不爽喔…它麵好Q好彈喔，很Q…很清爽 很清爽，夏天吃到這個很舒服"
+  },
+  {
+   "restaurant_name": "嵨峝 voûte",
+   "aspect": "料理風味",
+   "dishes": [
+    "榴槤千層"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "貓山王流連千層…切下去，它的流連味就跟著一層一層散出來，很像在吃流連本人，就是那麼臭，可是它就有點千層的那樣子，綿綿一層一層的口感，像是冰心的感覺，然後再帶一點奶香"
+  },
+  {
+   "restaurant_name": "嵨峝 voûte",
+   "aspect": "料理風味",
+   "dishes": [
+    "金鮮爆米花蛋糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "桂花金鮮蛋糕…茶缸很重，它就反而不會有那個蛋糕的膩感，現的厚度很像冰淇淋蛋糕耶，中間那一層茶奶油，它有核桃耶，苦苦甜甜的這樣子，欸 這個很好吃耶"
+  },
+  {
+   "restaurant_name": "喂喂,四聲喂",
+   "aspect": "料理風味",
+   "dishes": [
+    "生乳捲"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "生魚捲 這個是焦糖芝麻口味…好濕軟，它很蓬鬆耶…它是濕濕的蓬鬆，就很像雲朵桿，很綿很綿的海綿，在嘴裡這樣子化開的感覺"
+  },
+  {
+   "restaurant_name": "喂喂,四聲喂",
+   "aspect": "料理風味",
+   "dishes": [
+    "胡蘿蔔蛋糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "胡蘿蔔蛋糕…上面是什麼，乳酪醬那種感覺，微酸甜甜，它整體味道有點，肉桂跟蘿蔔香，它是我以往吃到蘿蔔蛋糕的麵，蘿蔔比例算很高的"
+  },
+  {
+   "restaurant_name": "時漏裏 豆花",
+   "aspect": "料理風味",
+   "dishes": [
+    "豆花"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "炒糖冰沙…它融化不會吸掉…我家口味不會像一般，市面上的糖水那麼淡衣，有個香氣…我們一致的心得就是，他們家不甜，完全不甜，這是比較天然的味道"
+  },
+  {
+   "restaurant_name": "豬肉榮小料理",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "竹肉龍小料理，很像深夜食材 很可愛耶…我覺得這間氣氛很好耶，這樣做很像居酒偶物這樣…氣氛很棒耶 好浪漫喔，就在車站附近耶"
+  },
+  {
+   "restaurant_name": "豬肉榮小料理",
+   "aspect": "料理風味",
+   "dishes": [
+    "麻婆牛肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "麻婆牛肉飯，有麻豆，我覺得小辣，它主要是那個，花椒的香味很重，很香，它裡面的那個碎肉是牛肉，香氣也很重，配上嫩嫩的豆腐，有兩種厚感"
+  },
+  {
+   "restaurant_name": "小次男 咖哩所",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛肉咖哩"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "咖哩口味的牛肉，這整個味道都很重，香味也很重…它料理有比較重鹹一點的日式咖哩，它比較沒有蔬菜的味道，然後帶一點溫溫的微辣"
+  },
+  {
+   "restaurant_name": "小次男 咖哩所",
+   "aspect": "料理風味",
+   "dishes": [
+    "烤布蕾"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "烤布勒…它整體是那個牛奶糖的感覺，它很日系的口味，香氣滿特別的，口感有點水狀水狀…牛奶糖奶粉感，喔，這深得我們是，這個佈雷可以點錢"
+  },
+  {
+   "restaurant_name": "綻Zhan coffee",
+   "aspect": "料理風味",
+   "dishes": [
+    "關東煮"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "關東煮…裡面是昆布，柴魚小魚乾下去咬的…好鮮甜喔，很鮮甜對不對…白蘿蔔的味道也很重，很重，香菇也有對不對，甜味，整碗都很清甜耶，然後食物的原味都要煮進去"
+  },
+  {
+   "restaurant_name": "龜友雞蛋糕",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞蛋糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的模具比較圓，牠可以做到皮是酥的，可是裡面是很濕潤很軟的，很鮮明的兩個口感，整體不會太甜，奶香味也蠻重的，它外面是接近微焦的薄脆感"
+  },
+  {
+   "restaurant_name": "咚叭手作蛋捲",
+   "aspect": "料理風味",
+   "dishes": [
+    "蛋捲"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "原味的，很紮實耶，可是我覺得很疏鬆耶，疏鬆紮實的，它其實很多層…皮很酥很鬆，它很有份量，可是在嘴裡就直接這樣子鬆開化開，然後蛋香奶香都很重"
+  },
+  {
+   "restaurant_name": "馨苑咖啡廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "可頌"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "克洋菩呢…感覺克洋菩是稍微有壓好放過一下下，所以它比較接近麵包的感覺，已經有點回到可頌的口感，少了那個克洋菩熱熱的那種感覺…餐點比較像，復合壽司景觀那種，對…比較普遍一點點"
+  },
+  {
+   "restaurant_name": "塩雪",
+   "aspect": "料理風味",
+   "dishes": [
+    "話梅苦瓜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "花莓苦瓜…硬入口不會苦耶，明太子香氣大得很清爽，然後冰冰涼涼的，有一點微苦，可是那個苦是會回甘的"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "時漏裏 豆花",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "我們點兩碗，一碗呢 各式65元"
+  }
+ ]
+}

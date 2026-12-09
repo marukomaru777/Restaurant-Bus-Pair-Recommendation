@@ -1,0 +1,232 @@
+{
+ "video_id": "wTRuBKYqmLY",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:07:13",
+ "usage": {
+  "prompt": 5918,
+  "output": 2086,
+  "total": 8004
+ },
+ "restaurants": [
+  {
+   "name": "大里雞母古早味炒麵",
+   "name_raw": "雞母早午餐",
+   "branch": "",
+   "aliases": [
+    "大里雞母古早味炒麵"
+   ],
+   "district": "大里區",
+   "confidence": 0.95,
+   "evidence": "第一家 小羽彤推薦\n大里雞母古早味炒麵─真的就是炒麵！…第一家，雞母早午餐"
+  },
+  {
+   "name": "嘉味軒太陽餅",
+   "name_raw": "家衛軒",
+   "branch": "",
+   "aliases": [
+    "淇淇太陽餅",
+    "奇奇太陽餅"
+   ],
+   "district": "",
+   "confidence": 0.95,
+   "evidence": "第二家 小羽彤推薦\n嘉味軒 (淇淇太陽餅)…這一家是家衛軒，家衛軒，家衛軒 然後它有個別稱叫，奇奇太陽餅"
+  },
+  {
+   "name": "荔茲燒鵝",
+   "name_raw": "荔枝燒鵝",
+   "branch": "",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 0.95,
+   "evidence": "第三家 小羽彤推薦\n荔茲燒鵝…這個在五拳息路上叫，荔枝燒鵝"
+  },
+  {
+   "name": "錦州豆花",
+   "name_raw": "緊舟豆花",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.95,
+   "evidence": "第四家 小羽彤推薦\n錦州豆花…緊舟豆花，在朝陽附近"
+  },
+  {
+   "name": "空也素麵食",
+   "name_raw": "空野素食",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.95,
+   "evidence": "第五家 小亭儀推薦\n空也素麵食…小提議推空野素食在臺中"
+  },
+  {
+   "name": "酷企鵝冰品",
+   "name_raw": "吐氣耳冰品",
+   "branch": "",
+   "aliases": [],
+   "district": "大里區",
+   "confidence": 0.95,
+   "evidence": "第六家 小羽彤推薦\n酷企鵝冰品…吐氣耳冰品，吐氣耳"
+  },
+  {
+   "name": "植人炸雞",
+   "name_raw": "私人炸雞",
+   "branch": "忠孝總店",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.95,
+   "evidence": "第七家 小亭儀推薦\n植人炸雞忠孝總店…私人炸雞也是小婷推薦的"
+  },
+  {
+   "name": "味泉米糕",
+   "name_raw": "味玄米糕",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.95,
+   "evidence": "第八家 小亭儀推薦\n味泉米糕…味玄米糕"
+  },
+  {
+   "name": "行家蜜汁燒烤",
+   "name_raw": "行家蜜汁燒烤",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.8,
+   "evidence": "第九家 小羽彤推薦\n行家蜜汁燒烤"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "大里雞母古早味炒麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "炒麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個香氣有點阿成的感覺，但它沒有那麼油，它的黑胡椒味很香…現場炒是真的好吃"
+  },
+  {
+   "restaurant_name": "大里雞母古早味炒麵",
+   "aspect": "地點交通",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "有一個問題是這邊停車非常難停，對，所以可能在騎摩托車那裡，其實不難停啦，因為你要停遠一點走過來"
+  },
+  {
+   "restaurant_name": "嘉味軒太陽餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "太陽餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他跟一般太陽餅不一樣，就是他其實屑，比較沒有掉的那麼誇張，好好吃喔…他的餡，超厚…那個奶香，麥芽的味道，真的跟其他家不太一樣，超香的"
+  },
+  {
+   "restaurant_name": "荔茲燒鵝",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "一定要提早先訂喔，不然很容易撲孔，我已經撲孔過兩次了"
+  },
+  {
+   "restaurant_name": "荔茲燒鵝",
+   "aspect": "料理風味",
+   "dishes": [
+    "烤鴨"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這是我第一名烤鴨，那個油脂真的，油脂超爽…鴨子的油香很香…這皮真的超脆的"
+  },
+  {
+   "restaurant_name": "錦州豆花",
+   "aspect": "CP 值",
+   "dishes": [
+    "豆花"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "超大碗…有點太大…CP值超高，好扯喔"
+  },
+  {
+   "restaurant_name": "錦州豆花",
+   "aspect": "料理風味",
+   "dishes": [
+    "豆花"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豆花好吃耶…豆花也很好吃，因為豆花加入冰水之後，它也不會變醇，對 沒有，它也是入口即化的那種口感"
+  },
+  {
+   "restaurant_name": "空也素麵食",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [
+    "朋友聚餐"
+   ],
+   "companions": [
+    "朋友"
+   ],
+   "sentiment": "正向",
+   "quote": "很適合聚餐耶，對很適合，然後又一人一份"
+  },
+  {
+   "restaurant_name": "空也素麵食",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "臭豆腐超級入味"
+  },
+  {
+   "restaurant_name": "酷企鵝冰品",
+   "aspect": "料理風味",
+   "dishes": [
+    "荔枝雪花冰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的水果口味的真的有讚…我在吃慄汁耶，真的好吃…的味道可以這麼濃耶"
+  },
+  {
+   "restaurant_name": "植人炸雞",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸雞腿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他搶箱真的是雞腿…這雞腿真的是一絕…放這麼久，還那麼輸啊，好強哦"
+  },
+  {
+   "restaurant_name": "味泉米糕",
+   "aspect": "料理風味",
+   "dishes": [
+    "米糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "就老牌，是好吃，但是中效路真的是，好吃的東西好多"
+  }
+ ],
+ "prices": []
+}

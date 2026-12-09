@@ -1,0 +1,181 @@
+﻿entity_id,name,branch,aliases,district,source_count,source_ids,source_types,max_confidence,evidence_samples
+ext-abaa601344,夜間部爌肉飯,,,西區,3,5DIwiP18oS0;SSwX7Ln4_3s;t0c2siueyoM,Whisper語音辨識(small);人工字幕,1.0,03:34｜夜間部爌肉飯 ｜ 最後用夜間部，跟臺中做一個完美的句號…這間不用說了吧，是我臺中四年吃下來，覺得品質最穩定，也不會出錯的控肉飯 ｜ 有一家空罵埔叫夜間埔
+ext-41784565f4,功夫上海手工魚丸,,上海手工魚丸牛肉麵,西區,2,5DIwiP18oS0;5J4exVWnK8M,Whisper語音辨識(small),1.0,19:57｜功夫上海手工魚丸 ｜ 獲得3碗的，上海手工魚碗，然後它裡面的蔥油拌麵，運作非常好
+ext-84683b82d6,可口牛肉麵,,,西屯區,2,K00g-ebKicI;MRa9rdR7rCk,Whisper語音辨識(small),1.0,在這餐廳帶大家吃牛肉麵，這間可口牛肉麵 ｜ 可口牛肉麵…開在市府站附近的可口牛肉麵
+ext-8683d1ca5d,吳記脆皮肉圓,,,北區,2,EPEB5I6IeoM;UZh9gi_nC_M,Whisper語音辨識(small),1.0,去吃脆皮肉丸 ｜ 無計霸丸給過…紫色的無計霸丸…太遠路410
+ext-77861f8ae6,桂蘭麵,,,北區,2,EPEB5I6IeoM;K00g-ebKicI,Whisper語音辨識(small),1.0,未來麵，要吃滷肉飯…我們終於吃到未來麵了 ｜ 帶大家吃一間比較猛烈的，叫做桂蘭麵
+ext-a7734415f0,洪家回春堂鹽酥雞,,微糖純鹹酥雞;紅茄回春堂,西區,2,5J4exVWnK8M;UZh9gi_nC_M,Whisper語音辨識(small),0.9,微醇糖鹹酥雞…微醇糖在這邊 ｜ 中美街…抵達了我們的，紅茄回春湯
+ext-1aa9d7d754,范記金之園草袋飯,總店,,中區,2,K00g-ebKicI;Q0PQE4TrToo,Whisper語音辨識(small);人工字幕,1.0,第一站帶大家來到我身後，這一間飯記金資源的一間餐廳 ｜ 到我們的范記金之園草袋飯
+ext-9b957b157f,阿坤麵,,,中區,2,5DIwiP18oS0;MRa9rdR7rCk,Whisper語音辨識(small),1.0,39:26｜阿坤麵…再來到臺中的中區了 ｜ 阿坤麵…開在火車站附近的阿坤麵
+ext-89d892cf99,龜友雞蛋糕,,,東區,2,CGW9SKw5OdM;Q7NbOMP0lmg,Whisper語音辨識(small);人工字幕,1.0,龜友雞蛋糕 - 台中市東區旱溪三街7號…有人自己實現排了一個，雞蛋糕的小酷，吃乾小酷，好啦 滿可愛的，它叫做，龜友雞蛋糕 ｜ 烏龜雞蛋糕好可愛喔，經典原味$50
+ext-c7c8c05bd2,TAKU 牛丼專賣,,,西區,1,A845qyRFQ-8,Whisper語音辨識(small),1.0,我手上這一碗，就是他們，獲得五八碗的品項嘛，這是雙味牛凍飯
+ext-df9f0dbb9d,Tasty Bites 土耳其卡霸捲,,土耳其卡霸捲,,1,YJTkD7JXLIE,人工字幕,1.0,來到，中孝夜市超有名的卡霸捲，而且老闆是土耳其人
+ext-4a0fa3758f,Zidan 錫丹深紅茶,,錫丹,,1,YJTkD7JXLIE,人工字幕,1.0,好我們現在來到了南門路的，席丹紅茶
+ext-a38ca9a25a,but.we love butter 奶油飯店,,,西區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,現在是什麼，現在叫做Butter Hotel，奶油酒店
+ext-95935a98ce,ttk,,,東區,1,Q0PQE4TrToo,人工字幕,1.0,第二間啊，我們到了東區的建興街，來到我身後的這間t t k
+ext-b6196efb20,一中夜市福州包,,,,1,t0c2siueyoM,Whisper語音辨識(small),0.8,4顆賣20塊 OK 那1顆5塊
+ext-b9f0ccdfa7,三代爌肉飯,南屯黎明,,南屯區,1,y9VRvyxPI3I,Whisper語音辨識(small),1.0,黎明路一段這邊的﹑三代空肉飯
+ext-442387d357,三明主義,,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,早餐 選的這一家是，三民主義
+ext-9eb4d92309,三鮮湯包,,,北區,1,A845qyRFQ-8,Whisper語音辨識(small),1.0,選了五八碗的，是鮮瓜湯包，但是，純正口味的鮮肉，我還是也點了
+ext-1c4d432fd9,上海未名麵點酸梅湯,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,45:52｜上海未名麵點酸梅湯
+ext-619eb2e67c,不一樣饅頭,,,西區,1,SSwX7Ln4_3s,人工字幕,0.95,不一樣饅頭（路過巧遇！推 18 元爆餡紅豆餅）
+ext-269b053137,中美薄皮炸雞,,,西區,1,5J4exVWnK8M,Whisper語音辨識(small),0.9,中美炸雞…而且它都是薄皮炸雞，3支50塊，7支100
+ext-00b255c8d3,丸樂晨坊早午餐,,丸楽;丸樂,,1,YJTkD7JXLIE,人工字幕,1.0,丸樂早午餐，這間店呢在建成路上面
+ext-b5d74448b6,井築商號,,,東區,1,Q7NbOMP0lmg,人工字幕,0.9,要吃飯糰，好，來，飯糰（桶）吃飯糰，這裡除了飯糰以外，也是有賣蛋餅
+ext-d2a9030f59,六六雞排,,,,1,0mSXqIi7OkI,Whisper語音辨識(small),1.0,六六雞排，先炸過以後，再炭烤
+ext-31be18b259,加1魯肉飯,,,北區,1,K00g-ebKicI,Whisper語音辨識(small),0.9,最後一間，和大家分享的老肉飯
+ext-dc3f15878d,原子街阿明紅茶,,,,1,mWN3KAGUpcY,Whisper語音辨識(small),1.0,原子街阿明紅茶…巷仔內大腸包小腸…50年老店
+ext-415604da5b,台中日光溫泉會館 花見西餐廳,,,北屯區,1,S2_uArC5ijE,Whisper語音辨識(small),1.0,沒錯，就這間臺中肉供全會館 化健西餐廳…身為大坑美人湯的指標度假酒店，除了今天要來開箱的Buffet餐廳，臺中肉供全會館 還有中餐廳
+ext-e851d9224f,台中肉員,,,南區,1,IOjrVixJlmo,人工字幕,1.0,台中路上面，有個台中國小…你看台中路上面的台中肉圓
+ext-4ac7d54b9f,台中鵝城,,,中區,1,SSwX7Ln4_3s,人工字幕,0.95,來吃一下臺中鵝城
+ext-bfbd05801c,台灣陳沙茶火鍋,,,,1,mWN3KAGUpcY,Whisper語音辨識(small),1.0,沉沙茶話…當然要吃我們沉沙的三寶
+ext-2f3d8e073d,吃尛漢堡,,,西區,1,bGJMwvNySZI,Whisper語音辨識(small),0.95,臺中美食西區偏…芝麻漢堡…它就是會在公路這邊的吃蠻漢堡
+ext-494153a258,合作街大麵羹,,,南區,1,A845qyRFQ-8,Whisper語音辨識(small),1.0,來吃大米雞囉…大米雞就是比較容易，軟爛…超級喜歡吃短麵店
+ext-71b5e116dc,向上水餃,,,西區,1,5J4exVWnK8M,Whisper語音辨識(small),0.95,像上飛腳的…像上水餃，1985年已經，40年老店
+ext-9359407e8c,味泉米糕,,,,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第八家 小亭儀推薦
+味泉米糕…味玄米糕"
+ext-037deb263f,味泉米糕店,,,南區,1,IOjrVixJlmo,人工字幕,1.0,味泉米糕…濕濕的米糕最好吃，這個也是從小吃到大的米糕
+ext-7396eb7225,咖哩魂蛋,興大店,,,1,YJTkD7JXLIE,人工字幕,1.0,下一間我們來到，咖哩魂蛋
+ext-b5e9406624,咚叭手作蛋捲,,,北屯區,1,CGW9SKw5OdM,Whisper語音辨識(small),0.8,咚叭手作蛋捲 - 台中市北屯區安順東八街3號…聽說是五星的蛋捲，東方
+ext-0d49f1ef04,品燒炭烤美食,,,西區,1,5J4exVWnK8M,Whisper語音辨識(small),0.85,它是菩薩…品燒超強炭烤甜不辣
+ext-4669796aca,啡墨,,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,啡墨 書法咖啡 coffeeink - 台中市西區五權西六街82巷21號…接下來是一間，聽說老闆很會寫書法，很漂亮的咖啡廳，肥沫
+ext-3126b0504f,"喂喂,四聲喂",,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,"喂喂,四聲喂 - 台中市西區美村路一段576巷15號…今天我們的目的地是這個，胃胃，死神胃，這是一間很可愛的烘焙店"
+ext-6a9f7e87f4,嘉味軒太陽餅,,,,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第二家 小羽彤推薦
+嘉味軒 (淇淇太陽餅)…這一家是家衛軒，家衛軒，家衛軒 然後它有個別稱叫，奇奇太陽餅"
+ext-987c82a6d6,圓滿意粥品,,,,1,t0c2siueyoM,Whisper語音辨識(small),0.9,這個是中和口味 皮片有皮蛋 魷魚 蝦子 肉 鋪桿 魚片
+ext-2130b7d1ea,在來碗粿米糕專門,,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,在來碗粿米糕專門 - 台中市西區向上路一段231號…娃桂米糕再來
+ext-327206af5a,地坊餐廳 TUPANG,,TUPANG,東區,1,IOjrVixJlmo,人工字幕,1.0,這巷子裡面的米其林餐廳…這邊地坊有沒有，TUPANG
+ext-e7af1b4043,塩雪,,,西屯區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,塩雪 - 台中市西屯區西屯路二段175號1樓…帶大家來吃一間，很可愛的日式料理，鹽學
+ext-c875858cca,多多茶坊,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),0.8,在下面留言，我也記得，他老闆說現在沒在賣那個
+ext-59dc97ed38,大胖排骨飯,,大胖,南區,1,IOjrVixJlmo,人工字幕,1.0,主食等一下…大胖排骨飯
+ext-5b6b44d35c,大里雞母古早味炒麵,,,大里區,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第一家 小羽彤推薦
+大里雞母古早味炒麵─真的就是炒麵！…第一家，雞母早午餐"
+ext-8b6ef77063,天使雞排,,,,1,0mSXqIi7OkI,Whisper語音辨識(small),1.0,一中繼夜市，先試個天使雞排 走
+ext-568ca1203c,天才炸雞排,,,東區,1,Q7NbOMP0lmg,人工字幕,1.0,來來來，天才炸雞排…早上6:30就開了
+ext-8efaf956e7,天津苟不理湯包,,苟不理包子,東區,1,SSwX7Ln4_3s,人工字幕,0.95,苟不理包子這間你一定要來吃啊
+ext-493b1215cd,好菜Küisine,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,32:29｜好菜Küisine
+ext-4cac28474d,宮原眼科,,,,1,0mSXqIi7OkI,Whisper語音辨識(small),1.0,我們要中原眼科啊，因為以前真的是日本開的眼科…來一份遊客必打卡的冰淇淋
+ext-5f4c88deb2,富狀元豬腳,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,09:33｜富狀元豬腳
+ext-8e3b4b9406,富貴亭飲食店,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,13:32｜富貴亭飲食店
+ext-867b552d2d,富鼎旺豬腳,,,,1,MRa9rdR7rCk,Whisper語音辨識(small),1.0,傅鼎王豬腳…它就是傅鼎王豬腳
+ext-17b5b0ad2e,小丸子壽司,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),1.0,"小丸子壽司，只要一開攤,人潮就爆滿"
+ext-ea77a9a43a,小初店,,,南屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,其實有一間叫小初店，這一間出名吃什麼呢
+ext-cfd793dd37,小次男 咖哩所,,,中區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,小次男 咖哩所 - 台中市中區成功路156號…就是在直光旁邊的小次男，我們真的很會找，因為店都很可愛，因為會筆記記一下，它是一間很可愛的咖哩專賣店
+ext-8f6838c711,小魚兒野菜雞湯,,,,1,VsiGnMVOPbM,Whisper語音辨識(small),0.9,晚餐要來吃小胃推薦的這一間叫做小魚兒…它是聚餃雞湯
+ext-b308b5e004,山東蔥花千層大餅,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),1.0,山東千層花大餅，熱門排隊美食
+ext-c2277fd92b,山河魯肉飯,,,中區,1,0mSXqIi7OkI,Whisper語音辨識(small),1.0,第二市場，最有名的山河滷肉飯
+ext-537e0531ab,嵨峝 voûte,,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,嵨峝 voûte - 台中市西區五權西六街104號…第二間咖啡廳，這一間很特別
+ext-c643eafa69,巨人傳統早餐,,巨人早餐店,北區,1,Q0PQE4TrToo,人工字幕,1.0,就在我身後的這個巨人早餐店，它是在北區錦中街這邊
+ext-f0868d56ec,平禄壽司,五權店,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,平路壽司…全臺只有臺中有
+ext-55721bd0c2,張波餐室,,,西區,1,bGJMwvNySZI,Whisper語音辨識(small),0.95,張伯餐飾…位在模範市場，這邊的太位代表，它就是張波餐飾
+ext-508d326e0e,彭城堂台菜海鮮餐廳,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,25:51｜彭城堂台菜海鮮餐廳
+ext-a5054ee67c,徐大姐炸香香,,忠孝路徐大姐炸香香,南區,1,IOjrVixJlmo,人工字幕,1.0,忠孝路徐大姐炸香香…徐大姐炸香香
+ext-68c56de335,徐家莊手打麵,,,北屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,下一站帶大家來到哪裡，徐家湯手打麵
+ext-ef3d453639,微豆豆花,,,南區,1,K00g-ebKicI,Whisper語音辨識(small),0.9,剛才看到這間，微豆豆花，這輛車，它賣這個戶園的甜品
+ext-2e013ee655,德記東山鴨頭,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,下一個是多惠子滴，德濟東山丫頭
+ext-05b035cd1a,忠鵝肉,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),0.9,中額肉，這家的額肉滿鮮嫩的，而且價格平時
+ext-68dd1bcc54,怪獸披薩,,Monster Pizza,南區,1,IOjrVixJlmo,人工字幕,1.0,徐大姐炸香香旁邊，怪獸披薩
+ext-b320055a84,手工臭豆腐,一中商圈,,北區,1,SSwX7Ln4_3s,人工字幕,0.85,一中商圈 手工臭豆腐…手工臭豆腐是我女友的愛店
+ext-eeecd32cde,手工臭豆腐,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),0.8,第一件我來吃有上過夜市網的，手工臭豆腐
+ext-1de9d3dce8,新興綜合冷凍豆花,,新興綜合豆花,龍井區,1,f0DlU_E_bc4,Whisper語音辨識(small),0.95,下一個是新興總盒豆花，這一間豆花，我看人潮還是非常多
+ext-40237ac775,日芙洋菓子,台中中友店,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,中央百貨附近必是泡芙
+ext-f109914414,旱溪肉圓,,,東區,1,Q7NbOMP0lmg,人工字幕,1.0,旱溪肉圓，第三代，肉圓漲價了
+ext-2364325b69,春水堂,創始店,,,1,0mSXqIi7OkI,Whisper語音辨識(small),1.0,來這邊是春水堂創始店
+ext-4917a85944,時漏裏 豆花,,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,時漏裏 豆花 - 台中市西區三民路一段28號…接下來呢是在五全車站對面的，豆花專賣店，Slowly，謝依內Slowly
+ext-a40c1dfc8d,晴 冰鎮煙燻滷味,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),0.9,冰鎮煙燻五味，油海帶、豬頭皮
+ext-3b59ce2208,有心臭豆腐,,,西區,1,5J4exVWnK8M,Whisper語音辨識(small),0.95,有心臭豆腐
+ext-0c62b084fc,朝日鵝,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),0.9,炒肉鵝，以發瘦鵝肉、雞肉、蒜味蝦味煮
+ext-f396b2f8a8,柳川屋麵包店~柳川 や,,,西區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,兩分鐘路程，轉個彎，走到這間柳村，吃什麼，吃包
+ext-3fd7dd3f07,桐生日式可麗餅,,,,1,t0c2siueyoM,Whisper語音辨識(small),0.9,培根起司溫泉蛋 然後另外一個是 燒焦糖卡士堂
+ext-eec788118d,植人炸雞,忠孝總店,,,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第七家 小亭儀推薦
+植人炸雞忠孝總店…私人炸雞也是小婷推薦的"
+ext-f63496c335,樂成宮孫可麗餅,,,東區,1,Q7NbOMP0lmg,人工字幕,1.0,下午茶來吃可麗餅…重量級的100塊
+ext-223f709e77,正老牌臭豆腐麵線糊,,,南區,1,IOjrVixJlmo,人工字幕,1.0,第一站我先帶大家吃一個，就是阿公阿嬤以前會帶我去吃的，正老牌麵線糊
+ext-8b928724b6,水湳臭豆腐,,,西區,1,A845qyRFQ-8,Whisper語音辨識(small),1.0,倒呼嚕，這邊有炸的，跟煮的，當然兩個我們都點
+ext-e1c0783bf8,沁園春,,,,1,MRa9rdR7rCk,Whisper語音辨識(small),1.0,分別是青元春…臺中在地開了超過70名的資深老店，它就是青元春
+ext-daa923984d,洄味牛肉麵,,,西屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,今次找的這一間…就叫做回味牛肉麵
+ext-1fa9233a52,涮屋馬,惠中店,,西屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,很多人都會去屋馬吃燒肉…但其實集團旗下，有一間火鍋店
+ext-3a366a7202,清心水果牛乳大王,,清心,南區,1,IOjrVixJlmo,人工字幕,1.0,清心水果牛乳大王…忠孝路跟台中路交叉口，這邊有一個，清新水果牛乳大王
+ext-2ab8b77ecc,湖南老兵臭豆腐,,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,這個是老冰臭豆腐
+ext-c48704fd3a,湯棧,公益店,,南屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,我們來到這間，叫湯站
+ext-9b2baf3ed2,濃厚青草茶,,,南區,1,IOjrVixJlmo,人工字幕,0.9,這個青草茶也是我從小喝到大的，濃厚青草茶
+ext-f9fc842abf,濃鄉臭豆腐,,濃香,東區,1,SSwX7Ln4_3s,人工字幕,0.95,濃鄉臭豆腐（極致酥脆＋免費紅茶味噌湯強推！）
+ext-691e69e116,炎伯紅茶,,阿義紅茶冰,南區,1,IOjrVixJlmo,人工字幕,1.0,徐大姐的對面，有一個超好喝的阿義紅茶冰…它現在名字叫，炎伯紅茶
+ext-a3df0864df,烏龍路邊攤,,,,1,Q0PQE4TrToo,人工字幕,1.0,好我們今天來這個就是烏龍路邊攤
+ext-870e97b0d4,無限好油飯,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),0.8,就說這家的油飯很厲害，發現竟然有泰式打拋王果
+ext-51245cb834,熹湯舖子,台中英才店,,北區,1,K00g-ebKicI,Whisper語音辨識(small),0.9,有沒有想過我會介紹大家喝燉湯…它最主打就是喝它不同的燉湯
+ext-4bf8db5f30,燒肉政宗,北屯,,北屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,來到下一站，就是吃這間叫正宗燒肉
+ext-e1226e4b94,燒肉風間,公益本店,,南屯區,1,y9VRvyxPI3I,Whisper語音辨識(small),1.0,水安宮站附近的燒肉封尖…燒肉風間｜公益本店
+ext-65deca29b2,牛庵,,,西屯區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,牛庵-咖喱、牛骨拉麵 - 台中市西屯區文心路三段107-16號…第一天要帶大家吃牛骨拉麵，他就在文興櫻花站門口的，牛鵪拉麵咖哩
+ext-a9b5964cc2,王子神谷日式厚鬆餅,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,下一間是王子神谷
+ext-ea8325735f,玩菓鳳梨冰茶,,,東區,1,Q7NbOMP0lmg,人工字幕,1.0,我要喝鳳梨冰茶…一杯是50塊
+ext-45994a8b29,男子漢炸雞,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),1.0,"男子漢炸雞，炸臺乾淨,油鍋清晰可見"
+ext-6fc0e18f6d,皮諾可可,,,南屯區,1,y9VRvyxPI3I,Whisper語音辨識(small),1.0,皮諾可可…位於在南屯的《皮諾可可》
+ext-ab5a97d478,神仙堂嫩仙草專賣店,,神仙草,,1,VsiGnMVOPbM,Whisper語音辨識(small),0.85,附近有一間嫩仙草的店神仙堂
+ext-db48b4e583,祥戎華·茶餐室,,祥戎華,,1,Q0PQE4TrToo,人工字幕,1.0,來到這個美術館附近的，祥戎華茶餐廳
+ext-be5bfcd48a,空也素麵食,,,,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第五家 小亭儀推薦
+空也素麵食…小提議推空野素食在臺中"
+ext-862b755edb,立偉麵食,,天天意麵,,1,0mSXqIi7OkI,Whisper語音辨識(small),0.7,你好，我就是一個一麵三吃
+ext-0527a4316e,第一名地瓜球,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,接下來是，第一名的刮球
+ext-ade950e893,粿來買,,,太平,1,mWN3KAGUpcY,Whisper語音辨識(small),1.0,會來買啦…真的是鴨頭啦…鴨肉飯…轉行賣鴨肉飯…所以也用上一個的名字
+ext-b46ed8a025,紅品炭烤牛排,,,南屯區,1,y9VRvyxPI3I,Whisper語音辨識(small),1.0,紅品蛋糕牛排…公路二段﹑這邊的紅品炭烤牛排
+ext-b43c64b7e3,紅旗地瓜球,,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,去吃好吃的地瓜球
+ext-8684a67c0f,網客香雞排,,,,1,t0c2siueyoM,Whisper語音辨識(small),0.9,你們真的有在炸豆芽菜
+ext-d1adf8cf68,綻Zhan coffee,,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,綻Zhan coffee - 台中市西區綠川西街25巷4號…這間，讚，是個老宅咖啡廳耶
+ext-111ede4ac5,繡球麵店,,,,1,MRa9rdR7rCk,Whisper語音辨識(small),1.0,秀球麵店…開在清美附近的秀球麵店
+ext-11ee612885,羅家古早味,,,南屯區,1,MRa9rdR7rCk,Whisper語音辨識(small),1.0,羅家古早味…開在南屯這邊的羅家古早味
+ext-11e2ec6e9f,美村點頭冰,,,西區,1,UZh9gi_nC_M,Whisper語音辨識(small),0.9,叫做點頭冰，頭冰，帶大家去吃冰
+ext-7ae107ae9d,翁記剝骨鵝肉,,,西區,1,bGJMwvNySZI,Whisper語音辨識(small),0.95,翁吉波谷兒肉…青梅附近的，翁記波果肉
+ext-6daba0a464,老士官擀麵,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,00:00｜老士官擀麵
+ext-231346f667,老常在麻辣鍋,,,南屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,旁邊還有一間，老常在
+ext-19f8a041a1,老棠酸辣粉,,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,酸辣粉…老糖酸辣糖
+ext-031ba88012,老窗白糖粿,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,下一個是我跟小憲哥都很喜歡吃的，白糖櫃，老窗，來了白糖櫃
+ext-4a029ee8fc,老陳海南雞飯,復興總店,老陳,,1,Q0PQE4TrToo,人工字幕,1.0,到我們這個中興大學旁邊的，老陳海南雞飯
+ext-20c7d2bcdd,聖水洞水芹燒酒屋,,,,1,t0c2siueyoM,Whisper語音辨識(small),0.9,主要特色就是 水晶牛肉旁
+ext-de8d848f7e,聰明三代醬爆排骨,,,中區,1,0mSXqIi7OkI,Whisper語音辨識(small),0.8,下一個，聰明三代
+ext-c22e0d6822,肉圓林,,,東區,1,Q7NbOMP0lmg,人工字幕,1.0,林肉圓，肉圓加辣，不辣都是50塊錢
+ext-d9aba1180e,肉料理·福,,,西區,1,bGJMwvNySZI,Whisper語音辨識(small),0.95,肉料理服…清美這邊的肉料理服務
+ext-267e457da2,胖子雞丁雞排,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,第二階呢，那是臭豆腐對面的胖子雞丁
+ext-d35c71e04a,興北平烤鴨,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),1.0,新北平烤鴨，有在逛市場的人都知道這家
+ext-736ebc1daf,舒粒珍,,蘇麗珍飲料店,西區,1,5J4exVWnK8M,Whisper語音辨識(small),0.9,我們現在來到蘇利珍
+ext-bc8a3c518d,艾得咖啡,,愛得咖啡,,1,VsiGnMVOPbM,Whisper語音辨識(small),0.95,這個是愛德咖啡…只有這間店嗎…只有這一間
+ext-5d5d9565b4,花甜囍室,,,北區,1,EPEB5I6IeoM,Whisper語音辨識(small),1.0,花鍋塔，我們還是要吃一點甜點，把我們的老觀眾留下來，我們花甜點
+ext-03a226baf6,茗陽甘蔗牛奶大王,,,南區,1,IOjrVixJlmo,人工字幕,0.9,旁邊它就是這個，茗陽甘蔗第三代
+ext-321c1d4599,荔茲燒鵝,,,南屯區,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第三家 小羽彤推薦
+荔茲燒鵝…這個在五拳息路上叫，荔枝燒鵝"
+ext-0af5f06e9f,莊家火雞肉飯,,,西區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,我們應該是第六盞，我們就吃這個，莊家果雞飯
+ext-9ec2b17674,蘇記健康滷味,一中店,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,他推薦這一個，書記健康乳味
+ext-ad123ef791,蘭桂泰 泰國河粉,,,,1,mWN3KAGUpcY,Whisper語音辨識(small),1.0,泰國河本啦…蘭桂泰…你這邊是泰式河粉
+ext-cc3fa0f23d,行家蜜汁燒烤,,,,1,wTRuBKYqmLY,Whisper語音辨識(small),0.8,"第九家 小羽彤推薦
+行家蜜汁燒烤"
+ext-9664eac3b0,裡小樓小料理,,,西屯區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,這次來到這間，叫做女小樓的老肉飯
+ext-e097b1b01e,豆哥冰淇淋豆腐,一心店,,,1,t0c2siueyoM,Whisper語音辨識(small),1.0,手工做的 我們是口感做得比較嫩 吃起來像冰淇淋的口感
+ext-c5f111f36e,豐仁冰創始店,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,再來吃我們今天的最後一間，剛好在這耶，一中風人冰…這一間風人冰創始點
+ext-e9cb21af73,豬哥湯,,,,1,mWN3KAGUpcY,Whisper語音辨識(small),0.9,尋找當地人叫泰哥…他賣豬雜的…他已經開了60年…他就隻賣湯
+ext-c5e3c4fc1c,豬肉榮小料理,,,東區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,豬肉榮小料理 - 台中市東區復興路四段17巷10-2號一樓…有一間很可愛的餐酒館，竹肉龍小料理
+ext-283519dfa2,財迷螺螄粉,,柴米螺螄粉,,1,UZh9gi_nC_M,Whisper語音辨識(small),0.9,柴米螺絲粉
+ext-34dec4b05c,貴族世家mini,台中大雅店,,大雅區,1,r489iaCNggM,Whisper語音辨識(small),1.0,那裡有一間很大間，非常非常非常，非常大間的貴族市家…但這間是迷你耶，就說我的回憶啊，大雅人呢
+ext-3471c52a1a,路上Camino,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,這間都是路上卡密諾
+ext-9539a71327,路邊炸蝦天婦羅,,,北區,1,dqZ9LseJ5dU,Whisper語音辨識(small),0.9,下一間我們最想吃的路邊，下夏天婦羅，沒開
+ext-33337bbebe,酷企鵝冰品,,,大里區,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第六家 小羽彤推薦
+酷企鵝冰品…吐氣耳冰品，吐氣耳"
+ext-aa13c3cc82,醉月樓台灣菜,,,,1,MRa9rdR7rCk,Whisper語音辨識(small),1.0,最越樓臺菜…在宮園科的二樓…它就是最越樓
+ext-5544db97e7,銘芫手打丸,,,,1,dqZ9LseJ5dU,Whisper語音辨識(small),1.0,是在臺中新光宏文市場的，名媛手打丸
+ext-b3d8fb8cfa,錢 水煎包/韭菜盒,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),0.9,發現這家很多人在排隊，仍然是飯受水煎包、蔥油餅
+ext-bdb380d506,錦州豆花,,,,1,wTRuBKYqmLY,Whisper語音辨識(small),0.95,"第四家 小羽彤推薦
+錦州豆花…緊舟豆花，在朝陽附近"
+ext-6920823f09,阿嬤的相思麵店,第二市場,相思麵,中區,1,SSwX7Ln4_3s,人工字幕,0.95,第二市場 阿嬤的相思麵店…相思麵才是我今天要推的
+ext-7debd45344,阿斗伯冷凍芋,,阿斗伯玉米冰,,1,0mSXqIi7OkI,Whisper語音辨識(small),0.9,阿豆北冷凍玉，感覺蠻有趣的
+ext-d3db5694c1,阿頭林爌肉飯,,阿頭（林）控肉飯,,1,YJTkD7JXLIE,人工字幕,1.0,我們來到在忠孝夜市上面的，阿頭林爌肉飯
+ext-5c4d945578,陳平臭豆腐,,,,1,mWN3KAGUpcY,Whisper語音辨識(small),1.0,隱張在鐵皮屋高CP值「酥脆臭豆腐」…陳平臭豆腐
+ext-0a7af0fbc3,陳記蚵仔麵線,第三市場,陳記,南區,1,SSwX7Ln4_3s,人工字幕,0.95,好我們終於走到第三市場了…陳記，蚵仔麵線
+ext-cb0f446f00,青日本料理,,青,,1,YJTkD7JXLIE,人工字幕,1.0,就在南門路上面…這間青日本料理，我超級常吃
+ext-6333529ea0,順慶饅頭店,,,北區,1,5Jpv14AHIjc,Whisper語音辨識(small),1.0,順慶饅頭店，桌上擺滿了七彩饅頭包子，還有壽桃
+ext-4d2c8cb2ee,食初-職人雞肉飯,,,,1,t0c2siueyoM,Whisper語音辨識(small),1.0,雞乳飯 十出之人 老闆好
+ext-2fdf9731d3,馨苑咖啡廳,,,西區,1,CGW9SKw5OdM,Whisper語音辨識(small),1.0,馨苑咖啡廳 - 台中市西區民生北路106號…那我們下一個點，就是這裡，新院咖啡廳
+ext-edd57289ea,馨苑小料理,,,,1,MRa9rdR7rCk,Whisper語音辨識(small),1.0,分別是青元春、新院小料理…開在秦美附近的新園小料理
+ext-9f8e52bb38,魚日內人-炸蛋魯肉飯專賣店,,,西區,1,K00g-ebKicI,Whisper語音辨識(small),1.0,來到這間如日內人的店，專門吃的是炸蛋老肉飯
+ext-ee444e3c82,鳳記鵝肉老店,,,,1,5DIwiP18oS0,Whisper語音辨識(small),1.0,50:20｜鳳記鵝肉老店
+ext-bbb3478ef2,鹿港扁食,,,中區,1,A845qyRFQ-8,Whisper語音辨識(small),1.0,下一家的500碗，就在第二市場的旁邊啦…豬肉炒手…鮮蝦魂盾
+ext-49b33c53e3,麻醬滷味,,,,1,YJTkD7JXLIE,人工字幕,1.0,中興大學門口，學府路上面的，麻醬滷味
+ext-fa8f0d509f,麻雀Squat雞蛋糕,,,西區,1,5J4exVWnK8M,Whisper語音辨識(small),0.9,麻雀Squat雞蛋糕…一份幾元…35元

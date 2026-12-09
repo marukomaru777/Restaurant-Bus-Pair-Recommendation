@@ -1,0 +1,407 @@
+{
+ "video_id": "5DIwiP18oS0",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:04:37",
+ "usage": {
+  "prompt": 13143,
+  "output": 3898,
+  "total": 17041
+ },
+ "restaurants": [
+  {
+   "name": "老士官擀麵",
+   "name_raw": "老士官擀麵",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "00:00｜老士官擀麵"
+  },
+  {
+   "name": "夜間部爌肉飯",
+   "name_raw": "夜間部爌肉飯",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "03:34｜夜間部爌肉飯"
+  },
+  {
+   "name": "富狀元豬腳",
+   "name_raw": "富狀元豬腳",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "09:33｜富狀元豬腳"
+  },
+  {
+   "name": "富貴亭飲食店",
+   "name_raw": "富貴亭飲食店",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "13:32｜富貴亭飲食店"
+  },
+  {
+   "name": "功夫上海手工魚丸",
+   "name_raw": "功夫上海手工魚丸",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "19:57｜功夫上海手工魚丸"
+  },
+  {
+   "name": "彭城堂台菜海鮮餐廳",
+   "name_raw": "彭城堂台菜海鮮餐廳",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "25:51｜彭城堂台菜海鮮餐廳"
+  },
+  {
+   "name": "好菜Küisine",
+   "name_raw": "好菜Küisine",
+   "branch": "",
+   "aliases": [
+    "好菜"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "32:29｜好菜Küisine"
+  },
+  {
+   "name": "阿坤麵",
+   "name_raw": "阿坤麵",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 1.0,
+   "evidence": "39:26｜阿坤麵…再來到臺中的中區了"
+  },
+  {
+   "name": "上海未名麵點酸梅湯",
+   "name_raw": "上海未名麵點酸梅湯",
+   "branch": "",
+   "aliases": [
+    "未名麵點"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "45:52｜上海未名麵點酸梅湯"
+  },
+  {
+   "name": "鳳記鵝肉老店",
+   "name_raw": "鳳記鵝肉老店",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "50:20｜鳳記鵝肉老店"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "老士官擀麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "雙醬麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雙醬麵…搭配它那個麻醬，跟它那個肉醬的那個香味，油蔥的那個香，一直噴鼻耶，而且你的麵條，看起來有一點那個透透的感覺，看起來就很漂亮 很可口，好吃"
+  },
+  {
+   "restaurant_name": "老士官擀麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "酸辣豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "酸辣豆腐，它的發想是從鹹豆花，因為吃完麵會有一點油膩，配上一點清爽的豆腐，就收尾這樣還滿不錯…吃完真的是瞬間，讓你的味蕾歸零"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "每天下午5點開，開到凌晨2點，然後就是5點到2點，這間就會爆滿…你看那個人潮…他們在排隊"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "綜合湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個湯是中和湯，料超級多，超多，豬血，對，還有大腸粉腸"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "爌肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉真的是比它的油脂，更讓人驚豔…完全不會，但裡面都是很像蔬粉，這樣非常的嫩，那個滷汁也是跟它一樣，就是不會太鹹，但是很香"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷排骨"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "很香的胡椒香…這個好像是我，吃過最強的滷排骨，真的假的"
+  },
+  {
+   "restaurant_name": "富狀元豬腳",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬腳麵線",
+    "豬腳"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豬腳那個底的部分，就有一個帶Q，然後咬一咬，就有它那個甜味，而且那個滷汁不會太鹹…豬腳超好吃的"
+  },
+  {
+   "restaurant_name": "富狀元豬腳",
+   "aspect": "料理風味",
+   "dishes": [
+    "腿庫",
+    "辣椒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉的部分比較有進食，它有一個彈性…越配這個辣椒，超好吃，它有一個刺激感，我覺得反而是那種，瞬間酗油的感覺，所以在裡面，沒有油感"
+  },
+  {
+   "restaurant_name": "富貴亭飲食店",
+   "aspect": "料理風味",
+   "dishes": [
+    "當歸鴨麵線"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "當歸的香…淡淡的當歸香，它鴨肉更接近，很像幫你直接看好，接近原味，可是你會覺得，它那個表面那層，有跟它的湯汁當歸味很搭，很好吃…它的鴨肉，它有一個甜"
+  },
+  {
+   "restaurant_name": "富貴亭飲食店",
+   "aspect": "料理風味",
+   "dishes": [
+    "當歸豬腳麵线",
+    "豬腳"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豬腳，很像，它豬腳的滷汁是種那種，它有微微的甜…然後它的豬腳，是那種膠質超級多…它就是輕盈 但是味道順，香氣很深的"
+  },
+  {
+   "restaurant_name": "富貴亭飲食店",
+   "aspect": "料理風味",
+   "dishes": [
+    "煙燻鵝肉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的那個煙燻味…咬下去的那個醇味，跟它肉本身的甜味，完全搭在一起，這個超好吃的…咬下去就會裡面…一直它的肉汁會分出來"
+  },
+  {
+   "restaurant_name": "功夫上海手工魚丸",
+   "aspect": "料理風味",
+   "dishes": [
+    "蔥油麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個蔥油麵，我覺得好好吃喔…超香…它這中油跟醬油，弄得蠻好，對 它比例調得很好"
+  },
+  {
+   "restaurant_name": "功夫上海手工魚丸",
+   "aspect": "料理風味",
+   "dishes": [
+    "炒手"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他的抄手真的，第一口進去就知道，這是厲害的…醬汁真的好，花椒粉，最後在舌尖上留一點那種，有沒有 那個麻麻的魚味"
+  },
+  {
+   "restaurant_name": "彭城堂台菜海鮮餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "紅蟳粉絲煲"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "帶入一點，威士忌酒的話，會讓味道整個提升上來…香氣直接從口腔，噴射到那個口腔上面，它好吃"
+  },
+  {
+   "restaurant_name": "彭城堂台菜海鮮餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬油拌飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豬油它是拌在香米飯旁邊，那個香米的那個味道，它掉了出來了，好好吃喔"
+  },
+  {
+   "restaurant_name": "彭城堂台菜海鮮餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "檳榔雞湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它煮過的時候，湯真的非常清甜…一入口，是那個濃醇的香氣…吃雞肉啦 雞肉好好吃喔，超Q超嫩"
+  },
+  {
+   "restaurant_name": "好菜Küisine",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛腩"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "香檳奶油燒…這個牛肉，搭配他的蒜片…很嫩，這樣應該是絕對的，白飯很好吃"
+  },
+  {
+   "restaurant_name": "好菜Küisine",
+   "aspect": "CP 值",
+   "dishes": [],
+   "occasions": [],
+   "companions": [
+    "朋友"
+   ],
+   "sentiment": "正向",
+   "quote": "而且我家分量超高，對，這個四個來吃都很棒，而且因為這樣分量，所以它可以結合不到…可以吃很多不同"
+  },
+  {
+   "restaurant_name": "阿坤麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "乾麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "煸飯已經聞到那個香味了，那個豬油的香味很香…它嘴它的肉燥，可是它自己調的那個嘴辣，這樣出來，它其實是麵，所以吃麵有一個香味"
+  },
+  {
+   "restaurant_name": "阿坤麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "水晶餃湯",
+    "綜合湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "特別是它外面這層皮，滷得很好…它就是跟你Q彈牙齒，稍微看到牙齒，它就斷掉了，Q軟Q軟…手工水晶餃超Q…你點這個綜合湯，超划算"
+  },
+  {
+   "restaurant_name": "上海未名麵點酸梅湯",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬排麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豬排…好嫩喔 而且好夠味，但是它味道，不是到很強烈，很舒服"
+  },
+  {
+   "restaurant_name": "上海未名麵點酸梅湯",
+   "aspect": "酒水飲料",
+   "dishes": [
+    "酸梅湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "味 名 牛肉麵 蒜苺湯…這個蒜苺湯也滿解辣的，這個超搭的，真的很搭耶"
+  },
+  {
+   "restaurant_name": "鳳記鵝肉老店",
+   "aspect": "CP 值",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "你看 我們真的是很平價的，你看我們這樣，就知道，你看 現在誰還有，額外攤花之攤，一碗三十塊的，這麼便宜"
+  },
+  {
+   "restaurant_name": "鳳記鵝肉老店",
+   "aspect": "料理風味",
+   "dishes": [
+    "鵝肉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "蚵肉基本上有點類似，像到雞腿肉那種，那麼嫩，對，它肉汁的那個，純嫩之外，它肉汁的甜，對，就直接就是噴出來…我覺得它的油香味，是非常迷人的，很甜"
+  },
+  {
+   "restaurant_name": "鳳記鵝肉老店",
+   "aspect": "料理風味",
+   "dishes": [
+    "米血"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "最好吃的明顯…它都有淋過他們的湯，對，所以它真的會有，那種鵝油的香氣，然後它又油，我覺得它醬汁，也加得剛剛好，它完全可以帶出，那個明顯的甜味"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "阿坤麵",
+   "low": 40,
+   "high": 40,
+   "per_person": false,
+   "evidence": "我這個綜合湯，一碗40塊錢"
+  },
+  {
+   "restaurant_name": "鳳記鵝肉老店",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "一碗三十塊的，這麼便宜"
+  },
+  {
+   "restaurant_name": "鳳記鵝肉老店",
+   "low": 100,
+   "high": 100,
+   "per_person": false,
+   "evidence": "他額真超大一塊，然後一百塊這樣子，好便宜喔"
+  }
+ ]
+}

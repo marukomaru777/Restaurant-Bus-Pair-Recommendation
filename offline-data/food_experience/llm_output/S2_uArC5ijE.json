@@ -1,0 +1,138 @@
+{
+ "video_id": "S2_uArC5ijE",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:24:17",
+ "usage": {
+  "prompt": 3353,
+  "output": 1466,
+  "total": 4819
+ },
+ "restaurants": [
+  {
+   "name": "台中日光溫泉會館 花見西餐廳",
+   "name_raw": "臺中肉供全會館 化健西餐廳",
+   "branch": "",
+   "aliases": [
+    "花見西餐廳",
+    "台中日光溫泉會館"
+   ],
+   "district": "北屯區",
+   "confidence": 1.0,
+   "evidence": "沒錯，就這間臺中肉供全會館 化健西餐廳…身為大坑美人湯的指標度假酒店，除了今天要來開箱的Buffet餐廳，臺中肉供全會館 還有中餐廳"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "鮭魚生魚片",
+    "鯛魚生魚片",
+    "黃金鮑魚"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "剩一片是採用限定線切，單次以分是兩片，故意的表現讓你驚豔，出流之分不非常美麗…重點剩一片的溫度，細刀工都很厲害，另外鯛魚沒有腥味，黃金鮑魚我有嘗試，一樣是切法刀工不錯"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "烤蔬菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "這款雞蝶烤蔬菜，有櫛瓜、玉米筍、甜椒等等…外表有裹上松露醬，不過實際品嚐下來，松露味其實沒有到太明顯，線上度方面也是中等"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "軟殼蟹春捲"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的外觀相似的越是春捲，不過內餡則感謝軟殼蟹…搭配內裡的胡蘿蔔絲，以及些許果香美乃滋點綴，我覺得相當清爽，有興趣的話，推薦各位，可以食事"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "切片鴨胸"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雖然切片偏薄，但這裡的鴨胸，都是完全去骨呈現，重點它的調味，也不由想像中的重度醃漬感，能夠吃到鴨肉本身的肉質與香氣"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "迷迭香餐包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "當中這個迷迭餐包，會表著細顆粒的螺麥質地，腰下有著滿滿的迷迭香氣…如果溫柔量還有空間，麵包類絕對不能錯過"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "爐烤牛肉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這裡的乳烤牛排，是比較偏法式的調理手法…永遠牛排加上玫瑰鹽，我覺得就非常美味，而且底部的牛排也會持續加熱，收度也相對較高，個人給予中上好評"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "料理風味",
+   "dishes": [
+    "法式松露羊排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "樣拍的表現很讓你驚豔，它的本體相當厚實，咬下後也完全不會乾硬，中甜肉之纖維是軟嫩的，嘴點相當加分…這道推薦必拿"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "因為週一到週四的晚餐時段，沒有營業，所以晚餐是週五到週六的提供，不過因為家人會分段，週五週晚餐不分段，重點還有住場活動，這點相當加分"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "low": 790,
+   "high": 790,
+   "per_person": true,
+   "evidence": "一位最低階要790元和服務費"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "low": 1280,
+   "high": 1280,
+   "per_person": true,
+   "evidence": "它的定價是1280元加一成"
+  },
+  {
+   "restaurant_name": "台中日光溫泉會館 花見西餐廳",
+   "low": 799,
+   "high": 799,
+   "per_person": true,
+   "evidence": "購買先上餐券的話，一位最便宜只要799元和服務費"
+  }
+ ]
+}

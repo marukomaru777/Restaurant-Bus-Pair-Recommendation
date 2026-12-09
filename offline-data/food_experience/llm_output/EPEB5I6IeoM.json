@@ -1,0 +1,263 @@
+{
+ "video_id": "EPEB5I6IeoM",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:23:09",
+ "usage": {
+  "prompt": 6355,
+  "output": 2562,
+  "total": 8917
+ },
+ "restaurants": [
+  {
+   "name": "三明主義",
+   "name_raw": "三民主義",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "早餐 選的這一家是，三民主義"
+  },
+  {
+   "name": "桂蘭麵",
+   "name_raw": "未來麵",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "未來麵，要吃滷肉飯…我們終於吃到未來麵了"
+  },
+  {
+   "name": "吳記脆皮肉圓",
+   "name_raw": "脆皮肉丸",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "去吃脆皮肉丸"
+  },
+  {
+   "name": "花甜囍室",
+   "name_raw": "花甜點",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "花鍋塔，我們還是要吃一點甜點，把我們的老觀眾留下來，我們花甜點"
+  },
+  {
+   "name": "老棠酸辣粉",
+   "name_raw": "老糖酸辣糖",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "酸辣粉…老糖酸辣糖"
+  },
+  {
+   "name": "湖南老兵臭豆腐",
+   "name_raw": "老冰臭豆腐",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "這個是老冰臭豆腐"
+  },
+  {
+   "name": "紅旗地瓜球",
+   "name_raw": "地瓜球",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "去吃好吃的地瓜球"
+  },
+  {
+   "name": "日芙洋菓子",
+   "name_raw": "日芙洋菓子",
+   "branch": "台中中友店",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "中央百貨附近必是泡芙"
+  },
+  {
+   "name": "平禄壽司",
+   "name_raw": "平路壽司",
+   "branch": "五權店",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "平路壽司…全臺只有臺中有"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "三明主義",
+   "aspect": "料理風味",
+   "dishes": [
+    "咔啦雞腿三明治"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "先吃這個卡拉雞腿三民主義，雙層吐司，一來的時候就聞到那種蜜糖的香氣，甜甜的…肉汁，也很多 它的腿排也還不錯，剛好那個腿排是有辣味，所以有一點點可以平衡 鹹甜鹹甜"
+  },
+  {
+   "restaurant_name": "三明主義",
+   "aspect": "料理風味",
+   "dishes": [
+    "三明治"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "花生醬很香，脆感感更明顯了耶…氣質的鹹味跟花生醬的甜味就融合在一起，這個很豐富 這個超讚，全部的食材都很協調…這超好吃"
+  },
+  {
+   "restaurant_name": "桂蘭麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "滷肉是非常的大方，很大塊，爆亮香菜或爆亮蔥…中藥材的香氣很強…肥肉是比例是滿多，它好處是要化開，它是化開，它不用舉起，就整個很Juicy"
+  },
+  {
+   "restaurant_name": "桂蘭麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞腿麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "麵除了Q之外，我覺得它還是有點脆脆的，我覺得它醬汁，也是那種薄醃醬油的味道…雞腿還就軟硬製中，不會太脆，這是什麼，很嫩耶，而且入口有Juicy會噴出來"
+  },
+  {
+   "restaurant_name": "桂蘭麵",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "裡面用餐環境，可以要做點新的準備…因為它就是，你內用它沒有給你號碼牌，所以你要在那邊等，等，所以你先到不一定可以先吃…建議外帶啦"
+  },
+  {
+   "restaurant_name": "吳記脆皮肉圓",
+   "aspect": "料理風味",
+   "dishes": [
+    "肉圓"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "酥脆的皮，已經被淨濕了，可是它表面，還有皮肉的焦味，那種脆感…肉很大塊，而且肉的調味，好像有點淡淡的胡椒香氣"
+  },
+  {
+   "restaurant_name": "花甜囍室",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他們二樓空間，真的滿寬敞的…一個韓式風，但是六人桌"
+  },
+  {
+   "restaurant_name": "花甜囍室",
+   "aspect": "料理風味",
+   "dishes": [
+    "無花果塔"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "層次真的很多…烏花果反而是解膩的存在…塔皮真的好吃，顏色比較深，吃起來是酥脆，要帶一點焦香味…好吃耶"
+  },
+  {
+   "restaurant_name": "花甜囍室",
+   "aspect": "料理風味",
+   "dishes": [
+    "芒果紫米戚風蛋糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "紙米戚風，然後再塔上，然後再加上芒果…紙米的香氣之外，它後面口水退掉之後，那個米香氣在，但前面它會先跟芒果的酸甜，去搭配，而且我覺得它奶油用得也不錯，然後它漆風很濕潤"
+  },
+  {
+   "restaurant_name": "老棠酸辣粉",
+   "aspect": "料理風味",
+   "dishes": [
+    "酸辣粉",
+    "肥腸"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "粉超滑順的，而且吃起來，也是有一點Q度跟嚼勁…麻辣鮮香，超級有趣過癮，而且喝進去，那個酸的味道，其實有點環點辣…最後還是有，那種花椒的麻…肥腸…爐得很夠味"
+  },
+  {
+   "restaurant_name": "湖南老兵臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐",
+    "泡菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "裡面很，很QC耶，很多角色爆汁耶…醬油的味道，跟蒜淋的味道，會更明顯，吃到後面嘴巴，還是有那個，感覺到臭豆腐，那個臭的清水"
+  },
+  {
+   "restaurant_name": "紅旗地瓜球",
+   "aspect": "料理風味",
+   "dishes": [
+    "地瓜球",
+    "地瓜薯條"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "好酥喔，好吃耶…薯條切超大塊…看起來很鬆軟耶，很鬆軟，顧口的話，它那個搭扯的感覺也不錯"
+  },
+  {
+   "restaurant_name": "日芙洋菓子",
+   "aspect": "料理風味",
+   "dishes": [
+    "泡芙",
+    "棒棒泡芙"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "很酥皮，它是有點飽皮，真的很飽，它真的很酥脆…奶餡做得也不錯，非常滑順，卡士達蠻香甜的，很好吃耶"
+  },
+  {
+   "restaurant_name": "平禄壽司",
+   "aspect": "料理風味",
+   "dishes": [
+    "和牛握壽司",
+    "鮭魚肚握壽司"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我和牛其實有製烤過，然後那個香氣油花，在嘴巴咬下去，是不是然後就爆發…肉質都滿新鮮的，很不錯耶"
+  },
+  {
+   "restaurant_name": "平禄壽司",
+   "aspect": "料理風味",
+   "dishes": [
+    "螃蟹味噌湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "吃起來的鮮味好像，都流失光了，我覺得三點蟹本身還好，肉質都還好…等於是吃一個口感而已"
+  }
+ ],
+ "prices": []
+}

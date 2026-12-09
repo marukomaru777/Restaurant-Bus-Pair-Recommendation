@@ -1,0 +1,346 @@
+{
+ "video_id": "5J4exVWnK8M",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:11:58",
+ "usage": {
+  "prompt": 4797,
+  "output": 3205,
+  "total": 8002
+ },
+ "restaurants": [
+  {
+   "name": "麻雀Squat雞蛋糕",
+   "name_raw": "麻雀Squat雞蛋糕",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "麻雀Squat雞蛋糕…一份幾元…35元"
+  },
+  {
+   "name": "向上水餃",
+   "name_raw": "像上水餃",
+   "branch": "",
+   "aliases": [
+    "向上水餃"
+   ],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "像上飛腳的…像上水餃，1985年已經，40年老店"
+  },
+  {
+   "name": "薩克斯爆米紅豆餅",
+   "name_raw": "撒酷，冒蜜紅豆餅",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.85,
+   "evidence": "撒酷，冒蜜紅豆餅"
+  },
+  {
+   "name": "老王平價烤肉",
+   "name_raw": "又平家",
+   "branch": "",
+   "aliases": [
+    "老王"
+   ],
+   "district": "西區",
+   "confidence": 0.85,
+   "evidence": "又平家來，非常多人推薦，他說來要提早訂飯"
+  },
+  {
+   "name": "中美薄皮炸雞",
+   "name_raw": "中美炸雞",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "中美炸雞…而且它都是薄皮炸雞，3支50塊，7支100"
+  },
+  {
+   "name": "上海手工魚丸牛肉麵",
+   "name_raw": "上海手工魚碗",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "獲得3碗的，上海手工魚碗，然後它裡面的蔥油拌麵，運作非常好"
+  },
+  {
+   "name": "品燒炭烤美食",
+   "name_raw": "品燒",
+   "branch": "",
+   "aliases": [
+    "中美街三房都好"
+   ],
+   "district": "西區",
+   "confidence": 0.85,
+   "evidence": "它是菩薩…品燒超強炭烤甜不辣"
+  },
+  {
+   "name": "有心臭豆腐",
+   "name_raw": "有心臭豆腐",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "有心臭豆腐"
+  },
+  {
+   "name": "微糖純鹹酥雞",
+   "name_raw": "微醇糖鹹酥雞",
+   "branch": "",
+   "aliases": [
+    "微醇糖"
+   ],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "微醇糖鹹酥雞…微醇糖在這邊"
+  },
+  {
+   "name": "蘇麗珍飲料店",
+   "name_raw": "蘇利珍",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "我們現在來到蘇利珍"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "麻雀Squat雞蛋糕",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞蛋糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "傳統雞蛋糕…甜度的Balance，是抓得比較淡一點，對，沒有那麼甜，口味沒有到很重，但是反而比較吃得到，雞蛋的香氣"
+  },
+  {
+   "restaurant_name": "向上水餃",
+   "aspect": "CP 值",
+   "dishes": [
+    "水餃"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一顆3.5元…以現在來說真的超便宜…水餃沒有到那麼大顆，但是就是，我覺得要試試看"
+  },
+  {
+   "restaurant_name": "向上水餃",
+   "aspect": "料理風味",
+   "dishes": [
+    "水餃"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的皮這邊，還有一點軟，但這邊，就會還有一點QG，重點是，它的肉的鮮度，也是我喜歡"
+  },
+  {
+   "restaurant_name": "向上水餃",
+   "aspect": "料理風味",
+   "dishes": [
+    "菜頭湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "菜頭湯…30塊，然後慢慢的蘿蔔，還有附一顆丸子…它已經燉到非常軟爛，哇 清甜"
+  },
+  {
+   "restaurant_name": "薩克斯爆米紅豆餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "紅豆餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "烤的外面，脆脆的，是有雞蛋仔的，那個脆度…萬丹的紅豆，餡料給的非常多，但它糖度，也沒有弄得很高"
+  },
+  {
+   "restaurant_name": "老王平價烤肉",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "他說來要提早訂飯，就會吃不到…老闆剛剛說，要等20分鐘"
+  },
+  {
+   "restaurant_name": "中美薄皮炸雞",
+   "aspect": "CP 值",
+   "dishes": [
+    "炸雞"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "3支50塊，7支100，現在還有是你價錢的店嗎，好像，找不到"
+  },
+  {
+   "restaurant_name": "中美薄皮炸雞",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸雞"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它皮沒有很厚，它的醃料，醃得非常的入味，別導致於，它整個味道，在你的嘴巴裡面，一咬下去的時候，它本身的醃料的香氣，就會非常的出來"
+  },
+  {
+   "restaurant_name": "上海手工魚丸牛肉麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "蔥油拌麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它雖然是細麵，但它還是有，麵的那個，勁道在裡面…它才是有任性的，所以你是它的那個，蔥油一下，你剛剛就是光這樣拌，就聞得到，對 燒香"
+  },
+  {
+   "restaurant_name": "上海手工魚丸牛肉麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "豆乾"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "白豆乾，豆乾的口感，要入味…它看起來，白白的那個味道很重，味道重大是又不會，膩，不是鹹的那種，很清爽"
+  },
+  {
+   "restaurant_name": "品燒炭烤美食",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞屁股"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "口感變成脆的，第一次看到雞屁股這樣烤…裡面下去之後，裡面的脂肪還是在，所以就變成他，表皮那一層，是封住他的脆的"
+  },
+  {
+   "restaurant_name": "品燒炭烤美食",
+   "aspect": "料理風味",
+   "dishes": [
+    "甜不辣"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "鹹不辣，目前第一名…他是集合了，我們高雄烤黑輪攤，的那個炭火薑製，然後再加上魚薑的飽滿"
+  },
+  {
+   "restaurant_name": "有心臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "香酥是撿一半，它會讓四個邊邊嚼一嚼，都炸得非常濕脆…發酵味，然後再加上那個滷水味，越嚼，好臭喔…咬到後面是，它的那個脆度，反而會有一種，另類的餅乾香氣"
+  },
+  {
+   "restaurant_name": "微糖純鹹酥雞",
+   "aspect": "料理風味",
+   "dishes": [
+    "鹹酥雞"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "非常非常嫩嫩，真的很嫩，如果吃過鹹雞，皮薄，汁，甜料入味，胡椒菜有夠重，它還有一個醬香"
+  },
+  {
+   "restaurant_name": "微糖純鹹酥雞",
+   "aspect": "料理風味",
+   "dishes": [
+    "豆包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它刷醬菜很辣，你們很好吃…豆皮豆包，很好吃"
+  },
+  {
+   "restaurant_name": "微糖純鹹酥雞",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸奧利奧"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "炸肉魚…表面的，脆度，然後混合的裡面，Oreo的甜香，牛奶的濃鬱"
+  },
+  {
+   "restaurant_name": "蘇麗珍飲料店",
+   "aspect": "料理風味",
+   "dishes": [
+    "芭樂檸檬"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "芭樂檸檬…芭樂的清爽，再加上檸檬的酸甜，它是新鮮水果…清爽的，新鮮芭樂的在裡面，然後有微糖"
+  },
+  {
+   "restaurant_name": "蘇麗珍飲料店",
+   "aspect": "料理風味",
+   "dishes": [
+    "珍珠鮮奶茶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "珍珠又好咬，也不會太硬，也不會過軟，鮮奶的香，紅茶，檸檬茶的，茶味，都有"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "麻雀Squat雞蛋糕",
+   "low": 35,
+   "high": 35,
+   "per_person": false,
+   "evidence": "一份幾元，35元"
+  },
+  {
+   "restaurant_name": "向上水餃",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "30塊，然後慢慢的蘿蔔，還有附一顆丸子"
+  },
+  {
+   "restaurant_name": "向上水餃",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "重點是這樣一盤，30塊"
+  },
+  {
+   "restaurant_name": "中美薄皮炸雞",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "3支50塊，7支100"
+  },
+  {
+   "restaurant_name": "中美薄皮炸雞",
+   "low": 100,
+   "high": 100,
+   "per_person": false,
+   "evidence": "3支50塊，7支100"
+  }
+ ]
+}

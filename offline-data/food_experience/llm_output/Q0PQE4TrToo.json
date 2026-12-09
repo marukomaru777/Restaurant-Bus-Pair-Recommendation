@@ -1,0 +1,387 @@
+{
+ "video_id": "Q0PQE4TrToo",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:49:56",
+ "usage": {
+  "prompt": 6460,
+  "output": 3634,
+  "total": 10094
+ },
+ "restaurants": [
+  {
+   "name": "巨人傳統早餐",
+   "name_raw": "巨人早餐店",
+   "branch": "",
+   "aliases": [
+    "巨人早餐店"
+   ],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "就在我身後的這個巨人早餐店，它是在北區錦中街這邊"
+  },
+  {
+   "name": "ttk",
+   "name_raw": "t t k",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "第二間啊，我們到了東區的建興街，來到我身後的這間t t k"
+  },
+  {
+   "name": "范記金之園草袋飯",
+   "name_raw": "范記金之園草袋飯",
+   "branch": "總店",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "到我們的范記金之園草袋飯"
+  },
+  {
+   "name": "老陳海南雞飯",
+   "name_raw": "老陳海南雞飯",
+   "branch": "復興總店",
+   "aliases": [
+    "老陳"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "到我們這個中興大學旁邊的，老陳海南雞飯"
+  },
+  {
+   "name": "祥戎華·茶餐室",
+   "name_raw": "祥戎華茶餐廳",
+   "branch": "",
+   "aliases": [
+    "祥戎華"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "來到這個美術館附近的，祥戎華茶餐廳"
+  },
+  {
+   "name": "烏龍路邊攤",
+   "name_raw": "烏龍路邊攤",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "好我們今天來這個就是烏龍路邊攤"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "鹹豆漿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "首先鹹豆漿是35塊…它吃起來有點像蒸蛋，之後還有很脆的油條"
+  },
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "蛋包飯糰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "可以看到它的米是不會過多的…這款它不會，之後裏面包了肉鬆非常的香，菜脯不會過鹹，搭配起來，哇很好吃，而且油條又很脆，蔥蛋煎得很香"
+  },
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "豪華燒餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他的燒餅薄脆不會過厚，那油條的部分不會過油可是脆…搭配上他們的豬排里肌豬排，這一道一定要點"
+  },
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "熱狗蛋餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "可以看到它的酥皮非常薄，裡面包了熱狗，非常傳統的臺式的熱狗，再搭配它的香蔥醬有蔥香，裡面也有蛋香，放了一陣子它還是脆的，非常好吃"
+  },
+  {
+   "restaurant_name": "ttk",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [
+    "約會",
+    "朋友聚餐"
+   ],
+   "companions": [
+    "朋友",
+    "情侶"
+   ],
+   "sentiment": "正向",
+   "quote": "進來的環境我覺得非常優美，如果你一個下午帶朋友來聊聊天，或是帶女生約會都非常適合，而且裡面擺了非常多莫內的畫，覺得整體很有藝術感"
+  },
+  {
+   "restaurant_name": "ttk",
+   "aspect": "料理風味",
+   "dishes": [
+    "清炒雞腿排義大利麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雞腿排可以看到煎到非常焦脆…外面雞皮好像脆到像炸過一樣，那裡面雞肉一樣多汁，保有汁水…這個麵體真的是你去外面一般的意大利麵店，很難吃到這樣子的水準，超好吃"
+  },
+  {
+   "restaurant_name": "ttk",
+   "aspect": "料理風味",
+   "dishes": [
+    "舒芙蕾鬆餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "表層是微焦的蛋香，像鬆餅一樣的口感，中心就像舒芙蕾，屋莎的感覺，那它的楓糖不會到很甜"
+  },
+  {
+   "restaurant_name": "范記金之園草袋飯",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "現在下午03:00來所以不用排隊，不然其實中午都要拿號碼牌排很久"
+  },
+  {
+   "restaurant_name": "范記金之園草袋飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸排骨"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "排骨就是它比較薄…外面非常酥脆，麵皮也不會過厚，通常會配它的白飯，它白飯是用台梗九號 霧峰的，一顆顆非常飽滿，米真的很香"
+  },
+  {
+   "restaurant_name": "老陳海南雞飯",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "內用空間也是比較狹小一點，所以位置沒有到很多"
+  },
+  {
+   "restaurant_name": "老陳海南雞飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "海南雞",
+    "打拋豬"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "海南雞其實它是做舒肥的形式啊，吃起來它很嫩…打拋豬…超好吃，非常下飯，米粒屬於長條狀的，非常的香，而且煮的算粒粒分明"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "裡面的裝潢非常典雅，它是用老宅去改建的，所以從外面看起來會很像咖啡廳的感覺，可是裡面的桌子用的非常典雅，大量的花紋設計，那加上寬裕的用餐空間"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "aspect": "料理風味",
+   "dishes": [
+    "黑松露爆漿鵪鶉蛋燒賣"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一入口還沒咬到蛋的時候，是肉的Q彈，接着鵪鶉蛋溏心蛋香味，最後是黑松露，滿滿的瓦斯味，好吃"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "aspect": "料理風味",
+   "dishes": [
+    "漏奶華"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一咬下是巧克力的香味，因為上面很多巧克力粉嘛，那中間是它們奶香味，它們是一種淡煉乳的香味"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "看它的那上面的肥肉比較多，瘦肉比較少，一開始以為會很膩，結果沒有超清爽，超級好吃"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "aspect": "料理風味",
+   "dishes": [
+    "焢肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉的時候會覺得是硬的，結果咬下去馬上化開是真的…完全不會，你沒有浮誇真的很好吃"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "但是重點就是環境啊，比較隨性一點，就是，就路邊攤阿路邊攤就是這樣"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "low": 35,
+   "high": 35,
+   "per_person": false,
+   "evidence": "首先鹹豆漿是35塊"
+  },
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "low": 63,
+   "high": 63,
+   "per_person": false,
+   "evidence": "我們還點了一個豪華燒餅，豪華燒餅是63塊"
+  },
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "low": 45,
+   "high": 45,
+   "per_person": false,
+   "evidence": "還有點一個蛋包飯糰，蛋包飯糰是45塊"
+  },
+  {
+   "restaurant_name": "巨人傳統早餐",
+   "low": 45,
+   "high": 45,
+   "per_person": false,
+   "evidence": "最後我們還點了一個熱狗蛋餅，熱狗蛋餅是45塊"
+  },
+  {
+   "restaurant_name": "ttk",
+   "low": 200,
+   "high": 200,
+   "per_person": false,
+   "evidence": "舒芙蕾鬆餅兩百，原味的"
+  },
+  {
+   "restaurant_name": "范記金之園草袋飯",
+   "low": 160,
+   "high": 160,
+   "per_person": false,
+   "evidence": "像這個排骨飯的話，簡餐是賣160"
+  },
+  {
+   "restaurant_name": "老陳海南雞飯",
+   "low": 140,
+   "high": 140,
+   "per_person": false,
+   "evidence": "綜合就是有海南雞跟打拋豬這樣140"
+  },
+  {
+   "restaurant_name": "老陳海南雞飯",
+   "low": 45,
+   "high": 45,
+   "per_person": false,
+   "evidence": "還點一杯泰式奶茶45塊"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "low": 500,
+   "high": 500,
+   "per_person": true,
+   "evidence": "低消500我們兩個人要1000塊"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "low": 180,
+   "high": 180,
+   "per_person": false,
+   "evidence": "下一個吃鮮蝦腐皮捲它是180"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "low": 160,
+   "high": 160,
+   "per_person": false,
+   "evidence": "最後是這個臭麻婆鹹水餃，那它是賣160"
+  },
+  {
+   "restaurant_name": "祥戎華·茶餐室",
+   "low": 160,
+   "high": 160,
+   "per_person": false,
+   "evidence": "最後一個來吃一下，我最喜歡的漏奶華 西哆士，這是160塊"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "一個滷肉飯小的是，小的是五十"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "low": 15,
+   "high": 15,
+   "per_person": false,
+   "evidence": "一顆十五塊"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "豬皮一份30也滿便宜的"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "low": 10,
+   "high": 10,
+   "per_person": false,
+   "evidence": "豆皮十塊而已"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "控肉飯多少錢，65"
+  },
+  {
+   "restaurant_name": "烏龍路邊攤",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "這碗才多少錢，這碗三十塊而已超便宜"
+  }
+ ]
+}

@@ -1,0 +1,364 @@
+{
+ "video_id": "Q7NbOMP0lmg",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:51:18",
+ "usage": {
+  "prompt": 6856,
+  "output": 3396,
+  "total": 10252
+ },
+ "restaurants": [
+  {
+   "name": "天才炸雞排",
+   "name_raw": "天才炸雞排",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "來來來，天才炸雞排…早上6:30就開了"
+  },
+  {
+   "name": "井築商號",
+   "name_raw": "井築商號",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 0.9,
+   "evidence": "要吃飯糰，好，來，飯糰（桶）吃飯糰，這裡除了飯糰以外，也是有賣蛋餅"
+  },
+  {
+   "name": "玩菓鳳梨冰茶",
+   "name_raw": "玩菓鳳梨冰茶",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "我要喝鳳梨冰茶…一杯是50塊"
+  },
+  {
+   "name": "樂成宮孫可麗餅",
+   "name_raw": "樂成宮孫可麗餅",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "下午茶來吃可麗餅…重量級的100塊"
+  },
+  {
+   "name": "肉圓林",
+   "name_raw": "林肉圓",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "林肉圓，肉圓加辣，不辣都是50塊錢"
+  },
+  {
+   "name": "龜友雞蛋糕",
+   "name_raw": "烏龜雞蛋糕",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 0.9,
+   "evidence": "烏龜雞蛋糕好可愛喔，經典原味$50"
+  },
+  {
+   "name": "旱溪肉圓",
+   "name_raw": "旱溪肉圓",
+   "branch": "",
+   "aliases": [],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "旱溪肉圓，第三代，肉圓漲價了"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "天才炸雞排",
+   "aspect": "CP 值",
+   "dishes": [
+    "雞排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "講真的它雞排70元算便宜，重點是它超大一片的"
+  },
+  {
+   "restaurant_name": "天才炸雞排",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "它吃起來是有酥的，它是屬於薄酥的那一種…咬下去，因爲很薄的關係，所以是沒有Juicy的感覺，但它不難吃，屬於就是..古早味的雞排"
+  },
+  {
+   "restaurant_name": "天才炸雞排",
+   "aspect": "料理風味",
+   "dishes": [
+    "芋泥吐司"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一咬下去的時候，感覺外皮炸得非常的酥…裡面的芋泥是整個塗滿的…上面有撒微微的胡椒鹽，吃起來有胡椒味，然後芋泥的香氣也有…不會太甜，我覺得它贏過雞排"
+  },
+  {
+   "restaurant_name": "井築商號",
+   "aspect": "料理風味",
+   "dishes": [
+    "蛋餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "這裡除了飯糰以外，也是有賣蛋餅，而且蛋餅選擇好多，原味、玉米、肉鬆、泡菜，生菜、蛋餅通通都有"
+  },
+  {
+   "restaurant_name": "井築商號",
+   "aspect": "料理風味",
+   "dishes": [
+    "三杯雞飯糰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "去骨雞腿三杯雞飯糰，裡面有菜脯、酸菜、肉鬆，花生粉、滷蛋、豆皮、油條、海苔絲，它的料也是非常的多…外面居然有藜麥耶…飯，那口感是彈的"
+  },
+  {
+   "restaurant_name": "玩菓鳳梨冰茶",
+   "aspect": "料理風味",
+   "dishes": [
+    "鳳梨冰茶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它這個是自己煮的，很像那種就是南部的蜜鳳梨的味道…吃得到它蜜鳳梨的顆粒，很多…重點是不會死甜，然後喝起來順順的這樣，有古早味"
+  },
+  {
+   "restaurant_name": "樂成宮孫可麗餅",
+   "aspect": "CP 值",
+   "dishes": [
+    "可麗餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個超大一份的，超像捧花的…非常大"
+  },
+  {
+   "restaurant_name": "樂成宮孫可麗餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "可麗餅",
+    "鮪魚可麗餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "裡面主食算是鮪魚，居然還有地瓜…蘋果包甜的…好吃…皮看起來也是脆脆的…整個從下面鋪到滿的，我覺得這一家很不錯吃"
+  },
+  {
+   "restaurant_name": "肉圓林",
+   "aspect": "料理風味",
+   "dishes": [
+    "肉圓"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "這碗肉圓的，肉好多，而且很大塊…裡面包的是筍丁，我個人覺得吃起來不會死鹹，肉是屬於有嚼勁型的，但是它的皮是不是偏軟，比較沒有嚼勁…加了甜米醬，十分的話，應該有七八分有，蠻甜的"
+  },
+  {
+   "restaurant_name": "肉圓林",
+   "aspect": "料理風味",
+   "dishes": [
+    "隔間肉湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "多了酸菜，是會咬到酸菜的脆，然後多一股鮮甜味，雖然說有一點點鹹，但整體來說肉算多，我個人覺得OK"
+  },
+  {
+   "restaurant_name": "龜友雞蛋糕",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞蛋糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "外面是有酥的，不會太乾，有奶香味，沒有蛋香味"
+  },
+  {
+   "restaurant_name": "旱溪肉圓",
+   "aspect": "料理風味",
+   "dishes": [
+    "肉圓"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "蒜的味道會比較重一點，那酸甜滋味是平衡的…屬於低溫油泡，所以Q度也比較好，肉的香氣又贏上一家了…有吃到筍絲跟筍丁都有，是脆脆的口感"
+  },
+  {
+   "restaurant_name": "旱溪肉圓",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬血湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "酸菜加豬血，它的湯頭就正常表現，淡淡的酸味，就酸菜的味道…剛好配肉圓，剛剛好，豬血的話，中規中矩"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "天才炸雞排",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "雞翅$30"
+  },
+  {
+   "restaurant_name": "天才炸雞排",
+   "low": 25,
+   "high": 25,
+   "per_person": false,
+   "evidence": "雞塊$25"
+  },
+  {
+   "restaurant_name": "天才炸雞排",
+   "low": 15,
+   "high": 20,
+   "per_person": false,
+   "evidence": "紅茶奶茶15元20元"
+  },
+  {
+   "restaurant_name": "天才炸雞排",
+   "low": 70,
+   "high": 70,
+   "per_person": false,
+   "evidence": "它雞排70元算便宜"
+  },
+  {
+   "restaurant_name": "天才炸雞排",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "再來吃芋泥土司30塊錢"
+  },
+  {
+   "restaurant_name": "井築商號",
+   "low": 40,
+   "high": 60,
+   "per_person": false,
+   "evidence": "蛋餅通通都有，40~60元左右"
+  },
+  {
+   "restaurant_name": "井築商號",
+   "low": 45,
+   "high": 45,
+   "per_person": false,
+   "evidence": "原味的飯糰是$45"
+  },
+  {
+   "restaurant_name": "井築商號",
+   "low": 75,
+   "high": 75,
+   "per_person": false,
+   "evidence": "這個飯糰是75塊，去骨雞腿三杯雞飯糰"
+  },
+  {
+   "restaurant_name": "玩菓鳳梨冰茶",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "一杯是50塊"
+  },
+  {
+   "restaurant_name": "樂成宮孫可麗餅",
+   "low": 100,
+   "high": 100,
+   "per_person": false,
+   "evidence": "重量級的100塊"
+  },
+  {
+   "restaurant_name": "樂成宮孫可麗餅",
+   "low": 95,
+   "high": 95,
+   "per_person": false,
+   "evidence": "平常是95塊錢這樣子"
+  },
+  {
+   "restaurant_name": "肉圓林",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "肉圓加辣，不辣都是50塊錢"
+  },
+  {
+   "restaurant_name": "肉圓林",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "赤肉冬粉湯一直到，豬腸豬血湯都是50塊錢"
+  },
+  {
+   "restaurant_name": "肉圓林",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "貢丸湯這邊是$30，豬血湯也是$30"
+  },
+  {
+   "restaurant_name": "肉圓林",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "綜合湯$65，乾切盤這裡就是65塊"
+  },
+  {
+   "restaurant_name": "龜友雞蛋糕",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "經典原味$50"
+  },
+  {
+   "restaurant_name": "龜友雞蛋糕",
+   "low": 60,
+   "high": 60,
+   "per_person": false,
+   "evidence": "OREO餅乾$60"
+  },
+  {
+   "restaurant_name": "龜友雞蛋糕",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "牽絲起司$65，花生醬麻糬$65"
+  },
+  {
+   "restaurant_name": "旱溪肉圓",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "肉圓一份是50塊"
+  },
+  {
+   "restaurant_name": "旱溪肉圓",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "豬血湯30塊"
+  }
+ ]
+}

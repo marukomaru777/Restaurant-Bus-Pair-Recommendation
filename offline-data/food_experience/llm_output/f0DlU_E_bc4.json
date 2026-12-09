@@ -1,0 +1,46 @@
+{
+ "video_id": "f0DlU_E_bc4",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:15:54",
+ "usage": {
+  "prompt": 4005,
+  "output": 358,
+  "total": 4363
+ },
+ "restaurants": [
+  {
+   "name": "新興綜合豆花",
+   "name_raw": "新興總盒豆花",
+   "branch": "",
+   "aliases": [],
+   "district": "龍井區",
+   "confidence": 0.95,
+   "evidence": "下一個是新興總盒豆花，這一間豆花，我看人潮還是非常多"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "新興綜合豆花",
+   "aspect": "料理風味",
+   "dishes": [
+    "豆花",
+    "粉圓豆花"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "好吃耶，它的豆花很嫩很嫩，然後咬起來加一點點糖，那個吃起來的味道很好，那個豆花超嫩的耶…然後整體的珍珠，我覺得不是那種，很Q彈的，也是會跟著豆花，一起順道嘴巴裡面的"
+  },
+  {
+   "restaurant_name": "新興綜合豆花",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "它這個外帶的那個排隊人，超多的…預估最少要等，20 30分鐘應該要"
+  }
+ ],
+ "prices": []
+}

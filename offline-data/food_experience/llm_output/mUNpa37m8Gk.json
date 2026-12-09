@@ -1,0 +1,14 @@
+{
+ "video_id": "mUNpa37m8Gk",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:24:27",
+ "usage": {
+  "prompt": 1462,
+  "output": 21,
+  "total": 1483
+ },
+ "restaurants": [],
+ "snippets": [],
+ "prices": []
+}

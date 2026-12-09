@@ -1,0 +1,429 @@
+{
+ "video_id": "MRa9rdR7rCk",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:10:30",
+ "usage": {
+  "prompt": 6908,
+  "output": 4158,
+  "total": 11066
+ },
+ "restaurants": [
+  {
+   "name": "沁園春",
+   "name_raw": "青元春",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "分別是青元春…臺中在地開了超過70名的資深老店，它就是青元春"
+  },
+  {
+   "name": "馨苑小料理",
+   "name_raw": "新院小料理",
+   "branch": "",
+   "aliases": [
+    "新園小料理",
+    "心願小料理"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "分別是青元春、新院小料理…開在秦美附近的新園小料理"
+  },
+  {
+   "name": "阿坤麵",
+   "name_raw": "阿坤麵",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "阿坤麵…開在火車站附近的阿坤麵"
+  },
+  {
+   "name": "繡球麵店",
+   "name_raw": "秀球麵店",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "秀球麵店…開在清美附近的秀球麵店"
+  },
+  {
+   "name": "可口牛肉麵",
+   "name_raw": "可口牛肉麵",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "可口牛肉麵…開在市府站附近的可口牛肉麵"
+  },
+  {
+   "name": "羅家古早味",
+   "name_raw": "羅家古早味",
+   "branch": "",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "羅家古早味…開在南屯這邊的羅家古早味"
+  },
+  {
+   "name": "富鼎旺豬腳",
+   "name_raw": "傅鼎王豬腳",
+   "branch": "",
+   "aliases": [
+    "傅鼎王豬腳"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "傅鼎王豬腳…它就是傅鼎王豬腳"
+  },
+  {
+   "name": "醉月樓台灣菜",
+   "name_raw": "最越樓臺菜",
+   "branch": "",
+   "aliases": [
+    "最越樓"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "最越樓臺菜…在宮園科的二樓…它就是最越樓"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "沁園春",
+   "aspect": "料理風味",
+   "dishes": [
+    "無錫肉骨頭"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "無錫肉骨頭…大關厚切,也不會讓你感受到有那種塞牙的質地…雖然說色澤看是濃醇,但其實風味上,那絕對不會說過於鹹膩，甚至比較偏向一股淡淡的甘甜香氣"
+  },
+  {
+   "restaurant_name": "沁園春",
+   "aspect": "料理風味",
+   "dishes": [
+    "排骨蛋炒飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "排骨蛋炒飯…炒飯整理的風味吃起來真的是比較偏向清淡型的,，不會說什麼特別濃烈的鍋氣感,，而是淡淡的雞蛋香清重的風味…炒飯，那這人就是正常發揮"
+  },
+  {
+   "restaurant_name": "沁園春",
+   "aspect": "料理風味",
+   "dishes": [
+    "玫瑰包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "用玫瑰醬搭配上豬板油,，所以說你咬下去,絕對是充分會流湯的，然後整體的風味呢,真的就是玫瑰的花香帶一點微甜…同時又會在補上外層麵皮帶有一定厚度的Q勁"
+  },
+  {
+   "restaurant_name": "馨苑小料理",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [
+    "一個人"
+   ],
+   "companions": [
+    "獨自"
+   ],
+   "sentiment": "正向",
+   "quote": "極少數,，一個人也可以爽吃的型別"
+  },
+  {
+   "restaurant_name": "馨苑小料理",
+   "aspect": "料理風味",
+   "dishes": [
+    "芋奶鮮嫩雞骨球"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "玉霓鮮嫩雞骨球套餐…因為它有加入椰奶的元素…偏向鹹香還有椰奶的微甜…你要我說它有到極度下飯,，不至於"
+  },
+  {
+   "restaurant_name": "馨苑小料理",
+   "aspect": "料理風味",
+   "dishes": [
+    "蝦仁月見雨來菇"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "越劍蝦仁與萊菇,，海味濃厚,，口感又很豐富…打底的會一直射著雖然說看似蛋,，但絕對是充分的融合了蒜香、，海藻風味以及雞蛋的香氣，搭配上脆嫩帶Q的大蝦仁"
+  },
+  {
+   "restaurant_name": "阿坤麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "乾麵",
+    "綜合湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉燥醬,它絕對是靈魂人物…甜辣醬,跟肉燥乳汁的風味,來達到一個鹹香,甜辣的平衡…中和湯…一碗裡面,可以感受到各種口感,有緊實綿密的浮作丸,QQ帶當水晶餃,還有非常滑嫩的豬血"
+  },
+  {
+   "restaurant_name": "繡球麵店",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "排隊人潮最為洶湧的一間…每週呢只有開五六日三天"
+  },
+  {
+   "restaurant_name": "繡球麵店",
+   "aspect": "料理風味",
+   "dishes": [
+    "獅子頭酸白菜雞湯麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "湯頭風味喝起來…有點接近…清雞湯…多了一點油蔥還有酸菜的風味…麵體…屬於一個非常刷除的軟Q感…絲紙頭…整體口感比較偏向水潤綿密感"
+  },
+  {
+   "restaurant_name": "繡球麵店",
+   "aspect": "料理風味",
+   "dishes": [
+    "酸溜土豆絲",
+    "紅燒蓮藕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "酸了又土豆絲…極度的鮮脆,同時在酸香的風味之外,補上一點藤膠的微微嗆味微淨,解膩效果絕對是頂天…紅燒蓮藕…讓你的舌頭感受到持續，蕉馬刺激的那種型別"
+  },
+  {
+   "restaurant_name": "繡球麵店",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "整體的氛圍真正是我以往,完全沒有感受過的麵館,霸臺區幾乎比拉麵店還緊,但是整體呢又是一個很輕鬆,很秀的感覺"
+  },
+  {
+   "restaurant_name": "可口牛肉麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "紅燒半筋半肉麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "牛筋…棉中帶Q的齒地…湯底…辣度還是不是說過重,反而是有一種同燒的甘甜香氣,同時呢尾韻又帶了一點淡淡的重要風味…麵體…屬於大油一定Q勁的腳趕…健脂肉…粗,欸又長一大塊"
+  },
+  {
+   "restaurant_name": "羅家古早味",
+   "aspect": "料理風味",
+   "dishes": [
+    "麻油炒綜合",
+    "滷肉飯",
+    "豬棒腿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "麻油炒中和…濃醇的麻油香氣之外,又在補上非常突出,下飯的鹹香微甜層次…梅花肉…質地,搭配上濃醇的麻油香那是確實優爽…滷肉飯…肥肉丁絕對也是滷得徹底的綿密化口"
+  },
+  {
+   "restaurant_name": "富鼎旺豬腳",
+   "aspect": "料理風味",
+   "dishes": [
+    "鼎旺腿扣",
+    "滷肉飯",
+    "鼎旺豬腳"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "帶油定厚度的軟Q腳感…表皮的Q,瘦肉的水嫩…滷香風味,真的就是以一個鹹香為主,而且因為它有淋上非常多的醬汁…小滷…肥肉部分,那真的就是處理到側底的綿密"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "整體的裝潢,那真的是非常的精美好排,有點像是哈利波特的魔法世界哦"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "aspect": "料理風味",
+   "dishes": [
+    "麻薏棒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "螞蟻配蜂蜜這個組合…苦甜苦甜的…補上中心起司條的,奶感鹹香風味…但有時候到真的特別好吃,我覺得就是還OK啦"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "aspect": "料理風味",
+   "dishes": [
+    "紹興酒紅燒肉百頁結"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "表皮肥肉的部分已經是燉煮到非常的綿密…可以感受到一股非常突出的紹興酒香,跟它鹹香為主,帶點紅棗感的降低,融合在一起…白葉節…口感上真的就是脆Q脆Q的質地"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "aspect": "料理風味",
+   "dishes": [
+    "紹興酒紅燒肉百頁結"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "肉塊,不是每一塊都是最完美的那種三層,有幾塊是那種很肥,有幾塊是很瘦,所以說夾到那幾塊的人,口感上可能就會有點打折扣"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "沁園春",
+   "low": 480,
+   "high": 480,
+   "per_person": false,
+   "evidence": "無錫肉骨頭480$"
+  },
+  {
+   "restaurant_name": "沁園春",
+   "low": 250,
+   "high": 250,
+   "per_person": false,
+   "evidence": "排骨炒飯250$"
+  },
+  {
+   "restaurant_name": "沁園春",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "玫瑰包65$"
+  },
+  {
+   "restaurant_name": "馨苑小料理",
+   "low": 450,
+   "high": 450,
+   "per_person": false,
+   "evidence": "芋奶鮮嫩雞骨球套餐450$"
+  },
+  {
+   "restaurant_name": "馨苑小料理",
+   "low": 370,
+   "high": 370,
+   "per_person": false,
+   "evidence": "蝦仁月見雨來菇370$"
+  },
+  {
+   "restaurant_name": "阿坤麵",
+   "low": 40,
+   "high": 40,
+   "per_person": false,
+   "evidence": "乾麵40$"
+  },
+  {
+   "restaurant_name": "阿坤麵",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "綜合湯50$"
+  },
+  {
+   "restaurant_name": "繡球麵店",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "小菜均價50$"
+  },
+  {
+   "restaurant_name": "繡球麵店",
+   "low": 280,
+   "high": 280,
+   "per_person": false,
+   "evidence": "獅子頭酸白菜雞湯麵280$"
+  },
+  {
+   "restaurant_name": "可口牛肉麵",
+   "low": 240,
+   "high": 240,
+   "per_person": false,
+   "evidence": "紅燒半筋半肉麵240$"
+  },
+  {
+   "restaurant_name": "羅家古早味",
+   "low": 35,
+   "high": 35,
+   "per_person": false,
+   "evidence": "滷肉飯35$"
+  },
+  {
+   "restaurant_name": "羅家古早味",
+   "low": 160,
+   "high": 160,
+   "per_person": false,
+   "evidence": "麻油炒綜合160$"
+  },
+  {
+   "restaurant_name": "羅家古早味",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "豬棒腿65$"
+  },
+  {
+   "restaurant_name": "富鼎旺豬腳",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "滷肉飯30$"
+  },
+  {
+   "restaurant_name": "富鼎旺豬腳",
+   "low": 95,
+   "high": 95,
+   "per_person": false,
+   "evidence": "鼎旺腿扣95$"
+  },
+  {
+   "restaurant_name": "富鼎旺豬腳",
+   "low": 90,
+   "high": 90,
+   "per_person": false,
+   "evidence": "鼎旺豬腳90$"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "low": 580,
+   "high": 580,
+   "per_person": false,
+   "evidence": "紹興酒紅燒肉百頁結580$"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "low": 200,
+   "high": 200,
+   "per_person": false,
+   "evidence": "麻薏棒200$"
+  },
+  {
+   "restaurant_name": "醉月樓台灣菜",
+   "low": 320,
+   "high": 320,
+   "per_person": false,
+   "evidence": "冰淇淋佛跳牆320$"
+  }
+ ]
+}

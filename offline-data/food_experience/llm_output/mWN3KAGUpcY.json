@@ -1,0 +1,207 @@
+{
+ "video_id": "mWN3KAGUpcY",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:53:23",
+ "usage": {
+  "prompt": 10564,
+  "output": 1913,
+  "total": 12477
+ },
+ "restaurants": [
+  {
+   "name": "粿來買",
+   "name_raw": "會來買",
+   "branch": "",
+   "aliases": [],
+   "district": "太平",
+   "confidence": 1.0,
+   "evidence": "會來買啦…真的是鴨頭啦…鴨肉飯…轉行賣鴨肉飯…所以也用上一個的名字"
+  },
+  {
+   "name": "蘭桂泰 泰國河粉",
+   "name_raw": "藍櫃太",
+   "branch": "",
+   "aliases": [
+    "蘭桂泰"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "泰國河本啦…蘭桂泰…你這邊是泰式河粉"
+  },
+  {
+   "name": "豬哥湯",
+   "name_raw": "胎哥湯",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "尋找當地人叫泰哥…他賣豬雜的…他已經開了60年…他就隻賣湯"
+  },
+  {
+   "name": "陳平臭豆腐",
+   "name_raw": "臭豆腐",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "隱張在鐵皮屋高CP值「酥脆臭豆腐」…陳平臭豆腐"
+  },
+  {
+   "name": "台灣陳沙茶火鍋",
+   "name_raw": "沉沙茶",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "沉沙茶話…當然要吃我們沉沙的三寶"
+  },
+  {
+   "name": "原子街阿明紅茶",
+   "name_raw": "阿明紅茶",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "原子街阿明紅茶…巷仔內大腸包小腸…50年老店"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "粿來買",
+   "aspect": "CP 值",
+   "dishes": [
+    "鴨肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雙倍鴨肉飯…我覺得小碗其實就…非常大碗…滿起來的…大的85…小的65"
+  },
+  {
+   "restaurant_name": "粿來買",
+   "aspect": "料理風味",
+   "dishes": [
+    "鴨肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "油蔥咬下去也是脆口…它的鴨肉有皮…也有肉…然後它的皮是那種…很Q彈的…不會很油膩…肉就是先的這樣子…厚薄剛好…特別香…鴨油又加油蔥"
+  },
+  {
+   "restaurant_name": "粿來買",
+   "aspect": "料理風味",
+   "dishes": [
+    "菜尾湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "菜尾湯…合在一起…蘿蔔…跟白菜的甜度…引菜出來的鹹香味"
+  },
+  {
+   "restaurant_name": "蘭桂泰 泰國河粉",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛肉河粉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "蒜肉片跟燉牛腱…還有裡面有…每一份都有三滴豬肉丸子…真的很嫩耶…它那個酸很舒服耶…它用這個湯底…去打清燉牛肉麵…很純粹的…那個牛的香味"
+  },
+  {
+   "restaurant_name": "蘭桂泰 泰國河粉",
+   "aspect": "料理風味",
+   "dishes": [
+    "泰式河粉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "泰國人大多是用這種麵體…在嘴巴裡面…是說多了一個口感在那邊…那個Q度…咬起來我覺得…口感更生動很多…會覺得它更Q"
+  },
+  {
+   "restaurant_name": "豬哥湯",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬高湯",
+    "豬神經",
+    "大腸",
+    "豬血"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它豬骨超濃…不太會膩…反而很香…豬神經…QQ的樣子…大腸好了…這樣吃也沒有腥味…那Q素又很好…豬血…是屬於脆口那種"
+  },
+  {
+   "restaurant_name": "陳平臭豆腐",
+   "aspect": "服務品質",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "30年以上…之前是大排長龍…排了很久"
+  },
+  {
+   "restaurant_name": "陳平臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐",
+    "泡菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "外屬內卵…它的泡菜好吃…它弄得好脆…它雖然很脆…可是它不會油…泡菜…不是那種酸度極高的…清爽多吃的"
+  },
+  {
+   "restaurant_name": "台灣陳沙茶火鍋",
+   "aspect": "料理風味",
+   "dishes": [
+    "黃金豆皮",
+    "燕丸",
+    "宜蘭酸菜肉",
+    "香菇丸",
+    "溫體牛肉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豆皮…新鮮的沙拉有自己炸的…吃起來這個有家鄉的味道…燕丸…用扁食皮去包豬肉…煮越久越好吃…宜蘭酸菜料…用胡瓜瓜…去綁豬肉跟紅蘿蔔…香菇丸…肉吃一顆香菇就飽了…溫體牛…有咬勁 有口感"
+  },
+  {
+   "restaurant_name": "原子街阿明紅茶",
+   "aspect": "料理風味",
+   "dishes": [
+    "大腸包小腸",
+    "米血",
+    "肉丸"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "表皮等於會有點…不到脆…但是會有一點口感在…吃得到豬油的香味…雞血 很紮實 很大顆…咬的時候…會有脆脆的感覺…加上蒜頭就很過癮"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "粿來買",
+   "low": 85,
+   "high": 85,
+   "per_person": false,
+   "evidence": "這碗多少錢…大的85"
+  },
+  {
+   "restaurant_name": "粿來買",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "如果65差跟85…才多20塊多那麼多"
+  }
+ ]
+}

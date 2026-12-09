@@ -1,0 +1,153 @@
+{
+ "video_id": "UZh9gi_nC_M",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:07:43",
+ "usage": {
+  "prompt": 7890,
+  "output": 1309,
+  "total": 9199
+ },
+ "restaurants": [
+  {
+   "name": "吳記脆皮肉圓",
+   "name_raw": "無計霸丸",
+   "branch": "",
+   "aliases": [
+    "紫色的無計霸丸",
+    "紫色肉丸"
+   ],
+   "district": "北區",
+   "confidence": 0.95,
+   "evidence": "無計霸丸給過…紫色的無計霸丸…太遠路410"
+  },
+  {
+   "name": "柴米螺螄粉",
+   "name_raw": "柴米螺絲粉",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "柴米螺絲粉"
+  },
+  {
+   "name": "美村點頭冰",
+   "name_raw": "點頭冰",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "叫做點頭冰，頭冰，帶大家去吃冰"
+  },
+  {
+   "name": "紅茄回春堂",
+   "name_raw": "紅茄回春湯",
+   "branch": "",
+   "aliases": [
+    "回春堂"
+   ],
+   "district": "西區",
+   "confidence": 0.9,
+   "evidence": "中美街…抵達了我們的，紅茄回春湯"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "吳記脆皮肉圓",
+   "aspect": "料理風味",
+   "dishes": [
+    "脆皮肉圓"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它是叫脆皮肉丸,，炸到恰恰恰…外酥內軟…完全沒有油耗味"
+  },
+  {
+   "restaurant_name": "吳記脆皮肉圓",
+   "aspect": "料理風味",
+   "dishes": [
+    "脆皮肉圓"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的辣椒很辣的…加辣椒之後,，味道不一樣，他辣椒很好吃"
+  },
+  {
+   "restaurant_name": "吳記脆皮肉圓",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "相當美食啊,，他們就有一個共通點,，沒有冷氣"
+  },
+  {
+   "restaurant_name": "柴米螺螄粉",
+   "aspect": "料理風味",
+   "dishes": [
+    "螺螄粉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的粉非常Q…它裡面，酸筍的香的酸味，非常的重…酸辣不是那種，直接攻擊式的"
+  },
+  {
+   "restaurant_name": "柴米螺螄粉",
+   "aspect": "料理風味",
+   "dishes": [
+    "酸筍炒鴨腸"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "酸筍草，鴨子，這味道我很愛，很香，當時炒飯的香…它跟空心菜，跟這個鴨汁相符相成"
+  },
+  {
+   "restaurant_name": "柴米螺螄粉",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "它唯一的吃法，就是冷氣不夠涼"
+  },
+  {
+   "restaurant_name": "美村點頭冰",
+   "aspect": "料理風味",
+   "dishes": [
+    "點頭冰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它有椰奶，然後它下面是，放新鮮的水果…它下面放紫糯米跟西米…椰香很香，然後冰很冰"
+  },
+  {
+   "restaurant_name": "紅茄回春堂",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸雞爪",
+    "炸雞皮"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雞皮超頂的喔…它又脆 可是它又有嚼勁，還是很Q彈…表皮脆脆的，然後裡面Q很弱很軟，你用舌頭，就可以把那個肉跟骨頭分開"
+  },
+  {
+   "restaurant_name": "紅茄回春堂",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸Oreo"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "外皮是脆的跟鹹的，可是裡面的話，因為它被炸過，裡面變得非常的綿密…推炸Oreal"
+  }
+ ],
+ "prices": []
+}

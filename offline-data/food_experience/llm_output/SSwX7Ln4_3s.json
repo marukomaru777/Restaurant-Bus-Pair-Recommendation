@@ -1,0 +1,273 @@
+{
+ "video_id": "SSwX7Ln4_3s",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:51:50",
+ "usage": {
+  "prompt": 3391,
+  "output": 2343,
+  "total": 5734
+ },
+ "restaurants": [
+  {
+   "name": "天津苟不理湯包",
+   "name_raw": "苟不理包子",
+   "branch": "",
+   "aliases": [
+    "苟不理包子"
+   ],
+   "district": "東區",
+   "confidence": 0.95,
+   "evidence": "苟不理包子這間你一定要來吃啊"
+  },
+  {
+   "name": "不一樣饅頭",
+   "name_raw": "不一樣饅頭",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "不一樣饅頭（路過巧遇！推 18 元爆餡紅豆餅）"
+  },
+  {
+   "name": "陳記蚵仔麵線",
+   "name_raw": "陳記，蚵仔麵線",
+   "branch": "第三市場",
+   "aliases": [
+    "陳記"
+   ],
+   "district": "南區",
+   "confidence": 0.95,
+   "evidence": "好我們終於走到第三市場了…陳記，蚵仔麵線"
+  },
+  {
+   "name": "濃鄉臭豆腐",
+   "name_raw": "濃鄉臭豆腐",
+   "branch": "",
+   "aliases": [
+    "濃香"
+   ],
+   "district": "東區",
+   "confidence": 0.95,
+   "evidence": "濃鄉臭豆腐（極致酥脆＋免費紅茶味噌湯強推！）"
+  },
+  {
+   "name": "阿嬤的相思麵店",
+   "name_raw": "相思麵",
+   "branch": "第二市場",
+   "aliases": [
+    "相思麵"
+   ],
+   "district": "中區",
+   "confidence": 0.95,
+   "evidence": "第二市場 阿嬤的相思麵店…相思麵才是我今天要推的"
+  },
+  {
+   "name": "台中鵝城",
+   "name_raw": "臺中鵝城",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 0.95,
+   "evidence": "來吃一下臺中鵝城"
+  },
+  {
+   "name": "手工臭豆腐",
+   "name_raw": "手工臭豆腐",
+   "branch": "一中商圈",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.85,
+   "evidence": "一中商圈 手工臭豆腐…手工臭豆腐是我女友的愛店"
+  },
+  {
+   "name": "夜間部爌肉飯",
+   "name_raw": "夜間部",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "最後用夜間部，跟臺中做一個完美的句號…這間不用說了吧，是我臺中四年吃下來，覺得品質最穩定，也不會出錯的控肉飯"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "天津苟不理湯包",
+   "aspect": "料理風味",
+   "dishes": [
+    "湯包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一顆很大 筷子很難夾起來…簡單的肉餡，不玩花俏的那種，鹹 鮮，再配上薑汁醬油，這世界居然如此完美的食物"
+  },
+  {
+   "restaurant_name": "天津苟不理湯包",
+   "aspect": "料理風味",
+   "dishes": [
+    "湯包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "包子非常多汁 要小心，一不小心褲子上都是肉汁"
+  },
+  {
+   "restaurant_name": "天津苟不理湯包",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "每次來都需要小排一下"
+  },
+  {
+   "restaurant_name": "不一樣饅頭",
+   "aspect": "料理風味",
+   "dishes": [
+    "紅豆餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個紅豆餅可以買18塊一個，麵本身很香，裡面的紅豆真的是爆料，但也因為餡料很多，有點甜喔"
+  },
+  {
+   "restaurant_name": "陳記蚵仔麵線",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "但我們一樣等半小時，我真的嚴重懷疑是老闆弄得太慢了"
+  },
+  {
+   "restaurant_name": "陳記蚵仔麵線",
+   "aspect": "料理風味",
+   "dishes": [
+    "蚵仔麵線"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "你都排隊半小時，怎麼麵線還不好吃餒，就完全不符合我的胃口啦…然後它的辣椒喔，真的很像維力炸醬的醬，真的是普普通通耶"
+  },
+  {
+   "restaurant_name": "濃鄉臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他非常的酥 炸功了得，不刮嘴 但可以有極致的酥脆體驗，配上泡菜，強力推薦"
+  },
+  {
+   "restaurant_name": "濃鄉臭豆腐",
+   "aspect": "CP 值",
+   "dishes": [
+    "紅茶",
+    "味噌湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他居然有紅茶跟味噌都隨便給你喝欸，太佛心了"
+  },
+  {
+   "restaurant_name": "阿嬤的相思麵店",
+   "aspect": "料理風味",
+   "dishes": [
+    "麻醬麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "唯一推薦麻醬麵，像我一樣直接點大的，非常爆量的麻醬，可以直接噎死那種，再加上辣椒"
+  },
+  {
+   "restaurant_name": "阿嬤的相思麵店",
+   "aspect": "料理風味",
+   "dishes": [
+    "蘿蔔糕",
+    "米腸",
+    "碗粿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "我從始至終都吃不懂這些，蘿蔔糕啊 米腸跟碗粿，吃完飽得要命，但我不知道在吃什麼"
+  },
+  {
+   "restaurant_name": "台中鵝城",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "請記得喔 12點前一定要去喔，不然保證你撲空，老闆就一個人，忙前忙後，真的是要快來快不起來"
+  },
+  {
+   "restaurant_name": "台中鵝城",
+   "aspect": "料理風味",
+   "dishes": [
+    "鵝肉",
+    "鵝油麵線",
+    "燙青菜",
+    "湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉的煙燻煙很香，肉質也算嫩…麵線非常的涮嘴…最猛的是這個燙青菜，超級超級超級超級超級好吃，青菜鵝油配上現拍的大蒜…湯也是隨便你喝，喔 很好喝，回甘喔"
+  },
+  {
+   "restaurant_name": "台中鵝城",
+   "aspect": "CP 值",
+   "dishes": [
+    "鵝肉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "我們就點這樣子，因為我們窮，鵝肉真的是很貴"
+  },
+  {
+   "restaurant_name": "手工臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [
+    "情侶"
+   ],
+   "sentiment": "正向",
+   "quote": "手工臭豆腐是我女友的愛店，炸功沒有像濃香那麼的厲害，但是它豆腐本身真的是很純香，配上它的獨門辣椒"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "爌肉飯",
+    "酸菜",
+    "大骨湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "不怕肥肉的直接點全肥，你不會後悔…一定要去加酸菜，通常我是直接加爆啦…你看這個肥肉，滷得多爛，一夾就散，再配上三圈東泉…湯的部分也很舒服，非常好喝的骨頭湯"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "不一樣饅頭",
+   "low": 18,
+   "high": 18,
+   "per_person": false,
+   "evidence": "這個紅豆餅可以買18塊一個"
+  }
+ ]
+}

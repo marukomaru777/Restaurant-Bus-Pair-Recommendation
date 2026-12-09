@@ -1,0 +1,254 @@
+{
+ "video_id": "0mSXqIi7OkI",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:23:48",
+ "usage": {
+  "prompt": 4441,
+  "output": 2236,
+  "total": 6677
+ },
+ "restaurants": [
+  {
+   "name": "天使雞排",
+   "name_raw": "天使雞排",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "一中繼夜市，先試個天使雞排 走"
+  },
+  {
+   "name": "宮原眼科",
+   "name_raw": "中原眼科",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "我們要中原眼科啊，因為以前真的是日本開的眼科…來一份遊客必打卡的冰淇淋"
+  },
+  {
+   "name": "山河魯肉飯",
+   "name_raw": "山河滷肉飯",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 1.0,
+   "evidence": "第二市場，最有名的山河滷肉飯"
+  },
+  {
+   "name": "聰明三代醬爆排骨",
+   "name_raw": "聰明三代",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 0.8,
+   "evidence": "下一個，聰明三代"
+  },
+  {
+   "name": "李海魯肉飯",
+   "name_raw": "魚皮裡",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 0.7,
+   "evidence": "最後一個是魚皮裡，這家的生意最不好"
+  },
+  {
+   "name": "阿斗伯玉米冰",
+   "name_raw": "阿豆北",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "阿豆北冷凍玉，感覺蠻有趣的"
+  },
+  {
+   "name": "鄒氏鳳梨冰",
+   "name_raw": "祖傳的鳳梨冰",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.8,
+   "evidence": "第一家，我們就吃看看這個，祖傳的鳳梨冰"
+  },
+  {
+   "name": "六六雞排",
+   "name_raw": "六六雞排",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "六六雞排，先炸過以後，再炭烤"
+  },
+  {
+   "name": "春水堂",
+   "name_raw": "春水堂",
+   "branch": "創始店",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "來這邊是春水堂創始店"
+  },
+  {
+   "name": "天天意麵",
+   "name_raw": "一麵三吃",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.7,
+   "evidence": "你好，我就是一個一麵三吃"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "天使雞排",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "外表很脆 肌肉很嫩，味道不錯，但是說要低嘛，好像也跟別的雞排沒什麼大差別"
+  },
+  {
+   "restaurant_name": "宮原眼科",
+   "aspect": "料理風味",
+   "dishes": [
+    "冰淇淋"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "鳳梨，跟芭樂混在一起味道…其實我覺得冰淇淋，就是中規中矩，沒有到什麼經驗的"
+  },
+  {
+   "restaurant_name": "山河魯肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "魯肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "山河滷肉飯點的時候沒說肥瘦，來了一塊幾乎全肥的，肥肉軟糯，就是有點鹹…山河滷香味最濃，肉滷的最到位"
+  },
+  {
+   "restaurant_name": "聰明三代醬爆排骨",
+   "aspect": "料理風味",
+   "dishes": [
+    "魯肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "聰明三代，這可能是肉最瘦的，滷的味道差距不大，就是肉瘦的臉，不過這家的米，是最好吃的"
+  },
+  {
+   "restaurant_name": "李海魯肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "魯肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這家的生意最不好，但是它這個肉啊，最漂亮，最厚實…給的肉最實在了"
+  },
+  {
+   "restaurant_name": "阿斗伯玉米冰",
+   "aspect": "料理風味",
+   "dishes": [
+    "冷凍芋"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "純純的芋頭本人，滑，彈，玉香非常甜甜的滋味，這我喜歡"
+  },
+  {
+   "restaurant_name": "鄒氏鳳梨冰",
+   "aspect": "料理風味",
+   "dishes": [
+    "鳳梨冰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "上面還加了一點醃鳳梨…甜 冰沙的感覺，鳳梨香滿滿的，就是，小時候喝的鳳梨冰，就是這個味道"
+  },
+  {
+   "restaurant_name": "六六雞排",
+   "aspect": "料理風味",
+   "dishes": [
+    "泰式雞排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "先炸過以後，再炭烤…炸雞排以後，一點點炭烤香，多了一個泰式清新的感覺"
+  },
+  {
+   "restaurant_name": "春水堂",
+   "aspect": "料理風味",
+   "dishes": [
+    "珍珠奶茶",
+    "紅心芭樂綠茶",
+    "米血"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "107的珍奶，到底喝起來如何…跟一般外面賣的珍奶，真沒什麼差別…105的芭拉綠茶，確實 紅心芭拉味蠻甜的，最後90塊錢的米鞋，口味又是不錯的"
+  },
+  {
+   "restaurant_name": "天天意麵",
+   "aspect": "料理風味",
+   "dishes": [
+    "意麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "花生醬很黏口，配當點肉燥的香，蠻特別的…加的麻醬好吃，不過整體口味，有點重，有點鹹"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "宮原眼科",
+   "low": 345,
+   "high": 345,
+   "per_person": false,
+   "evidence": "三球冰淇淋，345塊"
+  },
+  {
+   "restaurant_name": "鄒氏鳳梨冰",
+   "low": 40,
+   "high": 40,
+   "per_person": false,
+   "evidence": "四十塊一杯還不錯"
+  },
+  {
+   "restaurant_name": "春水堂",
+   "low": 410,
+   "high": 410,
+   "per_person": false,
+   "evidence": "珍奶 紅心芭拉綠茶，還有一個米鞋，大家猜一下這樣多少錢，410"
+  },
+  {
+   "restaurant_name": "春水堂",
+   "low": 107,
+   "high": 107,
+   "per_person": false,
+   "evidence": "107的珍奶"
+  },
+  {
+   "restaurant_name": "春水堂",
+   "low": 90,
+   "high": 90,
+   "per_person": false,
+   "evidence": "另外還要加服務費…90塊錢的米鞋"
+  }
+ ]
+}

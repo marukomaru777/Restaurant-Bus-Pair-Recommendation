@@ -1,0 +1,227 @@
+{
+ "video_id": "bGJMwvNySZI",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:24:09",
+ "usage": {
+  "prompt": 4491,
+  "output": 2190,
+  "total": 6681
+ },
+ "restaurants": [
+  {
+   "name": "吃尛漢堡",
+   "name_raw": "芝麻漢堡",
+   "branch": "",
+   "aliases": [
+    "吃蠻漢堡"
+   ],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "臺中美食西區偏…芝麻漢堡…它就是會在公路這邊的吃蠻漢堡"
+  },
+  {
+   "name": "張波餐室",
+   "name_raw": "張伯餐飾",
+   "branch": "",
+   "aliases": [
+    "張波餐飾"
+   ],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "張伯餐飾…位在模範市場，這邊的太位代表，它就是張波餐飾"
+  },
+  {
+   "name": "翁記剝骨鵝肉",
+   "name_raw": "翁吉波谷兒肉",
+   "branch": "",
+   "aliases": [
+    "翁記波果肉"
+   ],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "翁吉波谷兒肉…青梅附近的，翁記波果肉"
+  },
+  {
+   "name": "肉料理·福",
+   "name_raw": "肉料理服",
+   "branch": "",
+   "aliases": [
+    "肉料理服務"
+   ],
+   "district": "西區",
+   "confidence": 0.95,
+   "evidence": "肉料理服…清美這邊的肉料理服務"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "吃尛漢堡",
+   "aspect": "料理風味",
+   "dishes": [
+    "脆皮焦糖起司牛肉堡"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉汁的豐沛程度，絕對是可以跟前美的主觀比較高下…表面色的製烤焦糖，絕對才是靈魂人物…濃鬱的肉質油香風味，就要跟它的焦糖，達到一個非常療癒的鹹甜平衡"
+  },
+  {
+   "restaurant_name": "吃尛漢堡",
+   "aspect": "料理風味",
+   "dishes": [
+    "漢堡"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的漢堡麵包本體，也是煎烤得非常徹底，外圓的部分是可以感受到，非常省住的一層薄脆，但是整體的還是非常的鬆軟，而且焦糖的飽酥程度，那真的是意外的優秀"
+  },
+  {
+   "restaurant_name": "吃尛漢堡",
+   "aspect": "料理風味",
+   "dishes": [
+    "薯條"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它們的薯條看起來，也是一種，整顆代體的版本…即使小胖了一下，那真的還是脆到歪頭，跟它中性收軟的馬鈴薯，確實是有爽啊"
+  },
+  {
+   "restaurant_name": "張波餐室",
+   "aspect": "料理風味",
+   "dishes": [
+    "泰式烤豬沙拉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "烤肉沙拉起手…調味部分那是真的有態，甜辣風味，雞骨焦香間俱…同時保有著，酥嫩酥嫩的咀嚼口感"
+  },
+  {
+   "restaurant_name": "張波餐室",
+   "aspect": "料理風味",
+   "dishes": [
+    "辣炒豬肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "辣炒豬肉飯…香辣中落帶了一點微甜，跟它那點嬌香的洋蔥融合在一起，配上這種油脂相當豐富的，豬花肉片，爽度真的也是很夠"
+  },
+  {
+   "restaurant_name": "翁記剝骨鵝肉",
+   "aspect": "料理風味",
+   "dishes": [
+    "鹹水鵝"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "鵝肉本體，那真的是富含了非常豐富的肉質感，而且真的是皮Q肉嫩油脂綿，嚼著嚼著，那股淡淡的鹽水鹹香風味，就會跟它鵝肉的油脂感肉顆在一起"
+  },
+  {
+   "restaurant_name": "翁記剝骨鵝肉",
+   "aspect": "料理風味",
+   "dishes": [
+    "煙燻鵝"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "煙燻版本的鵝胸…它的煙燻外皮碰到你的嘴唇的時候，就可以感受到一股，非常顯著的煙燻風味…極度香濃的煙燻風味"
+  },
+  {
+   "restaurant_name": "翁記剝骨鵝肉",
+   "aspect": "料理風味",
+   "dishes": [
+    "冷筍沙拉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "淋上了點這種，帶點酸香風味的和風醬底，跟它損子本身的清甜，融合在一起，而且口感上，那真的是非常的鮮脆多汁哦"
+  },
+  {
+   "restaurant_name": "肉料理·福",
+   "aspect": "料理風味",
+   "dishes": [
+    "炭烤和牛下叉燒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "牛舌下根的炭火炸燒…油脂綿密，握掉了一點舌頭的Q度…表面的刷角，感覺還會再增添了一股，但那個梅子香甜風味"
+  },
+  {
+   "restaurant_name": "肉料理·福",
+   "aspect": "料理風味",
+   "dishes": [
+    "招牌套餐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "招牌，茄子沙拉…綿密中又帶了一點軟Q感，同時又非常的飽水多汁…雞肝醉裝餅…奶香微甜，融合了肥乾的，內臟油脂香氣"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "吃尛漢堡",
+   "low": 489,
+   "high": 489,
+   "per_person": false,
+   "evidence": "脆皮焦糖起司牛肉堡$489"
+  },
+  {
+   "restaurant_name": "張波餐室",
+   "low": 145,
+   "high": 145,
+   "per_person": false,
+   "evidence": "泰式烤豬沙拉$145+手抄辣椒豬肉飯$145"
+  },
+  {
+   "restaurant_name": "翁記剝骨鵝肉",
+   "low": 200,
+   "high": 200,
+   "per_person": false,
+   "evidence": "鹹水鵝$200+煙燻鵝$200"
+  },
+  {
+   "restaurant_name": "翁記剝骨鵝肉",
+   "low": 170,
+   "high": 170,
+   "per_person": false,
+   "evidence": "冷筍沙拉$170"
+  },
+  {
+   "restaurant_name": "翁記剝骨鵝肉",
+   "low": 200,
+   "high": 200,
+   "per_person": false,
+   "evidence": "煙燻跟鹹水的版本，各來兩百"
+  },
+  {
+   "restaurant_name": "肉料理·福",
+   "low": 680,
+   "high": 680,
+   "per_person": false,
+   "evidence": "炭烤和牛下叉燒$680"
+  },
+  {
+   "restaurant_name": "肉料理·福",
+   "low": 2000,
+   "high": 2000,
+   "per_person": false,
+   "evidence": "招牌套餐$2000"
+  },
+  {
+   "restaurant_name": "肉料理·福",
+   "low": 2000,
+   "high": 2000,
+   "per_person": false,
+   "evidence": "臺地兩千有六道"
+  }
+ ]
+}

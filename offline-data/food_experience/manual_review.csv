@@ -1,0 +1,24 @@
+﻿video_id,name,name_raw,suggested,decision,corrected_name,note
+0mSXqIi7OkI,宮原眼科,中原眼科,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,keep,,日治眼科改建、冰淇淋，內容吻合
+0mSXqIi7OkI,山河魯肉飯,山河滷肉飯,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,keep,,第二市場名店
+0mSXqIi7OkI,李海魯肉飯,魚皮裡,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,drop,,李海傍晚才開，影片是白天；音也不像，無法確認是哪家
+0mSXqIi7OkI,阿斗伯玉米冰,阿豆北,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,阿斗伯冷凍芋,賣冷凍芋，不是玉米冰
+0mSXqIi7OkI,鄒氏鳳梨冰,祖傳的鳳梨冰,drop（原文只是描述，不是可定位的店家）,drop,,查無此店；字幕只說祖傳的鳳梨冰
+0mSXqIi7OkI,天天意麵,一麵三吃,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,立偉麵食,第二市場、肉燥+花生醬+麻醬一麵三吃
+5J4exVWnK8M,向上水餃,像上水餃,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,keep,,中美街40年老店、一顆3.5元
+5J4exVWnK8M,薩克斯爆米紅豆餅,撒酷，冒蜜紅豆餅,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,drop,,查無此店
+5J4exVWnK8M,老王平價烤肉,又平家,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,drop,,查無此店；老王只出現在影片標題，不是店名
+5J4exVWnK8M,上海手工魚丸牛肉麵,上海手工魚碗,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,功夫上海手工魚丸,中美街蔥油拌麵
+5J4exVWnK8M,微糖純鹹酥雞,微醇糖鹹酥雞,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,洪家回春堂鹽酥雞,推測：中美街、炸OREO、炸豆包皆吻合
+5J4exVWnK8M,蘇麗珍飲料店,蘇利珍,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,舒粒珍,義美鮮乳專賣、店內抽獎
+IOjrVixJlmo,茗陽甘蔗牛奶大王,茗陽甘蔗第三代,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,keep,,忠孝夜市
+IOjrVixJlmo,Monster Pizza,怪獸披薩,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,怪獸披薩,忠孝路，中文店名
+K00g-ebKicI,but.we love butter 奶油飯店,Butter Hotel,drop（店名像住宿；確定是餐廳就 keep）,keep,,賣餅乾，不是住宿
+K00g-ebKicI,唯二設計文旅,維爾設計問女,drop（店名像住宿；確定是餐廳就 keep）,drop,,住宿，不是餐廳
+UZh9gi_nC_M,吳記脆皮肉圓,無計霸丸,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,keep,,太原路紫色招牌
+UZh9gi_nC_M,柴米螺螄粉,柴米螺絲粉,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,財迷螺螄粉,推測：音近、同在北區
+UZh9gi_nC_M,紅茄回春堂,紅茄回春湯,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,洪家回春堂鹽酥雞,中美街222號
+VsiGnMVOPbM,愛得咖啡,愛德咖啡,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,艾得咖啡,一中街、雙Q奶茶
+VsiGnMVOPbM,神仙草,神仙堂,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,神仙堂嫩仙草專賣店,中區嫩仙草店
+f0DlU_E_bc4,新興綜合豆花,新興總盒豆花,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,rename,新興綜合冷凍豆花,龍井自強夜市
+wTRuBKYqmLY,嘉味軒太陽餅,家衛軒,（請人工判斷：可能是 Whisper 錯字校正，正確就 keep）,keep,,太陽餅名店

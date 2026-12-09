@@ -1,0 +1,254 @@
+{
+ "video_id": "A845qyRFQ-8",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:23:23",
+ "usage": {
+  "prompt": 4350,
+  "output": 2398,
+  "total": 6748
+ },
+ "restaurants": [
+  {
+   "name": "合作街大麵羹",
+   "name_raw": "短麵店",
+   "branch": "",
+   "aliases": [
+    "大米雞"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "來吃大米雞囉…大米雞就是比較容易，軟爛…超級喜歡吃短麵店"
+  },
+  {
+   "name": "鹿港扁食",
+   "name_raw": "鹿港扁食",
+   "branch": "",
+   "aliases": [],
+   "district": "中區",
+   "confidence": 1.0,
+   "evidence": "下一家的500碗，就在第二市場的旁邊啦…豬肉炒手…鮮蝦魂盾"
+  },
+  {
+   "name": "三鮮湯包",
+   "name_raw": "三鮮湯包",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "選了五八碗的，是鮮瓜湯包，但是，純正口味的鮮肉，我還是也點了"
+  },
+  {
+   "name": "水湳臭豆腐",
+   "name_raw": "倒呼嚕",
+   "branch": "",
+   "aliases": [
+    "臭豆腐"
+   ],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "倒呼嚕，這邊有炸的，跟煮的，當然兩個我們都點"
+  },
+  {
+   "name": "TAKU 牛丼專賣",
+   "name_raw": "TAKU 牛丼專賣",
+   "branch": "",
+   "aliases": [],
+   "district": "西區",
+   "confidence": 1.0,
+   "evidence": "我手上這一碗，就是他們，獲得五八碗的品項嘛，這是雙味牛凍飯"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "合作街大麵羹",
+   "aspect": "料理風味",
+   "dishes": [
+    "大麵羹"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "大米雞裡面必備的，就是一定要有紅蔥頭，還有韭菜，末到超香的…大米雞就是比較容易，軟爛，然後大家帶一點Q的口感"
+  },
+  {
+   "restaurant_name": "合作街大麵羹",
+   "aspect": "料理風味",
+   "dishes": [
+    "辣菜脯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "愛吃辣的朋友，不要錯過他們家辣菜脯，鹹香夠味，菜脯又夠脆"
+  },
+  {
+   "restaurant_name": "合作街大麵羹",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬頭皮"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "豬頭皮，也算是薄切啦，包公不錯，他們家小菜，基本上，我覺得都比較加醬，吃魚會比較好吃"
+  },
+  {
+   "restaurant_name": "合作街大麵羹",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "但是好像還賣完了，所以10碗沒得包，大家晚來真的沒得吃"
+  },
+  {
+   "restaurant_name": "鹿港扁食",
+   "aspect": "料理風味",
+   "dishes": [
+    "豬肉抄手"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個是豬肉炒手，小巧精緻…皮非常的薄，然後它的醬料，加得很好…吃起來特別的鮮甜"
+  },
+  {
+   "restaurant_name": "鹿港扁食",
+   "aspect": "料理風味",
+   "dishes": [
+    "鮮蝦抄手"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "鮮蝦魂盾…它裡面會剛好，包了一整隻蝦…蝦子好彈牙，好新鮮喔…非常的鎖在，這個魂盾裡面"
+  },
+  {
+   "restaurant_name": "鹿港扁食",
+   "aspect": "料理風味",
+   "dishes": [
+    "肉絲蛋炒飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉絲蛋炒飯…鍋氣非常的十足…蛋的焦香味，會吸在米的裡面…比較算是濕軟的飯，是我喜歡的…肉絲給得很大塊…這個真的是大推"
+  },
+  {
+   "restaurant_name": "三鮮湯包",
+   "aspect": "料理風味",
+   "dishes": [
+    "鮮肉湯包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的湯汁很滿多耶…薄皮到這樣…那邊的肉，非常的多，是柔軟型的，你咬下去，那滿滿新鮮的肉，就會慢慢爆出來…整個就是非常細，非常柔軟的"
+  },
+  {
+   "restaurant_name": "三鮮湯包",
+   "aspect": "料理風味",
+   "dishes": [
+    "玉米濃湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我點的是玉米濃湯，我覺得好像滿多的耶，馬鈴薯火腿玉米粒，還有放點奶油，還有洋蔥，還有南瓜耶，奶香十足"
+  },
+  {
+   "restaurant_name": "三鮮湯包",
+   "aspect": "料理風味",
+   "dishes": [
+    "鮮瓜湯包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "內餡裡面，是一小塊的那個瓜瓜，但是那個絲瓜的味道，超級甜…它的湯汁，比剛剛那個豬肉，爆炸的更多"
+  },
+  {
+   "restaurant_name": "三鮮湯包",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的味子不多，但是呢，翻桌率超高，人都奶奶咻咻的，客人好多喔"
+  },
+  {
+   "restaurant_name": "水湳臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "外面炸得很剛好，也不會到過硬…裡面那個孔洞，就很多，它可以把醬汁，都吸得飽飽飽的，一個外酥內柔的感覺"
+  },
+  {
+   "restaurant_name": "水湳臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "泡菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "泡菜好好吃喔，不酸，又很脆…這個微酸，微甜，也沒有很重的醋味，很好吃"
+  },
+  {
+   "restaurant_name": "水湳臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "麻辣臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "麻辣口味的，它這個辣味，還挺溫柔的…是很順口的麻辣湯…它們家的豆腐，都很鎖水，很鎖湯汁…一咬，它的這個，糖汁，就從四面八方的這樣散開來"
+  },
+  {
+   "restaurant_name": "TAKU 牛丼專賣",
+   "aspect": "料理風味",
+   "dishes": [
+    "雙味牛丼"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雙味牛凍飯…牛肉炒過，帶一點點的焦香感，還有很多的洋蔥去爆香，所以你一口下去呢，它的醬汁非常的甜"
+  },
+  {
+   "restaurant_name": "TAKU 牛丼專賣",
+   "aspect": "料理風味",
+   "dishes": [
+    "青辣椒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "連辣椒都有調味過…有蒜香跟鹹味，在裡面"
+  },
+  {
+   "restaurant_name": "TAKU 牛丼專賣",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "在這裡吃飯，也太舒服了吧，這一袋有，好多好漂亮的小店喔…桌子都是那種早期的，縫任機改的耶"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "合作街大麵羹",
+   "low": 60,
+   "high": 60,
+   "per_person": false,
+   "evidence": "我今天點的一整盤，是60塊"
+  }
+ ]
+}

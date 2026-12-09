@@ -1,0 +1,318 @@
+{
+ "video_id": "dqZ9LseJ5dU",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:07:33",
+ "usage": {
+  "prompt": 7593,
+  "output": 3098,
+  "total": 10691
+ },
+ "restaurants": [
+  {
+   "name": "銘芫手打丸",
+   "name_raw": "名媛手打丸",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "是在臺中新光宏文市場的，名媛手打丸"
+  },
+  {
+   "name": "手工臭豆腐",
+   "name_raw": "手工臭豆腐",
+   "branch": "",
+   "aliases": [
+    "21-2號臭豆腐"
+   ],
+   "district": "北區",
+   "confidence": 0.8,
+   "evidence": "第一件我來吃有上過夜市網的，手工臭豆腐"
+  },
+  {
+   "name": "胖子雞丁雞排",
+   "name_raw": "胖子雞丁",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "第二階呢，那是臭豆腐對面的胖子雞丁"
+  },
+  {
+   "name": "第一名地瓜球",
+   "name_raw": "第一名的刮球",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "接下來是，第一名的刮球"
+  },
+  {
+   "name": "路上Camino",
+   "name_raw": "路上卡密諾",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "這間都是路上卡密諾"
+  },
+  {
+   "name": "蘇記健康滷味",
+   "name_raw": "書記健康乳味",
+   "branch": "一中店",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "他推薦這一個，書記健康乳味"
+  },
+  {
+   "name": "王子神谷日式厚鬆餅",
+   "name_raw": "王子神谷",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "下一間是王子神谷"
+  },
+  {
+   "name": "路邊炸蝦天婦羅",
+   "name_raw": "路邊，下夏天婦羅",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "下一間我們最想吃的路邊，下夏天婦羅，沒開"
+  },
+  {
+   "name": "德記東山鴨頭",
+   "name_raw": "德濟東山丫頭",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "下一個是多惠子滴，德濟東山丫頭"
+  },
+  {
+   "name": "老窗白糖粿",
+   "name_raw": "老窗，來了白糖櫃",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "下一個是我跟小憲哥都很喜歡吃的，白糖櫃，老窗，來了白糖櫃"
+  },
+  {
+   "name": "豐仁冰創始店",
+   "name_raw": "一中風人冰",
+   "branch": "",
+   "aliases": [
+    "風人冰創始點"
+   ],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "再來吃我們今天的最後一間，剛好在這耶，一中風人冰…這一間風人冰創始點"
+  },
+  {
+   "name": "多多茶坊",
+   "name_raw": "多多",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.8,
+   "evidence": "在下面留言，我也記得，他老闆說現在沒在賣那個"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "銘芫手打丸",
+   "aspect": "料理風味",
+   "dishes": [
+    "貢丸",
+    "芋頭丸",
+    "塔香木耳丸",
+    "香菇丸"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "芋頭很多汁耶…芋頭跟丸子好好吃…塔香木耳 我跟你講，有夠塔，一大片整個在嘴裡炸開，手工丸子真好吃…不會太鹹…香菇好香喔，很好吃欸，是有入味的那種香菇"
+  },
+  {
+   "restaurant_name": "手工臭豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐",
+    "泡菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它看起來是炸豆腐，非常酥的那種路線，然後中間也是沾滿蒜汁，那蒜泥汁多，蒜泥汁超爆臭的…豆腐中間，有點像豆腐渣的感覺，很鬆很散，然後旁邊的皮非常酥脆，然後也夠臭…吃起來完全不會刮，然後整個就是也是很鬆軟"
+  },
+  {
+   "restaurant_name": "胖子雞丁雞排",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞丁"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我覺得它的麵衣有點奶味…中間的雞肉也是剝雞的，然後沒有骨頭這樣，一口一口吃是蠻開心的，所以大家要配飲料，比較鹹一些"
+  },
+  {
+   "restaurant_name": "第一名地瓜球",
+   "aspect": "料理風味",
+   "dishes": [
+    "地瓜球"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我很喜歡耶，因為它中間有在吃，地瓜麻糬的感覺…我很喜歡它的地瓜香…最有寶珠感，這個是我會喜歡，想再買的"
+  },
+  {
+   "restaurant_name": "路上Camino",
+   "aspect": "料理風味",
+   "dishes": [
+    "阿薩姆鮮奶茶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "虎耳跟肉桂可以這麼搭，而且它的肉桂是辣辣刺刺的…茶味道，但是它不會澀，是順口的…它的茶很香耶，然後乳味也夠重，就很順口"
+  },
+  {
+   "restaurant_name": "蘇記健康滷味",
+   "aspect": "料理風味",
+   "dishes": [
+    "豆乾",
+    "玉米筍",
+    "豆皮",
+    "水晶餃"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "因為他們都是用，純中藥材下去的…蠻古早味的…清爽沒有布丹的，不會太鹹…玉米筍…是滿滿的乳汁…豆皮也是吃很多乳汁在裡面，這間很好吃耶，它上盒的乳汁，豆皮必點，玉米筍也必點"
+  },
+  {
+   "restaurant_name": "王子神谷日式厚鬆餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "法式香檸舒芙蕾",
+    "海鹽焦糖蜜蘋果舒芙蕾"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的粗感很蓬鬆很軟耶，好綿喔，好像空氣喔，進到嘴巴裡就這樣化開…比起來調味的話，我比較喜歡這一個，因為它的海鹽有鹹，然後它蘋果有夠酸，這層次我覺得比較多的鹹，酸甜鹹都有"
+  },
+  {
+   "restaurant_name": "德記東山鴨頭",
+   "aspect": "料理風味",
+   "dishes": [
+    "小黃瓜",
+    "杏鮑菇",
+    "大腸",
+    "七里香"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "上面那個胡椒，蠻辣的…它杏鮑菇還是軟軟的很多汁，它裡面是有鎖住的，我覺得這間是好吃的耶…大腸也是皮脆中間濕濕的…除了炸公好之外，它的那個滷汁的中藥味也都咬得出來"
+  },
+  {
+   "restaurant_name": "老窗白糖粿",
+   "aspect": "料理風味",
+   "dishes": [
+    "白糖粿",
+    "黃豆白糖粿",
+    "可可白糖粿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "中間很軟很鬆，這是我第一次吃到這種口感的白糖櫃，就是完全沒有那種炸物感，很像很軟很軟的麻花…不會黏牙…可可…味有重耶，不會有便宜的感覺，然後口口也很香，就苦的巧克力"
+  },
+  {
+   "restaurant_name": "老窗白糖粿",
+   "aspect": "用餐氛圍",
+   "dishes": [
+    "白糖粿"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的油超乾淨，整個是透明到鍋底，看到鍋底"
+  },
+  {
+   "restaurant_name": "豐仁冰創始店",
+   "aspect": "料理風味",
+   "dishes": [
+    "綜合豐仁冰",
+    "大豆冰淇淋",
+    "木瓜牛奶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "把不味道的百香果，像有吃蛋冰淇淋是什麼味道，濃奶，奶味很濃耶…木瓜牛奶60元…它奶香很重，但口感還不錯"
+  },
+  {
+   "restaurant_name": "多多茶坊",
+   "aspect": "料理風味",
+   "dishes": [
+    "核廢料"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "反正我點的這個是何費料啦，綠豆沙加什麼，可可粉，他們Match嗎…阿華田加綠豆沙，雖然好像沒很搭，但是會不小心又一直喝一口對不對"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "胖子雞丁雞排",
+   "low": 80,
+   "high": 80,
+   "per_person": false,
+   "evidence": "這一份多少，80"
+  },
+  {
+   "restaurant_name": "第一名地瓜球",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "這樣一份是，我30元，30塊"
+  },
+  {
+   "restaurant_name": "蘇記健康滷味",
+   "low": 100,
+   "high": 100,
+   "per_person": false,
+   "evidence": "來到我們點了這一些…差不多一百元"
+  },
+  {
+   "restaurant_name": "王子神谷日式厚鬆餅",
+   "low": 130,
+   "high": 130,
+   "per_person": false,
+   "evidence": "法式香檸要叫130"
+  },
+  {
+   "restaurant_name": "王子神谷日式厚鬆餅",
+   "low": 175,
+   "high": 175,
+   "per_person": false,
+   "evidence": "叫海鹽膠醇蜜蘋果175"
+  },
+  {
+   "restaurant_name": "豐仁冰創始店",
+   "low": 60,
+   "high": 60,
+   "per_person": false,
+   "evidence": "木瓜牛奶60元"
+  }
+ ]
+}

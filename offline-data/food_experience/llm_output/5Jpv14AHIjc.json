@@ -1,0 +1,198 @@
+{
+ "video_id": "5Jpv14AHIjc",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:24:25",
+ "usage": {
+  "prompt": 2811,
+  "output": 1720,
+  "total": 4531
+ },
+ "restaurants": [
+  {
+   "name": "興北平烤鴨",
+   "name_raw": "新北平烤鴨",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "新北平烤鴨，有在逛市場的人都知道這家"
+  },
+  {
+   "name": "小丸子壽司",
+   "name_raw": "小丸子壽司",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "小丸子壽司，只要一開攤,人潮就爆滿"
+  },
+  {
+   "name": "男子漢炸雞",
+   "name_raw": "男子漢炸雞",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "男子漢炸雞，炸臺乾淨,油鍋清晰可見"
+  },
+  {
+   "name": "無限好油飯",
+   "name_raw": "油飯",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.8,
+   "evidence": "就說這家的油飯很厲害，發現竟然有泰式打拋王果"
+  },
+  {
+   "name": "順慶饅頭店",
+   "name_raw": "順慶饅頭店",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "順慶饅頭店，桌上擺滿了七彩饅頭包子，還有壽桃"
+  },
+  {
+   "name": "山東蔥花千層大餅",
+   "name_raw": "山東千層花大餅",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 1.0,
+   "evidence": "山東千層花大餅，熱門排隊美食"
+  },
+  {
+   "name": "錢 水煎包/韭菜盒",
+   "name_raw": "水煎包",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "發現這家很多人在排隊，仍然是飯受水煎包、蔥油餅"
+  },
+  {
+   "name": "朝日鵝",
+   "name_raw": "炒肉鵝",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "炒肉鵝，以發瘦鵝肉、雞肉、蒜味蝦味煮"
+  },
+  {
+   "name": "忠鵝肉",
+   "name_raw": "中額肉",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "中額肉，這家的額肉滿鮮嫩的，而且價格平時"
+  },
+  {
+   "name": "晴 冰鎮煙燻滷味",
+   "name_raw": "冰鎮煙燻五味",
+   "branch": "",
+   "aliases": [],
+   "district": "北區",
+   "confidence": 0.9,
+   "evidence": "冰鎮煙燻五味，油海帶、豬頭皮"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "小丸子壽司",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "小丸子壽司，只要一開攤,人潮就爆滿"
+  },
+  {
+   "restaurant_name": "小丸子壽司",
+   "aspect": "料理風味",
+   "dishes": [
+    "花壽司",
+    "軍艦壽司",
+    "生魚片",
+    "鮭魚生魚片",
+    "鮪魚生魚片",
+    "旗魚生魚片"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "超多口味的花壽司，多款軍艦壽司，還有當日新鮮縣區的生魚片，有鮭魚、鮪魚、鰭魚"
+  },
+  {
+   "restaurant_name": "男子漢炸雞",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "男子漢炸雞，炸臺乾淨,油鍋清晰可見,油很清透"
+  },
+  {
+   "restaurant_name": "男子漢炸雞",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸雞翅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "雞翅金黃酥脆,適必買美食"
+  },
+  {
+   "restaurant_name": "山東蔥花千層大餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "蔥花大餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "大餅表面撒滿白芝麻，煎得焦脆，咬下去會有卡滋卡滋的聲音，內層滿蔥花，整體有蔥花、芝麻跟胡椒的香氣"
+  },
+  {
+   "restaurant_name": "錢 水煎包/韭菜盒",
+   "aspect": "料理風味",
+   "dishes": [
+    "水煎包",
+    "韭菜盒子"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "拿到手非常燙，內餡撒滿滿的韭菜跟粉絲，調味剛剛好"
+  },
+  {
+   "restaurant_name": "朝日鵝",
+   "aspect": "料理風味",
+   "dishes": [
+    "烤鴨",
+    "叉燒",
+    "油雞"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "消失第一,就是招牌鵝肉，另外,港式三寶也是招牌，烤鴨、叉燒、港式玫瑰油雞腿"
+  },
+  {
+   "restaurant_name": "忠鵝肉",
+   "aspect": "料理風味",
+   "dishes": [
+    "鵝肉"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "中額肉，這家的額肉滿鮮嫩的，而且價格平時"
+  }
+ ],
+ "prices": []
+}

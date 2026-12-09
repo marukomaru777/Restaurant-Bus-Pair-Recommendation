@@ -1,0 +1,278 @@
+{
+ "video_id": "IOjrVixJlmo",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:50:38",
+ "usage": {
+  "prompt": 10386,
+  "output": 2629,
+  "total": 13015
+ },
+ "restaurants": [
+  {
+   "name": "正老牌臭豆腐麵線糊",
+   "name_raw": "正老牌麵線糊",
+   "branch": "",
+   "aliases": [
+    "正老牌臭豆腐麵線糊"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "第一站我先帶大家吃一個，就是阿公阿嬤以前會帶我去吃的，正老牌麵線糊"
+  },
+  {
+   "name": "茗陽甘蔗牛奶大王",
+   "name_raw": "茗陽甘蔗第三代",
+   "branch": "",
+   "aliases": [],
+   "district": "南區",
+   "confidence": 0.9,
+   "evidence": "旁邊它就是這個，茗陽甘蔗第三代"
+  },
+  {
+   "name": "味泉米糕店",
+   "name_raw": "味泉米糕",
+   "branch": "",
+   "aliases": [],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "味泉米糕…濕濕的米糕最好吃，這個也是從小吃到大的米糕"
+  },
+  {
+   "name": "大胖排骨飯",
+   "name_raw": "大胖排骨飯",
+   "branch": "",
+   "aliases": [
+    "大胖"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "主食等一下…大胖排骨飯"
+  },
+  {
+   "name": "濃厚青草茶",
+   "name_raw": "濃厚青草茶",
+   "branch": "",
+   "aliases": [],
+   "district": "南區",
+   "confidence": 0.9,
+   "evidence": "這個青草茶也是我從小喝到大的，濃厚青草茶"
+  },
+  {
+   "name": "徐大姐炸香香",
+   "name_raw": "徐大姐炸香香",
+   "branch": "",
+   "aliases": [
+    "忠孝路徐大姐炸香香"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "忠孝路徐大姐炸香香…徐大姐炸香香"
+  },
+  {
+   "name": "炎伯紅茶",
+   "name_raw": "阿義紅茶冰",
+   "branch": "",
+   "aliases": [
+    "炎伯紅茶",
+    "阿義紅茶冰"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "徐大姐的對面，有一個超好喝的阿義紅茶冰…它現在名字叫，炎伯紅茶"
+  },
+  {
+   "name": "Monster Pizza",
+   "name_raw": "怪獸披薩",
+   "branch": "",
+   "aliases": [],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "徐大姐炸香香旁邊，怪獸披薩"
+  },
+  {
+   "name": "清心水果牛乳大王",
+   "name_raw": "清心水果牛乳大王",
+   "branch": "",
+   "aliases": [
+    "清心"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "清心水果牛乳大王…忠孝路跟台中路交叉口，這邊有一個，清新水果牛乳大王"
+  },
+  {
+   "name": "台中肉員",
+   "name_raw": "台中肉圓",
+   "branch": "",
+   "aliases": [
+    "台中肉員"
+   ],
+   "district": "南區",
+   "confidence": 1.0,
+   "evidence": "台中路上面，有個台中國小…你看台中路上面的台中肉圓"
+  },
+  {
+   "name": "地坊餐廳 TUPANG",
+   "name_raw": "地坊",
+   "branch": "",
+   "aliases": [
+    "TUPANG"
+   ],
+   "district": "東區",
+   "confidence": 1.0,
+   "evidence": "這巷子裡面的米其林餐廳…這邊地坊有沒有，TUPANG"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "正老牌臭豆腐麵線糊",
+   "aspect": "料理風味",
+   "dishes": [
+    "麵線糊",
+    "肉羹",
+    "蚵仔",
+    "魷魚嘴"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一般的麵線糊，就是大腸麵線 對不對，這邊沒有大腸，它就是肉羹，蚵仔跟這個魷魚嘴，少見了吧"
+  },
+  {
+   "restaurant_name": "正老牌臭豆腐麵線糊",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "臭豆腐坦白講…它也不是我的第一名，但是在這邊吃的就是一個，老味道"
+  },
+  {
+   "restaurant_name": "茗陽甘蔗牛奶大王",
+   "aspect": "料理風味",
+   "dishes": [
+    "甘蔗牛奶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它甘蔗可以加牛奶可以加檸檬，你看像那個PH在4以下的，它全部混在一起，很好喝，如果你是外國的朋友到台中，極度推薦大家甘蔗牛奶"
+  },
+  {
+   "restaurant_name": "味泉米糕店",
+   "aspect": "料理風味",
+   "dishes": [
+    "米糕"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "米糕，濕濕的米糕最好吃，這個也是從小吃到大的米糕，超好吃…你看旁邊，這邊還有一個小鳥蛋…你等一下光吃它的米，超好吃"
+  },
+  {
+   "restaurant_name": "大胖排骨飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "排骨飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "大胖我們從小吃，它就是一個大排骨，飯這樣子，它是吃粗飽的，所以如果今天你是，也沒有特別想要吃什麼，樸實無華的一餐的話，那我算推薦你可以吃大胖"
+  },
+  {
+   "restaurant_name": "濃厚青草茶",
+   "aspect": "料理風味",
+   "dishes": [
+    "青草茶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個青草茶也是我從小喝到大的，濃厚青草茶，真的是厚的喔，這青草茶真的是厚的，不加糖的喔，用藥在裡面的，我覺得很值得大推，清涼退火"
+  },
+  {
+   "restaurant_name": "徐大姐炸香香",
+   "aspect": "料理風味",
+   "dishes": [
+    "魷魚",
+    "鹹酥雞",
+    "雞排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "個人極度推薦，魷魚、鹹酥雞一定要點，雞排好吃"
+  },
+  {
+   "restaurant_name": "炎伯紅茶",
+   "aspect": "料理風味",
+   "dishes": [
+    "水果茶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "徐大姐的對面，有一個超好喝的阿義紅茶冰，買完徐大姐就要來對面，買紅茶，我要一個水果茶微糖…什麼叫水果茶，裡面還有蘋果，還有百香果"
+  },
+  {
+   "restaurant_name": "Monster Pizza",
+   "aspect": "料理風味",
+   "dishes": [
+    "披薩"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "徐大姐炸香香旁邊，怪獸披薩…這個很適合大家買回去當成，睡前點心，還有當成那個隔天早餐，而且它的一塊披薩，一塊披薩這個size，極推"
+  },
+  {
+   "restaurant_name": "清心水果牛乳大王",
+   "aspect": "料理風味",
+   "dishes": [
+    "木瓜牛奶",
+    "吐司"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "台中人從小時候，吃到大的忠孝路甜點，木瓜牛奶加吐司，加吐司，那個吐司外酥內嫩，基本上好吃的就是這樣子"
+  },
+  {
+   "restaurant_name": "台中肉員",
+   "aspect": "料理風味",
+   "dishes": [
+    "肉圓",
+    "冬粉湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我記得我從小吃…我認為台中肉圓，才是比彰化肉圓，好吃的肉圓…這辣醬是淺色的，辣醬是淺色的一定要加辣椒…你要點的是冬粉湯，你要把這個冬粉湯的麵，變成乾冬粉，把它拉進來…這味道超好吃"
+  },
+  {
+   "restaurant_name": "地坊餐廳 TUPANG",
+   "aspect": "料理風味",
+   "dishes": [
+    "鴨胸",
+    "龍眼乾米糕粥米布丁"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他可以用台灣各種在地食材，做出看到跟吃到，完全不一樣的料理…今天幫你準備的是鴨胸…非常的脆，然後肉非常的細緻軟嫩…龍眼乾做成的米糕粥…做成一個龍眼乾粥的米布丁…它這有米的感覺"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "地坊餐廳 TUPANG",
+   "low": 2000,
+   "high": 2999,
+   "per_person": true,
+   "evidence": "你看兩千多塊錢吃這個，又有概念，台灣的在地食材"
+  }
+ ]
+}

@@ -1,0 +1,339 @@
+{
+ "video_id": "y9VRvyxPI3I",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:24:00",
+ "usage": {
+  "prompt": 5789,
+  "output": 3260,
+  "total": 9049
+ },
+ "restaurants": [
+  {
+   "name": "燒肉風間",
+   "name_raw": "燒肉封尖",
+   "branch": "公益本店",
+   "aliases": [
+    "風間",
+    "封尖",
+    "封建"
+   ],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "水安宮站附近的燒肉封尖…燒肉風間｜公益本店"
+  },
+  {
+   "name": "三代爌肉飯",
+   "name_raw": "三代空肉飯",
+   "branch": "南屯黎明",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "黎明路一段這邊的﹑三代空肉飯"
+  },
+  {
+   "name": "紅品炭烤牛排",
+   "name_raw": "紅品蛋糕牛排",
+   "branch": "",
+   "aliases": [],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "紅品蛋糕牛排…公路二段﹑這邊的紅品炭烤牛排"
+  },
+  {
+   "name": "皮諾可可",
+   "name_raw": "皮諾可可",
+   "branch": "",
+   "aliases": [
+    "PINOCOCO"
+   ],
+   "district": "南屯區",
+   "confidence": 1.0,
+   "evidence": "皮諾可可…位於在南屯的《皮諾可可》"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "酒水飲料",
+   "dishes": [
+    "奶油啤酒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "先來上杯奶油啤酒開局﹑那是真的有爽﹑有點像是奶蓋大皮上生皮﹑苦乾苦乾又冰涼"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "和牛塔塔"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "基底用的竟然是和牛老饕所做成的塔塔…以肉香油脂為主…軟滑帶點Q度的快撞口感﹑咬爆魚脂醬又再釋放出了一點，淡淡的鮮香海味"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛舌",
+    "菲力",
+    "和牛老饕",
+    "牛小排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "極度厚切的澳洲牛舌根﹑搭配上日本A5核牛的菲利﹑還有老饕﹑以及澳洲的核牛小排﹑真的就是把最爽的部位通通給你了"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛小排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "澳洲牛小排的部分﹑你就可以感受到更加突出的咀嚼口感﹑表酥內嫩且多汁"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "醬汁和牛頰"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "用湯匙搓一下﹑它就會往下解開來﹑配上打魚的薯泥…兩者都是一個徹底﹑細緻綿密的質地"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "牛舌"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "非常精美﹑粉嫩又人的五分熟狀態…細緻的一圈薄脆﹑但是中心還是一個徹底﹑選擇帶Q的嚼感﹑嚼著嚼著﹑一股濃鬱的牛舌跟﹑肉汁油香風味﹑就會徹底釋放"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞松坂"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "加入了一點水果醬汁醃漬的雞鬆版…果香酸甜的風味﹑融合了製烤的焦香﹑配上最均勻的嫩的雞鬆版"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "aspect": "料理風味",
+   "dishes": [
+    "蘋果派",
+    "香草冰淇淋"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "冰涼綿綿的香草冰淇淋﹑搭配上千層酥蔥的蘋果派﹑這一個組合那之人﹑就是經典不敗﹑而且搭配蘋果派的口感處理﹑絕對是沒有在馬虎﹑脆的非常有層次"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "aspect": "CP 值",
+   "dishes": [
+    "爌肉飯",
+    "魯肉飯",
+    "荷包蛋",
+    "燙青菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "搭配上碎肉飯燙青菜﹑跟伴手的荷包蛋﹑整盤只要兩百出頭﹑那是有點划算"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "爌肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肥的非常剛好到位﹑基本上你用含的﹑它就會往它解開來﹑隨之而來呢﹑就是一股鮮香為主的醬的風味﹑跟豬皮的油脂香氣融合在一起"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "爌肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "瘦肉部分呢﹑就會有點稍嫌微塞牙"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "魯肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "如果你是怕吃肥肉的人﹑鎖定它的滷肉飯那是最沒錯﹑而且感覺因為是﹑醬汁足夠的豐沛﹑口感上﹑就不會說到﹑故意乾爽"
+  },
+  {
+   "restaurant_name": "紅品炭烤牛排",
+   "aspect": "料理風味",
+   "dishes": [
+    "沙朗牛排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "二級盎司的，Prime等級美國沙朗…可以在它的牛排表面﹑感受到非常顯著﹑炭烤出來的一點薄脆﹑覆蓋在它軟嫩可嚼﹑且多汁的沙朗牛排表面"
+  },
+  {
+   "restaurant_name": "紅品炭烤牛排",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞腿排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "炭烤雞腿盤收尾﹑表皮的那種金黃香酥感…表酥內嫩且多汁﹑而且雞皮表面的香料﹑那是有點特別﹑感覺不太像是純粹的胡椒﹑有點像是孜然﹑又帶了一點微辣"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "aspect": "料理風味",
+   "dishes": [
+    "洋芋千層"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "洋芋千層佐藏魚肉末起手﹑切起來有種非常﹑細緻酥鬆的薄脆感…層層堆疊的綿密感…章魚肉罩﹑同時又再融入了一點，番茄酸香的風味"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "aspect": "料理風味",
+   "dishes": [
+    "蒜片辣椒義大利麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "吸入口中﹑就可以感受到一股﹑非常突出的蒜味衝擊﹑同時又再多了一點﹑剛剛有的青香陳刺﹑以及一股非常迷人的﹑香辣味淨"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "aspect": "料理風味",
+   "dishes": [
+    "提拉米蘇"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "表面撒上去的﹑這些餅乾碎﹑會在整體的那種﹑冰性綿密感之外﹑補上非常顯著的﹑顆粒脆度﹑含化以後就是一股﹑非常突出的﹑馬斯卡同奶香甜味﹑跟可可粉的微苦"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "整體的氛圍﹑那是相當的好﹑來到南屯想要來點﹑優質以大力菜的話﹑批諾可可﹑但是絕對可以滿足你"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "燒肉風間",
+   "low": 4980,
+   "high": 4980,
+   "per_person": false,
+   "evidence": "FEAST 饗宴套餐$4980(雙人)"
+  },
+  {
+   "restaurant_name": "燒肉風間",
+   "low": 499,
+   "high": 499,
+   "per_person": true,
+   "evidence": "加個四九九﹑就會有一整群的好料﹑給你吃到飽"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "low": 70,
+   "high": 70,
+   "per_person": false,
+   "evidence": "爌肉飯70"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "low": 60,
+   "high": 60,
+   "per_person": false,
+   "evidence": "單點爌肉60"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "low": 55,
+   "high": 55,
+   "per_person": false,
+   "evidence": "滷肉飯加蛋55"
+  },
+  {
+   "restaurant_name": "三代爌肉飯",
+   "low": 40,
+   "high": 40,
+   "per_person": false,
+   "evidence": "燙青菜40"
+  },
+  {
+   "restaurant_name": "紅品炭烤牛排",
+   "low": 380,
+   "high": 380,
+   "per_person": false,
+   "evidence": "碳烤雞腿排380"
+  },
+  {
+   "restaurant_name": "紅品炭烤牛排",
+   "low": 780,
+   "high": 780,
+   "per_person": false,
+   "evidence": "美國頂級沙朗牛排780"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "low": 380,
+   "high": 380,
+   "per_person": false,
+   "evidence": "洋芋千層佐章魚肉醬380"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "low": 350,
+   "high": 350,
+   "per_person": false,
+   "evidence": "蒜片辣椒義大利麵350"
+  },
+  {
+   "restaurant_name": "皮諾可可",
+   "low": 280,
+   "high": 280,
+   "per_person": false,
+   "evidence": "提拉米蘇$280"
+  }
+ ]
+}

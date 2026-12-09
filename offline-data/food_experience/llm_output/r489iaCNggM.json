@@ -1,0 +1,137 @@
+{
+ "video_id": "r489iaCNggM",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:23:34",
+ "usage": {
+  "prompt": 4170,
+  "output": 1322,
+  "total": 5492
+ },
+ "restaurants": [
+  {
+   "name": "貴族世家mini",
+   "name_raw": "貴族市家",
+   "branch": "台中大雅店",
+   "aliases": [
+    "貴族世家",
+    "貴族世家秘密"
+   ],
+   "district": "大雅區",
+   "confidence": 1.0,
+   "evidence": "那裡有一間很大間，非常非常非常，非常大間的貴族市家…但這間是迷你耶，就說我的回憶啊，大雅人呢"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "服務品質",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "要吃之前的外面呢，是排爆，爆到不行的那種爆…禮拜五 下午一點半，我們剛木蘭說，他等了七煮前面，然後聽說他們假日真的是，非常誇張那種"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "料理風味",
+   "dishes": [
+    "地瓜",
+    "滷肉飯",
+    "鐵板麵"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "炸物區…還有這個地瓜…超甜…肉燥…滷肉飯…滿喜歡的…它的特色就是，濕濕的，然後肉就肥肥的…鐵板麵還滿好吃的"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "料理風味",
+   "dishes": [
+    "特製紐約客牛排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "中性",
+   "quote": "這第一項我覺得，他就是有種像麵包口感，但上面的焗烤給的非常薄…我是覺得他的肉蠻好吃的，然後就可以嚼得出那種，牛肉的味道，不過他那條雞是真的太硬了"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "料理風味",
+   "dishes": [
+    "鮭魚排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我覺得鮭魚就是，中鮭中鮭的，就是好吃的鮭魚，就是正常我們去全聯買，到自己煎的鮭魚"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "料理風味",
+   "dishes": [
+    "雞腿排"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "它的肉是好吃的肉，但是他本身好像，已經有醃製過了，不是 我覺得他的肉，完全沒有味道…它會有一種冰箱的味道…沒有到這種很多汁"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "CP 值",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "點個那個豬排，加十幾塊，你就只有一個主餐，再一個自助爸對不對，自助爸 你的那個，自助爸就要兩百八了"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我們之前其實，我排過別家，貴族世家秘密，好像就覺得，他們的環境，就沒有這裡那麼棒…這間的話，是在中間，所以它看起來很豐富，然後我環境回去，覺得這裡比較好"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "貴族世家mini",
+   "low": 319,
+   "high": 319,
+   "per_person": false,
+   "evidence": "從最便宜的是，319塊錢，就是特製牛排"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "low": 519,
+   "high": 519,
+   "per_person": false,
+   "evidence": "最貴的是519元，我今天點的就是這個"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "low": 280,
+   "high": 280,
+   "per_person": true,
+   "evidence": "141公分以上就是280元"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "low": 0,
+   "high": 0,
+   "per_person": true,
+   "evidence": "110公分以下的話，就是不用錢"
+  },
+  {
+   "restaurant_name": "貴族世家mini",
+   "low": 299,
+   "high": 299,
+   "per_person": false,
+   "evidence": "因為299，那那個蜘蛛爸要280"
+  }
+ ]
+}

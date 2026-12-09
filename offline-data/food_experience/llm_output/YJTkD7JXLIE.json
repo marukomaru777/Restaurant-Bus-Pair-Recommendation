@@ -1,0 +1,367 @@
+{
+ "video_id": "YJTkD7JXLIE",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T01:49:30",
+ "usage": {
+  "prompt": 8226,
+  "output": 3421,
+  "total": 11647
+ },
+ "restaurants": [
+  {
+   "name": "丸樂晨坊早午餐",
+   "name_raw": "丸樂早午餐",
+   "branch": "",
+   "aliases": [
+    "丸楽",
+    "丸樂"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "丸樂早午餐，這間店呢在建成路上面"
+  },
+  {
+   "name": "咖哩魂蛋",
+   "name_raw": "咖哩魂蛋",
+   "branch": "興大店",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "下一間我們來到，咖哩魂蛋"
+  },
+  {
+   "name": "Zidan 錫丹深紅茶",
+   "name_raw": "席丹紅茶",
+   "branch": "",
+   "aliases": [
+    "錫丹"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "好我們現在來到了南門路的，席丹紅茶"
+  },
+  {
+   "name": "麻醬滷味",
+   "name_raw": "麻醬滷味",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "中興大學門口，學府路上面的，麻醬滷味"
+  },
+  {
+   "name": "阿頭林爌肉飯",
+   "name_raw": "阿頭林爌肉飯",
+   "branch": "",
+   "aliases": [
+    "阿頭（林）控肉飯"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "我們來到在忠孝夜市上面的，阿頭林爌肉飯"
+  },
+  {
+   "name": "青日本料理",
+   "name_raw": "青日本料理",
+   "branch": "",
+   "aliases": [
+    "青"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "就在南門路上面…這間青日本料理，我超級常吃"
+  },
+  {
+   "name": "Tasty Bites 土耳其卡霸捲",
+   "name_raw": "卡霸捲",
+   "branch": "",
+   "aliases": [
+    "土耳其卡霸捲"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "來到，中孝夜市超有名的卡霸捲，而且老闆是土耳其人"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "aspect": "用餐氛圍",
+   "dishes": [],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "我覺得他們這間店，比較小缺點就是他沒有冷氣"
+  },
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "煉乳起司丹麥"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個叫做煉乳起司丹麥…起司的鹹味，剛剛好跟煉乳的甜味，做一個完美的抵消…除了有蛋香味之外，又有丹麥吐司的麥香味"
+  },
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "蘿蔔糕加蛋"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "蘿蔔糕先煎好之後，上面再加一層蛋…超脆對不對，它是嘎蹦脆啊…它是屬於那種蘿蔔泥的感覺，就是每一塊都很軟很軟很軟"
+  },
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "aspect": "料理風味",
+   "dishes": [
+    "花生醬牛肉薯餅漢堡"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "上層是花生醬，加一塊這個是牛肉，再加一塊薯餅，下面是生菜…薯餅太脆了…牛肉跟花生醬的味道一起跑出來…肉量也夠"
+  },
+  {
+   "restaurant_name": "咖哩魂蛋",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸豬排咖哩"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "豬排他們炸的我覺得很嫩很好吃，他不會太乾而且炸的酥脆都是剛好，還有一個特點是，他們下面有這個很大塊的烘蛋"
+  },
+  {
+   "restaurant_name": "咖哩魂蛋",
+   "aspect": "CP 值",
+   "dishes": [
+    "咖哩飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "我們學生可以加飯加到爆炸，吃到爽"
+  },
+  {
+   "restaurant_name": "Zidan 錫丹深紅茶",
+   "aspect": "料理風味",
+   "dishes": [
+    "荷式歐蕾"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "荷式歐雷，有一個蜜香的韻味，抿一下嘴巴中會有，微微的巧克力的味道，再來才是奶味…它是比較偏清爽型的"
+  },
+  {
+   "restaurant_name": "Zidan 錫丹深紅茶",
+   "aspect": "料理風味",
+   "dishes": [
+    "瑰蜜紅茶"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "有很特殊的一個玫瑰花香在…香氣是非常十足，感覺會有甘甜甘甜的味道"
+  },
+  {
+   "restaurant_name": "麻醬滷味",
+   "aspect": "料理風味",
+   "dishes": [
+    "滷味"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它是刷麻醬的滷味…微濕的，而且有用麻醬再加點酸菜…有那個辣油的香味之後再來是，麻醬的味道"
+  },
+  {
+   "restaurant_name": "阿頭林爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "爌肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "爌肉他是這個算帶皮的腳庫，瘦肉跟肥肉比例算蠻不錯的…上面的肉是屬於Q可是不膩，它吃起來很彈牙…瘦肉看起來很柴，可是一咬就化開"
+  },
+  {
+   "restaurant_name": "阿頭林爌肉飯",
+   "aspect": "CP 值",
+   "dishes": [
+    "爌肉飯",
+    "肉燥飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "負向",
+   "quote": "就他們的價位其實偏貴，像這一碗爌肉飯的話是65塊，肉燥飯跟碎肉飯都55塊"
+  },
+  {
+   "restaurant_name": "青日本料理",
+   "aspect": "料理風味",
+   "dishes": [
+    "日式鮭魚炒飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "粒粒分明，不會到太油，有點偏煙燻鮭魚，那個每個飯粒都是它鮭魚的味道，真的是相當夠勁，咬的每一口都會咬到鮭魚鬆"
+  },
+  {
+   "restaurant_name": "青日本料理",
+   "aspect": "料理風味",
+   "dishes": [
+    "鮭魚親子丼"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "油花分佈非常均勻…厚度，超厚…超軟，入口即化，而且非常新鮮，沒有一絲的魚腥味"
+  },
+  {
+   "restaurant_name": "Tasty Bites 土耳其卡霸捲",
+   "aspect": "料理風味",
+   "dishes": [
+    "肉薯盒子"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "肉薯盒子它是，用薯條再舖一層肉，一層一層堆疊上，再最後淋一點優格…它的雞肉不是用炸的，它是用烤的"
+  },
+  {
+   "restaurant_name": "Tasty Bites 土耳其卡霸捲",
+   "aspect": "料理風味",
+   "dishes": [
+    "卡霸捲"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "一吃進去就是咖哩的辣味…你會吃到餅皮的Q度之外，你會吃到高麗菜的脆度，最後就是雞肉跟薯條"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "low": 100,
+   "high": 100,
+   "per_person": false,
+   "evidence": "花醬薯餅牛，這個是100塊"
+  },
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "low": 110,
+   "high": 110,
+   "per_person": false,
+   "evidence": "另外再點一個塔塔拼盤，110塊我覺得很划算"
+  },
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "low": 40,
+   "high": 40,
+   "per_person": false,
+   "evidence": "煉乳起司丹麥，它這個只要40塊而已"
+  },
+  {
+   "restaurant_name": "丸樂晨坊早午餐",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "另外再點一個蘿蔔糕加蛋…50塊"
+  },
+  {
+   "restaurant_name": "咖哩魂蛋",
+   "low": 190,
+   "high": 190,
+   "per_person": false,
+   "evidence": "我們點的是一個大碗公的，這是190塊"
+  },
+  {
+   "restaurant_name": "咖哩魂蛋",
+   "low": 170,
+   "high": 170,
+   "per_person": false,
+   "evidence": "那這個它是炸豬排咖哩，它是170塊"
+  },
+  {
+   "restaurant_name": "Zidan 錫丹深紅茶",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "我這一杯是50塊"
+  },
+  {
+   "restaurant_name": "Zidan 錫丹深紅茶",
+   "low": 30,
+   "high": 30,
+   "per_person": false,
+   "evidence": "這才30塊而已，30塊大杯哦"
+  },
+  {
+   "restaurant_name": "Zidan 錫丹深紅茶",
+   "low": 50,
+   "high": 50,
+   "per_person": false,
+   "evidence": "這杯四季多多，這杯50塊算正常"
+  },
+  {
+   "restaurant_name": "阿頭林爌肉飯",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "像這一碗爌肉飯的話是65塊"
+  },
+  {
+   "restaurant_name": "阿頭林爌肉飯",
+   "low": 55,
+   "high": 55,
+   "per_person": false,
+   "evidence": "肉燥飯跟碎肉飯都55塊"
+  },
+  {
+   "restaurant_name": "青日本料理",
+   "low": 80,
+   "high": 80,
+   "per_person": false,
+   "evidence": "日式鮭魚炒飯…80塊超好吃"
+  },
+  {
+   "restaurant_name": "青日本料理",
+   "low": 269,
+   "high": 269,
+   "per_person": false,
+   "evidence": "鮭魚親子井…269塊"
+  },
+  {
+   "restaurant_name": "青日本料理",
+   "low": 70,
+   "high": 70,
+   "per_person": false,
+   "evidence": "70塊而已…70塊，不是普通的豬排，上面還有滑蛋"
+  },
+  {
+   "restaurant_name": "Tasty Bites 土耳其卡霸捲",
+   "low": 80,
+   "high": 80,
+   "per_person": false,
+   "evidence": "這個是叫卡霸捲，這個是80塊"
+  },
+  {
+   "restaurant_name": "Tasty Bites 土耳其卡霸捲",
+   "low": 100,
+   "high": 100,
+   "per_person": false,
+   "evidence": "我剛剛忘記講這是100塊"
+  }
+ ]
+}

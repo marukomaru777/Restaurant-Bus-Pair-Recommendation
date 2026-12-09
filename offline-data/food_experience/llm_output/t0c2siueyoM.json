@@ -1,0 +1,245 @@
+{
+ "video_id": "t0c2siueyoM",
+ "model": "gemini-3.5-flash",
+ "prompt_version": "taichung-restaurant-v2",
+ "extracted_at": "2026-12-10T03:04:49",
+ "usage": {
+  "prompt": 10078,
+  "output": 2276,
+  "total": 12354
+ },
+ "restaurants": [
+  {
+   "name": "食初-職人雞肉飯",
+   "name_raw": "十出之人",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "雞乳飯 十出之人 老闆好"
+  },
+  {
+   "name": "一中夜市福州包",
+   "name_raw": "福州包",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.8,
+   "evidence": "4顆賣20塊 OK 那1顆5塊"
+  },
+  {
+   "name": "桐生日式可麗餅",
+   "name_raw": "可麗餅",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "培根起司溫泉蛋 然後另外一個是 燒焦糖卡士堂"
+  },
+  {
+   "name": "豆哥冰淇淋豆腐",
+   "name_raw": "冰淇淋豆腐",
+   "branch": "一心店",
+   "aliases": [],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "手工做的 我們是口感做得比較嫩 吃起來像冰淇淋的口感"
+  },
+  {
+   "name": "夜間部爌肉飯",
+   "name_raw": "夜間埔",
+   "branch": "",
+   "aliases": [
+    "夜間埔"
+   ],
+   "district": "",
+   "confidence": 1.0,
+   "evidence": "有一家空罵埔叫夜間埔"
+  },
+  {
+   "name": "聖水洞水芹燒酒屋",
+   "name_raw": "聖水洞",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "主要特色就是 水晶牛肉旁"
+  },
+  {
+   "name": "網客香雞排",
+   "name_raw": "網客香雞排",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "你們真的有在炸豆芽菜"
+  },
+  {
+   "name": "圓滿意粥品",
+   "name_raw": "圓滿意粥品",
+   "branch": "",
+   "aliases": [],
+   "district": "",
+   "confidence": 0.9,
+   "evidence": "這個是中和口味 皮片有皮蛋 魷魚 蝦子 肉 鋪桿 魚片"
+  }
+ ],
+ "snippets": [
+  {
+   "restaurant_name": "食初-職人雞肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸蛋雞魯飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "你炸蛋的蛋是用鴨蛋…會比較香…它拌一拌香氣起了 但是吃到嘴巴裡面的時候 是有種解膩的感覺 滷汁就有加花椒的香味…就是很香 也不會過馬"
+  },
+  {
+   "restaurant_name": "一中夜市福州包",
+   "aspect": "料理風味",
+   "dishes": [
+    "福州包"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它裡面的味道 也算是夠味 咬下去滿多菜 口感也滿好的 它那個水煎包 我覺得還滿香的 真的 就是底部煎到超級脆的那種"
+  },
+  {
+   "restaurant_name": "桐生日式可麗餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "可麗餅",
+    "培根起司溫泉蛋可麗餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的料真的是滿滿的…生火腿片的感覺 那種鹹度跟香味 然後配上那個生菜 比較脆口的感覺之後 有點起司"
+  },
+  {
+   "restaurant_name": "桐生日式可麗餅",
+   "aspect": "料理風味",
+   "dishes": [
+    "燒焦糖卡士達可麗餅"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它裡面有檸檬的味道 檸檬 所以會帶一點酸度…所以它做成甜的反而就有點把 可麗餅的餅皮 當成是甜筒的"
+  },
+  {
+   "restaurant_name": "豆哥冰淇淋豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "臭豆腐"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "他去吃會爆汁的那種豆腐 因為裡面還有一點像那種 小小的那種嫩豆腐的感覺 它又很滑口 然後外面炸得這樣很舒服 而且香度滿香的"
+  },
+  {
+   "restaurant_name": "豆哥冰淇淋豆腐",
+   "aspect": "料理風味",
+   "dishes": [
+    "辣椒"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "加了以後味道完全又不一樣 的口感 這個辣真的蠻好吃的 這個很香 這個感覺加什麼都不錯"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "料理風味",
+   "dishes": [
+    "爌肉飯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它的肉真的很 肥肉嫩到 你在吸果凍 超嫩"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "aspect": "CP 值",
+   "dishes": [
+    "綜合湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這個綜合量65 我覺得很划算 65塊料超多的 新的 豬血 腸子 花蓮 粉腸 要什麼有什麼 真的 每一口這樣 絕對都會有料"
+  },
+  {
+   "restaurant_name": "聖水洞水芹燒酒屋",
+   "aspect": "料理風味",
+   "dishes": [
+    "水芹牛肉湯"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "它好像煮熟之後 不會把水晶的骨味煮掉 可是它煮熟之後 反而讓湯有一個 檸檬的清香感…每一口吃下去的時候 再咬一些那種 脆口脆口的感覺之後 水晶的香味就出來了"
+  },
+  {
+   "restaurant_name": "聖水洞水芹燒酒屋",
+   "aspect": "料理風味",
+   "dishes": [
+    "起司海鮮鐵鍋烘蛋"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "咬起來會很香…撕心比皮裡面的那種感覺 所以咬下去的時候 它會有那種Q度 然後就咬一咬 起司香味滿滿的"
+  },
+  {
+   "restaurant_name": "網客香雞排",
+   "aspect": "料理風味",
+   "dishes": [
+    "炸豆芽菜"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "這真的是滿重的味道 那我覺得它比炒的 那種更脆的…油亮油亮 但是吃起來不會油膩感 對 好吃"
+  },
+  {
+   "restaurant_name": "圓滿意粥品",
+   "aspect": "料理風味",
+   "dishes": [
+    "綜合粥"
+   ],
+   "occasions": [],
+   "companions": [],
+   "sentiment": "正向",
+   "quote": "大家的料真的很多 因為你一口吃下去 是肉絲肉塊 還有魚肉的那種感覺…基本上就是海帶牙的 魚肉的本身的那個香氣"
+  }
+ ],
+ "prices": [
+  {
+   "restaurant_name": "一中夜市福州包",
+   "low": 20,
+   "high": 20,
+   "per_person": false,
+   "evidence": "4顆賣20塊 OK 那1顆5塊"
+  },
+  {
+   "restaurant_name": "一中夜市福州包",
+   "low": 5,
+   "high": 5,
+   "per_person": false,
+   "evidence": "4顆賣20塊 OK 那1顆5塊"
+  },
+  {
+   "restaurant_name": "夜間部爌肉飯",
+   "low": 65,
+   "high": 65,
+   "per_person": false,
+   "evidence": "這個綜合量65 我覺得很划算 65塊料超多的"
+  }
+ ]
+}
