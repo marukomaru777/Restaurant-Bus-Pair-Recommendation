@@ -54,3 +54,4 @@ data_source = "mock"             # 推薦資料：mock（mock_result.json）／a
 mock_scenario = "all_kinds"      # data_source = mock 時用 mock_result.json 的哪個情境
 api_base = "http://127.0.0.1:8000"
 offline = true                   # data_source = api 時：true 不查 TDX（路線是同一份樣本）；false 真的查 TDX
+planner = "llm"                  # data_source = api 時的 agent 規劃器：llm（Gemini 決定下一步）／rule（固定策略，不用 Gemini）

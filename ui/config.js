@@ -4,6 +4,7 @@
 const CHOICES = {
   PARSE_SOURCE: ["mock", "api"],   // 需求解析：mock 規則／API /parse（Gemini）
   DATA_SOURCE: ["mock", "api"],    // 推薦資料：mock_result.json／API
+  PLANNER: ["llm", "rule"],        // data_source=api 時的 agent 規劃器：llm（Gemini）／rule（固定策略，不用 Gemini）
 };
 
 /** KEY=VALUE 一行一個；# 開頭為註解；值可加引號（同 settings.py 的 _load_dotenv）。 */
@@ -46,6 +47,7 @@ export function uiConfig(env) {
     mockScenario: env.MOCK_SCENARIO || "all_kinds",
     apiBase: env.API_BASE || "http://127.0.0.1:8000",
     offline: bool(env.OFFLINE, true),
+    planner: choice(env, "PLANNER"),
   };
 }
 

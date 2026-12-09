@@ -114,7 +114,8 @@ test("開發設定從 .env 讀（DEMO、PARSE_SOURCE…），沒設的用預設�
   const { parseDotenv, uiConfig } = await import("./config.js");
   const env = parseDotenv('# 註解\nDEMO=true\nPARSE_SOURCE="api"\nDATA_SOURCE=bogus\nOFFLINE=false\nTDX_CLIENT_ID=secret\n');
   assert.deepEqual(uiConfig(env), { demo: true, parseSource: "api", dataSource: "mock", mockScenario: "all_kinds",
-    apiBase: "http://127.0.0.1:8000", offline: false });
+    apiBase: "http://127.0.0.1:8000", offline: false, planner: "llm" });
+  assert.equal(uiConfig({ PLANNER: "rule" }).planner, "rule");
   assert.equal(uiConfig({}).offline, true);
   assert.ok(!("TDX_CLIENT_ID" in uiConfig(env)), "機密不能送到瀏覽器");
 });
@@ -172,4 +173,22 @@ test("agent（API）：先問問題，回答後完成；回答時帶 accept", as
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來", async () => {
+  const { traceLines } = await import("./agent_view.js");
+  const lines = traceLines([
+    { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A" }, { id: "R2", name: "B" }] } },
+    { tool: "check_restaurants", args: { ids: ["R1"] }, error: "要先召回" },
+    { tool: "check_restaurants", args: { ids: ["R1", "R2"] }, result: { results: [{ id: "R1", state: "T" }, { id: "R2", state: "F" }] } },
+    { tool: "ask_user", args: { question: "改 19:15？", proposal: { field: "depart", value: "2026-12-10T19:15" } }, result: { asked: true } },
+    { tool: "user_answer", args: { text: "同意", accept: true }, result: { applied: true } },
+    { tool: "finish", args: {}, result: null },
+  ]);
+  assert.deepEqual(lines.map((l) => l.title), ["召回候選", "查公車與條件", "查公車與條件", "問你", "你的回答", "排序並結束"]);
+  assert.equal(lines[0].detail, "找到 2 家：A、B");
+  assert.ok(lines[1].blocked && lines[1].detail.includes("要先召回"));
+  assert.equal(lines[2].detail, "A 通過、B 不通過");   // 用召回時的店名
+  assert.equal(lines[3].detail, "改 19:15？（提議：出發時間 → 2026-12-10T19:15）");
+  assert.equal(lines[4].detail, "同意（已套用，重新召回與查核）");
 });
