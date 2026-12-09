@@ -9,6 +9,7 @@ import { suggestAnswer } from "./chat.js";
 const CONTEXTS = ["朋友聚餐", "家庭聚餐", "約會", "慶生", "聚餐", "商務", "一個人", "古早味", "火鍋", "牛排",
   "水餃", "甜點", "拉麵", "咖啡廳", "火星料理"];
 const MEALS = ["早午餐", "早餐", "午餐", "晚餐", "宵夜", "消夜"]; // 沒有特定場合時，用用餐時段當情境
+const COMPANIONS = [[/女友|男友|女朋友|男朋友|老婆|老公|情侶/, "約會"], [/(?<![女男])朋友|同學/, "朋友聚餐"], [/家人|爸|媽|家庭/, "家庭聚餐"]]; // 同行對象 → 場合
 const CASUAL = /吃飯|吃個飯|隨便吃|簡單吃|解決.{0,2}一餐|填飽肚子/;
 const PLACES = ["臺中車站", "台中車站", "勤美", "審計新村", "一中街", "逢甲"];
 const WEEK = "一二三四五六日";
@@ -83,14 +84,16 @@ export function mockParse(text, now = new Date()) {
   // 建議答案：API 由 Gemini 依語境給；mock 不呼叫 AI，用固定規則代替（suggestAnswer）
   const ask = (field, question) => questions.push({ field, question, suggestion: suggestAnswer({ field, question }, text) });
 
-  // 情境：取最後出現的；同一位置結束時取較長的詞
+  // 情境：有追問時取最後一行說的
   // 「去聚餐，一個人 500 元」的「一個人」是在講預算人數，不是場合：後面緊接金額時不當情境
   const isOccasion = (c) => c !== "一個人" || !/一個人\s*[，,]?\s*(\d|[一二兩三四五六七八九十]+[百千元塊])/.test(text);
-  const found = CONTEXTS.filter((c) => text.includes(c) && isOccasion(c))
-    .map((c) => ({ end: text.lastIndexOf(c) + c.length, c }))
-    .sort((a, b) => a.end - b.end || a.c.length - b.c.length);
+  // 情境可以有好幾個（「約會、慶生」）：同行對象帶出的場合放前面；包含在別的詞裡的（聚餐／朋友聚餐）不重複列
+  const inLine = (line) => CONTEXTS.filter((c) => line.includes(c) && isOccasion(c)).sort((a, b) => line.indexOf(a) - line.indexOf(b));
+  const line = text.split("\n").findLast((l) => inLine(l).length) || text;
+  const said = [...COMPANIONS.filter(([re]) => re.test(line)).map(([, c]) => c), ...inLine(line)];
+  const found = [...new Set(said)].filter((c) => !said.some((o) => o !== c && o.includes(c)));
   const mealWord = MEALS.find((w) => text.includes(w)) || (CASUAL.test(text) ? "吃飯" : null);
-  if (found.length) request.context = found[found.length - 1].c;
+  if (found.length) request.context = found.join("、");
   else if (mealWord) {
     request.context = mealWord;
     notes.push(`沒有指定場合或料理，用「${mealWord}」查詢；目前後端是比對評論字詞，可能查不到，可在「修改條件」換成想吃的料理`);
@@ -122,12 +125,12 @@ export function mockParse(text, now = new Date()) {
   const d = parseDate(text, now), t = parseTime(text);
   const clock = t && `${pad(t[0])}:${pad(t[1])}`;
   if (d && t) {
-    const depart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), t[0], t[1]);
-    if (depart <= now) ask("depart", `${md(depart)} ${clock} 已經過了，要哪一天幾點出發？`);
-    else request.depart = `${ymd(d)}T${clock}`;
-  } else if (d) ask("depart", `${md(d)}（週${WEEK[weekday(d)]}）幾點出發？`);
-  else if (t) ask("depart", `哪一天 ${clock} 出發？今天、明天，或其他日期？`);
-  else ask("depart", "哪一天幾點出發？");
+    const dine = new Date(d.getFullYear(), d.getMonth(), d.getDate(), t[0], t[1]);
+    if (dine <= now) ask("dine_at", `${md(dine)} ${clock} 已經過了，要哪一天幾點用餐？`);
+    else request.dine_at = `${ymd(d)}T${clock}`;
+  } else if (d) ask("dine_at", `${md(d)}（週${WEEK[weekday(d)]}）幾點用餐？`);
+  else if (t) ask("dine_at", `哪一天 ${clock} 用餐？今天、明天，或其他日期？`);
+  else ask("dine_at", "哪一天幾點用餐？");
 
   m = last(`吃\\s*(${NUM})\\s*(小時|分)`, text);
   if (m) {
@@ -141,7 +144,7 @@ export function mockParse(text, now = new Date()) {
   return { request, people, origin_text: origin, questions, ready: questions.length === 0, notes };
 }
 
-const FIELD_OF = { context: "context", budget: "budget", people: "budget", depart: "depart" }; // 補問 → request 欄位
+const FIELD_OF = { context: "context", budget: "budget", people: "budget", dine_at: "dine_at" }; // 補問 → request 欄位
 
 /** 追問的回答（D021）：AI 只解析第一句，之後的回答由程式解析。
  *  ai 是第一次 /parse 的結果；text 是原句加上各次回答。AI 解析到的欄位保留，只用規則補缺的欄位，

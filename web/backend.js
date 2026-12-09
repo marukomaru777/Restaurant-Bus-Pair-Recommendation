@@ -94,9 +94,10 @@ async function callOrReplay({ source, baseUrl = DEFAULT_API, tape }, path, body,
 const TAG = /^【([^｜】]*)(?:｜([^】]*))?】\s*([\s\S]*)$/;
 
 /** 「【面向｜標籤、標籤】心得」拆成標籤與心得；沒有【】的整段都是心得。 */
-export function splitReview(review) {
+export function splitReview(review, summary = null) {
   const m = TAG.exec(review);
-  return m ? { aspect: m[1], tags: (m[2] || "").split("、").filter(Boolean), text: m[3] } : { aspect: null, tags: [], text: review };
+  const parts = m ? { aspect: m[1], tags: (m[2] || "").split("、").filter(Boolean), text: m[3] } : { aspect: null, tags: [], text: review };
+  return summary ? { ...parts, text: summary, original: parts.text } : parts; // 有整理過的就顯示整理過的，原文另外留著
 }
 
 export function relevanceLevel(x) {
@@ -119,7 +120,8 @@ function checkList(item) {
   }));
 }
 
-function normalizeRoute(route, item, mealMin) {
+/** dine：訂位時間（ISO）；沒給就不比對（例如現在就出發的查詢）。 */
+function normalizeRoute(route, item, mealMin, dine = null) {
   if (!route) return null;
   let prevEnd = route.depart;
   const last = route.sections.length - 1;
@@ -131,7 +133,8 @@ function normalizeRoute(route, item, mealMin) {
       wait_min: waitMin,
       type: s.type,
       minutes: s.minutes,
-      start: hhmm(s.depart),
+      // 第一段走路從建議出門的時間算起（比方案早一個上車緩衝）
+      start: hhmm(i === 0 && s.type === "walk" ? route.leave_by ?? s.depart : s.depart),
       end: hhmm(s.arrive),
       // 出發地與餐廳在 API 裡是 null，由 UI 補名稱
       from: s.from || (i === 0 ? "出發地" : null),
@@ -142,14 +145,15 @@ function normalizeRoute(route, item, mealMin) {
       to_location: s.to_location,
     };
   });
-  // API 沒有離店時間：到店 + 用餐時長
+  // API 沒有離店時間：開始用餐（早到就等到訂位時間）+ 用餐時長
   let leave = null;
   if (mealMin) {
-    const t = new Date(new Date(route.arrive).getTime() + mealMin * 60000);
+    const t = new Date(Math.max(new Date(route.arrive), dine ? new Date(dine) : 0) + mealMin * 60000);
     leave = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
   }
   return {
-    start: hhmm(route.depart),
+    start: hhmm(route.leave_by ?? route.depart),
+    dine: dine ? dine.slice(11, 16) : null,
     arrive: hhmm(route.arrive),
     leave,
     travel_min: route.travel_min, // 不要用 sections 加總：各段分別四捨五入，加起來可能差 1 分
@@ -160,7 +164,7 @@ function normalizeRoute(route, item, mealMin) {
   };
 }
 
-function normalizeItem(x, mealMin) {
+function normalizeItem(x, mealMin, dine) {
   const checks = checkList(x);
   return {
     id: x.id,
@@ -174,21 +178,21 @@ function normalizeItem(x, mealMin) {
     style: x.style ?? null,   // 保守／大膽（AI 挑店時才有）
     // 固定模板只是把下面的欄位串成一句，沒有新資訊；只有通過事實查核的 LLM 說明才顯示
     explanation: x.explanation_source === "llm" ? x.explanation : null,
-    evidence: x.evidence ? splitReview(x.evidence) : null,
-    counter_evidence: (x.counter_evidence || []).map(splitReview),
+    evidence: x.evidence ? splitReview(x.evidence, x.evidence_summary) : null,
+    counter_evidence: (x.counter_evidence || []).map((c, i) => splitReview(c, x.counter_summaries?.[i])),
     price: x.price ?? null,
     hours: x.hours ?? null,
     closed_weekdays: x.closed_weekdays || [],
     checks,
     unknowns: checks.filter((c) => c.state === "U" && !c.skipped).map((c) => c.reason),
-    route: normalizeRoute(x.route, x, mealMin),
+    route: normalizeRoute(x.route, x, mealMin, dine),
     sources: x.sources || [],
   };
 }
 
 export function normalize(raw, extraNotes = []) {
-  const meal = raw.request.meal_min;
-  const groups = Object.fromEntries(GROUPS.map((g) => [g, raw[g].map((x) => normalizeItem(x, meal))]));
+  const { meal_min: meal, dine_at: dine } = raw.request;
+  const groups = Object.fromEntries(GROUPS.map((g) => [g, raw[g].map((x) => normalizeItem(x, meal, dine))]));
   const rawNotes = raw.notes || [];
   const empty = GROUPS.every((g) => groups[g].length === 0);
   return {
@@ -212,7 +216,7 @@ export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_AP
   return (await callOrReplay({ source, baseUrl, tape }, "/parse", { text }, 150000)) || mockParse(text);
 }
 
-/** query 欄位：context、depart、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?。 */
+/** query 欄位：context、dine_at、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?。 */
 export async function getRecommendations(query, { source = "mock", mock, scenario = "all_kinds", baseUrl = DEFAULT_API, offline = true } = {}) {
   const b = query.budget;
   const perPerson = perPersonBudget(b);
@@ -225,7 +229,7 @@ export async function getRecommendations(query, { source = "mock", mock, scenari
     const body = {
       context: query.context,
       budget: perPerson,
-      depart: query.depart,
+      dine_at: query.dine_at,
       origin: [query.origin.lat, query.origin.lng],
       offline: Boolean(offline),
       walk_min: query.walk_max_min,
@@ -254,7 +258,7 @@ function agentView(raw, mealMin) {
     sessionId: raw.session_id, status: raw.status,
     question: raw.question, options: raw.options || [], proposal: raw.proposal || null,
     query: raw.query, trace: raw.trace || [],
-    result: done ? normalize({ request: { meal_min: raw.query?.meal ?? mealMin }, ...raw }) : null,
+    result: done ? normalize({ request: { meal_min: raw.query?.meal ?? mealMin, dine_at: raw.query?.dine_at }, ...raw }) : null,
     replayed: Boolean(raw.replayed),
   };
 }
@@ -265,7 +269,7 @@ export async function runAgent(query, opts = {}) {
   const body = {
     context: query.context,
     budget: perPersonBudget(query.budget),
-    depart: query.depart, origin: [query.origin.lat, query.origin.lng],
+    dine_at: query.dine_at, origin: [query.origin.lat, query.origin.lng],
     offline: Boolean(offline), walk_min: query.walk_max_min, planner,
   };
   if (query.meal_min) body.meal_min = query.meal_min;
@@ -286,6 +290,20 @@ export async function answerAgent(sessionId, text, accept, opts = {}) {
   if (!raw) throw new ApiError(null, "mock 沒有錄到這個回答：請照錄音時的回答，或改用 AI 模式（.env 的 MOCK=false）");
   return agentView(raw);
 }
+
+/** 儲存的推薦重查一家店：所有搭得到的公車，加上現在去不了的原因（例如公休）。不呼叫 AI。 */
+export async function recheckShop(item, plan, { dine_at, leave_at }, { baseUrl = DEFAULT_API, offline = false } = {}) {
+  const raw = await post(baseUrl, "/recheck", {
+    id: item.id, relevance: item.relevance ?? 0, context: plan.context, budget: plan.budget, dine_at, ...(leave_at && { leave_at }),
+    origin: [plan.origin.lat, plan.origin.lng], walk_min: plan.walk, meal_min: plan.meal, offline: Boolean(offline),
+  }, 120000);
+  const { hours, transit } = raw.item.checks;
+  const failed = [hours, !raw.options.length && transit].filter((c) => c && (c.state === "F" || c === transit));
+  return { options: raw.options.map((r) => normalizeRoute(r, item, plan.meal, leave_at ? null : dine_at)), warnings: failed.map((c) => c.reason) };
+}
+
+/** 每條公車的即時到站：[{bus, from, to}] → { updated, buses }，順序相同。 */
+export const liveArrivals = (buses, { baseUrl = DEFAULT_API } = {}) => post(baseUrl, "/live", { buses }, 120000);
 
 /** 首頁的目前氣溫：Open-Meteo（免金鑰）。座標只送到小數 2 位（約 1 公里）；查不到回 null，首頁照樣顯示時間。 */
 export async function fetchWeather([lat, lng], fetchFn = fetch) {  // 座標同 places.js：[緯度, 經度]

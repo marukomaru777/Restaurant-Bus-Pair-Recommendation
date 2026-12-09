@@ -36,20 +36,25 @@ def grams(s):
     return [s[i:i + 2] for i in range(len(s) - 1)] or ([s] if s else [])  # 不用單字：「學生」不該算符合「慶生」
 
 
+def query_grams(context):
+    """情境的字組；「約會、慶生」是兩個情境，分開取，不湊出「會、」。"""
+    return {g for word in context.split("、") for g in grams(word)}
+
+
 def docs_of(r):
     return [(text, True) for text in r["reviews"]] + [(r["name"], False)]   # (文字, 是不是評論)
 
 
 # ---------- 詞彙方法 ----------
 def bigram_scores(context, restaurants):
-    q = set(grams(context))
+    q = query_grams(context)
     return [[len(q & set(grams(t))) / len(q) if q else 0 for t, _ in docs_of(r)] for r in restaurants]
 
 
 def bm25_scores(context, restaurants):
     docs = [Counter(grams(t)) for r in restaurants for t, _ in docs_of(r)]
     n, avg = len(docs), sum(sum(d.values()) for d in docs) / max(len(docs), 1)
-    q = set(grams(context))
+    q = query_grams(context)
     idf = {t: math.log(1 + (n - (df := sum(t in d for d in docs)) + 0.5) / (df + 0.5)) for t in q}
     top = sum(idf.values()) * (K1 + 1) or 1   # 理論上限：固定尺度，不依候選集縮放
 

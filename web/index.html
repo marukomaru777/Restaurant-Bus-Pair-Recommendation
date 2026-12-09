@@ -43,6 +43,10 @@
       <ul class="tag-box" aria-label="避開的清單"></ul>
     </div>
   </form>
+  <section>
+    <h3>儲存的推薦</h3>
+    <ul id="savedList" class="side-list"></ul>
+  </section>
   <section class="saved-area" hidden><!-- 先隱藏（使用者要求）；app.js 的 SHOW_SAVED 打開 -->
     <h3>收藏</h3>
     <ul id="favList" class="side-list"></ul>
@@ -105,7 +109,7 @@
       <summary>條件與出發地　<span id="summary" class="meta"></span></summary>
       <form id="form" class="fgrid" autocomplete="off">
         <div class="f wide2"><span>情境</span><input id="context" placeholder="慶生、約會、火鍋、古早味…"></div>
-        <div class="f"><span>出發</span><input id="day" type="date"><input id="time" type="time"></div>
+        <div class="f"><span>訂位時間</span><input id="day" type="date"><input id="time" type="time"></div>
         <div class="f"><span>預算</span><input id="amount" type="number" min="1" step="50" placeholder="元">
           <input id="unit" type="hidden" value="per_person">
           <span id="unitChips" class="chips" role="group" aria-label="預算單位"><button type="button" class="chip" data-unit="per_person">每人</button><button type="button" class="chip" data-unit="group">整團</button></span>

@@ -4,7 +4,7 @@ const TITLES = {
   retrieve_candidates: "召回候選", get_evidence: "查評論證據", check_restaurants: "查店家資料與交通",
   ask_user: "問你", user_answer: "你的回答", finish: "排序並結束",
 };
-const FIELDS = { context: "用餐情境", budget: "每人預算", depart: "出發時間", walk: "單段步行上限", meal: "用餐時長" };
+const FIELDS = { context: "用餐情境", budget: "每人預算", dine_at: "訂位時間", walk: "單段步行上限", meal: "用餐時長" };
 const STATES = { T: "通過", U: "不確定", F: "不通過" };
 
 /** 回傳 [{ title, detail, blocked }]；blocked 表示被護欄擋下、沒有執行。 */
@@ -39,9 +39,9 @@ export function traceLines(trace) {
 
 const UNITS = { budget: " 元", walk: " 分", meal: " 分" };
 
-/** 給使用者看的提議值：出發時間只留月日時分。 */
+/** 給使用者看的提議值：訂位時間只留月日時分。 */
 function proposalValue(p) {
-  if (p.field === "depart") return String(p.value).slice(5, 16).replace("-", "/").replace("T", " ");
+  if (p.field === "dine_at") return String(p.value).slice(5, 16).replace("-", "/").replace("T", " ");
   return `${p.value}${UNITS[p.field] || ""}`;
 }
 
@@ -80,7 +80,7 @@ export function suggestAnswer(question, sentence = "") {
       return "2個人";
     case "context":
       return "聚餐";
-    case "depart":
+    case "dine_at":
       if (q.includes("已經過了") || !/\d+\/\d+/.test(q) && !/\d+:\d+/.test(q)) return `明天${period}`;
       if (/\d+:\d+/.test(q) && !/\d+\/\d+/.test(q)) return "明天";
       return period;
@@ -126,15 +126,15 @@ export function fillBudget({ request, questions }, prefs) {
 
 const mealOf = (h) => (h < 5 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "下午茶" : h < 21 ? "晚餐" : "宵夜");
 
-/** 首頁自動推薦：時段＋氣溫 → 當下的查詢（情境、10 分鐘後出發、假設預算）與一句說明。 */
+/** 首頁自動推薦：時段＋氣溫 → 當下的查詢（情境、1 小時後用餐、假設預算）與一句說明。 */
 export function nowQuery(now, weather, prefBudget = null) {
   const meal = mealOf(now.getHours());
   const context = weather && weather.temp < 18 && ["午餐", "晚餐", "宵夜"].includes(meal) ? "火鍋" : meal;
-  const t = new Date(now.getTime() + 10 * 60000);
+  const t = new Date(now.getTime() + 60 * 60000);
   t.setMinutes(Math.ceil(t.getMinutes() / 5) * 5, 0, 0);
-  const depart = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  const dine_at = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
   const why = `${weather ? `現在 ${weather.temp}°C，` : ""}這個時間適合${context}`;
-  return { context, depart, budget: prefBudget || HOME_BUDGET, why };
+  return { context, dine_at, budget: prefBudget || HOME_BUDGET, why };
 }
 
 // ---------------- 推薦時刻表（訊息風＋時刻表設計）----------------
@@ -161,3 +161,42 @@ export function routeSteps(route) {
     : { time: s.from === "出發地" ? s.start : `${s.start} ${s.from}`, label: `步行 ${s.minutes} 分` }));
   return [...steps, { time: route.arrive, label: "抵達餐廳", end: true }];
 }
+
+/** 路線的重點：建議幾點出發、幾點到、訂位幾點（現在就出發的查詢沒有訂位時間可比）。 */
+export const routeLine = ({ start, arrive, dine }) => (dine ? `建議 ${start} 出發，${arrive} 到（訂位 ${dine}）` : `${start} 出發，${arrive} 到`);
+
+/** 等待動畫旁的文字：「已等 2 分 16 秒」。 */
+export const waitText = (secs) => `已等 ${secs >= 60 ? `${Math.floor(secs / 60)} 分 ` : ""}${secs % 60} 秒`;
+
+/** 搭法的第一班公車：查即時到站用。 */
+export function firstBus(option) {
+  const { bus, from, to } = option.sections.find((s) => s.type === "bus");
+  return { bus, from, to };
+}
+
+/** 即時到站看板的每一列，快到的排前面。live 是 /live 回的 buses（同 options 順序）；null 表示還在查。 */
+export function liveRows(options, live, now = new Date()) {
+  const rows = options.map((option, i) => {
+    const at = option.sections.findIndex((s) => s.type === "bus");
+    const ride = option.sections[at];
+    const walk = option.sections.slice(0, at).reduce((sum, s) => sum + s.minutes, 0);
+    const a = live?.[i];
+    let order = Infinity;
+    if (a?.status === "即將進站") order = 0;
+    else if (a?.minutes != null) order = a.minutes;
+    else if (a?.time) {
+      const [h, m] = a.time.split(":").map(Number);
+      order = (h * 60 + m - now.getHours() * 60 - now.getMinutes() + 1440) % 1440;
+    }
+    return { order, row: { bus: ride.bus, when: !a ? "…" : a.minutes != null ? `${a.minutes} 分` : a.time || a.status,
+      headsign: ride.headsign, stop: ride.from, detail: `${walk ? `走 ${walk} 分到站，` : ""}坐 ${ride.minutes} 分到${ride.to}`, option } };
+  });
+  return rows.sort((x, y) => (x.order === y.order ? 0 : x.order - y.order)).map((x) => x.row);
+}
+
+/** 靠時間緩衝才通過的條件要提醒使用者（要早點出門、打烊前吃快點）。 */
+export const slackNotes = (checks) => checks.filter((c) => c.state === "T" && c.reason.includes("（緩衝內）"))
+  .map((c) => c.reason.replace("（緩衝內）", "").replace("全程公車＋步行，", ""));
+
+/** 店名點下去開的 Google 地圖網址。 */
+export const mapUrl = ({ name, address }) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${name} ${address || "台中"}` })}`;

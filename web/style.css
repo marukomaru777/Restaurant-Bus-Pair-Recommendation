@@ -195,10 +195,12 @@ button.example:hover { border-color: var(--accent); }
 .timetable th { font-size: 12px; font-weight: 500; color: var(--muted); text-align: left; padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid var(--line); }
 .timetable td { padding: 10px 12px; border-top: 1px solid var(--line); font-size: 15px; white-space: nowrap; vertical-align: middle; }
 .timetable td .meta { font-size: 12px; margin: 0; }
-.timetable tbody tr:first-child { background: var(--accent-soft); }
+.timetable tbody tr { cursor: pointer; }
+.timetable tbody tr.selected { background: var(--accent-soft); }
+button.pick { border: 0; background: none; padding: 0; min-height: 0; color: inherit; font: inherit; font-weight: 700; text-align: left; white-space: inherit; cursor: pointer; }
 .timetable .rank { font-weight: 700; color: var(--accent); font-size: 18px; }
 .timetable .arrive { font-weight: 700; font-size: 18px; }
-.timetable tbody tr:first-child .arrive { color: var(--accent); }
+.timetable tbody tr.selected .arrive { color: var(--accent); }
 .rt { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 24px; padding: 0 6px; margin-right: 4px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
 /* 第一名的路線步驟 */
 /* 交通過程：直式時間軸，圓點＝一步，搭車的那段線是主色 */
@@ -213,7 +215,6 @@ ol.steps li.end::before { border-color: var(--accent); background: var(--accent)
 ol.steps li.end::after { display: none; }
 ol.steps li .meta { margin: 0; font-size: 13px; font-weight: 400; }
 #chat .bubble.result > p:first-child { font-weight: 400; }
-details.more > summary { margin: 8px 0; color: var(--accent); }
 /* 膠囊輸入框 */
 .composer-wrap { padding: 12px 20px 10px; }
 .composer { align-items: center; gap: 10px; }
@@ -243,7 +244,7 @@ button.chip[aria-pressed="true"] { background: var(--accent); }
 
 /* 左欄：我的偏好（個人化） */
 /* 寬螢幕：左右各留 10% 邊距，兩側欄加寬 */
-.app { grid-template-columns: minmax(260px, 1fr) minmax(0, 1.8fr) minmax(260px, 1fr); max-width: none; margin: 0; padding: 20px 10vw; }
+.app { grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr) minmax(240px, 1fr); max-width: none; margin: 0; padding: 20px 5vw; }
 #profile { height: calc(100dvh - 40px); overflow-y: auto; box-sizing: border-box; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
 #profile h2 { font-size: 17px; margin: 0; }
 #profile h3 { font-size: 14px; margin: 18px 0 6px; }
@@ -365,3 +366,33 @@ button.fav[aria-pressed="true"] { background: var(--accent); border-color: var(-
 .wait-secs { font-variant-numeric: tabular-nums; opacity: .8; }
 @keyframes dot { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-5px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }
+
+/* 儲存的推薦 */
+button.saved-open { flex: 1; min-width: 0; border: 0; background: none; padding: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+button.saved-open:hover strong { color: var(--accent); }
+button.saved-open .meta { display: block; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-list button.link { flex: none; }
+.day-tag { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.day-tag.today { background: var(--accent); border-color: var(--accent); color: #fff; }
+.recheck { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.recheck-btn { min-height: 38px; border-radius: 12px; border-color: var(--accent); color: var(--accent); background: var(--bg); font-weight: 600; }
+.recheck-btn:disabled { opacity: .5; cursor: default; }
+
+/* 即時到站看板 */
+ul.live { list-style: none; margin: 0; padding: 0; }
+ul.live > li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+.live-when { flex: none; width: 84px; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; border: 2.5px solid var(--accent); border-radius: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; box-sizing: border-box; padding: 2px 6px; }
+.live-main { min-width: 0; flex: 1; }
+.live-main .meta { margin: 0; }
+.live-main details { margin-top: 4px; font-size: 14px; }
+
+a.shop-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+a.shop-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.review-original { margin: 4px 0 0; font-size: 13px; }
+.review-original summary { color: var(--muted); font-weight: 400; }
+
+/* 心得可收合：點標籤那一排 */
+summary.review-tags { cursor: pointer; list-style: none; align-items: center; }
+summary.review-tags::-webkit-details-marker { display: none; }
+summary.review-tags::after { content: "收起"; color: var(--muted); font-size: 12px; font-weight: 400; }
+details.review:not([open]) > summary.review-tags::after { content: "看心得"; }

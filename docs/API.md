@@ -44,7 +44,7 @@ python server.py                  # http://127.0.0.1:8000
 {
   "context": "慶生",
   "budget": 600,
-  "depart": "2026-11-20T19:00",
+  "dine_at": "2026-11-20T19:00",
   "origin": [24.1372, 120.6869],
   "offline": true
 }
@@ -52,9 +52,9 @@ python server.py                  # http://127.0.0.1:8000
 
 | 欄位 | 必填 | 型別 | 說明 |
 |---|---|---|---|
-| `context` | ✅ | 字串 | 用餐情境，例如 `慶生`、`約會`、`朋友聚餐` |
+| `context` | ✅ | 字串 | 用餐情境，例如 `慶生`、`約會`、`朋友聚餐`；好幾個用「、」隔開，例如 `約會、慶生` |
 | `budget` | ✅ | 正整數 | 每人預算（元） |
-| `depart` | ✅ | 字串 | 出發時間 `YYYY-MM-DDTHH:MM`，可直接用 `<input type="datetime-local">` 的值。**不是離線模式時，必須晚於現在** |
+| `dine_at` | ✅ | 字串 | 訂位（用餐）時間，出發時間由程式回推 `YYYY-MM-DDTHH:MM`，可直接用 `<input type="datetime-local">` 的值。**不是離線模式時，必須晚於現在** |
 | `origin` | ✅ | `[緯度, 經度]` | 出發地。**緯度在前**（台中約 24.1、120.6），寫反會回 400 |
 | `offline` | | 布林 | 預設 `false`；開發畫面時用 `true` |
 | `meal_min` | | 整數 10–300 | 用餐分鐘，預設 90 |
@@ -65,7 +65,7 @@ python server.py                  # http://127.0.0.1:8000
 
 ```json
 {
-  "request": { "context": "慶生", "budget": 600, "depart": "2026-11-20T19:00", "origin": [24.1372, 120.6869],
+  "request": { "context": "慶生", "budget": 600, "dine_at": "2026-11-20T19:00", "origin": [24.1372, 120.6869],
                "meal_min": 90, "walk_min": 10, "recall_k": 5, "offline": true },
   "recommended": [ /* 餐廳，最多 3 間，已排序 */ ],
   "uncertain":   [ /* 餐廳：有條件查不到，請使用者自行確認 */ ],
@@ -105,7 +105,7 @@ python server.py                  # http://127.0.0.1:8000
     "hours":    { "state": "T", "reason": "19:23 到、20:53 吃完，21:30 打烊前" }
   },
   "route": {
-    "depart": "2026-11-20T19:00:00", "arrive": "2026-11-20T19:23:32",
+    "leave_by": "2026-11-20T18:58:00", "depart": "2026-11-20T19:00:00", "arrive": "2026-11-20T19:23:32",
     "travel_min": 24, "transfers": 0, "fare": 18,
     "summary": "走 1 分，19:01 搭 309 到 中正國小(專用道)，走 8 分（19:23 到店，0 次轉乘）",
     "sections": [
@@ -161,7 +161,7 @@ python server.py                  # http://127.0.0.1:8000
 
 ```json
 {
-  "request": { "context": "慶生", "budget": 750, "depart": "2026-11-20T19:00" },
+  "request": { "context": "慶生", "budget": 750, "dine_at": "2026-11-20T19:00" },
   "tags": { "occasions": ["慶生"], "companions": ["情侶"], "aspects": [] },
   "people": 2,
   "origin_text": null,
@@ -191,7 +191,7 @@ agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有
 | `session_id` | 這次對話的 id，回答問題時要用 |
 | `status` | `asking` 等使用者回答；`done` 完成；`step_limit` 步數用完，回傳目前已查證的結果 |
 | `question`、`options` | `asking` 時的問題與按鈕；有 `proposal` 時按鈕固定為「同意」「不要」 |
-| `proposal` | 替代方案 `{field, value}`，例如 `{"field": "depart", "value": "2026-11-20T19:15"}` |
+| `proposal` | 替代方案 `{field, value}`，例如 `{"field": "dine_at", "value": "2026-11-20T19:15"}` |
 | `query` | 目前的需求（同意提議後會變） |
 | `trace` | Agent 過程：每一步的 `tool`、`args`、`result`；違反護欄的步驟有 `error`、沒有執行 |
 | `recommended`、`uncertain`、`rejected` | 同 `/recommend`，`done`／`step_limit` 時才有 |
@@ -204,14 +204,24 @@ agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有
 
 `accept` 只在有 `proposal` 時給。回應格式同 `/agent`。對話存在伺服器記憶體，重開伺服器就沒了（回 404，請重新開始）。
 
+## `POST /recheck`（儲存的推薦重查交通）
+
+欄位同 `/recommend`，另加 `id`（餐廳，必填）、`relevance`（先前的情境分數，選填）與 `leave_at`（選填，改查這個時間出發的公車）。只查這一家，不呼叫 Gemini。
+
+回應：`{ "item": 一間餐廳（格式同上）, "options": [搭法…] }`。`options` 是所有搭得到的公車，格式同 `route`。店家不存在或已停業回 404。
+
+## `POST /live`（即時到站）
+
+請求 `{ "buses": [{ "bus": "89", "from": "臺中車站(復興路)", "to": "興大郵局" }] }`，1–10 條，只呼叫 TDX 一次。回應 `updated`（HH:MM）與同順序的 `buses`，每條多 `minutes`（幾分鐘後）、`time`（還沒發車時的下一班時刻）、`status`（即將進站、末班車已過、沒有即時資料…），三者只有一個有值。
+
 ## 直接複製的範例
 
 ```js
-async function recommend({ context, budget, depart, origin, offline = true }) {
+async function recommend({ context, budget, dine_at, origin, offline = true }) {
   const res = await fetch("http://127.0.0.1:8000/recommend", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ context, budget, depart, origin, offline }),
+    body: JSON.stringify({ context, budget, dine_at, origin, offline }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error);   // 400 的訊息可以直接給使用者看
@@ -219,7 +229,7 @@ async function recommend({ context, budget, depart, origin, offline = true }) {
 }
 
 // 用法
-const data = await recommend({ context: "慶生", budget: 600, depart: "2026-11-20T19:00", origin: [24.1372, 120.6869] });
+const data = await recommend({ context: "慶生", budget: 600, dine_at: "2026-11-20T19:00", origin: [24.1372, 120.6869] });
 console.log(data.recommended.map(r => `${r.name}：${r.route?.summary}`));
 ```
 

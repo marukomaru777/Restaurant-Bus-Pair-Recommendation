@@ -7,7 +7,7 @@ import { queryVariants, searchPlaces } from "./places.js";
 import { mockParse } from "./mock_parse.js";
 
 const mock = JSON.parse(readFileSync(new URL("./mock_result.json", import.meta.url), "utf-8"));
-const query = { context: "慶生", depart: "2026-12-10T19:00", origin: { lat: 24.1372, lng: 120.6869 },
+const query = { context: "慶生", dine_at: "2026-12-10T19:00", origin: { lat: 24.1372, lng: 120.6869 },
   budget: { amount: 600, unit: "per_person" }, walk_max_min: 10, meal_min: null, k: 5 };
 const now = new Date(2026, 11, 4, 15, 0); // 週五
 
@@ -29,14 +29,14 @@ test("後端錯誤情境丟 ApiError", async () => {
 
 test("完整的一句話", () => {
   const r = mockParse("明天晚上七點跟女友慶生，兩個人預算一千五", now);
-  assert.deepEqual(r.request, { context: "慶生", budget: 750, depart: "2026-12-05T19:00" });
+  assert.deepEqual(r.request, { context: "約會、慶生", budget: 750, dine_at: "2026-12-05T19:00" });
   assert.equal(r.ready, true);
 });
 
 test("缺欄位時追問，回答接在後面再解析", () => {
-  assert.deepEqual(mockParse("三個人朋友聚餐 預算1200", now).questions.map((q) => q.field), ["budget", "depart"]);
+  assert.deepEqual(mockParse("三個人朋友聚餐 預算1200", now).questions.map((q) => q.field), ["budget", "dine_at"]);
   const r = mockParse("三個人朋友聚餐 預算1200\n每人\n明天晚上7點", now);
-  assert.deepEqual(r.request, { context: "朋友聚餐", budget: 1200, depart: "2026-12-05T19:00" });
+  assert.deepEqual(r.request, { context: "朋友聚餐", budget: 1200, dine_at: "2026-12-05T19:00" });
 });
 
 test("沒說幾個人預設 1 人", () => {
@@ -44,13 +44,13 @@ test("沒說幾個人預設 1 人", () => {
     const r = mockParse(text, now);
     assert.equal(r.request.budget, 1200);
     assert.match(r.notes[0], /預設 1 人/);
-    assert.deepEqual(r.questions.map((q) => q.field), ["depart"]);
+    assert.deepEqual(r.questions.map((q) => q.field), ["dine_at"]);
   }
 });
 
 test("只是解決晚餐也算有情境", () => {
   const r = mockParse("今天晚上7點想簡單解決晚餐，200以內", now);
-  assert.deepEqual(r.request, { context: "晚餐", budget: 200, depart: "2026-12-04T19:00" });
+  assert.deepEqual(r.request, { context: "晚餐", budget: 200, dine_at: "2026-12-04T19:00" });
   assert.equal(r.ready, true);
   assert.equal(mockParse("隨便吃個飯", now).request.context, "吃飯");
   assert.equal(mockParse("慶生晚餐", now).request.context, "慶生"); // 有明確場合時優先
@@ -118,7 +118,7 @@ test("agent（API）：先問問題，回答後完成；回答時帶 accept", as
   const sent = [];
   const replies = [
     { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"],
-      proposal: { field: "depart", value: "2026-12-10T19:15" }, query: {}, trace: [{ tool: "ask_user", args: {} }], notes: [] },
+      proposal: { field: "dine_at", value: "2026-12-10T19:15" }, query: {}, trace: [{ tool: "ask_user", args: {} }], notes: [] },
     { session_id: "s1", status: "done", question: null, options: [], proposal: null, query: { meal: 90 },
       trace: [], recommended: [], uncertain: [], rejected: [], notes: ["n"] },
   ];
@@ -149,7 +149,7 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
     { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A" }, { id: "R2", name: "B" }] } },
     { tool: "check_restaurants", args: { ids: ["R1"] }, error: "要先召回" },
     { tool: "check_restaurants", args: { ids: ["R1", "R2"] }, result: { results: [{ id: "R1", state: "T" }, { id: "R2", state: "F" }] } },
-    { tool: "ask_user", args: { question: "改 19:15？", proposal: { field: "depart", value: "2026-12-10T19:15" } }, result: { asked: true } },
+    { tool: "ask_user", args: { question: "改 19:15？", proposal: { field: "dine_at", value: "2026-12-10T19:15" } }, result: { asked: true } },
     { tool: "user_answer", args: { text: "同意", accept: true }, result: { applied: true } },
     { tool: "finish", args: {}, result: null },
   ]);
@@ -159,7 +159,7 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
   assert.equal(read[0].detail, "讀了 1 家的評論，由 AI 挑選｜程式先排除 3 家：停業 3");   // AI 自己挑時不把上百家店名列出來
   assert.ok(lines[1].blocked && lines[1].detail.includes("要先召回"));
   assert.equal(lines[2].detail, "A 通過、B 不通過");   // 用召回時的店名
-  assert.equal(lines[3].detail, "改 19:15？（提議：出發時間 → 2026-12-10T19:15）");
+  assert.equal(lines[3].detail, "改 19:15？（提議：訂位時間 → 2026-12-10T19:15）");
   assert.equal(lines[4].detail, "同意（已套用，重新召回與查核）");
 });
 
@@ -168,8 +168,8 @@ test("agent 的提問：有提議時附上要改哪一項、改成什麼", async
   assert.equal(agentNote({ question: "從哪裡出發？", proposal: null }), "從哪裡出發？");
   assert.equal(agentNote({ question: "都要走太遠，放寬一點？", proposal: { field: "walk", value: 15 } }),
     "都要走太遠，放寬一點？（提議：單段步行上限 → 15 分）");
-  assert.equal(agentNote({ question: "晚一點出發？", proposal: { field: "depart", value: "2026-12-10T19:15" } }),
-    "晚一點出發？（提議：出發時間 → 12/10 19:15）");
+  assert.equal(agentNote({ question: "晚一點出發？", proposal: { field: "dine_at", value: "2026-12-10T19:15" } }),
+    "晚一點出發？（提議：訂位時間 → 12/10 19:15）");
 });
 
 test("「一個人500元」的一個人是預算人數，不是用餐場合", () => {
@@ -241,16 +241,16 @@ test("追問時 AI 先給建議答案，而且接回原句後解析得出來", a
   assert.equal(s("budget", "每人預算大概多少元？"), "每人500元");
   assert.equal(s("budget", "預算 1500 元是每人還是總共？"), "總共");
   assert.equal(s("people", "預算 1500 元是總共的話，一共幾個人？"), "2個人");
-  assert.equal(s("depart", "12/11（週五）幾點出發？"), "晚上七點");
-  assert.equal(s("depart", "12/11（週五）幾點出發？", "週五中午想吃拉麵"), "中午十二點");
-  assert.equal(s("depart", "哪一天 19:00 出發？今天、明天，或其他日期？"), "明天");
-  assert.equal(s("depart", "哪一天幾點出發？"), "明天晚上七點");
-  assert.equal(s("depart", "12/01 19:00 已經過了，要哪一天幾點出發？"), "明天晚上七點");
+  assert.equal(s("dine_at", "12/11（週五）幾點用餐？"), "晚上七點");
+  assert.equal(s("dine_at", "12/11（週五）幾點用餐？", "週五中午想吃拉麵"), "中午十二點");
+  assert.equal(s("dine_at", "哪一天 19:00 用餐？今天、明天，或其他日期？"), "明天");
+  assert.equal(s("dine_at", "哪一天幾點用餐？"), "明天晚上七點");
+  assert.equal(s("dine_at", "12/01 19:00 已經過了，要哪一天幾點用餐？"), "明天晚上七點");
   assert.equal(s("context", "想吃什麼或什麼場合？"), "聚餐");
   // 建議接回原句後 mock 解析要能補齊
   for (const [sentence, q] of [["朋友聚餐，明天晚上七點", { field: "budget", question: "每人預算大概多少元？" }],
     ["明天晚上七點約會，每人500", { field: "context", question: "想吃什麼或什麼場合？" }],
-    ["朋友聚餐，每人500", { field: "depart", question: "哪一天幾點出發？" }]]) {
+    ["朋友聚餐，每人500", { field: "dine_at", question: "哪一天幾點用餐？" }]]) {
     const r = mockParse(`${sentence}\n${suggestAnswer(q, sentence)}`, now);
     assert.ok(!r.questions.some((x) => x.field === q.field), `${sentence} → ${JSON.stringify(r.questions)}`);
   }
@@ -258,16 +258,16 @@ test("追問時 AI 先給建議答案，而且接回原句後解析得出來", a
 
 test("補問的建議答案跟著解析結果回來（API 由 Gemini 給，mock 用規則代替），畫面只讀 question.suggestion", () => {
   const r = mockParse("朋友聚餐", now);
-  assert.deepEqual(r.questions.map((q) => [q.field, q.suggestion]), [["budget", "每人500元"], ["depart", "明天晚上七點"]]);
+  assert.deepEqual(r.questions.map((q) => [q.field, q.suggestion]), [["budget", "每人500元"], ["dine_at", "明天晚上七點"]]);
 });
 
 test("錄音：AI 模式的回應存下來，mock 用同樣的請求就重播；offline 不算在請求裡", async () => {
   const { makeTape } = await import("./backend.js");
   const saved = [];
   const tape = makeTape([], (e) => saved.push(e));
-  tape.record("/agent", { context: "慶生", offline: false, depart: "2026-12-10T19:00" }, { status: "done" });
-  assert.deepEqual(tape.lookup("/agent", { depart: "2026-12-10T19:00", context: "慶生", offline: true }), { status: "done" });
-  assert.equal(tape.lookup("/agent", { context: "約會", depart: "2026-12-10T19:00" }), null);
+  tape.record("/agent", { context: "慶生", offline: false, dine_at: "2026-12-10T19:00" }, { status: "done" });
+  assert.deepEqual(tape.lookup("/agent", { dine_at: "2026-12-10T19:00", context: "慶生", offline: true }), { status: "done" });
+  assert.equal(tape.lookup("/agent", { context: "約會", dine_at: "2026-12-10T19:00" }), null);
   assert.deepEqual(saved.map((e) => [e.path, e.body.context, e.response.status]), [["/agent", "慶生", "done"]]);
   assert.equal(makeTape(saved).size(), 1); // 從存檔載回來
 });
@@ -285,10 +285,10 @@ test("mock 解析：有錄音就重播 AI 的解析（含建議答案），沒�
 test("mock agent：有錄音就重播（含追問與回答），回答沒錄到就明說，不亂編", async () => {
   const { makeTape } = await import("./backend.js");
   const { runAgent, answerAgent } = await import("./backend.js");
-  const query = { context: "慶生", depart: "2026-12-10T19:00", origin: { lat: 24.15, lng: 120.66 },
+  const query = { context: "慶生", dine_at: "2026-12-10T19:00", origin: { lat: 24.15, lng: 120.66 },
     budget: { amount: 600, unit: "per_person" }, walk_max_min: 10, meal_min: null };
-  const body = { context: "慶生", budget: 600, depart: "2026-12-10T19:00", origin: [24.15, 120.66], walk_min: 10, planner: "llm" };
-  const asking = { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"], proposal: { field: "depart" }, query: body, trace: [] };
+  const body = { context: "慶生", budget: 600, dine_at: "2026-12-10T19:00", origin: [24.15, 120.66], walk_min: 10, planner: "llm" };
+  const asking = { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"], proposal: { field: "dine_at" }, query: body, trace: [] };
   const done = { session_id: "s1", status: "done", query: body, trace: [], recommended: [], uncertain: [], rejected: [], notes: [] };
   const tape = makeTape([{ path: "/agent", body, response: asking },
     { path: "/agent/s1/answer", body: { text: "同意", accept: true }, response: done }]);
@@ -314,21 +314,21 @@ test("追問的回答由程式解析：AI 第一次解析的欄位保留，只�
   const now = new Date(2026, 11, 9, 23, 0);
   const ai = { request: { context: "咖啡廳" }, tags: { occasions: [], companions: ["朋友"], aspects: [] }, people: null, origin_text: null,
     questions: [{ field: "budget", question: "每人預算大概多少元？", suggestion: "每人300元" },
-      { field: "depart", question: "12/10（週四）幾點出發？", suggestion: "下午三點" }], ready: false, notes: [] };
+      { field: "dine_at", question: "12/10（週四）幾點用餐？", suggestion: "下午三點" }], ready: false, notes: [] };
   let r = followUp(ai, "明天下午要和朋友去咖啡廳\n每人300元", now);
   assert.deepEqual(r.request, { context: "咖啡廳", budget: 300 });       // AI 的情境保留
-  assert.deepEqual(r.questions.map((q) => q.field), ["depart"]);
+  assert.deepEqual(r.questions.map((q) => q.field), ["dine_at"]);
   assert.equal(r.questions[0].suggestion, "下午三點");                      // 程式給建議，依「下午」
   assert.deepEqual(r.tags, ai.tags);
   r = followUp(ai, "明天下午要和朋友去咖啡廳\n每人300元\n4點", now);
-  assert.deepEqual(r.request, { context: "咖啡廳", budget: 300, depart: "2026-12-10T16:00" });
+  assert.deepEqual(r.request, { context: "咖啡廳", budget: 300, dine_at: "2026-12-10T16:00" });
   assert.equal(r.ready, true);
 });
 
 test("程式的建議時間依句子裡的時段：下午 → 下午三點、早上 → 早上九點", async () => {
   const { suggestAnswer } = await import("./chat.js");
-  assert.equal(suggestAnswer({ field: "depart", question: "12/10（週四）幾點出發？" }, "明天下午要和朋友去咖啡廳"), "下午三點");
-  assert.equal(suggestAnswer({ field: "depart", question: "12/10（週四）幾點出發？" }, "明天早上吃早餐"), "早上九點");
+  assert.equal(suggestAnswer({ field: "dine_at", question: "12/10（週四）幾點用餐？" }, "明天下午要和朋友去咖啡廳"), "下午三點");
+  assert.equal(suggestAnswer({ field: "dine_at", question: "12/10（週四）幾點用餐？" }, "明天早上吃早餐"), "早上九點");
 });
 
 test("第一次 AI 解析就給每個缺的欄位預測答案；AI 沒給的由程式補；之後逐一確認沿用 AI 的預測", async () => {
@@ -337,14 +337,14 @@ test("第一次 AI 解析就給每個缺的欄位預測答案；AI 沒給的由�
   const sentence = "明天下午要和朋友去咖啡廳";
   const ai = { request: { context: "咖啡廳" }, tags: { occasions: [], companions: ["朋友"], aspects: [] }, people: null, origin_text: null,
     questions: [{ field: "budget", question: "每人預算大概多少元？", suggestion: "每人300元" },
-      { field: "depart", question: "12/10（週四）幾點出發？" }], ready: false, notes: [] };
+      { field: "dine_at", question: "12/10（週四）幾點用餐？" }], ready: false, notes: [] };
   const first = withSuggestions(ai, sentence);
   assert.deepEqual(first.questions.map((q) => q.suggestion), ["每人300元", "下午三點"]);   // 一開始全部都有預測
   const ai2 = { ...ai, questions: [ai.questions[0], { ...ai.questions[1], suggestion: "下午兩點" }] };
   const r = followUp(withSuggestions(ai2, sentence), `${sentence}\n每人300元`, now);
-  assert.deepEqual(r.questions, [{ field: "depart", question: "12/10（週四）幾點出發？", suggestion: "下午兩點" }]); // 沿用 AI 的問題與預測
+  assert.deepEqual(r.questions, [{ field: "dine_at", question: "12/10（週四）幾點用餐？", suggestion: "下午兩點" }]); // 沿用 AI 的問題與預測
   const done = followUp(withSuggestions(ai2, sentence), `${sentence}\n每人300元\n下午兩點`, now);
-  assert.deepEqual(done.request, { context: "咖啡廳", budget: 300, depart: "2026-12-10T14:00" });
+  assert.deepEqual(done.request, { context: "咖啡廳", budget: 300, dine_at: "2026-12-10T14:00" });
   assert.equal(done.ready, true);
 });
 
@@ -357,12 +357,12 @@ test("首頁：目前時間與氣溫；天氣讀不到也照樣顯示時間", as
   assert.equal(homeHeader(at, null), "12/10（週四）18:07｜氣溫讀不到");
 });
 
-test("首頁：依時段與氣溫產生當下的查詢；出發是 10 分鐘後、預算是標明的假設", async () => {
+test("首頁：依時段與氣溫產生當下的查詢；用餐是 1 小時後、預算是標明的假設", async () => {
   const { nowQuery } = await import("./chat.js");
   const at = new Date(2026, 11, 10, 18, 7);
   const q = nowQuery(at, { temp: 24 });
   assert.equal(q.context, "晚餐");
-  assert.equal(q.depart, "2026-12-10T18:20");     // 10 分鐘後，進位到 5 分
+  assert.equal(q.dine_at, "2026-12-10T19:10");     // 1 小時後，進位到 5 分
   assert.equal(q.budget, 300);                    // 首頁只推 300 元以下
   assert.match(q.why, /24°C.*晚餐/);
   assert.equal(nowQuery(at, { temp: 15 }).context, "火鍋");          // 冷天正餐 → 火鍋
@@ -386,7 +386,7 @@ test("首頁天氣：向 Open-Meteo 查出發地附近（座標只到小數 2 �
 
 test("畫面上不用 emoji（使用者要求）：介面程式、HTML、範例句都不含 emoji", () => {
   const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{23E9}-\u{23FA}\u{2328}\u{231A}\u{231B}\u{26F6}]/u;
-  for (const f of ["app.js", "chat.js", "config.js", "backend.js", "mock_parse.js", "places.js", "prefs.js", "index.html", "demo_sentences.json"]) {
+  for (const f of ["app.js", "chat.js", "config.js", "backend.js", "mock_parse.js", "places.js", "prefs.js", "saved.js", "index.html", "demo_sentences.json"]) {
     const lines = readFileSync(new URL(`./${f}`, import.meta.url), "utf-8").split("\n");
     const bad = lines.map((l, i) => [i + 1, l]).filter(([, l]) => EMOJI.test(l));
     assert.deepEqual(bad, [], `${f} 還有 emoji`);
@@ -520,6 +520,7 @@ test("評論開頭的【面向｜標籤】拆成標籤，不混在心得文字�
   const { splitReview } = await import("./backend.js");
   assert.deepEqual(splitReview("【用餐氛圍｜約會、情侶（推論）】環境優美"), { aspect: "用餐氛圍", tags: ["約會", "情侶（推論）"], text: "環境優美" });
   assert.deepEqual(splitReview("【料理風味】湯很好喝"), { aspect: "料理風味", tags: [], text: "湯很好喝" });
+  assert.deepEqual(splitReview("【料理風味】那個湯…很好喝齁", "湯頭很好喝。"), { aspect: "料理風味", tags: [], text: "湯頭很好喝。", original: "那個湯…很好喝齁" });
   assert.deepEqual(splitReview("沒有標籤"), { aspect: null, tags: [], text: "沒有標籤" });
 });
 
@@ -546,4 +547,131 @@ test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
   const at = new Date(2026, 11, 10, 18, 0);
   assert.equal(nowQuery(at, null, 250).budget, 250);
   assert.equal(nowQuery(at, null).budget, HOME_BUDGET);
+});
+
+const memStore = (d = {}) => ({ getItem: (k) => d[k] ?? null, setItem: (k, v) => { d[k] = v; }, d });
+
+test("儲存推薦：agent 與固定流程的查詢都整理成同一種用餐計畫", async () => {
+  const { toPlan } = await import("./saved.js");
+  const plan = { context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: { lat: 24.15, lng: 120.66 }, originLabel: "勤美", walk: 10, meal: 90 };
+  assert.deepEqual(toPlan({ context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: "24.15,120.66", walk: 10, meal: 90 }, "勤美"), plan);
+  assert.deepEqual(toPlan({ context: "約會", budget: { amount: 1000, unit: "group", party_size: 2 }, dine_at: "2026-12-11T18:00",
+    origin: { lat: 24.15, lng: 120.66 }, walk_max_min: 10, meal_min: null }, "勤美"), plan);
+});
+
+test("儲存推薦：新的放前面、最多 20 筆、可刪除；壞掉或存不下不影響推薦", async () => {
+  const { addSaved, loadSaved, removeSaved } = await import("./saved.js");
+  const s = memStore();
+  for (let i = 0; i < 25; i++) addSaved(s, { id: `s${i}` });
+  assert.equal(loadSaved(s).length, 20);
+  assert.equal(loadSaved(s)[0].id, "s24");
+  removeSaved(s, "s24");
+  assert.equal(loadSaved(s)[0].id, "s23");
+  assert.deepEqual(loadSaved(memStore({ saved: "{壞掉" })), []);
+  assert.deepEqual(loadSaved(memStore({ saved: '{"a":1}' })), []);
+  assert.equal(addSaved({ getItem: () => null, setItem: () => { throw new Error("滿了"); } }, { id: "x" }), false);
+});
+
+test("儲存推薦：只存有推薦或暫定店家的結果，不存很大的 Agent 過程", async () => {
+  const { toSaved } = await import("./saved.js");
+  const at = new Date(2026, 11, 10, 5, 0);
+  const query = { context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: "24.15,120.66", walk: 10, meal: 90 };
+  const res = (groups) => ({ query, trace: [{ tool: "x" }], result: { notes: [], groups: { recommended: [], uncertain: [], rejected: [], ...groups } } });
+  assert.equal(toSaved(res({ rejected: [{ id: "R1" }] }), "勤美", at), null);
+  const s = toSaved(res({ recommended: [{ id: "R1" }] }), "勤美", at);
+  assert.equal(s.plan.context, "約會");
+  assert.equal(s.result.groups.recommended[0].id, "R1");
+  assert.equal(s.at, at.getTime());
+  assert.ok(!("trace" in s));
+});
+
+test("儲存推薦：標今天、明天；任何一天點開都查那天同一個訂位時間，快到或過了就改查現在出發", async () => {
+  const { dayLabel, loadSaved, recheckTimes } = await import("./saved.js");
+  const plan = { dine_at: "2026-12-11T18:00" };
+  assert.equal(dayLabel(plan, new Date(2026, 11, 11, 8, 0)), "今天");
+  assert.equal(dayLabel(plan, new Date(2026, 11, 10, 8, 0)), "明天");
+  assert.equal(dayLabel(plan, new Date(2026, 11, 12, 8, 0)), "已過");
+  assert.equal(dayLabel(plan, new Date(2026, 11, 1, 8, 0)), "");
+  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 11, 8, 0)), { dine_at: "2026-12-11T18:00", leave_at: null });
+  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 11, 17, 10, 30)), { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" });
+  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 20, 8, 0)), { dine_at: "2026-12-20T18:00", leave_at: null });
+  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 20, 18, 20)), { dine_at: "2026-12-20T18:00", leave_at: "2026-12-20T18:22" });
+  // 改名前存的（depart）照樣讀得到
+  assert.equal(loadSaved(memStore({ saved: '[{"id":"a","plan":{"depart":"2026-12-11T19:00"}}]' }))[0].plan.dine_at, "2026-12-11T19:00");
+});
+
+test("查即時交通：先問有哪些搭法；店家條件不符（例如沒開）才提醒", async () => {
+  const { recheckShop } = await import("./backend.js");
+  const raw = mock.scenarios.all_kinds.recommended[0];
+  const item = { id: raw.id, name: raw.name, relevance: 0.8 };
+  const plan = { context: "約會", budget: 500, origin: { lat: 24.15, lng: 120.66 }, walk: 10, meal: 60 };
+  let sent, checks = {};
+  const old = globalThis.fetch;
+  globalThis.fetch = async (url, o) => { sent = { url, body: JSON.parse(o.body) }; return { ok: true, status: 200,
+    json: async () => ({ options: [raw.route], item: { ...raw, checks: { ...raw.checks, ...checks } } }) }; };
+  try {
+    let r = await recheckShop(item, plan, { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" }, { baseUrl: "http://x" });
+    assert.equal(sent.url, "http://x/recheck");
+    assert.deepEqual(sent.body, { id: raw.id, relevance: 0.8, context: "約會", budget: 500, dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12", origin: [24.15, 120.66], walk_min: 10, meal_min: 60, offline: false });
+    assert.equal(r.options.length, 1);
+    assert.ok(r.options[0].sections.some((s) => s.bus));
+    assert.deepEqual(r.warnings, []);
+    checks = { hours: { state: "F", reason: "週五公休" } };
+    r = await recheckShop(item, plan, { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" }, { baseUrl: "http://x" });
+    assert.deepEqual(r.warnings, ["週五公休"]);
+  } finally {
+    globalThis.fetch = old;
+  }
+});
+
+test("即時到站看板：快到的排前面，顯示幾分、下一班時刻或狀況", async () => {
+  const { firstBus, liveRows } = await import("./chat.js");
+  const opt = (bus, from) => ({ sections: [{ type: "walk", minutes: 4, from: "出發地", to: from }, { type: "bus", bus, headsign: "某地", from, to: "郵局", minutes: 8 }] });
+  const options = [opt("89", "復興路"), opt("50", "成功路口"), opt("73", "成功路口"), opt("33", "臺灣大道")];
+  assert.deepEqual(firstBus(options[0]), { bus: "89", from: "復興路", to: "郵局" });
+  const live = [{ minutes: null, time: "18:30", status: null }, { minutes: 5, time: null, status: null },
+    { minutes: null, time: null, status: "即將進站" }, { minutes: null, time: null, status: "末班車已過" }];
+  const rows = liveRows(options, live, new Date(2026, 11, 10, 18, 0));
+  assert.deepEqual(rows.map((r) => [r.bus, r.when]), [["73", "即將進站"], ["50", "5 分"], ["89", "18:30"], ["33", "末班車已過"]]);
+  assert.deepEqual(rows[0], { bus: "73", when: "即將進站", headsign: "某地", stop: "成功路口", detail: "走 4 分到站，坐 8 分到郵局", option: options[2] });
+  assert.equal(liveRows(options, null)[0].when, "…"); // 還在查
+});
+
+test("卡片只標出緩衝內的提醒，其他通過的條件不顯示", async () => {
+  const { slackNotes } = await import("./chat.js");
+  assert.deepEqual(slackNotes([{ state: "T", reason: "400 元，在 500 元內" }, { state: "T", reason: "會比訂位晚 4 分到（緩衝內）" },
+    { state: "T", reason: "轉乘 0 次，每次至少留 3 分緩衝" }]), ["會比訂位晚 4 分到"]);
+});
+
+test("等待時間用幾分幾秒顯示，不到一分鐘只寫秒", async () => {
+  const { waitText } = await import("./chat.js");
+  assert.equal(waitText(45), "已等 45 秒");
+  assert.equal(waitText(60), "已等 1 分 0 秒");
+  assert.equal(waitText(136), "已等 2 分 16 秒");
+});
+
+test("mock 解析：情境可以有好幾個，同行對象帶出對應的場合", () => {
+  const context = (text) => mockParse(text, now).request.context;
+  assert.equal(context("跟朋友慶生"), "朋友聚餐、慶生");
+  assert.equal(context("跟爸媽慶生"), "家庭聚餐、慶生");
+  assert.equal(context("跟女友吃火鍋"), "約會、火鍋");
+  assert.equal(context("朋友聚餐"), "朋友聚餐");
+  assert.equal(context("想約會\n改成慶生"), "慶生"); // 後面的回答為準
+});
+
+test("店名連到 Google 地圖：用店名＋地址找", async () => {
+  const { mapUrl } = await import("./chat.js");
+  const url = new URL(mapUrl({ name: "台灣陳沙茶火鍋", address: "400臺中市中區綠川里台灣大道一段81巷23號" }));
+  assert.equal(url.origin + url.pathname, "https://www.google.com/maps/search/");
+  assert.equal(url.searchParams.get("query"), "台灣陳沙茶火鍋 400臺中市中區綠川里台灣大道一段81巷23號");
+  assert.equal(new URL(mapUrl({ name: "甲店", address: null })).searchParams.get("query"), "甲店 台中");
+});
+
+test("路線寫出建議幾點出發、訂位幾點；早到的話從訂位時間開始算吃完", async () => {
+  const { routeLine } = await import("./chat.js");
+  const res = await getRecommendations(query, { mock, scenario: "rich" });
+  const route = res.groups.recommended[0].route;
+  assert.equal(route.dine, res.request.dine_at.slice(11, 16));
+  assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: "19:00" }), "建議 18:32 出發，18:53 到（訂位 19:00）");
+  assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: null }), "18:32 出發，18:53 到");
 });

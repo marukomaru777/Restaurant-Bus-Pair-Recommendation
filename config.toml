@@ -6,19 +6,21 @@
 token_url = "https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token"
 api_url = "https://tdx.transportdata.tw/api"
 request_interval_sec = 13   # 免費方案每分鐘 5 次
-retry_later_min = 10        # TDX 回的班次全都早於出發時間時，往後挪幾分鐘再問一次
+retry_earlier_min = 10      # TDX 回的班次全都趕不上訂位時間時，提早幾分鐘再問一次
 
 [defaults]
 meal_min = 90   # 使用者沒給用餐時長時的假設值（輸出要標示為假設）
 walk_min = 10   # 單段步行上限（分）
 recall_k = 5    # 情境召回幾家
-max_travel_min = 180  # 粗篩假設的最長車程（分）：出發後這段時間內到店都來不及用餐的店，不查公車就判不通過
 max_results = 5 # 最多推薦幾家
 boarding_buffer_min = 2   # 式 4.1 上車緩衝（分）；暫定，O008
 transfer_buffer_min = 3   # 式 4.2 轉乘緩衝（分）；暫定，O008
 wait_max_min = 20         # 式 4.1 候車上限 W_max（分，從可上車時刻起算，O004）；暫定
+time_slack_min = 20       # 營業時間抓大約：開店前到或打烊後才吃完，這麼多分鐘內仍算通過
+late_max_min = 5          # 最多比訂位時間晚到幾分鐘，超過就排除
 max_transfers = 2         # 轉乘次數上限 N_max；暫定
 realtime_horizon_min = 60 # 出發時間在這之內才查 N1 即時到站，否則用表定發車；暫定
+recheck_routes = 10       # 查即時交通時，向 TDX 要幾條搭法（實測要 10 條約回 5 條）
 
 [gemini]   # offline-data/2_餐廳抽取.ipynb 與 api/core/parse.py、explain.py 用；金鑰 GEMINI_API_KEY 放 .env
 model = "gemini-3.5-flash-lite"            # 可用 .env 的 GEMINI_MODEL 覆寫
