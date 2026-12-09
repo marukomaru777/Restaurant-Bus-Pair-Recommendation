@@ -26,3 +26,14 @@ method = "bm25"              # bigram／bm25／vector／hybrid
 embed_model = "gemini-embedding-001"
 hybrid_weight = 0.5          # hybrid = w·bm25 + (1−w)·vector
 min_cos = 0.70               # vector 進候選的餘弦門檻；embedding-001 在 12 家語料上看的（無關的約 0.60–0.68），語料擴充後要重調
+
+[ranking]   # 式 4.4 排序（prototype/proto.py score）；全部是暫定值，正式測試前凍結（O006）
+w_sem = 0.5            # 情境相關性（召回分數 0–1）加分
+w_food = 0.1           # 餐費：價格區間中點 ÷ 每人預算
+w_walk = 0.15          # 步行總分鐘 ÷ walk_scale_min
+w_wait = 0.1           # 候車總分鐘 ÷ wait_scale_min
+w_ride_transfer = 0.15 # 0.5·(乘車分鐘 ÷ ride_scale_min) + 0.5·(轉乘次數 ÷ transfer_scale)
+walk_scale_min = 30    # 各負擔的固定尺度，超過夾到 1；不依候選集縮放（DESIGN §9）
+wait_scale_min = 30
+ride_scale_min = 60
+transfer_scale = 2

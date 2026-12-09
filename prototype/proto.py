@@ -144,6 +144,17 @@ def transit_burden(route):
     return {k: round(v) for k, v in out.items()}
 
 
+def score(rel, price, budget, burden):
+    """式 4.4（只對全 T 的路線算）：w_sem·s_sem − w_food·c_food − w_walk·u_walk − w_wait·u_wait − w_rt·u_ride_transfer。
+    ponytail: 式 4.4 的 s_ctx（情境標籤支持）與 u_evid（證據品質）還沒有資料可算，暫不納入。"""
+    w = lambda k: setting("ranking", k)
+    unit = lambda v, scale: min(v / scale, 1.0)
+    c_food = unit(sum(price) / 2, budget)
+    u_rt = 0.5 * unit(burden["ride"], w("ride_scale_min")) + 0.5 * unit(burden["transfers"], w("transfer_scale"))
+    return (w("w_sem") * rel - w("w_food") * c_food - w("w_walk") * unit(burden["walk"], w("walk_scale_min"))
+            - w("w_wait") * unit(burden["wait"], w("wait_scale_min")) - w("w_ride_transfer") * u_rt)
+
+
 def combine(states):
     if F in states:
         return F
@@ -274,6 +285,12 @@ def selftest():
         sec("pedestrian", "19:29", "19:31"), sec("transit", "19:37", "19:47"),     # 轉乘候車 6 分
         sec("pedestrian", "19:47", "19:50")]}
     assert transit_burden(trip) == {"walk": 10, "wait": 10, "ride": 30, "transfers": 1}
+    # 式 4.4：情境加分、餐費與交通負擔扣分；權重與尺度在 config.toml [ranking]（暫定值，O006）
+    zero = {"walk": 0, "wait": 0, "ride": 0, "transfers": 0}
+    assert abs(score(1.0, [200, 400], 600, zero) - 0.45) < 1e-9          # 0.5·1 − 0.1·(300/600)
+    assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 30}) - 0.30) < 1e-9
+    assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 99}) - 0.30) < 1e-9   # 超過尺度上限夾到 1
+    assert abs(score(0.0, [0, 0], 600, {"walk": 0, "wait": 15, "ride": 60, "transfers": 1}) + 0.05 + 0.1125) < 1e-9
     print("selftest ok")
 
 
