@@ -144,6 +144,30 @@ def check_transfers(route, buffer_min, max_transfers):
     return T, f"轉乘 {route['transfers']} 次，每次至少留 {buffer_min} 分緩衝"
 
 
+def check_boarding(route, etas, buffer_min, wait_max_min):
+    """式 4.1：ready = 走到上車站的時刻 + 緩衝；需有一班車 ready ≤ 到站 ≤ ready + W_max。
+    etas：該路線的 N1 預估到站紀錄；到站時刻 = SrcUpdateTime（業者端）+ 倒數秒數（DESIGN §4.1）。
+    已知班次涵蓋到窗口結束仍沒有可搭的才判 F；預估沒涵蓋到窗口結束就判 U。
+    ponytail: 只比站名與路線號，不比方向與子路線；第一段公車才查，轉乘段用班表（check_transfers）。"""
+    i, bus = next((i, s) for i, s in enumerate(route["sections"]) if s["type"] == "transit")
+    stop, name = bus["departure"]["place"].get("name", ""), bus["transport"]["name"]
+    at_stop = datetime.fromisoformat(route["sections"][i - 1]["arrival"]["time"] if i else route["start_time"])
+    ready = at_stop + timedelta(minutes=buffer_min)
+    latest = ready + timedelta(minutes=wait_max_min)
+    times = sorted(
+        (datetime.fromisoformat(e["SrcUpdateTime"]).replace(tzinfo=None) + timedelta(seconds=x["EstimateTime"]), x.get("PlateNumb", ""))
+        for e in etas if e["StopName"]["Zh_tw"] == stop and e["RouteName"]["Zh_tw"] == name
+        for x in e.get("Estimates") or [] if x.get("EstimateTime") is not None)
+    if not times:
+        return U, f"{name} 在「{stop}」沒有即時到站資料"
+    if ok := [(t, p) for t, p in times if ready <= t <= latest]:
+        t, plate = ok[0]
+        return T, f"{name}（{plate}）預估 {t:%H:%M} 到「{stop}」，你 {ready:%H:%M} 可上車"
+    if times[-1][0] < latest:
+        return U, f"{name} 即時預估只到 {times[-1][0]:%H:%M}，看不到 {ready:%H:%M}–{latest:%H:%M} 之間的車"
+    return F, f"{name} 在 {ready:%H:%M}–{latest:%H:%M} 沒有車到「{stop}」（趕不上或要等超過 {wait_max_min} 分）"
+
+
 def transit_burden(route):
     """步行、候車、乘車分鐘與轉乘次數；候車 = 公車發車時刻 − 前一段抵達時刻（DESIGN §7.3，不重複相加）。"""
     minutes = lambda a, b: (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 60
@@ -314,6 +338,18 @@ def selftest():
     assert check_transfers(trip, buffer_min=7, max_transfers=2)[0] == F          # 19:38 > 19:37 接不上
     assert check_transfers(trip, buffer_min=3, max_transfers=0)[0] == F          # 轉乘 1 次超過上限 0
     assert check_transfers({**trip, "transfers": 0, "sections": trip["sections"][:3]}, 3, 0)[0] == T
+    # 式 4.1 上車（N1 即時到站）：ready = 走到站 + 緩衝；ready ≤ 公車到站 ≤ ready + W_max
+    bus = {"type": "transit", "transport": {"name": "300"}, "departure": {"time": "2026-11-20T19:09:00", "place": {"name": "臺中車站"}},
+           "arrival": {"time": "2026-11-20T19:29:00", "place": {"name": "勤美"}}}
+    first = {"start_time": "2026-11-20T19:00:00", "transfers": 0, "sections": [sec("pedestrian", "19:00", "19:05"), bus]}
+    eta = lambda *secs, stop="臺中車站", route_no="300": {"StopName": {"Zh_tw": stop}, "RouteName": {"Zh_tw": route_no},
+        "SrcUpdateTime": "2026-11-20T19:00:00+08:00", "Estimates": [{"PlateNumb": f"P{i}", "EstimateTime": x} for i, x in enumerate(secs)]}
+    # ready 19:07（19:05 到站＋2 分）；W_max 15 → 19:07–19:22
+    assert check_boarding(first, [eta(600)], 2, 15)[0] == T                        # 19:10 到站
+    assert check_boarding(first, [eta(300, 1500)], 2, 15)[0] == F                  # 19:05 趕不上、19:25 等太久
+    assert check_boarding(first, [eta(300)], 2, 15)[0] == U                        # 只知道 19:05 那班，之後不知道
+    assert check_boarding(first, [eta(600, stop="別站")], 2, 15)[0] == U            # 對不到站位
+    assert check_boarding(first, [], 2, 15)[0] == U
     # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
     leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00"},
                                      "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs}}
