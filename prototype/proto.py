@@ -193,11 +193,13 @@ def recommend(args, restaurants, get_plans):
         for route in routes:
             arrive = datetime.fromisoformat(route["end_time"])
             checks = {"預算": budget, "交通": check_route(route, args.walk, depart), "營業": check_hours(r["hours"], arrive, args.meal, r.get("closed_weekdays", ()))}
-            options.append((combine([c[0] for c in checks.values()]), route["travel_time"], checks, route))
-        # 每店只保留最佳方案：先比狀態（T > U > F），再比旅行時間（D008）
-        state, tt, checks, route = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], o[1]))
-        results.append(dict(**tag(r), state=state, checks=checks, route=route))
-    ok = sorted([x for x in results if x["state"] == T], key=lambda x: (-x["rel"], x["route"]["travel_time"]))[:setting("defaults", "max_results")]
+            state = combine([c[0] for c in checks.values()])
+            s = score(hits[r["id"]]["score"], r["price"], args.budget, transit_burden(route)) if state == T else None
+            options.append((state, route["travel_time"], checks, route, s))
+        # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
+        state, tt, checks, route, s = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], -(o[4] or 0), o[1]))
+        results.append(dict(**tag(r), state=state, checks=checks, route=route, score=s))
+    ok = sorted([x for x in results if x["state"] == T], key=lambda x: (-x["score"], x["r"]["id"]))[:setting("defaults", "max_results")]
     maybe = [x for x in results if x["state"] == U]
     no = [x for x in results if x["state"] == F]
     return ok, maybe, no, notes
@@ -291,6 +293,19 @@ def selftest():
     assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 30}) - 0.30) < 1e-9
     assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 99}) - 0.30) < 1e-9   # 超過尺度上限夾到 1
     assert abs(score(0.0, [0, 0], 600, {"walk": 0, "wait": 15, "ride": 60, "transfers": 1}) + 0.05 + 0.1125) < 1e-9
+    # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
+    leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00"},
+                                     "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs}}
+    plan = lambda walk_end, bus_end: {"start_time": "2026-11-20T19:00:00", "end_time": f"2026-11-20T{bus_end}:00",
+                                      "travel_time": 1800, "transfers": 0, "sections": [
+                                          leg("pedestrian", "19:00", walk_end, 300), leg("transit", walk_end, bus_end)]}
+    shop2 = lambda i: {"id": i, "name": i, "lat": 24.1, "lng": 120.6, "price": [200, 400],
+                       "hours": [["11:00", "23:00"]], "closed_weekdays": [], "reviews": ["慶生很適合"]}
+    routes = {"FAR": [plan("19:09", "19:30")], "NEAR": [plan("19:09", "19:30"), plan("19:02", "19:30")]}
+    args2 = argparse.Namespace(context="慶生", budget=600, depart="2026-11-20T19:00", origin="24.13,120.68", walk=10, meal=90, k=5)
+    ok_, _, _, _ = recommend(args2, [shop2("FAR"), shop2("NEAR")], lambda o, r, d, w: routes[r["id"]])
+    assert [x["r"]["id"] for x in ok_] == ["NEAR", "FAR"]
+    assert ok_[0]["route"]["sections"][0]["arrival"]["time"].endswith("19:02:00") and ok_[0]["score"] > ok_[1]["score"]
     print("selftest ok")
 
 
