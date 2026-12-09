@@ -24,6 +24,9 @@ class GuardrailError(Exception):
     """工具呼叫違反護欄：不執行，把原因回給模型讓它改做別的事。"""
 
 
+TOOLS = ("retrieve_candidates", "check_restaurants", "finish")
+
+
 class Session:
     """一次查詢（D016：不跨查詢記憶）。query 欄位同 proto.recommend 的 args：context、budget、depart、origin、walk、meal。"""
 
@@ -44,6 +47,10 @@ class Session:
                                for i in ranked], "notes": notes}
 
     def check_restaurants(self, ids):
+        if self.candidates is None:
+            raise GuardrailError("要先 retrieve_candidates 召回情境相符的店，才能查交通（D002）")
+        if bad := [i for i in ids if i not in self.candidates]:
+            raise GuardrailError(f"{bad} 不在這次召回的候選裡，不能查（D002）")
         shops = [r for r in self.restaurants if r["id"] in ids]
         args = argparse.Namespace(**self.query, k=len(shops))
         ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta)
@@ -54,6 +61,11 @@ class Session:
                             for x in ok + maybe + no], "notes": notes}
 
     def finish(self):
+        if not self.checked:
+            raise GuardrailError("還沒有查核任何餐廳，不能結束；請先 check_restaurants，或用 ask_user 請使用者調整需求")
+        return self.results()
+
+    def results(self):
         xs = list(self.checked.values())
         ok = sorted([x for x in xs if x["state"] == proto.T], key=lambda x: (-x["score"], x["r"]["id"]))
         return {"recommended": ok[:setting("defaults", "max_results")],
@@ -63,13 +75,20 @@ class Session:
     # ---------- 迴圈 ----------
     def run(self, llm):
         """llm(history) 回傳 {"tool": 名稱, "args": {...}}；history 是目前為止的工具呼叫與結果。"""
-        while True:
+        while len(self.trace) < setting("agent", "max_steps"):
             call = llm(self.trace)
             tool, args = call["tool"], call.get("args", {})
-            result = getattr(self, tool)(**args)
+            try:
+                if tool not in TOOLS:
+                    raise GuardrailError(f"沒有 {tool} 這個工具，可用：{', '.join(TOOLS)}")
+                result = getattr(self, tool)(**args)
+            except GuardrailError as e:
+                self.trace.append({"tool": tool, "args": args, "error": str(e)})
+                continue
             self.trace.append({"tool": tool, "args": args, "result": result})
             if tool == "finish":
                 return {"status": "done", "trace": self.trace, **result}
+        return {"status": "step_limit", "trace": self.trace, **self.results()}
 
 
 def selftest():
@@ -89,6 +108,22 @@ def selftest():
                          {"tool": "finish", "args": {}}))
     assert out["status"] == "done" and [x["r"]["id"] for x in out["recommended"]] == ["R1"], out
     assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
+    # 護欄：沒召回就查公車、查沒召回到的店、沒查過就結束、不存在的工具 → 不執行，把錯誤回給模型
+    s = Session(query, restaurants, proto.plans_offline)
+    out = s.run(scripted({"tool": "check_restaurants", "args": {"ids": ["R1"]}},
+                         {"tool": "retrieve_candidates", "args": {}},
+                         {"tool": "check_restaurants", "args": {"ids": ["R2"]}},     # R2 沒被「慶生」召回
+                         {"tool": "finish", "args": {}},
+                         {"tool": "rm_rf", "args": {}},
+                         {"tool": "check_restaurants", "args": {"ids": ["R1"]}},
+                         {"tool": "finish", "args": {}}))
+    errors = [t for t in out["trace"] if "error" in t]
+    assert [t["tool"] for t in errors] == ["check_restaurants", "check_restaurants", "finish", "rm_rf"], out["trace"]
+    assert out["status"] == "done" and [x["r"]["id"] for x in out["recommended"]] == ["R1"]
+    # 步數上限：模型一直不結束 → 停下來，仍回傳目前已查證的結果
+    s = Session(query, restaurants, proto.plans_offline)
+    out = s.run(lambda history: {"tool": "retrieve_candidates", "args": {}})
+    assert out["status"] == "step_limit" and len(out["trace"]) == setting("agent", "max_steps")
     print("agent selftest ok")
 
 

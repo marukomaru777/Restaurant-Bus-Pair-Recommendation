@@ -42,3 +42,7 @@ walk_scale_min = 30    # 各負擔的固定尺度，超過夾到 1；不依候�
 wait_scale_min = 30
 ride_scale_min = 60
 transfer_scale = 2
+
+[agent]   # 選餐 agent（prototype/agent.py，D019）；暫定值
+max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
+max_checks = 8     # 一次查詢最多查幾家公車（TDX 免費方案每分鐘 5 次，每家約 13 秒）
