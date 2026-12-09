@@ -46,3 +46,11 @@ transfer_scale = 2
 [agent]   # 選餐 agent（prototype/agent.py，D019）；暫定值
 max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
 max_checks = 8     # 一次查詢最多查幾家公車（TDX 免費方案每分鐘 5 次，每家約 13 秒）
+
+[ui]   # 畫面的開發設定（ui/serve.js 提供給畫面，D021）；.env 可用沒前綴的名稱覆寫，例如 DEMO=true
+demo = false                     # true：用預存的解析與推薦結果，不呼叫任何服務
+parse_source = "mock"            # 需求解析：mock（簡單規則）／api（/parse，呼叫 Gemini，免費方案一天 20 次）
+data_source = "mock"             # 推薦資料：mock（mock_result.json）／api（api/server.py）
+mock_scenario = "all_kinds"      # data_source = mock 時用 mock_result.json 的哪個情境
+api_base = "http://127.0.0.1:8000"
+offline = true                   # data_source = api 時：true 不查 TDX（路線是同一份樣本）；false 真的查 TDX

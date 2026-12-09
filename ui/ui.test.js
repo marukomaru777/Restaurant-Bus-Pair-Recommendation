@@ -109,3 +109,29 @@ test("門牌查不到時退而查路段，並標示是近似位置", async () =>
   await searchPlaces("臺中市西區公益路68號", { fetchFn, interval: 0 });
   assert.equal(asked.length, 3); // 查過的不重打
 });
+
+test("開發設定從 .env 讀（DEMO、PARSE_SOURCE…），沒設的用預設，不合法的值退回預設", async () => {
+  const { parseDotenv, uiConfig } = await import("./config.js");
+  const env = parseDotenv('# 註解\nDEMO=true\nPARSE_SOURCE="api"\nDATA_SOURCE=bogus\nOFFLINE=false\nTDX_CLIENT_ID=secret\n');
+  assert.deepEqual(uiConfig(env), { demo: true, parseSource: "api", dataSource: "mock", mockScenario: "all_kinds",
+    apiBase: "http://127.0.0.1:8000", offline: false });
+  assert.equal(uiConfig({}).offline, true);
+  assert.ok(!("TDX_CLIENT_ID" in uiConfig(env)), "機密不能送到瀏覽器");
+});
+
+test("畫面上的唯讀模式字樣", async () => {
+  const { modeText, uiConfig } = await import("./config.js");
+  assert.equal(modeText(uiConfig({ DEMO: "true" })), "模式：Demo（預存資料）");
+  assert.equal(modeText(uiConfig({})), "模式：解析 Mock・資料 Mock（mock 情境 all_kinds）");
+  assert.equal(modeText(uiConfig({ PARSE_SOURCE: "api", DATA_SOURCE: "api" })), "模式：解析 API・資料 API・離線（不查 TDX）");
+  assert.equal(modeText(uiConfig({ DATA_SOURCE: "api", OFFLINE: "false" })), "模式：解析 Mock・資料 API・即時查 TDX");
+});
+
+test("預設值讀 config.toml 的 [ui]，.env 沒前綴的名稱可以覆寫", async () => {
+  const { tomlSection, uiConfig } = await import("./config.js");
+  const toml = '[api]\nport = 8000\n\n[ui]   # 註解\ndemo = false\ndata_source = "api"   # 行尾註解\noffline = true\n[x]\ndemo = true\n';
+  const defaults = tomlSection(toml, "ui");
+  assert.deepEqual(defaults, { DEMO: "false", DATA_SOURCE: "api", OFFLINE: "true" });
+  assert.equal(uiConfig({ ...defaults, OFFLINE: "false" }).offline, false);
+  assert.equal(uiConfig(defaults).dataSource, "api");
+});

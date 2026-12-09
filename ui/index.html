@@ -18,32 +18,6 @@
 </head>
 <body>
 <div class="layout">
-  <aside>
-    <details id="dev" open>
-      <summary>開發用</summary>
-      <label class="inline"><input id="demo" type="checkbox"> <strong>Demo 模式</strong></label>
-      <p class="meta">用預存資料，不呼叫任何服務</p>
-      <div id="liveSettings">
-      <fieldset>
-        <legend>需求解析</legend>
-        <label><input type="radio" name="parseSource" value="mock" checked> Mock 解析</label>
-        <label><input type="radio" name="parseSource" value="api"> API /parse</label>
-        <p class="meta">API 會呼叫 Gemini，免費方案一天 20 次</p>
-      </fieldset>
-      <fieldset>
-        <legend>資料來源</legend>
-        <label><input type="radio" name="source" value="mock" checked> Mock 資料</label>
-        <label><input type="radio" name="source" value="api"> API</label>
-      </fieldset>
-      <label id="scenarioRow">Mock 情境<select id="scenario"></select></label>
-      <label id="baseUrlRow" hidden>API 位址<input id="baseUrl" value="http://127.0.0.1:8000"></label>
-      <div id="offlineRow" hidden>
-        <label class="inline"><input id="offline" type="checkbox" checked> 離線模式（不查 TDX）</label>
-        <p id="offlineWarn" class="note warn" hidden>真的查 TDX：每家候選約 13 秒、每分鐘 5 次，出發時間必須晚於現在。</p>
-      </div>
-      </div>
-    </details>
-  </aside>
 
   <main>
     <nav class="toolbar" aria-label="工具列">
@@ -55,6 +29,7 @@
     <header>
       <h1>🚌 臺中餐廳＋公車推薦</h1>
       <p class="meta">研究原型：店家資料目前是示意資料，路線在離線模式下也不是真的。</p>
+      <p id="mode" class="meta" title="開發設定：預設在 config.toml [ui]，可在 .env 覆寫（例如 DEMO=true）"></p>
     </header>
 
     <div class="columns">

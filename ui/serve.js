@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseDotenv, tomlSection, uiConfig } from "./config.js";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT) || 5173;
@@ -15,9 +16,19 @@ const TYPES = {
   ".json": "application/json; charset=utf-8",
 };
 
+/** 開發設定（D021）：config.toml [ui] 為預設，.env 覆寫，行程環境變數最優先；每次請求都重讀，改了重新整理頁面即可。 */
+async function config() {
+  const read = (name) => readFile(resolve(root, "..", name), "utf-8").catch(() => "");
+  return uiConfig({ ...tomlSection(await read("config.toml"), "ui"), ...parseDotenv(await read(".env")), ...process.env });
+}
+
 createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    if (path === "/config.json") {
+      res.writeHead(200, { "Content-Type": TYPES[".json"], "Cache-Control": "no-store" }).end(JSON.stringify(await config()));
+      return;
+    }
     const file = resolve(join(root, path === "/" ? "index.html" : path));
     const type = TYPES[extname(file)];
     if (!file.startsWith(root + sep) || !type) throw new Error("not found");

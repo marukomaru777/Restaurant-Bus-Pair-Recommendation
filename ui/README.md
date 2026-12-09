@@ -32,20 +32,28 @@ node --test
    pip install -r requirements.txt
    python server.py           # http://127.0.0.1:8000
    ```
-2. 在 UI 側邊欄把「資料來源」改成「API」，**保持「離線模式」勾選**。
-3. 離線模式不查 TDX、馬上回傳，路線是同一份樣本；關閉會真的查 TDX（每家候選約 13 秒、免費方案每分鐘 5 次，出發時間必須晚於現在）。
-4. 側邊欄「需求解析」預設是 **Mock 解析**（不呼叫 Gemini）。改成「API /parse」需要後端設定 `GEMINI_API_KEY`；免費方案一天只有 20 次，每次解析和每次回答追問都各算一次。
+2. 開發設定的預設值在 repo 根目錄 `config.toml` 的 `[ui]`；要臨時切換就在 `.env` 加沒前綴的名稱（D021），改完重新整理頁面：
+   ```
+   DATA_SOURCE=api      # 推薦資料：mock／api
+   PARSE_SOURCE=api     # 需求解析：mock／api（呼叫 Gemini，免費方案一天 20 次，每次解析和每次回答追問各算一次）
+   OFFLINE=true         # data_source=api 時：true 不查 TDX；false 真的查（每家約 13 秒、每分鐘 5 次，出發時間須晚於現在）
+   DEMO=false           # true：用預存結果，不呼叫任何服務
+   MOCK_SCENARIO=all_kinds
+   API_BASE=http://127.0.0.1:8000
+   ```
+   畫面標題下方會顯示目前模式（唯讀）。
 
 ## 檔案
 
 | 檔案 | 說明 |
 |---|---|
-| `index.html`、`style.css` | 版面：左欄輸入、右欄結果、側邊欄切換資料來源 |
+| `index.html`、`style.css` | 版面：左欄輸入、右欄結果；標題下方顯示目前模式 |
 | `app.js` | 介面行為：解析與追問、表單、定位與地圖、結果卡片 |
 | `backend.js` | 唯一的資料接點 `getRecommendations()`、`parseRequest()`：取得 mock 或 API 回應，轉成 UI 結構；`ApiError` 表示後端失敗 |
 | `mock_parse.js` | mock 版 `/parse`：簡單規則，回傳格式與補問文字照 `prototype/parse.py` |
 | `mock_result.json` | 假資料，`/recommend` 回應格式（見下方情境表） |
-| `serve.js` | 靜態檔案伺服器（只聽本機） |
+| `serve.js` | 靜態檔案伺服器（只聽本機）；`/config.json` 提供開發設定 |
+| `config.js` | 開發設定：讀 `config.toml [ui]`、`.env` 覆寫，產生模式字樣 |
 | `ui.test.js`、`package.json` | 轉換與 mock 解析的測試 |
 | `demo_sentences.json`、`collect.js` | demo 用的 20 句測試句與收集腳本（見下節） |
 | `demo.js`、`demo_cache.fake.json` | Demo 模式的讀取邏輯與假快取 |
@@ -70,7 +78,7 @@ node ui/collect.js             # 實際收集
 
 ## Demo 模式
 
-側邊欄勾「Demo 模式」。解析與推薦都讀預存資料，**不需要後端、金鑰或 TDX**（地圖仍需網路）。
+在 `.env` 加 `DEMO=true`（或把 `config.toml [ui]` 的 `demo` 改成 true）後重新整理頁面。解析與推薦都讀預存資料，**不需要後端、金鑰或 TDX**（地圖仍需網路）。
 
 - 讀 `demo_cache.json`；沒有這個檔才讀 `demo_cache.fake.json`（**假資料**，畫面會標示）。
 - 操作：選例句 → 解析 → 被追問就按「用預存的回答」→ 開始推薦。出發地會自動換成收集時用的地點。
@@ -138,7 +146,7 @@ node ui/collect.js             # 實際收集
 
 ## Mock 情境
 
-側邊欄「Mock 情境」切換。**實測**表示回應取自 2026-11-20 以 `offline: true` 呼叫 `/recommend`（店家為 `prototype/restaurants.json` 的示意資料）；**推導**表示依程式與 `API.md` 手寫，非實測，檔案內標有 `_derived`。
+用 `.env` 的 `MOCK_SCENARIO`（預設在 `config.toml [ui]`）切換。**實測**表示回應取自 2026-11-20 以 `offline: true` 呼叫 `/recommend`（店家為 `prototype/restaurants.json` 的示意資料）；**推導**表示依程式與 `API.md` 手寫，非實測，檔案內標有 `_derived`。
 
 | 情境 | 來源 | 說明 |
 |---|---|---|

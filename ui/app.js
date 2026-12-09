@@ -2,11 +2,11 @@
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
 import { ApiError, DEFAULT_API, getRecommendations, parseRequest } from "./backend.js";
 import { demoSentences, nextAnswer } from "./demo.js";
+import { modeText, uiConfig } from "./config.js";
 // 【地址搜尋：暫停】準確度不足（臺中門牌查不到）。要恢復：把本檔與 index.html 標有此字樣的段落取消註解。
 // import { searchPlaces } from "./geocode.js";
 
 const $ = (id) => document.getElementById(id);
-const checked = (name) => document.querySelector(`input[name=${name}]:checked`).value;
 const PRESETS = {
   臺中車站: [24.1372, 120.6869],
   勤美誠品: [24.151, 120.6635],
@@ -57,12 +57,12 @@ async function runParse() {
     $("parseOut").append(note("請先輸入你的需求", "error"));
     return;
   }
-  const source = $("demo").checked ? "demo" : checked("parseSource");
+  const source = cfg.demo ? "demo" : cfg.parseSource;
   const buttons = [$("parseBtn"), $("answerBtn")];
   buttons.forEach((b) => (b.disabled = true));
   $("parseOut").append(el("p", { class: "meta" }, source === "api" ? "解析中…（呼叫 Gemini，約 5–15 秒）" : "解析中…"));
   try {
-    parsed = await parseRequest(sentText(), { source, baseUrl: $("baseUrl").value, demo });
+    parsed = await parseRequest(sentText(), { source, baseUrl: cfg.apiBase, demo });
     applyParsed(parsed.request);
     if (parsed.demo_origin) useDemoOrigin(parsed.demo_origin);
     $("parseOut").replaceChildren(...parsed.notes.map((n) => note(`ℹ️ ${n}`)));
@@ -102,7 +102,7 @@ function renderQuestion() {
   const pending = parsed?.questions.find((q) => !filled[q.field]);
   $("ask").hidden = !pending;
   if (pending) $("question").textContent = `❓ ${pending.question}`;
-  const reply = pending && $("demo").checked && demo ? nextAnswer(demo, sentText()) : null;
+  const reply = pending && cfg.demo && demo ? nextAnswer(demo, sentText()) : null;
   $("demoAnswer").hidden = !reply;
   if (reply) {
     $("demoAnswer").textContent = `用預存的回答：${reply}`;
@@ -141,10 +141,10 @@ function summaryText(q) {
 }
 
 const settings = () => ({
-  source: $("demo").checked ? "demo" : checked("source"),
-  scenario: $("scenario").value,
-  baseUrl: $("baseUrl").value || DEFAULT_API,
-  offline: $("offline").checked,
+  source: cfg.demo ? "demo" : cfg.dataSource,
+  scenario: cfg.mockScenario,
+  baseUrl: cfg.apiBase || DEFAULT_API,
+  offline: cfg.offline,
 });
 
 let shownInputs = null; // 目前畫面上的結果是用哪組輸入查的
@@ -155,16 +155,10 @@ function refresh() {
   const group = $("unit").value === "group";
   $("partyRow").hidden = $("partyHint").hidden = !group;
   $("meal").disabled = !$("mealGiven").checked;
-  const { source } = settings();
-  $("scenarioRow").hidden = source !== "mock";
-  $("offlineRow").hidden = source !== "api";
-  $("baseUrlRow").hidden = source !== "api" && checked("parseSource") !== "api";
-  $("offlineWarn").hidden = $("offline").checked;
-  const demoOn = $("demo").checked;
-  $("liveSettings").hidden = demoOn;
+  const demoOn = cfg.demo;
   $("demoBox").hidden = !demoOn;
   // $("searchBox").hidden = demoOn; // Demo 的出發地固定，且不呼叫外部服務
-  $("parseHint").hidden = demoOn || checked("parseSource") !== "mock";
+  $("parseHint").hidden = demoOn || cfg.parseSource !== "mock";
   $("summary").replaceChildren(el("strong", {}, "目前條件"), `：${summaryText(readQuery())}`);
   renderQuestion();
   $("stale").hidden = shownInputs === null || shownInputs === signature();
@@ -378,6 +372,8 @@ function resultView(res) {
 const show = (...nodes) => $("out").replaceChildren(...nodes.flat().filter(Boolean));
 
 let mock = null;
+// 開發設定：config.toml [ui] 預設、.env 覆寫（serve.js 的 /config.json，D021）；畫面只顯示
+let cfg = uiConfig({});
 let demo = null; // Demo 快取
 let demoIsFake = false;
 
@@ -404,7 +400,7 @@ async function toggleDemo() {
   $("parseOut").replaceChildren();
   applyParsed({});
   show(note("在左側輸入需求、按「解析」，確認條件後按「開始推薦」。"));
-  if ($("demo").checked && !demo) {
+  if (cfg.demo && !demo) {
     try {
       await loadDemo();
       $("demoBanner").textContent = demoIsFake
@@ -413,7 +409,8 @@ async function toggleDemo() {
       $("demoPick").replaceChildren(el("option", { value: "" }, "選一句例句"),
         ...demoSentences(demo).map((s) => el("option", { value: s.text }, `${s.id}　${s.text}`)));
     } catch (e) {
-      $("demo").checked = false;
+      cfg.demo = false;
+      $("mode").textContent = modeText(cfg);
       show(note(`Demo 資料讀取失敗：${e.message}`, "error"));
     }
   }
@@ -495,7 +492,6 @@ async function main() {
     if (e.key === "Enter" && !e.isComposing) answer(); // isComposing：中文輸入法選字的 Enter 不算
   };
   $("form").onsubmit = (e) => e.preventDefault();
-  $("demo").onchange = toggleDemo;
   $("demoPick").onchange = pickDemoSentence;
   $("submitBtn").onclick = submit;
   $("locateBtn").onclick = () => locate(true);
@@ -515,17 +511,22 @@ async function main() {
   document.addEventListener("input", refresh);
   document.addEventListener("change", refresh);
 
+  try {
+    cfg = await (await fetch("config.json")).json();
+  } catch (e) {
+    show(note(`讀不到開發設定 /config.json（請用 node ui/serve.js 開啟），改用預設：${e.message}`, "error"));
+  }
+  $("mode").textContent = modeText(cfg);
   setOrigin(origin.point, origin.label);
   locate(false);
   try {
     const res = await fetch("mock_result.json");
     mock = await res.json();
-    for (const name of Object.keys(mock.scenarios)) $("scenario").append(el("option", { value: name }, name));
     refresh();
   } catch (e) {
     show(note(`讀不到 mock_result.json：${e.message}`, "error"));
   }
-  if ($("demo").checked) toggleDemo(); // 瀏覽器重新整理時可能保留勾選
+  if (cfg.demo) toggleDemo();
 }
 
 main();
