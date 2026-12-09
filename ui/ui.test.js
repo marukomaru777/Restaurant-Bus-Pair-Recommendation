@@ -135,3 +135,41 @@ test("預設值讀 config.toml 的 [ui]，.env 沒前綴的名稱可以覆寫", 
   assert.equal(uiConfig({ ...defaults, OFFLINE: "false" }).offline, false);
   assert.equal(uiConfig(defaults).dataSource, "api");
 });
+
+test("agent（mock 資料）：一次完成，Agent 過程列出召回、查核、結束", async () => {
+  const { runAgent } = await import("./backend.js");
+  const res = await runAgent(query, { mock, scenario: "rich" });
+  assert.equal(res.status, "done");
+  assert.deepEqual(res.trace.map((t) => t.tool), ["retrieve_candidates", "check_restaurants", "finish"]);
+  assert.equal(res.result.groups.recommended.length, (await getRecommendations(query, { mock, scenario: "rich" })).groups.recommended.length);
+});
+
+test("agent（API）：先問問題，回答後完成；回答時帶 accept", async () => {
+  const { runAgent, answerAgent } = await import("./backend.js");
+  const sent = [];
+  const replies = [
+    { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"],
+      proposal: { field: "depart", value: "2026-12-10T19:15" }, query: {}, trace: [{ tool: "ask_user", args: {} }], notes: [] },
+    { session_id: "s1", status: "done", question: null, options: [], proposal: null, query: { meal: 90 },
+      trace: [], recommended: [], uncertain: [], rejected: [], notes: ["n"] },
+  ];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    sent.push([url, JSON.parse(init.body)]);
+    return { ok: true, status: 200, json: async () => replies.shift() };
+  };
+  try {
+    const asking = await runAgent(query, { source: "api", baseUrl: "http://x" });
+    assert.equal(asking.status, "asking");
+    assert.deepEqual(asking.options, ["同意", "不要"]);
+    assert.equal(sent[0][0], "http://x/agent");
+    assert.equal(sent[0][1].budget, 600);
+    const done = await answerAgent(asking.sessionId, "同意", true, { baseUrl: "http://x" });
+    assert.equal(sent[1][0], "http://x/agent/s1/answer");
+    assert.deepEqual(sent[1][1], { text: "同意", accept: true });
+    assert.equal(done.status, "done");
+    assert.deepEqual(done.result.notes, ["n"]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

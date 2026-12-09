@@ -202,3 +202,50 @@ export async function getRecommendations(query, { source = "mock", mock, demo, s
   }
   return normalize(raw, extra);
 }
+
+// ---------------- 選餐 agent（D019） ----------------
+/** mock／demo 沒有 agent：用固定流程的結果，補上對應的 Agent 過程（召回 → 查核 → 結束）。 */
+function fixedTrace(res) {
+  const all = GROUPS.flatMap((g) => res.groups[g]);
+  return [
+    { tool: "retrieve_candidates", args: {}, result: { candidates: all.map((x) => ({ id: x.id, name: x.name, relevance: x.relevance })) } },
+    { tool: "check_restaurants", args: { ids: all.map((x) => x.id) },
+      result: { results: all.map((x) => ({ id: x.id, state: x.state })) } },
+    { tool: "finish", args: {}, result: null },
+  ];
+}
+
+function agentView(raw, mealMin) {
+  const done = raw.status !== "asking";
+  return {
+    sessionId: raw.session_id, status: raw.status,
+    question: raw.question, options: raw.options || [], proposal: raw.proposal || null,
+    query: raw.query, trace: raw.trace || [],
+    result: done ? normalize({ request: { meal_min: raw.query?.meal ?? mealMin }, ...raw }) : null,
+  };
+}
+
+/** 開始一次 agent 查詢。api：POST /agent（可能先回 asking）；mock／demo：固定流程，一次完成。 */
+export async function runAgent(query, opts = {}) {
+  const { source = "mock", baseUrl = DEFAULT_API, offline = true, planner = "llm" } = opts;
+  if (source !== "api") {
+    const result = await getRecommendations(query, opts);
+    return { sessionId: null, status: "done", question: null, options: [], proposal: null,
+      query, trace: fixedTrace(result), result };
+  }
+  const b = query.budget;
+  const body = {
+    context: query.context,
+    budget: b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount),
+    depart: query.depart, origin: [query.origin.lat, query.origin.lng],
+    offline: Boolean(offline), walk_min: query.walk_max_min, recall_k: query.k, planner,
+  };
+  if (query.meal_min) body.meal_min = query.meal_min;
+  return agentView(await post(baseUrl, "/agent", body, 600000), query.meal_min);
+}
+
+/** 回答 agent 的問題。accept 只在有 proposal 時給（true 同意、false 不要）。 */
+export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_API } = {}) {
+  const body = accept === undefined || accept === null ? { text } : { text, accept };
+  return agentView(await post(baseUrl, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000));
+}
