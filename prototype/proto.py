@@ -128,6 +128,22 @@ def check_route(route, walk_min, depart):
     return T, "全程公車＋步行"
 
 
+def transit_burden(route):
+    """步行、候車、乘車分鐘與轉乘次數；候車 = 公車發車時刻 − 前一段抵達時刻（DESIGN §7.3，不重複相加）。"""
+    minutes = lambda a, b: (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 60
+    out = {"walk": 0, "wait": 0, "ride": 0, "transfers": route["transfers"]}
+    prev_arrival = route["start_time"]
+    for s in route["sections"]:
+        dep, arr = s["departure"]["time"], s["arrival"]["time"]
+        if s["type"] == "transit":
+            out["wait"] += minutes(prev_arrival, dep)
+            out["ride"] += minutes(dep, arr)
+        else:
+            out["walk"] += minutes(dep, arr)
+        prev_arrival = arr
+    return {k: round(v) for k, v in out.items()}
+
+
 def combine(states):
     if F in states:
         return F
@@ -250,6 +266,14 @@ def selftest():
     assert check_route(route(walk(300), {"type": "transit"}, walk(400)), 10, dep)[0] == T
     assert check_route(route(walk(300), start="2026-11-20T18:53:18"), 10, dep)[0] == F  # 早於出發時間
     assert combine([T, U, T]) == U and combine([T, U, F]) == F and combine([T, T]) == T  # 有 U 無 F
+    # 交通負擔（式 4.4 的 u_walk、u_wait、u_ride_transfer 原料）：步行、候車、乘車分鐘與轉乘次數
+    sec = lambda typ, dep, arr: {"type": typ, "departure": {"time": f"2026-11-20T{dep}:00"}, "arrival": {"time": f"2026-11-20T{arr}:00"},
+                                 "travelSummary": {"duration": 0}}
+    trip = {"start_time": "2026-11-20T19:00:00", "transfers": 1, "sections": [
+        sec("pedestrian", "19:00", "19:05"), sec("transit", "19:09", "19:29"),     # 候車 4 分
+        sec("pedestrian", "19:29", "19:31"), sec("transit", "19:37", "19:47"),     # 轉乘候車 6 分
+        sec("pedestrian", "19:47", "19:50")]}
+    assert transit_burden(trip) == {"walk": 10, "wait": 10, "ride": 30, "transfers": 1}
     print("selftest ok")
 
 
