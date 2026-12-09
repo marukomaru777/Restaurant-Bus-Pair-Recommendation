@@ -50,7 +50,7 @@ async function post(baseUrl, path, body, timeoutMs) {
 
 // ---------------- AI 回應錄音 ----------------
 // AI 回應錄音（D021）：.env 的 RECORD=true 且 MOCK=false 時，把 /parse、/agent、/agent/{id}/answer 的回應存進
-// ui/recordings.json；MOCK=true 時同樣的請求就重播錄到的回應（含 Gemini 解析、建議答案、agent 步驟、TDX 查核、推薦理由），
+// web/recordings.json；MOCK=true 時同樣的請求就重播錄到的回應（含 Gemini 解析、建議答案、agent 步驟、TDX 查核、推薦理由），
 // 沒錄到才退回固定規則。offline 只是模式差異，不算在請求裡。
 
 /** 同一個請求 → 同一把鑰匙（欄位順序不影響）。 */

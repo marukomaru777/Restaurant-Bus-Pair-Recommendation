@@ -797,7 +797,7 @@ async function main() {
   try {
     cfg = await (await fetch("config.json")).json();
   } catch (e) {
-    say("agent", `讀不到開發設定 /config.json（請用 node ui/serve.js 開啟），改用預設：${e.message}`);
+    say("agent", `讀不到開發設定 /config.json（請用 node web/serve.js 開啟），改用預設：${e.message}`);
   }
   $("mode").textContent = modeText(cfg);
   await loadTape();

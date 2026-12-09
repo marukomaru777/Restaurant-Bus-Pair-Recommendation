@@ -118,7 +118,8 @@ class Session:
         if len(set(self.checked) | set(ids)) > setting("agent", "max_checks"):
             raise GuardrailError(f"一次查詢最多查 {setting('agent', 'max_checks')} 家公車（TDX 每分鐘 5 次），請用已查的結果 finish")
         depart = datetime.fromisoformat(self.query["depart"])
-        looked = [self.lookup(r, depart) for r in self.restaurants if r["id"] in ids]   # 先查店家資料，再查交通
+        picked = [proto.nearest_branch(r, self.query["origin"]) for r in self.restaurants if r["id"] in ids]   # 有分店就用最近的
+        looked = [self.lookup(r, depart) for r in picked]   # 先查店家資料，再查交通
         shops = [shop for shop, _ in looked]
         args = argparse.Namespace(**self.query, k=len(shops))
         ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta, hits=self.candidates)
@@ -291,7 +292,7 @@ def gemini_llm(query):
 
 def selftest():
     import proto
-    restaurants = json.loads((HERE / "restaurants.json").read_text(encoding="utf-8"))["restaurants"]
+    restaurants = json.loads((HERE / "restaurants_sample.json").read_text(encoding="utf-8"))["restaurants"]
     query = {"context": "慶生", "budget": 600, "depart": "2026-11-20T19:00", "origin": "24.1372,120.6869",
              "walk": 10, "meal": 90}
 
@@ -348,6 +349,16 @@ def selftest():
     assert seen == [("R1", "2026-11-20T19:00:00"), ("R3", "2026-11-20T19:00:00")]
     assert out["lookup"] == [{"id": "R3", "filled": ["營業時間"]}]
     assert s.checked["R3"]["r"]["hours"] == [["00:00", "23:59"]]          # 查核用的是補過的資料
+    # 有好幾家分店的店：用離出發地最近的那家查營業時間與交通
+    far = {"lat": 24.30, "lng": 120.80, "address": "遠的分店"}
+    near = {"lat": 24.1373, "lng": 120.6870, "address": "近的分店"}
+    chain = [{**r, **far, "branches": [far, near]} if r["id"] == "R1" else r for r in restaurants]
+    seen = []
+    s = Session(query, chain, proto.plans_offline, lookup=lambda shop, depart: seen.append(shop) or (shop, []))
+    s.retrieve_candidates()
+    s.check_restaurants(["R1", "R3"])
+    assert seen[0]["address"] == "近的分店" and (seen[0]["lat"], seen[0]["lng"]) == (24.1373, 120.6870)
+    assert s.checked["R1"]["r"]["address"] == "近的分店" and seen[1]["id"] == "R3"
     # 即時查詢（給了 now）時，不能提議已經過去的出發時間（TDX 不收，使用者也去不了）
     from datetime import datetime
     s = Session(query, restaurants, proto.plans_offline, now=datetime(2026, 11, 20, 0, 50))
@@ -466,7 +477,7 @@ def main():
     p.add_argument("--walk", type=int, default=setting("defaults", "walk_min"))
     p.add_argument("--meal", type=int, default=setting("defaults", "meal_min"))
     p.add_argument("--offline", action="store_true")
-    p.add_argument("--data", default=str(HERE / "restaurants.json"))
+    p.add_argument("--data", default=str(HERE / "restaurants_sample.json"))
     a = p.parse_args()
     query = {k: getattr(a, k) for k in ("context", "budget", "depart", "origin", "walk", "meal")}
     restaurants = json.loads(Path(a.data).read_text(encoding="utf-8"))["restaurants"]

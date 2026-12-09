@@ -23,8 +23,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).parents[2]   # repo 根目錄
+sys.path.insert(0, str(ROOT / "api"))
 from settings import setting  # noqa: E402
 
 K1, B = 1.5, 0.75

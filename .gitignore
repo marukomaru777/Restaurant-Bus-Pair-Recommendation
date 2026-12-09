@@ -1,8 +1,18 @@
+# 系統與編輯器
 .DS_Store
+.idea/
 .claude
 .specify
+
+# Python
 __pycache__/
-.idea/
-.env
 .venv
+
+# 金鑰（不可進 git）
+.env
+api/tdx/.tdx_key
+api/tdx/.tdx_secret
+
+# 執行時產生的資料
 audio/
+api/tdx/data/

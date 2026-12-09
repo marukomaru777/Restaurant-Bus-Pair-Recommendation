@@ -1,8 +1,8 @@
 """最小原型：情境召回 → TDX 公車方案 → 時間線 → T／F／U 查核 → 排序。
 
-用法（在 prototype/ 底下執行；金鑰放 repo 根目錄 .env，預設值在 config.toml）：
+用法（在 api/core/ 底下執行；金鑰放 repo 根目錄 .env，預設值在 config.toml）：
     python proto.py --context 慶生 --budget 600 --depart 2026-11-20T19:00 --origin 24.1372,120.6869
-    python proto.py ... --offline        # 不呼叫 TDX，用 tdx/samples 的回應樣本跑流程
+    python proto.py ... --offline        # 不呼叫 TDX，用 api/tdx/samples 的回應樣本跑流程
     python proto.py selftest             # 依 OpenSpec 情境檢查判定規則
 
 ponytail: 這裡跳過 LLM 解析（需求直接用參數給；API 的 /parse 有）與圖譜；接上後查核與排序邏輯不用改。
@@ -90,6 +90,14 @@ def distance_m(a, b):
     return 2 * 6371000 * asin(sqrt(sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2))
 
 
+def nearest_branch(shop, origin):
+    """有好幾家分店的店（branches）→ 換成離出發地直線距離最近那家的座標、地址、營業時間；沒有分店的原樣回傳。origin＝"緯度,經度"。"""
+    if not shop.get("branches"):
+        return shop
+    at = tuple(float(x) for x in origin.split(","))
+    return {**shop, **min(shop["branches"], key=lambda b: distance_m(at, (b["lat"], b["lng"])))}
+
+
 def here_match(shop, items):
     """同一家店：店名（去掉括號裡的分店）和 HERE 的名稱互相包含；影片語料有座標時還要在 match_max_m 內，取最近的。"""
     import re
@@ -103,18 +111,25 @@ def here_match(shop, items):
     return min(near, key=dist) if near else None
 
 
+def fill_hours(shop, opening_hours, depart):
+    """影片沒有營業時間時，照出發當天從 HERE 的 openingHours 補。回傳 (新的店, 補了哪些)。"""
+    out = {**shop}
+    if shop.get("hours"):
+        return out, []
+    spans, closed = hours_on(opening_hours, depart)
+    if closed:
+        out["closed_weekdays"] = sorted(set(shop.get("closed_weekdays") or []) | {depart.weekday()})
+        out["hours"] = [["00:00", "00:00"]]   # 只為了讓 check_hours 走到公休判斷
+        return out, ["公休日"]
+    if spans:
+        out["hours"] = spans
+        return out, ["營業時間"]
+    return out, []
+
+
 def enrich(shop, item, depart):
     """只補影片語料缺的欄位，不改已有的（價格 HERE 沒有，照舊）。回傳 (新的店, 補了哪些)。"""
-    out, filled = {**shop, "here_id": item["id"]}, []
-    if not shop.get("hours"):
-        spans, closed = hours_on(item.get("openingHours"), depart)
-        if closed:
-            out["closed_weekdays"] = sorted(set(shop.get("closed_weekdays") or []) | {depart.weekday()})
-            out["hours"] = [["00:00", "00:00"]]   # 只為了讓 check_hours 走到公休判斷
-            filled.append("公休日")
-        elif spans:
-            out["hours"] = spans
-            filled.append("營業時間")
+    out, filled = fill_hours({**shop, "here_id": item["id"]}, item.get("openingHours"), depart)
     if shop.get("lat") is None:
         out["lat"], out["lng"] = item["position"]["lat"], item["position"]["lng"]
         filled.append("座標")
@@ -140,10 +155,12 @@ def here_search(q, at):
 
 
 def here_lookup(search=here_search, cache=None):
-    """回傳 look(店, 出發時刻) → (補過的店, 補了哪些)；同一家只查一次。"""
+    """回傳 look(店, 出發時刻) → (補過的店, 補了哪些)；同一家只查一次，語料已事先查過的（有 geo_source）不連網。"""
     cache = {} if cache is None else cache
 
     def look(shop, depart):
+        if shop.get("geo_source"):
+            return fill_hours(shop, shop.get("opening_hours"), depart)
         if shop["id"] not in cache:
             at = (shop["lat"], shop["lng"]) if shop.get("lat") is not None else None
             cache[shop["id"]] = search(shop["name"], at)
@@ -561,6 +578,12 @@ def selftest():
     look = here_lookup(fake, {})
     assert look(with_xy, fri)[1] == ["營業時間", "地址"] and look(with_xy, fri)[1] == ["營業時間", "地址"] and len(calls) == 1
     assert calls[0] == ("春水堂（四維）", (24.151, 120.6635))
+    # 事先查過的店（語料步驟 10 存了 geo_source）不再連網：座標用存好的，營業時間照出發當天從存好的 opening_hours 算
+    offline_look = here_lookup(lambda q, at: 1 / 0, {})
+    stored = {**with_xy, "geo_source": "here", "opening_hours": oh, "address": "存好的地址"}
+    shop, filled = offline_look(stored, sat)
+    assert shop["hours"] == [["10:30", "22:00"]] and shop["lat"] == 24.151 and shop["address"] == "存好的地址" and filled == ["營業時間"]
+    assert offline_look({**no_xy, "geo_source": "none"}, fri) == ({**no_xy, "geo_source": "none"}, [])   # 查過但找不到：也不重查
     # 沒有座標、HERE 也找不到的店：不查公車，交通判 U（不猜位置）
     _, maybe_, _, _ = recommend(args2, [{**shop2("NOXY"), "lat": None, "lng": None}], lambda *a: 1 / 0)
     assert maybe_[0]["checks"]["交通"] == (U, "缺座標，查不到公車")
@@ -582,8 +605,8 @@ def main():
     p.add_argument("--walk", type=int, default=setting("defaults", "walk_min"), help="單段步行上限分鐘")
     p.add_argument("--k", type=int, default=setting("defaults", "recall_k"), help="情境召回幾家")
     p.add_argument("--offline", action="store_true")
-    p.add_argument("--data", default=str(HERE / "restaurants.json"),
-                   help="餐廳資料；真實資料由 offline-data/2_餐廳抽取.ipynb 產生在 ../offline-data/restaurants.json")
+    p.add_argument("--data", default=str(HERE / "restaurants_sample.json"),
+                   help="餐廳資料；真實資料由 offline-data/2_餐廳抽取.ipynb 產生在 ../../offline-data/restaurants.json")
     args = p.parse_args()
     data = json.loads(Path(args.data).read_text(encoding="utf-8"))["restaurants"]
     ok, maybe, no, notes = (recommend(args, data, plans_offline) if args.offline

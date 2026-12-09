@@ -1,5 +1,5 @@
 // 只用 Node 內建模組的靜態檔案伺服器（不用 npm install）。
-//   node ui/serve.js        → http://localhost:5173
+//   node web/serve.js       → http://localhost:5173
 // 需要透過伺服器開啟：直接雙擊 index.html 時，瀏覽器不會載入 JS 模組，也不能定位。
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";

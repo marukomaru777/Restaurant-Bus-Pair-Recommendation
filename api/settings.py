@@ -16,7 +16,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent.parent   # repo 根目錄：.env、config.toml 放這裡
 
 
 def _load_dotenv(path=ROOT / ".env"):

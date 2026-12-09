@@ -32,8 +32,8 @@ Restaurant-Bus-Pair-Recommendation 是物聯網應用與資料分析課程專題
 
 | 工具 | 版本 | 用途 |
 |---|---|---|
-| Python | 3.11 以上（已用 3.12 測試；`settings.py` 用到 `tomllib`） | 後端 API、原型、agent |
-| Node.js | 18 以上（只用內建模組，不用 `npm install`） | 畫面 `ui/` |
+| Python | 3.11 以上（已用 3.12 測試；`api/settings.py` 用到 `tomllib`） | 後端 API、原型、agent |
+| Node.js | 18 以上（只用內建模組，不用 `npm install`） | 畫面 `web/` |
 | 瀏覽器 | Chrome 等現代瀏覽器 | 地圖需要網路（Leaflet、OpenStreetMap 圖磚） |
 
 ### 2. 安裝
@@ -56,7 +56,7 @@ Windows 中文環境請先設 `$env:PYTHONUTF8 = "1"`，否則 pip 讀中文註�
 | `.env` | **金鑰與系統本身的設定**：`TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`、`GEMINI_API_KEY`；畫面模式 `MOCK`、錄音開關 `RECORD`、後端位址與埠（範本 `.env.example`，沒填就用預設） | 不進 |
 | `config.toml` | **呼叫 API 時傳的參數與演算法參數**：TDX 網址與呼叫間隔（`[tdx]`）、用餐 90 分、召回方法、Gemini 模型、排序權重（`[ranking]`）、上車與轉乘緩衝（`[defaults]`）、agent 上限與規劃器（`[agent]`） | 進 |
 
-環境變數優先於 `.env`（部署時在平台上設定同名變數）。`config.toml` 的值必要時可用環境變數 `區段_鍵` 臨時覆寫（例如 `DEFAULTS_MEAL_MIN=120`）。程式都透過 `settings.py` 取設定（`secret`、`system`、`setting`），不要自己讀檔。
+環境變數優先於 `.env`（部署時在平台上設定同名變數）。`config.toml` 的值必要時可用環境變數 `區段_鍵` 臨時覆寫（例如 `DEFAULTS_MEAL_MIN=120`）。程式都透過 `api/settings.py` 取設定（`secret`、`system`、`setting`），不要自己讀檔。
 
 金鑰申請：TDX 到 [TDX 會員中心](https://tdx.transportdata.tw/) 註冊免費會員；Gemini 到 [Google AI Studio](https://aistudio.google.com/apikey)。**沒有金鑰也能跑**，見下面的模式。
 
@@ -69,7 +69,7 @@ cd api && python server.py         # 後端 http://127.0.0.1:8000，API 文件 /
 ```
 
 ```bash
-node ui/serve.js                   # 畫面 http://localhost:5173
+node web/serve.js                   # 畫面 http://localhost:5173
 ```
 
 畫面標題下方會顯示目前模式。改 `.env` 的 `MOCK` 後重新整理頁面即可；改 Python 設定要重開後端。
@@ -78,17 +78,17 @@ node ui/serve.js                   # 畫面 http://localhost:5173
 
 | `MOCK` | 需要後端 | 需要的金鑰 | 說明 |
 |---|---|---|---|
-| `true`（預設） | 不用 | 無 | 規則解析＋`ui/mock_result.json` 假資料 |
+| `true`（預設） | 不用 | 無 | 規則解析＋`web/mock_result.json` 假資料 |
 | `false` | 要 | Gemini、TDX | Gemini 解析、agent 決定下一步、真的查 TDX（每家約 13 秒、每分鐘 5 次，出發時間要晚於現在） |
 
-**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會存進 `ui/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「重播」）；句子或條件不同時才退回固定規則。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
+**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會存進 `web/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「重播」）；句子或條件不同時才退回固定規則。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
 
 Gemini 免費方案一天約 20 次；一次 agent 查詢約用 4–8 次。沒有 Gemini 金鑰又想走後端，可把 `config.toml [agent]` 的 `planner` 改成 `"rule"`（固定策略）。
 
 ### 6. 不開畫面直接試
 
 ```bash
-cd prototype
+cd api/core
 python proto.py --context 慶生 --budget 600 --depart 2026-11-20T19:00 --origin 24.1372,120.6869 --offline   # 固定流程
 python agent.py --context 慶生 --budget 400 --depart 2026-11-20T19:00 --origin 24.1372,120.6869 --offline   # agent，需要 GEMINI_API_KEY
 ```
@@ -98,9 +98,9 @@ python agent.py --context 慶生 --budget 400 --depart 2026-11-20T19:00 --origin
 每次修改後跑全部測試（都不呼叫 TDX 與 Gemini）：
 
 ```bash
-cd prototype && for m in proto retrieve parse explain graph agent; do python $m.py selftest; done; cd ..
+cd api/core && for m in proto retrieve parse explain agent; do python $m.py selftest; done; cd ../..
 cd api && python server.py selftest; cd ..
-cd ui && node --test; cd ..
+cd web && node --test; cd ..
 ```
 
 開發流程依 `CLAUDE.md`：TDD（先寫失敗的測試）與 Tidy First（結構與行為的修改分開 commit）。
@@ -110,10 +110,10 @@ cd ui && node --test; cd ..
 | 路徑 | 內容 |
 |---|---|
 | `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `docs/API.md` |
-| `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
-| `ui/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `docs/開發說明.md` |
+| `api/core/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
+| `web/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `docs/開發說明.md` |
 | `offline-data/` | YouTube 影片 → 餐廳語料（notebook） |
-| `tdx/` | TDX 呼叫程式與回應樣本 |
+| `api/tdx/` | TDX 呼叫程式與回應樣本 |
 | `docs/` | 文件：`DESIGN.md` 設計與決策、`API.md` API 格式、`開發說明.md` 各模組細節（語料、原型、畫面）、`TDX實測紀錄.md` |
 
 ## 論文連結
@@ -205,4 +205,4 @@ LaTeX 修改範圍限 `abs/`、`alg/`、`bib/`、`chapters/`、`figures/`、`tab
 
 目前處於 Proposal 階段。摘要及第一至四章已同步 LaTeX，文獻限制已核對，第三章改採正式論述，架構主流程已改為由左至右。簡報提供 19 頁 PDF，`docs/DESIGN.md` 自本階段開始維護。
 
-已有可執行的原型（`prototype/`、`api/`、`ui/`），包含固定流程與選餐 agent（D019）；店家資料仍是示意資料，尚未執行實驗。正式評論來源、TDX 實際回應、技術棧、參數、權重、緩衝及部分輸入定義仍待確認，詳見 [DESIGN.md §16](docs/DESIGN.md#16-待確認事項)。文件中的示例與計畫值均不代表實測成果。
+已有可執行的原型（`api/core/`、`api/`、`web/`），包含固定流程與選餐 agent（D019）；店家資料仍是示意資料，尚未執行實驗。正式評論來源、TDX 實際回應、技術棧、參數、權重、緩衝及部分輸入定義仍待確認，詳見 [DESIGN.md §16](docs/DESIGN.md#16-待確認事項)。文件中的示例與計畫值均不代表實測成果。

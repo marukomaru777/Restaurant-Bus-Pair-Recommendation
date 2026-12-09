@@ -1,4 +1,4 @@
-"""推薦 API（FastAPI）：把 prototype/proto.py 包成 HTTP，給前端呼叫。
+"""推薦 API（FastAPI）：把 core/proto.py 包成 HTTP，給前端呼叫。
 
     pip install -r requirements.txt
     python server.py              # http://127.0.0.1:8000 ；Swagger 文件 /docs（主機與埠在 .env 的 API_HOST、API_PORT）
@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, String
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "prototype")]
+sys.path[:0] = [str(HERE), str(HERE / "core")]
 import agent  # noqa: E402
 import explain  # noqa: E402
 import parse as parser  # noqa: E402
@@ -36,7 +36,7 @@ State = Literal["T", "U", "F"]
 def data_path():
     """有真實資料（offline-data/2_餐廳抽取.ipynb 產生）就用真實的，否則用原型的示意資料。"""
     real = ROOT / "offline-data" / "restaurants.json"
-    return real if real.exists() else ROOT / "prototype" / "restaurants.json"
+    return real if real.exists() else HERE / "core" / "restaurants_sample.json"
 
 
 # ---------- 請求 ----------
@@ -320,7 +320,7 @@ SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就�
 def no_match(s):
     """三組都空 = 召回不到情境相符的店；說清楚是資料裡沒有、所以沒查公車（D002：先找店才查交通）。"""
     path = data_path()
-    kind = "示意資料" if path.parent.name == "prototype" else "影片抽取的資料"
+    kind = "示意資料" if path.parent.name == "core" else "影片抽取的資料"
     return (f"資料裡沒有和「{s.query['context']}」相符的餐廳，所以沒有查公車（要先找到店才查交通）。"
             f"目前用的是{kind}（{path.relative_to(ROOT).as_posix()}，共 {len(s.restaurants)} 家）")
 
@@ -411,7 +411,7 @@ def selftest():
 
     import uvicorn
     global data_path
-    data_path = lambda: ROOT / "prototype" / "restaurants.json"  # 固定用示意資料，結果才可預期
+    data_path = lambda: HERE / "core" / "restaurants_sample.json"  # 固定用示意資料，結果才可預期
     os.environ["RETRIEVAL_METHOD"] = "bm25"   # 召回固定用 bm25：不呼叫 Gemini，結果才可預期
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8765, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()

@@ -1,5 +1,5 @@
 // mock 版的 /parse：用簡單規則解析一句話，開發畫面時不耗 Gemini 額度。
-// 回傳格式、補問文字照 prototype/parse.py 的 finish()。只認得常見說法，
+// 回傳格式、補問文字照 api/core/parse.py 的 finish()。只認得常見說法，
 // 不代表真的 Gemini 能力；認不出來的欄位會變成補問。
 // 和 parse.py 不同的地方（真的 /parse 目前沒有）：
 //   - 沒說幾個人時預設 1 人，不追問

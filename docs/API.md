@@ -34,7 +34,7 @@ python server.py                  # http://127.0.0.1:8000
 `data` 表示目前用哪份餐廳資料：
 
 - `offline-data/restaurants.json`：真實影片資料。
-- `prototype/restaurants.json`：示意資料，有 5 家假餐廳。
+- `api/core/restaurants_sample.json`：示意資料，有 5 家假餐廳。
 
 ## `POST /recommend`
 
@@ -71,7 +71,7 @@ python server.py                  # http://127.0.0.1:8000
   "uncertain":   [ /* 餐廳：有條件查不到，請使用者自行確認 */ ],
   "rejected":    [ /* 餐廳：有條件不符合 */ ],
   "notes": ["offline：所有店套用同一份路線樣本，交通結果不是真的", "用餐時長未指定，假設 90 分鐘"],
-  "data": "prototype/restaurants.json"
+  "data": "api/core/restaurants_sample.json"
 }
 ```
 

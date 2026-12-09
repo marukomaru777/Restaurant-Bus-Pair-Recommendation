@@ -19,17 +19,17 @@ wait_max_min = 20         # 式 4.1 候車上限 W_max（分，從可上車時�
 max_transfers = 2         # 轉乘次數上限 N_max；暫定
 realtime_horizon_min = 60 # 出發時間在這之內才查 N1 即時到站，否則用表定發車；暫定
 
-[gemini]   # offline-data/2_餐廳抽取.ipynb 與 prototype/parse.py、explain.py 用；金鑰 GEMINI_API_KEY 放 .env
+[gemini]   # offline-data/2_餐廳抽取.ipynb 與 api/core/parse.py、explain.py 用；金鑰 GEMINI_API_KEY 放 .env
 model = "gemini-3.5-flash-lite"            # 可用 .env 的 GEMINI_MODEL 覆寫
 fallback_model = "gemini-3.1-flash-lite"   # 主模型忙線或額度用完時改用；GEMINI_FALLBACK_MODEL 覆寫，留空表示不用備援
 
-[retrieval]   # 情境召回（prototype/retrieve.py；RQ1 比較用，O005 未定案）
+[retrieval]   # 情境召回（api/core/retrieve.py；RQ1 比較用，O005 未定案）
 method = "bm25"              # bigram／bm25／vector／hybrid
 embed_model = "gemini-embedding-001"
 hybrid_weight = 0.5          # hybrid = w·bm25 + (1−w)·vector
 min_cos = 0.70               # vector 進候選的餘弦門檻；embedding-001 在 12 家語料上看的（無關的約 0.60–0.68），語料擴充後要重調
 
-[ranking]   # 式 4.4 排序（prototype/proto.py score）；全部是暫定值，正式測試前凍結（O006）
+[ranking]   # 式 4.4 排序（api/core/proto.py score）；全部是暫定值，正式測試前凍結（O006）
 w_sem = 0.5            # 情境相關性（召回分數 0–1）加分
 w_food = 0.1           # 餐費：價格區間中點 ÷ 每人預算
 w_walk = 0.15          # 步行總分鐘 ÷ walk_scale_min
@@ -40,7 +40,7 @@ wait_scale_min = 30
 ride_scale_min = 60
 transfer_scale = 2
 
-[agent]   # 選餐 agent（prototype/agent.py，D019）；暫定值
+[agent]   # 選餐 agent（api/core/agent.py，D019）；暫定值
 max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
 per_round = 5      # 每輪 agent 挑幾家候選：先查店家資料（HERE），再查交通
 max_checks = 15    # 一次查詢最多查幾家公車（3 輪 × 5 家；TDX 免費方案每分鐘 5 次，每家約 13 秒）
