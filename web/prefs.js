@@ -1,8 +1,8 @@
 // 個人化（我的偏好）：只存在這台瀏覽器（localStorage），沒有帳號、不送到後端。
-// 偏好只有「喜歡吃」「避開」兩項：推薦時送給 agent 挑候選參考，並在結果上標示；不改程式判定與排序（式 4.4，D008）。
+// 「每人預算」：話裡沒寫預算時代入（chat.js 的 fillBudget）。「喜歡吃」「避開」：推薦時送給 agent 挑候選參考，並在結果上標示；不改程式判定與排序（式 4.4，D008）。
 
 const KEY = "prefs";
-export const DEFAULT_PREFS = { likes: [], avoids: [], favorites: [], history: [], links: [] };
+export const DEFAULT_PREFS = { likes: [], avoids: [], budget: null, favorites: [], history: [], links: [] };
 const HISTORY_MAX = 20;
 
 /** 讀偏好；沒有或格式壞了就用預設。storage 是 localStorage 或測試用的假物件。 */
@@ -21,7 +21,7 @@ export function savePrefs(storage, prefs) {
 
 /** 一間店符合哪些「喜歡」、碰到哪些「避開」：看店名、支持評論與反證。只標示，不排序。 */
 export function prefMarks(item, prefs) {
-  const text = [item.name, item.evidence, ...(item.counter_evidence || [])].filter(Boolean).join(" ");
+  const text = [item.name, item.evidence?.text ?? item.evidence, ...(item.counter_evidence || []).map((c) => c.text ?? c)].filter(Boolean).join(" ");
   return {
     likes: prefs.likes.filter((w) => w && text.includes(w)),
     avoids: prefs.avoids.filter((w) => w && text.includes(w)),

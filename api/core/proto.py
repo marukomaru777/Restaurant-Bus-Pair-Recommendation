@@ -9,8 +9,8 @@ ponytail: 這裡跳過 LLM 解析（需求直接用參數給；API 的 /parse �
 """
 import argparse
 import json
+import os
 import sys
-import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -27,16 +27,27 @@ T, F, U = "T", "F", "U"
 
 
 # ---------- 2. 公車方案 ----------
+def in_time(ask, depart):
+    """ask(出發時間) → 方案。TDX 常回「出發時間之前就要走」的班次；全都太早就往後挪一點再問一次。"""
+    routes = ask(depart)
+    if isinstance(routes, int) or not routes or any(datetime.fromisoformat(r["start_time"]) >= depart for r in routes):
+        return routes
+    later = ask(depart + timedelta(minutes=setting("tdx", "retry_later_min")))
+    return routes if isinstance(later, int) or not later else later
+
+
 def plans_online(origin, r, depart, walk_min):
     import tdx  # 延後載入：selftest／offline 不需要金鑰
-    status, text = tdx.call("/maas/routing", origin=origin, destination=f"{r['lat']},{r['lng']}",
-                            gc="1.0", top="3", transit="5", depart=depart.strftime("%Y-%m-%dT%H:%M:%S"),
-                            first_mile_mode="0", first_mile_time=str(walk_min),
-                            last_mile_mode="0", last_mile_time=str(walk_min))
-    time.sleep(tdx.INTERVAL)  # 免費方案每分鐘 5 次
-    if status != 200:
-        return status  # 工具失敗 → 交通條件 U（429 通常是同一把金鑰同時有人在跑）
-    return json.loads(text).get("data", {}).get("routes", [])
+
+    def ask(when):
+        status, text = tdx.call("/maas/routing", origin=origin, destination=f"{r['lat']},{r['lng']}",
+                                gc="1.0", top="3", transit="5", depart=when.strftime("%Y-%m-%dT%H:%M:%S"),
+                                first_mile_mode="0", first_mile_time=str(walk_min),
+                                last_mile_mode="0", last_mile_time=str(walk_min))
+        if status != 200:
+            return status  # 工具失敗 → 交通條件 U（429 通常是同一把金鑰同時有人在跑）
+        return json.loads(text).get("data", {}).get("routes", [])
+    return in_time(ask, depart)
 
 
 def plans_offline(origin, r, depart, walk_min):
@@ -143,10 +154,12 @@ def here_search(q, at):
     """呼叫 HERE /discover：有座標就在附近找，沒有就在臺中市範圍找。只送店名與座標。"""
     import urllib.parse
     import urllib.request
-    from settings import secret
+    key = os.environ.get("HERE_API_KEY", "").strip()
+    if not key:
+        return []   # 沒有金鑰＝查不到
     center = f"{at[0]},{at[1]};r={setting('here', 'near_radius_m')}" if at else setting("here", "city_circle")
     query = urllib.parse.urlencode({"q": q, "in": f"circle:{center}", "lang": setting("here", "lang"),
-                                    "limit": setting("here", "limit"), "apiKey": secret("HERE_API_KEY")})
+                                    "limit": setting("here", "limit"), "apiKey": key})
     try:
         with urllib.request.urlopen(f"{setting('here', 'base_url')}/discover?{query}", timeout=10) as r:
             return json.load(r).get("items", [])
@@ -172,7 +185,6 @@ def here_lookup(search=here_search, cache=None):
 def tdx_get(path):
     import tdx  # 延後載入：selftest／offline 不需要金鑰
     status, text = tdx.call(path)
-    time.sleep(tdx.INTERVAL)  # 免費方案每分鐘 5 次
     return status, text
 
 
@@ -360,7 +372,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     # 情境完全不相符的店不進候選，交通再好也不推薦（D002：先情境、後交通）
     # hits：已召回的結果（agent 只查部分候選時傳入，分數才和整批召回一致）
     hits, notes = (hits, []) if hits is not None else retrieve(args.context, restaurants)
-    relevant = sorted((r for r in restaurants if r["id"] in hits), key=lambda r: (-hits[r["id"]]["score"], r["id"]))
+    relevant = sorted((r for r in restaurants if r["id"] in hits and not r.get("closed")), key=lambda r: (-hits[r["id"]]["score"], r["id"]))
     tag = lambda r: dict(r=r, rel=hits[r["id"]]["score"], quote=hits[r["id"]]["quote"])
     results, cands = [], []
     # 模組 6 粗篩：預算、營業已確定不符的不查 TDX（每家省 13 秒），也不佔召回名額 K
@@ -584,6 +596,32 @@ def selftest():
     shop, filled = offline_look(stored, sat)
     assert shop["hours"] == [["10:30", "22:00"]] and shop["lat"] == 24.151 and shop["address"] == "存好的地址" and filled == ["營業時間"]
     assert offline_look({**no_xy, "geo_source": "none"}, fri) == ({**no_xy, "geo_source": "none"}, [])   # 查過但找不到：也不重查
+    # 沒有 HERE 金鑰：存好的資料照用，要連網的就當查不到，不能整個停掉
+    key = os.environ.pop("HERE_API_KEY", None)
+    assert here_search("春水堂", None) == []
+    assert here_lookup()(stored, sat)[0]["hours"] == [["10:30", "22:00"]]
+    if key:
+        os.environ["HERE_API_KEY"] = key
+    # TDX 給的方案全都早於出發時間：往後挪再問一次；有一條來得及就不重問
+    early, late_ok = [{"start_time": "2026-11-20T18:55:00"}], [{"start_time": "2026-11-20T19:02:00"}]
+    asked = []
+    ask = lambda reply: lambda when: asked.append(when) or reply(when)
+    assert in_time(ask(lambda when: early if when == fri else late_ok), fri) == late_ok
+    assert asked == [fri, fri + timedelta(minutes=setting("tdx", "retry_later_min"))]
+    asked.clear()
+    assert in_time(ask(lambda when: early + late_ok), fri) == early + late_ok and len(asked) == 1
+    assert in_time(ask(lambda when: early), fri) == early       # 再問還是太早：照舊交給查核判不通過
+    assert in_time(ask(lambda when: 429), fri) == 429 and in_time(ask(lambda when: []), fri) == []
+    assert in_time(ask(lambda when: early if when == fri else 429), fri) == early
+    # 兩個人同時查：TDX 呼叫仍一次一個、隔 13 秒，不會一起撞到每分鐘 5 次的上限
+    import tdx
+    clock, waits = [100.0], []
+    turn = tdx.pace(13, now=lambda: clock[0], sleep=waits.append)
+    turn(), turn(), turn()
+    assert waits == [0, 13, 26]
+    clock[0] = 500.0                # 閒置很久後不用等
+    turn()
+    assert waits[-1] == 0
     # 沒有座標、HERE 也找不到的店：不查公車，交通判 U（不猜位置）
     _, maybe_, _, _ = recommend(args2, [{**shop2("NOXY"), "lat": None, "lng": None}], lambda *a: 1 / 0)
     assert maybe_[0]["checks"]["交通"] == (U, "缺座標，查不到公車")

@@ -10,6 +10,7 @@ API 網址與呼叫間隔在 config.toml [tdx]。
 """
 import json
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -25,6 +26,21 @@ TOKEN_URL = setting("tdx", "token_url")
 API = setting("tdx", "api_url")
 INTERVAL = setting("tdx", "request_interval_sec")
 _token = None
+
+
+def pace(interval, now=time.monotonic, sleep=time.sleep):
+    """回傳 wait()：每次呼叫都排在上一次之後至少 interval 秒。多個使用者同時查也共用同一條隊伍。"""
+    lock, free_at = threading.Lock(), [0.0]
+
+    def wait():
+        with lock:
+            start = max(now(), free_at[0])
+            free_at[0] = start + interval
+        sleep(max(0, start - now()))
+    return wait
+
+
+_wait_turn = pace(INTERVAL)   # 免費方案每分鐘 5 次
 
 
 def get_token():
@@ -49,6 +65,7 @@ def call(path, **params):
     fmt = {"$format": "JSON"} if path.startswith("/basic") else {}
     url = f"{API}{path}?" + urllib.parse.urlencode({**fmt, **params})
     for _ in range(2):
+        _wait_turn()
         req = urllib.request.Request(url, headers={"authorization": f"Bearer {_token}",
                                                    "Accept-Encoding": "identity"})
         try:
@@ -94,7 +111,6 @@ def probe():
         status, text = call(path, **params)
         (out / f"{name}.json").write_text(text, encoding="utf-8")
         print(f"{name:20s} HTTP {status}  {len(text):>7,d} bytes")
-        time.sleep(INTERVAL)  # 免費方案每分鐘 5 次
 
 
 def collect(routes):

@@ -155,6 +155,8 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
   ]);
   assert.deepEqual(lines.map((l) => l.title), ["召回候選", "查店家資料與交通", "查店家資料與交通", "問你", "你的回答", "排序並結束"]);
   assert.equal(lines[0].detail, "找到 2 家：A、B");
+  const read = traceLines([{ tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A", reviews: [] }], notes: ["程式先排除 3 家：停業 3"] } }]);
+  assert.equal(read[0].detail, "讀了 1 家的評論，由 AI 挑選｜程式先排除 3 家：停業 3");   // AI 自己挑時不把上百家店名列出來
   assert.ok(lines[1].blocked && lines[1].detail.includes("要先召回"));
   assert.equal(lines[2].detail, "A 通過、B 不通過");   // 用召回時的店名
   assert.equal(lines[3].detail, "改 19:15？（提議：出發時間 → 2026-12-10T19:15）");
@@ -284,8 +286,8 @@ test("mock agent：有錄音就重播（含追問與回答），回答沒錄到�
   const { makeTape } = await import("./backend.js");
   const { runAgent, answerAgent } = await import("./backend.js");
   const query = { context: "慶生", depart: "2026-12-10T19:00", origin: { lat: 24.15, lng: 120.66 },
-    budget: { amount: 600, unit: "per_person" }, walk_max_min: 10, k: 5, meal_min: null };
-  const body = { context: "慶生", budget: 600, depart: "2026-12-10T19:00", origin: [24.15, 120.66], walk_min: 10, recall_k: 5, planner: "llm" };
+    budget: { amount: 600, unit: "per_person" }, walk_max_min: 10, meal_min: null };
+  const body = { context: "慶生", budget: 600, depart: "2026-12-10T19:00", origin: [24.15, 120.66], walk_min: 10, planner: "llm" };
   const asking = { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"], proposal: { field: "depart" }, query: body, trace: [] };
   const done = { session_id: "s1", status: "done", query: body, trace: [], recommended: [], uncertain: [], rejected: [], notes: [] };
   const tape = makeTape([{ path: "/agent", body, response: asking },
@@ -440,7 +442,7 @@ test("個人化：偏好存在瀏覽器（localStorage），讀不到或格式�
   const s = mem();
   savePrefs(s, { ...DEFAULT_PREFS, likes: ["火鍋", "拉麵"] });
   assert.deepEqual(loadPrefs(s).likes, ["火鍋", "拉麵"]);
-  assert.deepEqual(DEFAULT_PREFS, { likes: [], avoids: [], favorites: [], history: [], links: [] });
+  assert.deepEqual(DEFAULT_PREFS, { likes: [], avoids: [], budget: null, favorites: [], history: [], links: [] });
 });
 
 test("個人化：喜歡／避開只標示在結果上，不改程式排序（式 4.4）", async () => {
@@ -512,4 +514,36 @@ test("個人化：喜歡吃／避開一起送給 agent（/agent 的 likes、avoi
   assert.deepEqual([sent[0].likes, sent[0].avoids], [["火鍋"], ["辣"]]);
   assert.ok(!("likes" in sent[1]) && !("avoids" in sent[1]));
   assert.ok(!("likes" in sent[2]));
+});
+
+test("評論開頭的【面向｜標籤】拆成標籤，不混在心得文字裡；沒有標籤、反證也一樣", async () => {
+  const { splitReview } = await import("./backend.js");
+  assert.deepEqual(splitReview("【用餐氛圍｜約會、情侶（推論）】環境優美"), { aspect: "用餐氛圍", tags: ["約會", "情侶（推論）"], text: "環境優美" });
+  assert.deepEqual(splitReview("【料理風味】湯很好喝"), { aspect: "料理風味", tags: [], text: "湯很好喝" });
+  assert.deepEqual(splitReview("沒有標籤"), { aspect: null, tags: [], text: "沒有標籤" });
+});
+
+test("搭公車那一步寫出往哪個方向", async () => {
+  const { routeSteps } = await import("./chat.js");
+  const route = { arrive: "18:51", sections: [{ type: "bus", start: "18:28", minutes: 17, from: "國光路口", to: "公益忠明路口", bus: "35", headsign: "僑光科技大學" }] };
+  assert.equal(routeSteps(route)[0].label, "往僑光科技大學，坐到 公益忠明路口・17 分");
+});
+
+test("預算：話裡有寫照寫的，沒寫用偏好，偏好也沒設用系統預設", async () => {
+  const { fillBudget, HOME_BUDGET } = await import("./chat.js");
+  const asked = (question, field = "budget") => ({ request: {}, questions: [{ field, question }] });
+  const none = asked("每人預算大概多少元？");
+  assert.deepEqual(fillBudget({ request: { budget: 500 }, questions: [] }, { budget: 250 }), { budget: 500, note: null });
+  assert.deepEqual(fillBudget(none, { budget: 250 }), { budget: 250, note: "你沒說預算，用「我的偏好」的每人 250 元" });
+  assert.deepEqual(fillBudget(none, { budget: null }), { budget: HOME_BUDGET, note: `你沒說預算，用系統預設的每人 ${HOME_BUDGET} 元` });
+  // 有寫預算但還不清楚是每人還是總共、幾個人：照樣問，不拿預設蓋掉
+  assert.deepEqual(fillBudget(asked("預算 800 元是每人還是總共？"), { budget: 250 }), { budget: null, note: null });
+  assert.deepEqual(fillBudget(asked("預算 800 元是總共的話，一共幾個人？", "people"), { budget: 250 }), { budget: null, note: null });
+});
+
+test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
+  const { nowQuery, HOME_BUDGET } = await import("./chat.js");
+  const at = new Date(2026, 11, 10, 18, 0);
+  assert.equal(nowQuery(at, null, 250).budget, 250);
+  assert.equal(nowQuery(at, null).budget, HOME_BUDGET);
 });

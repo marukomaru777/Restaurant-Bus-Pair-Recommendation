@@ -6,13 +6,14 @@
 token_url = "https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token"
 api_url = "https://tdx.transportdata.tw/api"
 request_interval_sec = 13   # 免費方案每分鐘 5 次
+retry_later_min = 10        # TDX 回的班次全都早於出發時間時，往後挪幾分鐘再問一次
 
 [defaults]
 meal_min = 90   # 使用者沒給用餐時長時的假設值（輸出要標示為假設）
 walk_min = 10   # 單段步行上限（分）
 recall_k = 5    # 情境召回幾家
 max_travel_min = 180  # 粗篩假設的最長車程（分）：出發後這段時間內到店都來不及用餐的店，不查公車就判不通過
-max_results = 3 # 最多推薦幾家
+max_results = 5 # 最多推薦幾家
 boarding_buffer_min = 2   # 式 4.1 上車緩衝（分）；暫定，O008
 transfer_buffer_min = 3   # 式 4.2 轉乘緩衝（分）；暫定，O008
 wait_max_min = 20         # 式 4.1 候車上限 W_max（分，從可上車時刻起算，O004）；暫定
@@ -42,8 +43,9 @@ transfer_scale = 2
 
 [agent]   # 選餐 agent（api/core/agent.py，D019）；暫定值
 max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
-per_round = 5      # 每輪 agent 挑幾家候選：先查店家資料（HERE），再查交通
-max_checks = 15    # 一次查詢最多查幾家公車（3 輪 × 5 家；TDX 免費方案每分鐘 5 次，每家約 13 秒）
+per_round = 5      # 每輪 agent 挑幾家候選查公車（每家約 13 秒）
+bold_per_round = 2 # 其中幾家是大膽的選擇，其餘保守（只用在 LLM 自己挑店時）
+max_checks = 15    # 一次查詢最多查幾家公車（3 輪 × 5 家；TDX 免費方案每分鐘 5 次）
 max_rounds = 3     # 查核最多幾輪：一輪沒有店通過才從候選換下一批；使用者同意改需求後重算
 planner = "llm"    # 畫面呼叫 /agent 時傳的規劃器：llm（Gemini 決定下一步）／rule（固定策略，不用 Gemini）
 

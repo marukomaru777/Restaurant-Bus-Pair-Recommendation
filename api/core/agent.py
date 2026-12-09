@@ -43,6 +43,8 @@ class GuardrailError(Exception):
     """工具呼叫違反護欄：不執行，把原因回給模型讓它改做別的事。"""
 
 
+FIT = {"高": 0.8, "中": 0.5, "低": 0.2}   # 模型判斷的情境符合程度 → 式 4.4 的情境分數（暫定）
+STYLES = ("保守", "大膽")
 TOOLS = ("retrieve_candidates", "get_evidence", "check_restaurants", "ask_user", "finish")
 ADJUSTABLE = ("context", "budget", "depart", "walk", "meal")   # 使用者同意後 agent 可以改的需求欄位
 
@@ -71,9 +73,10 @@ class Session:
     """一次查詢（D016：不跨查詢記憶）。query 欄位同 proto.recommend 的 args：context、budget、depart、origin、walk、meal。"""
 
     def __init__(self, query, restaurants, get_plans, get_eta=lambda route_name, depart: None, now=None,
-                 lookup=None):
+                 lookup=None, selection="retrieval"):
         self.query, self.restaurants = dict(query), restaurants
         self.lookup = lookup or (lambda shop, depart: (shop, []))  # 查店家資料（proto.here_lookup）：補影片缺的營業時間、座標、地址；離線不查
+        self.selection = selection    # 誰挑店："llm"＝模型讀全部評論自己挑；"retrieval"＝關鍵字檢索召回（RQ1 對照組）
         self.now = now                # 即時查詢的現在時刻；給了就不接受已經過去的出發時間提議（離線不給）
         self.get_plans, self.get_eta = get_plans, get_eta
         self.candidates = None        # 最近一次召回：{id: {"score", "quote"}}
@@ -84,12 +87,62 @@ class Session:
 
     # ---------- 工具 ----------
     def retrieve_candidates(self):
+        if self.selection == "llm":
+            return self.shortlist()
         hits, notes = retrieve(self.query["context"], self.restaurants)
+        closed = [r for r in self.restaurants if r["id"] in hits and r.get("closed")]   # 停業的不進候選
+        for r in closed:
+            del hits[r["id"]]
+        if closed:
+            notes = [*notes, "已排除停業的店：" + "、".join(f"{r['name']}（{r['closed']}）" for r in closed)]
         self.candidates = hits
         ranked = sorted(hits, key=lambda i: -hits[i]["score"])
         shops = {r["id"]: r for r in self.restaurants}
         return {"candidates": [{"id": i, "name": shops[i]["name"], "relevance": hits[i]["score"], "quote": hits[i]["quote"],
                                 **self.pref_marks(shops[i])} for i in ranked], "notes": notes}
+
+    def shortlist(self):
+        """給模型自己挑：只排除明確不行的店，其餘連同評論全部列出（由近到遠）。"""
+        depart = datetime.fromisoformat(self.query["depart"])
+        at = tuple(float(x) for x in self.query["origin"].split(","))
+        out, dropped = [], {"停業": 0, "超出預算": 0, "來不及用餐": 0, "沒有座標": 0}
+        for r in self.restaurants:
+            shop = proto.nearest_branch(r, self.query["origin"])
+            if shop.get("geo_source"):   # 語料存好的營業時間，不連網
+                shop, _ = self.lookup(shop, depart)
+            why = ("停業" if shop.get("closed") else "沒有座標" if shop.get("lat") is None
+                   else "超出預算" if proto.check_budget(shop.get("price"), self.query["budget"])[0] == proto.F
+                   else "來不及用餐" if proto.precheck_hours(shop.get("hours"), depart, self.query["meal"],
+                                                        shop.get("closed_weekdays", ()))[0] == proto.F else None)
+            if why:
+                dropped[why] += 1
+                continue
+            out.append({"id": shop["id"], "name": shop["name"], "price": shop.get("price"), "hours": shop.get("hours"),
+                        "distance_m": round(proto.distance_m(at, (shop["lat"], shop["lng"]))),
+                        "reviews": shop.get("reviews", []), "counter": shop.get("counter", []), **self.pref_marks(shop)})
+        out.sort(key=lambda c: c["distance_m"])
+        self.candidates = {c["id"]: {"score": 0.0, "quote": None} for c in out}   # 分數等模型挑店時才有
+        n = sum(dropped.values())
+        notes = [f"程式先排除 {n} 家：" + "、".join(f"{k} {v}" for k, v in dropped.items() if v)] if n else []
+        return {"candidates": out, "notes": notes}
+
+    def take_picks(self, picks):
+        """模型挑的店 → id 清單，並記下情境分數與引文。引文要逐字出現在那家的評論裡才採用，對不上就當沒有依據。"""
+        plain = lambda t: re.sub(r"\s", "", t)
+        shops = {r["id"]: r for r in self.restaurants}
+        for p in picks:
+            if p.get("id") not in (self.candidates or {}) or p.get("fit") not in FIT or p.get("style") not in STYLES:
+                raise GuardrailError(f"picks 不合法：{p}；id 要在候選清單裡，fit 要是 {'、'.join(FIT)}，style 要是 {'、'.join(STYLES)}")
+        bold = setting("agent", "bold_per_round")
+        safe = setting("agent", "per_round") - bold
+        styles = [p["style"] for p in picks]
+        if styles.count("保守") > safe or styles.count("大膽") > bold:
+            raise GuardrailError(f"一輪最多 {safe} 家保守、{bold} 家大膽")
+        for p in picks:
+            said = plain(p.get("quote") or "")
+            quote = next((t for t in shops[p["id"]].get("reviews", []) if said and said in plain(t)), None)
+            self.candidates[p["id"]] = {"score": FIT[p["fit"]], "quote": quote, "style": p["style"]}
+        return [p["id"] for p in picks]
 
     def pref_marks(self, shop):
         """使用者的「喜歡吃／避開」碰到這家店的哪些字（店名、支持評論、反證）；沒給偏好就不標。只給模型參考，不影響判定與排序。"""
@@ -104,9 +157,13 @@ class Session:
         shop = next((r for r in self.restaurants if r["id"] == restaurant_id), None)
         return {"evidence": evidence(shop) if shop else []}
 
-    def check_restaurants(self, ids):
+    def check_restaurants(self, ids=(), picks=()):
         if self.candidates is None:
             raise GuardrailError("要先 retrieve_candidates 召回情境相符的店，才能查交通（D002）")
+        if self.selection == "llm":
+            ids = self.take_picks(picks)
+        if not ids:
+            raise GuardrailError("要給至少一家店")
         if len(ids) > setting("agent", "per_round"):
             raise GuardrailError(f"一輪最多查 {setting('agent', 'per_round')} 家，請挑情境分數最高的幾家")
         if bad := [i for i in ids if i not in self.candidates]:
@@ -124,7 +181,7 @@ class Session:
         args = argparse.Namespace(**self.query, k=len(shops))
         ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta, hits=self.candidates)
         for x in ok + maybe + no:
-            self.checked[x["r"]["id"]] = x
+            self.checked[x["r"]["id"]] = {**x, "style": self.candidates[x["r"]["id"]].get("style")}
         self.rounds += 1
         return {"round": self.rounds, "lookup": [{"id": shop["id"], "filled": filled} for shop, filled in looked if filled],
                 "results": [{"id": x["r"]["id"], "state": x["state"],
@@ -152,7 +209,7 @@ class Session:
         self.pending = None
 
     def finish(self):
-        if self.candidates is None or (self.candidates and not self.checked):
+        if self.candidates is None or (self.candidates and not self.checked and self.selection != "llm"):
             raise GuardrailError("還沒有查核任何餐廳，不能結束；請先 check_restaurants，或用 ask_user 請使用者調整需求")
         return self.results()
 
@@ -207,14 +264,21 @@ def rule_llm(k=None):
 # ---------- Gemini 驅動（函式呼叫） ----------
 SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的規劃 agent。每一步只能呼叫一個工具，用工具決定下一步，不要自己判斷條件是否通過。
 流程與原則：
-1. 先 retrieve_candidates 依使用者的用餐情境召回候選餐廳（交通再方便，情境不符的店也不推薦）。
-2. 需要時用 get_evidence 看候選的評論片段與反證，決定哪些店值得查交通；反證明顯的店可以不查。
-3. check_restaurants 每輪從候選挑最多 5 家 id（情境分數高的優先）。使用者需求裡若有 likes（喜歡吃）、avoids（避開），
-   召回結果的 prefs 會標出每家碰到哪些：情境分數相近時優先挑碰到 likes 的店，碰到 avoids 的店先不查（可用 get_evidence 確認）；
-   偏好不能取代情境，也不能用來判定條件或改排序。程式會先查店家資料（HERE）補上缺的營業時間與座標，再查公車方案並判定預算、步行、上車、轉乘、營業（T 通過、U 查不到、F 不符）。
-   查公車很慢、次數有限，先查情境分數高、證據好的店。
+1. 先 retrieve_candidates。程式已排除停業、超出預算、來不及用餐的店，其餘每家都附上評論、價位與距離，由你讀完後自己挑。
+2. 挑店看整體語意，不是找一樣的字：
+   - 使用者只說時段（早餐、晚餐、宵夜、隨便吃）→ 挑當那一餐吃得飽的；正餐不要挑飲料、甜點、單賣麵包蛋糕的店。
+   - 說場合（約會、慶生、聚餐）→ 看氣氛、座位、份量是否合適，小吃攤通常不適合約會。
+   - 說食物 → 店名或評論要真的有賣。種類盡量多樣；條件差不多時挑近的，但 500 公尺內通常沒有公車方案，放後面。
+   - 評論裡的反證（counter）明顯不利的不要挑。使用者需求若有 likes、avoids，prefs 會標出碰到哪些：相近時優先挑 likes，避開 avoids。
+   真的沒有一家符合就直接 finish，不要硬挑。
+3. check_restaurants 一次挑 5 家，style 標 3 家「保守」、2 家「大膽」：
+   - 保守：最穩的選擇，明確符合需求、評論有依據、大部分人都會接受。
+   - 大膽：一樣要符合情境，但是使用者自己不太會想到的：少見的料理或口味、特別的氣氛或體驗、評論有亮點的冷門店。
+     依情境決定怎麼大膽，例如約會可以是有個性的小酒館，一個人的晚餐可以是沒吃過的異國小吃；不能為了大膽而不合情境。
+   每家附 fit（情境符合程度：高、中、低）與 quote（支持的評論，逐字複製 4–40 字；沒有相關評論就空字串）。
+   程式會查公車並判定預算、步行、上車、轉乘、營業（T 通過、U 查不到、F 不符）。
 4. 已有全部通過（T）的店就 finish；結果與排序由程式決定，你不能改。
-   一輪都沒有通過時，可以從候選清單挑其他還沒查過的店再查一輪；最多查 3 輪（程式會擋），同一家不能重查。
+   一輪都沒有通過時，可以從候選清單挑其他還沒查過的店再查一輪；最多查 3 輪（程式會擋），同一家不能重查，每輪一樣 3 保守 2 大膽。
 5. 都沒有通過時，看 F 與 U 的原因，用 ask_user 向使用者提出一個具體的替代方案並說明原因，例如：
    出發時間早或晚 15–30 分（depart）、單段步行上限多 5 分（walk）、換一個相近的情境說法（context）、調整預算（budget）。
    proposal 只能改 context、budget、depart、walk、meal；使用者同意後程式才會套用，之後要重新召回與查核。不能自己放寬條件。
@@ -225,8 +289,11 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的規劃 agent。�
 PARAMS = {
     "retrieve_candidates": {"type": "object", "properties": {}},
     "get_evidence": {"type": "object", "properties": {"restaurant_id": {"type": "string"}}, "required": ["restaurant_id"]},
-    "check_restaurants": {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "string"}}},
-                          "required": ["ids"]},
+    "check_restaurants": {"type": "object", "properties": {"picks": {"type": "array", "items": {
+        "type": "object", "properties": {"id": {"type": "string"}, "fit": {"type": "string", "enum": list(FIT)},
+                                         "quote": {"type": "string"}, "style": {"type": "string", "enum": list(STYLES)}},
+        "required": ["id", "fit", "quote", "style"]}}},
+                          "required": ["picks"]},
     "ask_user": {"type": "object", "properties": {
         "question": {"type": "string"}, "options": {"type": "array", "items": {"type": "string"}},
         "proposal": {"type": "object", "properties": {"field": {"type": "string", "enum": list(ADJUSTABLE)},
@@ -235,9 +302,9 @@ PARAMS = {
     "finish": {"type": "object", "properties": {}},
 }
 DESCRIPTIONS = {
-    "retrieve_candidates": "依目前需求的用餐情境，從影片評論召回候選餐廳（含情境分數與引文）。",
+    "retrieve_candidates": "列出所有可選的餐廳（已排除明確不行的），附評論、價位、距離，由你自己挑。",
     "get_evidence": "取一間餐廳的評論片段（支持與反證）、面向、情境標籤與來源影片。",
-    "check_restaurants": "對召回到的餐廳（每輪最多 5 家）先查店家資料補營業時間，再查公車方案，由程式判定預算、步行、上車、轉乘、營業（T／U／F）。",
+    "check_restaurants": "對你挑的餐廳（一次 5 家：3 家保守、2 家大膽）查公車方案，由程式判定預算、步行、上車、轉乘、營業（T／U／F）。",
     "ask_user": "問使用者一個問題；proposal 為替代方案，使用者同意才套用到需求。",
     "finish": "結束，由程式依式 4.4 排序已查核的餐廳並回傳推薦、暫定與不通過。",
 }
@@ -335,7 +402,7 @@ def selftest():
     s = Session(query, restaurants, proto.plans_offline)
     s.retrieve_candidates()
     try:
-        s.check_restaurants(["R1", "R2", "R3", "R4", "R5", "R1"][:setting("agent", "per_round") + 1])
+        s.check_restaurants(["R1"] * (setting("agent", "per_round") + 1))
         raise AssertionError("一輪超過 per_round 家應該被擋")
     except GuardrailError as e:
         assert "一輪最多" in str(e)
@@ -359,6 +426,55 @@ def selftest():
     s.check_restaurants(["R1", "R3"])
     assert seen[0]["address"] == "近的分店" and (seen[0]["lat"], seen[0]["lng"]) == (24.1373, 120.6870)
     assert s.checked["R1"]["r"]["address"] == "近的分店" and seen[1]["id"] == "R3"
+    # selection="llm"：程式只排除明確不行的店（停業、超出預算、來不及吃、沒座標），其餘連同評論交給模型挑
+    place = lambda i, lat=24.1462, **kw: {"id": i, "name": i, "lat": lat, "lng": 120.6869, "price": [1, 200], "closed_weekdays": [],
+                                          "hours": [["11:00", "22:00"]], "reviews": [f"【料理風味】{i}的湯很好喝"], "counter": [f"{i}要排隊"], **kw}
+    shops = [place("遠", 24.1672), place("近"), place("貴", price=[500, 900]), place("沒開", hours=[["06:00", "10:00"]]),
+             place("沒座標", None), place("價格不明", price=None), place("停業", closed="暫停營業")]
+    s = Session({**query, "context": "晚餐", "budget": 200}, shops, proto.plans_offline, selection="llm")
+    out = s.retrieve_candidates()
+    assert [c["id"] for c in out["candidates"]] == ["近", "價格不明", "遠"], out                  # 由近到遠
+    assert out["candidates"][0]["reviews"] == ["【料理風味】近的湯很好喝"] and out["candidates"][0]["counter"] == ["近要排隊"]
+    assert out["candidates"][0]["price"] == [1, 200] and 900 < out["candidates"][0]["distance_m"] < 1100
+    assert out["notes"] == ["程式先排除 4 家：停業 1、超出預算 1、來不及用餐 1、沒有座標 1"], out["notes"]
+    # 模型挑店時附符合程度與引文：程度換成情境分數；引文要逐字在評論裡才採用
+    s.check_restaurants(picks=[{"id": "近", "fit": "高", "quote": "湯很好喝", "style": "保守"}, {"id": "遠", "fit": "低", "quote": "模型編的", "style": "大膽"}])
+    assert s.checked["近"]["rel"] == 0.8 and s.checked["近"]["quote"] == "【料理風味】近的湯很好喝"
+    assert s.checked["遠"]["rel"] == 0.2 and s.checked["遠"]["quote"] is None
+    assert s.checked["近"]["style"] == "保守" and s.checked["遠"]["style"] == "大膽"
+    ok_pick = {"id": "價格不明", "fit": "高", "quote": "", "style": "保守"}
+    for bad in ([{**ok_pick, "id": "停業"}], [{**ok_pick, "fit": "超高"}], [{"fit": "高"}], [], [{**ok_pick, "style": "普通"}]):
+        try:
+            s.check_restaurants(picks=bad)
+            raise AssertionError(f"應該被擋：{bad}")
+        except GuardrailError:
+            pass
+    # 一輪 5 家＝最多 3 家保守、2 家大膽，超過就擋
+    many = [place(f"店{i}") for i in range(8)]
+    pick = lambda safe, bold: [{"id": f"店{i}", "fit": "中", "quote": "", "style": "保守" if i < safe else "大膽"} for i in range(safe + bold)]
+    for safe, bold in ((4, 1), (2, 3), (5, 0)):
+        s = Session({**query, "budget": 200}, many, proto.plans_offline, selection="llm")
+        s.retrieve_candidates()
+        try:
+            s.check_restaurants(picks=pick(safe, bold))
+            raise AssertionError(f"保守 {safe} 大膽 {bold} 應該被擋")
+        except GuardrailError as e:
+            assert "3 家保守" in str(e) and "2 家大膽" in str(e)
+    assert len(s.check_restaurants(picks=pick(3, 2))["results"]) == 5
+    # 模型看完全部店家覺得都不符合，可以直接結束；用檢索召回時照舊要先查核
+    s = Session(query, restaurants, proto.plans_offline, selection="llm")
+    s.retrieve_candidates()
+    assert s.finish() == {"recommended": [], "uncertain": [], "rejected": []}
+    # 停業的店（語料步驟 11 標 closed）不進候選；用檢索召回時說明排除了誰
+    shut = [{**r, "closed": "暫停營業"} if r["id"] == "R1" else r for r in restaurants]
+    for selection in ("retrieval", "llm"):
+        s = Session(query, shut, proto.plans_offline, selection=selection)
+        out = s.retrieve_candidates()
+        assert out["candidates"] and "R1" not in [c["id"] for c in out["candidates"]] and "R1" not in s.candidates
+    s = Session(query, shut, proto.plans_offline)
+    assert s.retrieve_candidates()["notes"] == ["已排除停業的店：示意餐廳 A（勤美）（暫停營業）"]
+    ok, maybe, no, _ = proto.recommend(argparse.Namespace(**query, k=5), shut, proto.plans_offline)
+    assert ok + maybe + no and "R1" not in [x["r"]["id"] for x in ok + maybe + no]
     # 即時查詢（給了 now）時，不能提議已經過去的出發時間（TDX 不收，使用者也去不了）
     from datetime import datetime
     s = Session(query, restaurants, proto.plans_offline, now=datetime(2026, 11, 20, 0, 50))
@@ -441,7 +557,8 @@ def selftest():
     except GuardrailError as e:
         assert "已經查過" in str(e)
     s.check_restaurants(["R3"])
-    assert s.check_restaurants(["R1"])["round"] == 3
+    s.rounds = setting("agent", "max_rounds") - 1
+    assert s.check_restaurants(["R1"])["round"] == setting("agent", "max_rounds")
     try:
         s.check_restaurants(["R1"])
         raise AssertionError("超過輪數應該被擋")
@@ -481,8 +598,8 @@ def main():
     a = p.parse_args()
     query = {k: getattr(a, k) for k in ("context", "budget", "depart", "origin", "walk", "meal")}
     restaurants = json.loads(Path(a.data).read_text(encoding="utf-8"))["restaurants"]
-    s = (Session(query, restaurants, proto.plans_offline) if a.offline
-         else Session(query, restaurants, proto.plans_online, proto.eta_fetcher()))
+    s = (Session(query, restaurants, proto.plans_offline, selection="llm") if a.offline
+         else Session(query, restaurants, proto.plans_online, proto.eta_fetcher(), selection="llm"))
     llm = gemini_llm(query)
     while True:
         out = s.run(llm)

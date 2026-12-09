@@ -70,8 +70,15 @@ button.primary { background: var(--primary); border-color: var(--primary); color
   stroke-linecap: round; stroke-linejoin: round; }
 /* 圖示表示目前的外觀 */
 :root[data-theme="light"] .icon-moon, :root[data-theme="dark"] .icon-sun { display: none; }
-.quote { border-left: 3px solid #8884; padding: 2px 12px; margin: 8px 0; }
-.quote.neg { border-left-color: #cf222e; }
+/* 影片心得：標籤一排，下面一個帶尖角的對話框 */
+.review { margin: 10px 0 12px; }
+.review-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.review-tag { padding: 2px 10px; border-radius: 8px; font-size: 13px; background: var(--accent-soft); color: var(--accent); }
+.review-bubble { position: relative; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: var(--field); overflow-wrap: anywhere; }
+.review-bubble::before { content: ""; position: absolute; left: 0; top: -8px; border: 4px solid transparent; border-left-color: var(--field); border-bottom-color: var(--field); }
+.review.neg .review-tag { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+.review.neg .review-bubble { border: 1px solid var(--bad); }
+.review.neg .review-bubble::before { display: none; }
 .tag { display: inline-block; padding: 0 8px; margin-right: 6px; border-radius: 8px; font-size: .75rem;
   background: #8882; border: 1px solid #8884; }
 .tl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
@@ -128,14 +135,15 @@ button.chip[aria-pressed="true"] { background: var(--accent); color: #fff; font-
 #formBox { padding: 6px 12px; }
 #formBox > summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #formBox > summary .meta { font-weight: 400; }
-.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin: 8px 0 4px; font-size: .92rem; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 6px 18px; margin: 8px 0 4px; font-size: .92rem; }
 .fgrid .wide2 { grid-column: 1 / -1; }
 .fgrid .f { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fgrid .f #unitChips { flex: none; flex-wrap: nowrap; }
 .fgrid .f > span:first-child { flex: none; width: 4.5em; opacity: .75; }
 .fgrid .f input:not([type=checkbox]), .fgrid .f select { width: auto; flex: 1; min-width: 0; padding: 3px 8px; }
 .fgrid .f input[type=number] { flex: 0 1 5em; }
 .fgrid .f #amount { flex: 1 1 6em; }
-.fgrid .f select, .fgrid .f .chips { flex: 0 0 auto; }
+.fgrid .f select, .fgrid .f .chips { flex: 0 1 auto; }
 .fgrid .f em { font-style: normal; opacity: .7; flex: none; }
 .fgrid .f label.inline { margin: 0; gap: 4px; flex: none; }
 .fgrid .f label.inline input { width: 4em; padding: 3px 6px; }
@@ -193,12 +201,17 @@ button.example:hover { border-color: var(--accent); }
 .timetable tbody tr:first-child .arrive { color: var(--accent); }
 .rt { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 24px; padding: 0 6px; margin-right: 4px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
 /* 第一名的路線步驟 */
-ol.steps { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; font-size: 14px; }
-ol.steps li { padding: 8px 12px; border: 1px solid var(--line); margin: 0 -1px -1px 0; background: var(--bg); }
-ol.steps li:first-child { border-radius: 10px 0 0 10px; }
-ol.steps li.ride { background: var(--accent-soft); }
-ol.steps li.end { border: 1.5px solid var(--accent); border-radius: 0 10px 10px 0; font-weight: 700; }
-ol.steps li .meta { margin: 0; font-size: 12px; font-weight: 400; }
+/* 交通過程：直式時間軸，圓點＝一步，搭車的那段線是主色 */
+ol.steps { list-style: none; margin: 12px 0 10px; padding: 0; font-size: 14px; }
+ol.steps li { position: relative; padding: 0 0 14px 24px; line-height: 1.6; }
+ol.steps li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--muted); background: var(--bg); z-index: 1; }
+ol.steps li::after { content: ""; position: absolute; left: 7px; top: 11px; bottom: -11px; border-left: 2px dotted var(--muted); opacity: .6; }
+ol.steps li.ride::before { border-color: var(--accent); }
+ol.steps li.ride::after { left: 6px; border-left: 4px solid var(--accent); opacity: 1; }
+ol.steps li.end { padding-bottom: 0; font-weight: 700; }
+ol.steps li.end::before { border-color: var(--accent); background: var(--accent); }
+ol.steps li.end::after { display: none; }
+ol.steps li .meta { margin: 0; font-size: 13px; font-weight: 400; }
 #chat .bubble.result > p:first-child { font-weight: 400; }
 details.more > summary { margin: 8px 0; color: var(--accent); }
 /* 膠囊輸入框 */
@@ -308,10 +321,6 @@ button.fav[aria-pressed="true"] { background: var(--accent); border-color: var(-
   #chat .bubble.me { max-width: 85%; }
   .chat-head, #chat, .composer-wrap { padding-left: 14px; padding-right: 14px; }
   .logo { width: 34px; height: 34px; }
-  ol.steps { flex-direction: column; }
-  ol.steps li { margin: 0 0 -1px; }
-  ol.steps li:first-child { border-radius: 10px 10px 0 0; }
-  ol.steps li.end { border-radius: 0 0 10px 10px; }
   /* 時刻表在手機改成兩行一組：名次｜餐廳｜抵達，下一行路線＋上車｜每人 */
   .timetable thead { display: none; }
   .timetable tr { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "rank name arrive" "rank route price" "rank board board"; column-gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
@@ -337,3 +346,22 @@ button.fav[aria-pressed="true"] { background: var(--accent); border-color: var(-
   .composer-wrap #formBox { max-height: 60vh; }
   .foot { font-size: .72rem; }
 }
+
+/* AI 挑店的類型：保守／大膽 */
+.style-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; font-size: 12px; font-weight: 500; vertical-align: middle; border: 1px solid var(--line); color: var(--text); }
+.style-tag.bold { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.tag-field-budget { display: grid; gap: 8px; }
+.tag-field-budget .meta { margin: 0; }
+.pref-budget { display: flex; align-items: center; gap: 8px; }
+.pref-budget input { flex: 1; min-width: 0; }
+
+/* 等待動畫 */
+.waiting { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: dot 1.2s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+.wait-secs { font-variant-numeric: tabular-nums; opacity: .8; }
+@keyframes dot { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }

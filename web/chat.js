@@ -17,7 +17,8 @@ export function traceLines(trace) {
     let detail = "";
     if (t.tool === "retrieve_candidates") {
       for (const c of r.candidates || []) names[c.id] = c.name;
-      detail = r.candidates?.length ? `找到 ${r.candidates.length} 家：${r.candidates.map((c) => c.name).join("、")}` : "沒有情境相符的店";
+      if (r.candidates?.[0]?.reviews) detail = `讀了 ${r.candidates.length} 家的評論，由 AI 挑選` + (r.notes?.length ? `｜${r.notes.join("；")}` : "");
+      else detail = r.candidates?.length ? `找到 ${r.candidates.length} 家：${r.candidates.map((c) => c.name).join("、")}` : "沒有情境相符的店";
     } else if (t.tool === "get_evidence") {
       detail = `${names[t.args.restaurant_id] || t.args.restaurant_id}：${(r.evidence || []).length} 則片段`;
     } else if (t.tool === "check_restaurants") {
@@ -111,19 +112,29 @@ export function homeHeader(now, weather) {
   return `${time}｜${weather ? `臺中 ${weather.temp}°C ${weather.text}` : "氣溫讀不到"}`;
 }
 
-export const HOME_BUDGET = 300; // 首頁自動推薦只推每人 300 元以下（使用者要求），畫面上會標明，可在「條件與出發地」改
+export const HOME_BUDGET = 300; // 系統預設的每人預算：話裡沒寫、「我的偏好」也沒設時用；畫面上會標明，可在「條件與出發地」改
+
+/** 預算用哪個：話裡寫的 → 我的偏好 → 系統預設。回傳 { budget, note }；寫了但不清楚（每人還總共、幾個人）就留空繼續問。 */
+export function fillBudget({ request, questions }, prefs) {
+  if (request.budget) return { budget: request.budget, note: null };
+  const unclear = questions.some((q) => q.field === "people" || (q.field === "budget" && q.question.includes("總共")));
+  if (unclear) return { budget: null, note: null };
+  return prefs.budget
+    ? { budget: prefs.budget, note: `你沒說預算，用「我的偏好」的每人 ${prefs.budget} 元` }
+    : { budget: HOME_BUDGET, note: `你沒說預算，用系統預設的每人 ${HOME_BUDGET} 元` };
+}
 
 const mealOf = (h) => (h < 5 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "下午茶" : h < 21 ? "晚餐" : "宵夜");
 
 /** 首頁自動推薦：時段＋氣溫 → 當下的查詢（情境、10 分鐘後出發、假設預算）與一句說明。 */
-export function nowQuery(now, weather) {
+export function nowQuery(now, weather, prefBudget = null) {
   const meal = mealOf(now.getHours());
   const context = weather && weather.temp < 18 && ["午餐", "晚餐", "宵夜"].includes(meal) ? "火鍋" : meal;
   const t = new Date(now.getTime() + 10 * 60000);
   t.setMinutes(Math.ceil(t.getMinutes() / 5) * 5, 0, 0);
   const depart = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
   const why = `${weather ? `現在 ${weather.temp}°C，` : ""}這個時間適合${context}`;
-  return { context, depart, budget: HOME_BUDGET, why };
+  return { context, depart, budget: prefBudget || HOME_BUDGET, why };
 }
 
 // ---------------- 推薦時刻表（訊息風＋時刻表設計）----------------
@@ -146,7 +157,7 @@ export function timetableRows(items) {
 /** 一條路線 → 步驟（步行／搭車／抵達），給第一名的路線圖。 */
 export function routeSteps(route) {
   const steps = route.sections.map((s) => (s.type === "bus"
-    ? { time: `${s.start} ${s.from}`, bus: s.bus || "公車", label: `坐到 ${s.to}・${s.minutes} 分` }
+    ? { time: `${s.start} ${s.from}`, bus: s.bus || "公車", label: `${s.headsign ? `往${s.headsign}，` : ""}坐到 ${s.to}・${s.minutes} 分` }
     : { time: s.from === "出發地" ? s.start : `${s.start} ${s.from}`, label: `步行 ${s.minutes} 分` }));
   return [...steps, { time: route.arrive, label: "抵達餐廳", end: true }];
 }

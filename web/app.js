@@ -1,6 +1,6 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
-import { agentNote, chatTarget, exampleSentences, homeHeader, nowQuery, resultMessage, routeSteps, timetableRows, traceLines } from "./chat.js";
+import { agentNote, chatTarget, exampleSentences, fillBudget, homeHeader, nowQuery, resultMessage, routeSteps, timetableRows, traceLines } from "./chat.js";
 import { ApiError, DEFAULT_API, answerAgent, fetchWeather, makeTape, parseRequest, runAgent } from "./backend.js";
 import { modeText, uiConfig } from "./config.js";
 import { followUp, withSuggestions } from "./mock_parse.js";
@@ -66,12 +66,12 @@ async function home() {
   const now = new Date();
   const head = say("agent", el("strong", {}, homeHeader(now, null)));
   const weather = await fetchWeather(origin.point);
-  const q = nowQuery(new Date(), weather);
+  const q = nowQuery(new Date(), weather, prefs.budget);
   head.replaceChildren(el("strong", {}, homeHeader(now, weather)),
     el("div", {}, `${q.why}，要我找一間現在出發就到得了的嗎？`),
     el("div", { class: "meta" }, `只推每人 ${q.budget} 元以下；10 分鐘後從目前選的出發地出發；也可以直接告訴我你想吃什麼。`),
     choices(["幫我找一間"], () => {
-      const fresh = nowQuery(new Date(), weather);   // 按下時才算出發時間
+      const fresh = nowQuery(new Date(), weather, prefs.budget);   // 按下時才算出發時間
       say("me", "幫我找一間");
       applyParsed(fresh);
       refresh();
@@ -118,12 +118,13 @@ async function runParse() {
   const source = cfg.parseSource;
   const ask = !(firstParse && answers.length);
   setBusy(true);
-  const thinking = say("agent", el("span", { class: "meta" }, ask && source === "api" ? "解析中…（呼叫 Gemini，約 5–15 秒）" : "解析中…"));
+  const thinking = say("agent", waiting("正在理解你的需求"));
   try {
     parsed = ask ? withSuggestions(await parseRequest(sentText(), { source, baseUrl: cfg.apiBase, tape }), request)
       : followUp(firstParse, sentText());
     if (ask) firstParse = parsed;
-    applyParsed(parsed.request);
+    const money = fillBudget(parsed, prefs);
+    applyParsed({ ...parsed.request, budget: money.budget });
     const place = useMentionedOrigin(parsed.origin_text);
     const notes = parsed.notes.filter((x) => !x.startsWith("你提到從"));
     if (parsed.origin_text && !place.matched) {
@@ -132,6 +133,7 @@ async function runParse() {
       $("formBox").open = true;
       searchAddress();
     }
+    if (money.note) notes.push(money.note);
     if (ask && parsed.replayed) notes.unshift("這是錄下的 AI 解析（重播）");
     const who = parsed.tags?.companions?.length ? `｜和${parsed.tags.companions.join("、")}` : "";
     thinking.replaceChildren(...[`我理解的是：${summaryText(readQuery())}${who}`,
@@ -203,7 +205,6 @@ function readQuery() {
     budget: { amount: Number($("amount").value) || null, unit: $("unit").value, ...(group ? { party_size: num("party", 1) } : {}) },
     walk_max_min: num("walk", 10),
     meal_min: $("mealGiven").checked ? num("meal", 90) : null,
-    k: num("k", 5),
     origin: { lat: origin.point[0], lng: origin.point[1] },
   };
 }
@@ -394,13 +395,20 @@ function timetable(items) {
       el("td", {}, r.price))))));
 }
 
+/** 一則心得：上面一排情境標籤，下面一個對話框。 */
+function reviewView(review, negative = false) {
+  const tags = [review.aspect, ...review.tags].filter(Boolean);
+  return el("div", { class: `review${negative ? " neg" : ""}` },
+    tags.length > 0 && el("div", { class: "review-tags" }, tags.map((t) => el("span", { class: "review-tag" }, t))),
+    el("div", { class: "review-bubble" }, review.text));
+}
+
 function evidenceView(item) {
-  if (!item.evidence) return el("p", { class: "meta" }, "沒有評論依據（店名符合情境）");
-  const tag = item.evidence_tag && el("span", { class: "tag" }, `${item.evidence_aspect}｜${item.evidence_tag}`);
+  if (!item.evidence) return el("p", { class: "meta" }, "沒有評論依據");
   const counter = item.counter_evidence.length > 0 && el("details", {},
     el("summary", {}, `反證（${item.counter_evidence.length}）`),
-    item.counter_evidence.map((c) => el("div", { class: "quote neg" }, `「${c}」`)));
-  return el("div", {}, el("div", { class: "quote" }, tag, `「${item.evidence}」`), counter);
+    item.counter_evidence.map((c) => reviewView(c, true)));
+  return el("div", {}, reviewView(item.evidence), counter);
 }
 
 function sourceView(source, i) {
@@ -411,12 +419,13 @@ function sourceView(source, i) {
     el("span", { class: "meta" }, `${source.transcript_source || "來源未標示"} · ${source.published_at || "發布時間未知"}`));
 }
 
-function itemCard(item, { rank, compact = false } = {}) {
+function itemCard(item, { rank } = {}) {
   const rt = item.route;
   return el("article", { class: "card" },
     el("div", { class: "card-head" },
       el("div", {},
-        el("h3", {}, `${rank ? `${rank}　` : ""}${item.name}`),
+        el("h3", {}, `${rank ? `${rank}　` : ""}${item.name}`,
+          item.style && el("span", { class: `style-tag${item.style === "大膽" ? " bold" : ""}` }, item.style === "大膽" ? "大膽嘗試" : "保守選擇")),
         item.address && el("p", { class: "meta" }, item.address)),
       favButton(item),
       el("div", { class: "level meta" }, "情境符合度", el("br"), el("strong", {}, item.level))),
@@ -424,9 +433,7 @@ function itemCard(item, { rank, compact = false } = {}) {
     item.explanation && el("div", {}, el("p", {}, item.explanation),
       el("p", { class: "meta" }, "AI 撰寫，數字、時間與引文已由程式核對")),
     evidenceView(item),
-    compact
-      ? el("p", { class: "meta" }, rt ? `${rt.start} 出發 → ${rt.arrive} 到店（${rt.transfers} 次轉乘）` : "未取得公車方案")
-      : routeView(rt),
+    routeView(rt),
     el("div", {}, item.checks.map(badge)), // checks 用迴圈渲染，不寫死項目
     item.sources.map(sourceView),
     // 有未知項時，警示框已經把原因講完；再放「看原因」會重複同一件事
@@ -483,7 +490,7 @@ function resultView(res, trace) {
           rec.length > 1 && el("details", { class: "more" }, el("summary", {}, `其他 ${rec.length - 1} 間的細節`),
             rec.slice(1).map((item, i) => itemCard(item, { rank: i + 2 }))),
         ]) },
-      { label: `暫定 ${unc.length}`, body: unc.length ? unc.map((item) => itemCard(item, { compact: true })) : el("p", { class: "meta" }, "沒有") },
+      { label: `暫定 ${unc.length}`, body: unc.length ? unc.map((item) => itemCard(item)) : el("p", { class: "meta" }, "沒有") },
       { label: `排除 ${rej.length}`, body: rej.length ? rej.map(rejectedCard) : el("p", { class: "meta" }, "沒有") },
       { label: `Agent 過程 ${trace.length}`, body: traceView(trace) },
     ], !rec.length && unc.length ? 1 : 0),
@@ -557,7 +564,7 @@ async function submit() {
   $("formBox").open = false;
   say("agent", `好，我開始找：${summaryText(query)}。先找情境相符的店，再查公車和營業時間。`);
   resultBubble = null;
-  show(el("span", { class: "meta" }, "查詢中…（真的查 TDX 時每家店約 13 秒）"));
+  show(waiting(options.source === "api" ? "正在挑店、查公車，大約要 2–4 分鐘" : "正在挑店、查公車"));
   try {
     renderAgent(await runAgent(query, { ...options, mock, tape, planner: cfg.planner, prefs }), options);
   } catch (e) {
@@ -568,6 +575,20 @@ async function submit() {
     setBusy(false);
     refresh();
   }
+}
+
+
+/** 等待動畫：跳動的三個點＋已等秒數；訊息被換掉就自己停。 */
+function waiting(text) {
+  const secs = el("span", { class: "wait-secs", "aria-hidden": "true" });
+  const node = el("div", { class: "waiting meta" },
+    el("span", { class: "dots", "aria-hidden": "true" }, el("i"), el("i"), el("i")), el("span", {}, text), secs);
+  const from = Date.now();
+  const timer = setInterval(() => {
+    if (!node.isConnected) return clearInterval(timer);
+    secs.textContent = `已等 ${Math.round((Date.now() - from) / 1000)} 秒`;
+  }, 1000);
+  return node;
 }
 
 function showError(e) {
@@ -583,7 +604,7 @@ async function replyAgent(text, accept) {
   agentAsking = null;
   setBusy(true);
   resultBubble = null;
-  show(el("span", { class: "meta" }, "繼續查詢中…"));
+  show(waiting("繼續查詢"));
   try {
     renderAgent(await answerAgent(res.sessionId, text, accept, { ...agentOptions, tape }), agentOptions);
   } catch (e) {
@@ -733,6 +754,8 @@ function setupPrefs() {
     };
   });
   $("prefForm").onsubmit = (e) => e.preventDefault();
+  $("prefBudget").value = prefs.budget ?? "";
+  $("prefBudget").onchange = (e) => updatePrefs({ ...prefs, budget: Number(e.target.value) > 0 ? Math.trunc(Number(e.target.value)) : null });
   const drawer = (open) => {
     document.body.classList.toggle("drawer-open", open);
     $("scrim").hidden = !open;

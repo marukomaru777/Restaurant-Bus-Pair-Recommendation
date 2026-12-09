@@ -913,7 +913,8 @@
    "geo_ref": "ChIJw8G8WEk9aTQRF5bEnXjtV88",
    "geo_fetched_at": "2026-12-10T04:10:50",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "closed": "暫停營業"
   },
   {
    "id": "ext-b6196efb20",
@@ -2584,7 +2585,8 @@
    "geo_ref": "here:pds:place:158wsmc3-dc862c0238432437f43686a5af386fd7",
    "geo_fetched_at": "2026-12-10T04:11:08",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "closed": "永久停業"
   },
   {
    "id": "ext-327206af5a",
@@ -4004,7 +4006,8 @@
    "geo_ref": "here:pds:place:158wsmc3-adcdaad116e9672e036e5690f89b4b74",
    "geo_fetched_at": "2026-12-10T04:11:19",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "closed": "永久停業"
   },
   {
    "id": "ext-c643eafa69",
@@ -7655,7 +7658,8 @@
    "geo_ref": "here:pds:place:158wsmc3-8709e9ca167f4e7fbcc35525d614ce4f",
    "geo_fetched_at": "2026-12-10T04:11:56",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "closed": "暫停營業"
   },
   {
    "id": "ext-7ae107ae9d",
@@ -7912,7 +7916,8 @@
    "geo_ref": "here:pds:place:158wsmc6-7f9a8cc9af6050fdb011e05594851f85",
    "geo_fetched_at": "2026-12-10T04:11:58",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "closed": "永久停業"
   },
   {
    "id": "ext-4a029ee8fc",

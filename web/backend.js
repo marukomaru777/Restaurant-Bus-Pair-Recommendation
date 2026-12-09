@@ -91,7 +91,13 @@ async function callOrReplay({ source, baseUrl = DEFAULT_API, tape }, path, body,
 }
 
 // ---------------- 轉換 ----------------
-const TAG = /^【([^｜】]*)｜([^】]*)】\s*([\s\S]*)$/;
+const TAG = /^【([^｜】]*)(?:｜([^】]*))?】\s*([\s\S]*)$/;
+
+/** 「【面向｜標籤、標籤】心得」拆成標籤與心得；沒有【】的整段都是心得。 */
+export function splitReview(review) {
+  const m = TAG.exec(review);
+  return m ? { aspect: m[1], tags: (m[2] || "").split("、").filter(Boolean), text: m[3] } : { aspect: null, tags: [], text: review };
+}
 
 export function relevanceLevel(x) {
   if (x == null) return "—";
@@ -155,7 +161,6 @@ function normalizeRoute(route, item, mealMin) {
 }
 
 function normalizeItem(x, mealMin) {
-  const m = x.evidence ? TAG.exec(x.evidence) : null;
   const checks = checkList(x);
   return {
     id: x.id,
@@ -166,12 +171,11 @@ function normalizeItem(x, mealMin) {
     state: x.state,
     relevance: x.relevance,
     level: relevanceLevel(x.relevance),
+    style: x.style ?? null,   // 保守／大膽（AI 挑店時才有）
     // 固定模板只是把下面的欄位串成一句，沒有新資訊；只有通過事實查核的 LLM 說明才顯示
     explanation: x.explanation_source === "llm" ? x.explanation : null,
-    evidence: m ? m[3] : (x.evidence ?? null),
-    evidence_aspect: m ? m[1] : null,
-    evidence_tag: m ? m[2] : null,
-    counter_evidence: x.counter_evidence || [],
+    evidence: x.evidence ? splitReview(x.evidence) : null,
+    counter_evidence: (x.counter_evidence || []).map(splitReview),
     price: x.price ?? null,
     hours: x.hours ?? null,
     closed_weekdays: x.closed_weekdays || [],
@@ -208,7 +212,7 @@ export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_AP
   return (await callOrReplay({ source, baseUrl, tape }, "/parse", { text }, 150000)) || mockParse(text);
 }
 
-/** query 欄位：context、depart、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?、k。 */
+/** query 欄位：context、depart、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?。 */
 export async function getRecommendations(query, { source = "mock", mock, scenario = "all_kinds", baseUrl = DEFAULT_API, offline = true } = {}) {
   const b = query.budget;
   const perPerson = perPersonBudget(b);
@@ -225,7 +229,6 @@ export async function getRecommendations(query, { source = "mock", mock, scenari
       origin: [query.origin.lat, query.origin.lng],
       offline: Boolean(offline),
       walk_min: query.walk_max_min,
-      recall_k: query.k,
     };
     if (query.meal_min) body.meal_min = query.meal_min; // 不帶才會由後端標示「用餐時長為假設」
     raw = await post(baseUrl, "/recommend", body, 300000); // 真的查 TDX 時每家店約 13 秒
@@ -263,7 +266,7 @@ export async function runAgent(query, opts = {}) {
     context: query.context,
     budget: perPersonBudget(query.budget),
     depart: query.depart, origin: [query.origin.lat, query.origin.lng],
-    offline: Boolean(offline), walk_min: query.walk_max_min, recall_k: query.k, planner,
+    offline: Boolean(offline), walk_min: query.walk_max_min, planner,
   };
   if (query.meal_min) body.meal_min = query.meal_min;
   // 使用者偏好（喜歡吃／避開）給 agent 挑候選時參考；沒設定就不帶（錄音的請求內容不變）

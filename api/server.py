@@ -157,6 +157,7 @@ class Restaurant(BaseModel):
     lng: Optional[float] = None
     state: State = Field(description="T 全部通過、U 有條件查不到、F 有條件不符合")
     relevance: float = Field(description="情境符合程度 0–1")
+    style: Optional[str] = Field(None, description="保守／大膽：AI 挑店時的選擇類型；固定流程為 null")
     score: Optional[float] = Field(None, description="式 4.4 排序分數（情境加分、餐費與交通負擔扣分）；只有全部通過的有，權重為暫定值")
     explanation: Optional[str] = Field(None, description="推薦說明，可直接顯示；只有 recommended 有，其他組是 null")
     explanation_source: Optional[Literal["llm", "template"]] = Field(None, description="llm：Gemini 寫且通過事實查核；template：固定模板（離線、失敗或查核沒過）")
@@ -255,7 +256,7 @@ def item_json(x):
     checks = {key: dict(zip(("state", "reason"), x["checks"].get(k, (proto.U, "未查核")))) for key, k in keys.items()}
     return {
         "id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r.get("lat"), "lng": r.get("lng"),
-        "state": x["state"], "relevance": x["rel"], "score": x.get("score"),
+        "state": x["state"], "relevance": x["rel"], "style": x.get("style"), "score": x.get("score"),
         "explanation": x.get("explanation"), "explanation_source": x.get("explanation_source"),
         "evidence": x["quote"],
         "counter_evidence": r.get("counter", []), "price": r.get("price"), "hours": r.get("hours"),
@@ -352,9 +353,10 @@ def agent_start(req: AgentRequest):
     if req.likes or req.avoids:
         query.update(likes=req.likes, avoids=req.avoids)
     restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
-    s = (agent.Session(query, restaurants, proto.plans_offline) if req.offline
+    pick = "retrieval" if req.planner == "rule" else "llm"   # 固定策略用關鍵字檢索（對照組），Gemini 自己讀評論挑
+    s = (agent.Session(query, restaurants, proto.plans_offline, selection=pick) if req.offline
          else agent.Session(query, restaurants, proto.plans_online, proto.eta_fetcher(), now=datetime.now(),
-                            lookup=proto.here_lookup(cache=HERE_CACHE) if os.environ.get("HERE_API_KEY") else None))
+                            lookup=proto.here_lookup(cache=HERE_CACHE), selection=pick))
     llm = agent.rule_llm(req.recall_k) if req.planner == "rule" else agent.gemini_llm(query)
     session_id = uuid.uuid4().hex
     SESSIONS[session_id] = (s, llm, req.offline)
@@ -482,7 +484,7 @@ def selftest():
     script = iter([{"tool": "retrieve_candidates", "args": {}},
                    {"tool": "ask_user", "args": {"question": "改 19:15？", "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}},
                    {"tool": "retrieve_candidates", "args": {}},
-                   {"tool": "check_restaurants", "args": {"ids": ["R1"]}},
+                   {"tool": "check_restaurants", "args": {"picks": [{"id": "R1", "fit": "高", "quote": "包廂很適合慶生", "style": "大膽"}]}},
                    {"tool": "finish", "args": {}}])
     agent.gemini_llm = lambda query: (lambda trace: next(script))
     status, ag = post_to("/agent", good)
@@ -490,6 +492,7 @@ def selftest():
     assert ag["proposal"] == {"field": "depart", "value": "2026-11-20T19:15"}
     status, ag2 = post_to(f"/agent/{ag['session_id']}/answer", {"text": "同意", "accept": True})
     assert status == 200 and ag2["status"] == "done" and ag2["query"]["depart"] == "2026-11-20T19:15", ag2
+    assert [x["style"] for g in ("recommended", "uncertain", "rejected") for x in ag2[g]] == ["大膽"]   # 畫面要標出保守／大膽
     assert post_to("/agent/nope/answer", {"text": "x"})[0] == 404
     # 抽取資料可能保留沒有座標的店（等 HERE 補）：離線查不到也不能壞，交通判 U
     real_path = data_path

@@ -27,6 +27,11 @@
   </div>
   <p class="meta">存在這台瀏覽器；推薦時會一起交給 AI 挑候選餐廳，並在結果上標示。條件判定與排序仍由程式決定。</p>
   <form id="prefForm" class="pref-form" autocomplete="off">
+    <div class="tag-field-budget">
+      <div class="tag-label"><label for="prefBudget">每人預算</label></div>
+      <div class="pref-budget"><input id="prefBudget" type="number" min="1" step="50" placeholder="例如：300"><span>元</span></div>
+      <p class="meta">訊息裡沒寫預算時用這個；這裡也沒填就用系統預設 300 元。</p>
+    </div>
     <div class="tag-field" data-key="likes">
       <div class="tag-label"><label for="likesInput">喜歡吃</label><span class="meta tag-count"></span></div>
       <div class="tag-add"><input id="likesInput" placeholder="例如：火鍋，再按新增"><button type="button">新增</button></div>
@@ -107,7 +112,6 @@
           <label id="partyRow" class="inline" hidden><input id="party" type="number" min="1" value="2">人</label></div>
         <div class="f"><span>步行上限</span><input id="walk" type="number" min="1" max="30" value="10"><em>分／段</em></div>
         <div class="f"><span>用餐時長</span><input id="mealGiven" type="checkbox" aria-label="自己指定用餐時長"><input id="meal" type="number" min="10" max="300" step="15" value="90" disabled><em>分</em></div>
-        <div class="f"><span>召回</span><input id="k" type="number" min="1" max="10" value="5"><em>家</em></div>
         <p id="partyHint" class="meta wide2" hidden>後端只收每人預算，會換算後送出。</p>
         <div class="f wide2"><span>出發地</span><div id="originChips" class="chips" role="group" aria-label="出發地選項"></div></div>
         <div class="f wide2 sub"><span></span><span id="originText" class="meta"></span><span id="locateMsg" class="meta" role="status"></span></div>
@@ -129,7 +133,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6.5 18-3-7.5L3 11.5z"/><path d="M11.5 13.5L21 3"/></svg>
       </button>
     </div>
-    <p class="meta foot">研究原型：店家是示意資料，離線模式的路線也不是真的。<span id="parseHint">目前是 mock 解析（簡單規則，不呼叫 Gemini），只認得常見說法。</span></p>
+    <p id="parseHint" class="meta foot">目前是 mock 解析（簡單規則，不呼叫 Gemini），只認得常見說法。</p>
   </div>
 </main>
 <aside id="examples" aria-label="範例">
