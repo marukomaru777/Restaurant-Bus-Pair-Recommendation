@@ -10,15 +10,33 @@
 """
 import argparse
 import json
+import re
+from datetime import datetime
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
-import graph  # noqa: E402
 import proto  # noqa: E402
 from retrieve import retrieve  # noqa: E402
 from settings import setting  # noqa: E402
+
+
+TAG = re.compile(r"^【(.*?)(?:｜(.*?))?】")   # corpus/2_餐廳抽取.ipynb 的 tagged()：【面向｜標籤、標籤】原文
+
+
+def evidence(shop):
+    """直接讀 restaurants.json 的一間店：reviews 是支持、counter 是反證（先不用 SQLite 圖譜，D020 暫緩）。
+    ponytail: restaurants.json 沒保存「片段 → 哪支影片」，只有一支來源影片時才附來源。"""
+    videos = [x["video"] for x in shop.get("sources", [])]
+    out = []
+    for stance, texts in (("支持", shop.get("reviews", [])), ("反證", shop.get("counter", []))):
+        for raw in texts:
+            m = TAG.match(raw)
+            out.append({"text": TAG.sub("", raw), "stance": stance, "aspect": m.group(1) if m else None,
+                        "tags": [t for t in ((m.group(2) or "").split("、") if m else []) if t],
+                        "sources": videos if len(videos) == 1 else []})
+    return out
 
 
 class GuardrailError(Exception):
@@ -52,32 +70,45 @@ def checked_value(field, value):
 class Session:
     """一次查詢（D016：不跨查詢記憶）。query 欄位同 proto.recommend 的 args：context、budget、depart、origin、walk、meal。"""
 
-    def __init__(self, query, restaurants, get_plans, get_eta=lambda route_name, depart: None):
+    def __init__(self, query, restaurants, get_plans, get_eta=lambda route_name, depart: None, now=None,
+                 lookup=None):
         self.query, self.restaurants = dict(query), restaurants
+        self.lookup = lookup or (lambda shop, depart: (shop, []))  # 查店家資料（proto.here_lookup）：補影片缺的營業時間、座標、地址；離線不查
+        self.now = now                # 即時查詢的現在時刻；給了就不接受已經過去的出發時間提議（離線不給）
         self.get_plans, self.get_eta = get_plans, get_eta
         self.candidates = None        # 最近一次召回：{id: {"score", "quote"}}
         self.checked = {}             # id → proto.recommend 的單店結果
         self.rounds = 0               # 已查核幾輪（每次 check_restaurants 算一輪）
         self.trace = []
         self.pending = None           # 等使用者回答的 ask_user
-        self.graph = graph.build(restaurants)
 
     # ---------- 工具 ----------
     def retrieve_candidates(self):
         hits, notes = retrieve(self.query["context"], self.restaurants)
         self.candidates = hits
         ranked = sorted(hits, key=lambda i: -hits[i]["score"])
-        names = {r["id"]: r["name"] for r in self.restaurants}
-        return {"candidates": [{"id": i, "name": names[i], "relevance": hits[i]["score"], "quote": hits[i]["quote"]}
-                               for i in ranked], "notes": notes}
+        shops = {r["id"]: r for r in self.restaurants}
+        return {"candidates": [{"id": i, "name": shops[i]["name"], "relevance": hits[i]["score"], "quote": hits[i]["quote"],
+                                **self.pref_marks(shops[i])} for i in ranked], "notes": notes}
+
+    def pref_marks(self, shop):
+        """使用者的「喜歡吃／避開」碰到這家店的哪些字（店名、支持評論、反證）；沒給偏好就不標。只給模型參考，不影響判定與排序。"""
+        likes, avoids = self.query.get("likes") or [], self.query.get("avoids") or []
+        if not likes and not avoids:
+            return {}
+        text = " ".join([shop["name"], *shop.get("reviews", []), *shop.get("counter", [])])
+        return {"prefs": {"likes": [w for w in likes if w in text], "avoids": [w for w in avoids if w in text]}}
 
     def get_evidence(self, restaurant_id):
-        """沿證據圖譜取一間店的評論片段（支持與反證）、面向、情境標籤與來源影片。"""
-        return {"evidence": graph.evidence(self.graph, restaurant_id)}
+        """取一間店的評論片段（支持與反證）、面向、情境標籤與來源影片。"""
+        shop = next((r for r in self.restaurants if r["id"] == restaurant_id), None)
+        return {"evidence": evidence(shop) if shop else []}
 
     def check_restaurants(self, ids):
         if self.candidates is None:
             raise GuardrailError("要先 retrieve_candidates 召回情境相符的店，才能查交通（D002）")
+        if len(ids) > setting("agent", "per_round"):
+            raise GuardrailError(f"一輪最多查 {setting('agent', 'per_round')} 家，請挑情境分數最高的幾家")
         if bad := [i for i in ids if i not in self.candidates]:
             raise GuardrailError(f"{bad} 不在這次召回的候選裡，不能查（D002）")
         if self.rounds >= setting("agent", "max_rounds"):
@@ -86,13 +117,16 @@ class Session:
             raise GuardrailError(f"{again} 已經查過，請從候選清單換其他還沒查過的店")
         if len(set(self.checked) | set(ids)) > setting("agent", "max_checks"):
             raise GuardrailError(f"一次查詢最多查 {setting('agent', 'max_checks')} 家公車（TDX 每分鐘 5 次），請用已查的結果 finish")
-        shops = [r for r in self.restaurants if r["id"] in ids]
+        depart = datetime.fromisoformat(self.query["depart"])
+        looked = [self.lookup(r, depart) for r in self.restaurants if r["id"] in ids]   # 先查店家資料，再查交通
+        shops = [shop for shop, _ in looked]
         args = argparse.Namespace(**self.query, k=len(shops))
         ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta, hits=self.candidates)
         for x in ok + maybe + no:
             self.checked[x["r"]["id"]] = x
         self.rounds += 1
-        return {"round": self.rounds, "results": [{"id": x["r"]["id"], "state": x["state"],
+        return {"round": self.rounds, "lookup": [{"id": shop["id"], "filled": filled} for shop, filled in looked if filled],
+                "results": [{"id": x["r"]["id"], "state": x["state"],
                              "checks": {k: f"{st} {why}" for k, (st, why) in x["checks"].items()}}
                             for x in ok + maybe + no], "notes": notes}
 
@@ -100,6 +134,8 @@ class Session:
         """補問或提出替代方案。proposal＝{"field", "value"}：使用者同意後才套用（D007）。"""
         if proposal:
             proposal = {"field": proposal.get("field"), "value": checked_value(proposal.get("field"), proposal.get("value"))}
+            if proposal["field"] == "depart" and self.now and proposal["value"] <= self.now.isoformat(timespec="minutes"):
+                raise GuardrailError(f"提議的出發時間 {proposal['value']} 已經過了，請提議現在之後的時間")
             options = ["同意", "不要"]   # 有提議時只問同不同意，答案才能明確對應到 accept
         self.pending = {"question": question, "options": list(options), "proposal": proposal}
         return {"asked": True}
@@ -160,7 +196,7 @@ def rule_llm(k=None):
         checks = [t for t in done if t["tool"] == "check_restaurants"]
         checked = {x["id"] for t in checks for x in t["result"]["results"]}
         passed = any(x["state"] == proto.T for t in checks for x in t["result"]["results"])
-        rest = [c["id"] for c in recalls[-1]["result"]["candidates"] if c["id"] not in checked][:k]
+        rest = [c["id"] for c in recalls[-1]["result"]["candidates"] if c["id"] not in checked][:min(k, setting("agent", "per_round"))]
         if passed or not rest or len(checks) >= setting("agent", "max_rounds"):
             return {"tool": "finish", "args": {}}
         return {"tool": "check_restaurants", "args": {"ids": rest}}
@@ -172,7 +208,9 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的規劃 agent。�
 流程與原則：
 1. 先 retrieve_candidates 依使用者的用餐情境召回候選餐廳（交通再方便，情境不符的店也不推薦）。
 2. 需要時用 get_evidence 看候選的評論片段與反證，決定哪些店值得查交通；反證明顯的店可以不查。
-3. check_restaurants 一次給幾家候選 id，程式會查公車方案並判定預算、步行、上車、轉乘、營業（T 通過、U 查不到、F 不符）。
+3. check_restaurants 每輪從候選挑最多 5 家 id（情境分數高的優先）。使用者需求裡若有 likes（喜歡吃）、avoids（避開），
+   召回結果的 prefs 會標出每家碰到哪些：情境分數相近時優先挑碰到 likes 的店，碰到 avoids 的店先不查（可用 get_evidence 確認）；
+   偏好不能取代情境，也不能用來判定條件或改排序。程式會先查店家資料（HERE）補上缺的營業時間與座標，再查公車方案並判定預算、步行、上車、轉乘、營業（T 通過、U 查不到、F 不符）。
    查公車很慢、次數有限，先查情境分數高、證據好的店。
 4. 已有全部通過（T）的店就 finish；結果與排序由程式決定，你不能改。
    一輪都沒有通過時，可以從候選清單挑其他還沒查過的店再查一輪；最多查 3 輪（程式會擋），同一家不能重查。
@@ -197,8 +235,8 @@ PARAMS = {
 }
 DESCRIPTIONS = {
     "retrieve_candidates": "依目前需求的用餐情境，從影片評論召回候選餐廳（含情境分數與引文）。",
-    "get_evidence": "取一間餐廳在證據圖譜上的評論片段（支持與反證）、面向、情境標籤與來源影片。",
-    "check_restaurants": "對召回到的餐廳查公車方案，並由程式判定預算、步行、上車、轉乘、營業（T／U／F）。",
+    "get_evidence": "取一間餐廳的評論片段（支持與反證）、面向、情境標籤與來源影片。",
+    "check_restaurants": "對召回到的餐廳（每輪最多 5 家）先查店家資料補營業時間，再查公車方案，由程式判定預算、步行、上車、轉乘、營業（T／U／F）。",
     "ask_user": "問使用者一個問題；proposal 為替代方案，使用者同意才套用到需求。",
     "finish": "結束，由程式依式 4.4 排序已查核的餐廳並回傳推薦、暫定與不通過。",
 }
@@ -268,6 +306,18 @@ def selftest():
                          {"tool": "finish", "args": {}}))
     assert out["status"] == "done" and [x["r"]["id"] for x in out["recommended"]] == ["R1"], out
     assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
+    # 使用者偏好（喜歡吃／避開）一起給 agent：召回結果標出每家碰到哪些偏好（店名、支持評論、反證），
+    # 讓模型挑查核對象時參考；判定與排序仍由程式決定，結果不因偏好改變
+    names = {r["id"]: r["name"] for r in restaurants}
+    liked = next(i for i, n in names.items() if "A" in n)
+    s = Session({**query, "likes": [names[liked][:2], "不存在的字"], "avoids": []}, restaurants, proto.plans_offline)
+    cands = {c["id"]: c for c in s.retrieve_candidates()["candidates"]}
+    assert cands[liked]["prefs"] == {"likes": [names[liked][:2]], "avoids": []}, cands[liked]
+    assert all("prefs" not in c for c in Session(query, restaurants, proto.plans_offline).retrieve_candidates()["candidates"])
+    out = s.run(scripted({"tool": "retrieve_candidates", "args": {}},
+                         {"tool": "check_restaurants", "args": {"ids": ["R1", "R3", "R4"]}},
+                         {"tool": "finish", "args": {}}))
+    assert [x["r"]["id"] for x in out["recommended"]] == ["R1"], out
     # 只查部分候選時，情境分數仍是整批召回時的分數（BM25 的 IDF 不能因查核子集合而改變）
     s = Session(query, restaurants, proto.plans_offline)
     hits = s.retrieve_candidates()["candidates"]
@@ -280,7 +330,42 @@ def selftest():
         raise AssertionError("超過 max_checks 應該被擋")
     except GuardrailError:
         pass
-    # 取證據走圖譜（D020）：片段、支持或反證、來源
+    # 每輪最多查 per_round 家；查交通前先查店家資料（HERE），補上影片缺的營業時間，結果記在這一輪
+    s = Session(query, restaurants, proto.plans_offline)
+    s.retrieve_candidates()
+    try:
+        s.check_restaurants(["R1", "R2", "R3", "R4", "R5", "R1"][:setting("agent", "per_round") + 1])
+        raise AssertionError("一輪超過 per_round 家應該被擋")
+    except GuardrailError as e:
+        assert "一輪最多" in str(e)
+    seen = []
+    def look(shop, depart):
+        seen.append((shop["id"], depart.isoformat()))
+        return ({**shop, "hours": [["00:00", "23:59"]]}, ["營業時間"]) if shop["id"] == "R3" else (shop, [])
+    s = Session(query, restaurants, proto.plans_offline, lookup=look)
+    s.retrieve_candidates()
+    out = s.check_restaurants(["R1", "R3"])
+    assert seen == [("R1", "2026-11-20T19:00:00"), ("R3", "2026-11-20T19:00:00")]
+    assert out["lookup"] == [{"id": "R3", "filled": ["營業時間"]}]
+    assert s.checked["R3"]["r"]["hours"] == [["00:00", "23:59"]]          # 查核用的是補過的資料
+    # 即時查詢（給了 now）時，不能提議已經過去的出發時間（TDX 不收，使用者也去不了）
+    from datetime import datetime
+    s = Session(query, restaurants, proto.plans_offline, now=datetime(2026, 11, 20, 0, 50))
+    try:
+        s.ask_user("改傍晚？", proposal={"field": "depart", "value": "2026-11-19T18:00"})
+        raise AssertionError("過去的出發時間應該被擋")
+    except GuardrailError as e:
+        assert "已經過了" in str(e)
+    s.ask_user("改明天傍晚？", proposal={"field": "depart", "value": "2026-11-20T18:00"})
+    assert s.pending["proposal"]["value"] == "2026-11-20T18:00"
+    # 取證據直接讀 restaurants.json：【面向｜標籤】拆開，reviews 是支持、counter 是反證；只有一支來源影片時附上來源
+    shop = {"id": "R9", "name": "示意餐廳", "reviews": ["【用餐氛圍｜慶生、朋友】包廂很適合慶生", "沒有標籤的評論"],
+            "counter": ["【料理風味】口味偏鹹"], "sources": [{"video": "https://youtu.be/x", "published_at": "2025-05-28"}]}
+    ev = evidence(shop)
+    assert ev[0] == {"text": "包廂很適合慶生", "stance": "支持", "aspect": "用餐氛圍", "tags": ["慶生", "朋友"],
+                     "sources": ["https://youtu.be/x"]}, ev
+    assert ev[1]["aspect"] is None and ev[1]["tags"] == [] and ev[2]["stance"] == "反證"
+    assert evidence({**shop, "sources": [{"video": "a"}, {"video": "b"}]})[0]["sources"] == []
     s = Session(query, restaurants, proto.plans_offline)
     s.retrieve_candidates()
     ev = s.get_evidence("R1")["evidence"]

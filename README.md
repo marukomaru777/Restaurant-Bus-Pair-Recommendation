@@ -81,7 +81,7 @@ node ui/serve.js                   # 畫面 http://localhost:5173
 | `true`（預設） | 不用 | 無 | 規則解析＋`ui/mock_result.json` 假資料 |
 | `false` | 要 | Gemini、TDX | Gemini 解析、agent 決定下一步、真的查 TDX（每家約 13 秒、每分鐘 5 次，出發時間要晚於現在） |
 
-**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會存進 `ui/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「🎞 重播」）；句子或條件不同時才退回固定規則。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
+**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會存進 `ui/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「重播」）；句子或條件不同時才退回固定規則。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
 
 Gemini 免費方案一天約 20 次；一次 agent 查詢約用 4–8 次。沒有 Gemini 金鑰又想走後端，可把 `config.toml [agent]` 的 `planner` 改成 `"rule"`（固定策略）。
 
@@ -110,7 +110,7 @@ cd ui && node --test; cd ..
 | 路徑 | 內容 |
 |---|---|
 | `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `docs/API.md` |
-| `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`graph.py` SQLite 證據圖譜（D020）；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
+| `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
 | `ui/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `docs/開發說明.md` |
 | `corpus/` | YouTube 影片 → 餐廳語料（notebook）；產出不進 git（D017） |
 | `tdx/` | TDX 呼叫程式與回應樣本 |

@@ -13,13 +13,13 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StringConstraints, field_validator, model_validator
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
@@ -71,7 +71,12 @@ class RecommendRequest(BaseModel):
         return self
 
 
+PrefWord = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
+
+
 class AgentRequest(RecommendRequest):
+    likes: List[PrefWord] = Field(default_factory=list, max_length=30, description="使用者偏好「喜歡吃」，給 agent 挑候選時參考；不影響判定與排序", examples=[["火鍋"]])
+    avoids: List[PrefWord] = Field(default_factory=list, max_length=30, description="使用者偏好「避開」，給 agent 挑候選時參考；不影響判定與排序", examples=[["辣"]])
     planner: Literal["llm", "rule"] = Field("llm", description="llm：Gemini 決定下一步（D019）；rule：固定策略（召回 → 查前 recall_k 家 → 結束），不需要 Gemini")
 
 
@@ -94,6 +99,8 @@ HINTS = {
     "offline": "offline 要是 true 或 false",
     "meal_min": "meal_min 要是 10–300 的整數",
     "walk_min": "walk_min 要是 1–30 的整數",
+    "likes": "喜歡吃最多 30 個，每個 1–20 字",
+    "avoids": "避開最多 30 個，每個 1–20 字",
     "recall_k": "recall_k 要是 1–10 的整數",
     "text": "text（需求句子）必填，最多 500 字",
 }
@@ -146,8 +153,8 @@ class Restaurant(BaseModel):
     id: str
     name: str
     address: Optional[str] = None
-    lat: float
-    lng: float
+    lat: Optional[float] = Field(None, description="沒有座標（影片沒地址、HERE 也查不到）時是 null，交通判 U")
+    lng: Optional[float] = None
     state: State = Field(description="T 全部通過、U 有條件查不到、F 有條件不符合")
     relevance: float = Field(description="情境符合程度 0–1")
     score: Optional[float] = Field(None, description="式 4.4 排序分數（情境加分、餐費與交通負擔扣分）；只有全部通過的有，權重為暫定值")
@@ -247,7 +254,7 @@ def item_json(x):
     keys = {"budget": "預算", "transit": "交通", "boarding": "上車", "transfer": "轉乘", "hours": "營業"}
     checks = {key: dict(zip(("state", "reason"), x["checks"].get(k, (proto.U, "未查核")))) for key, k in keys.items()}
     return {
-        "id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r["lat"], "lng": r["lng"],
+        "id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r.get("lat"), "lng": r.get("lng"),
         "state": x["state"], "relevance": x["rel"], "score": x.get("score"),
         "explanation": x.get("explanation"), "explanation_source": x.get("explanation_source"),
         "evidence": x["quote"],
@@ -310,6 +317,14 @@ def recommend(req: RecommendRequest):
 SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就沒了，多台部署要改放外部儲存
 
 
+def no_match(s):
+    """三組都空 = 召回不到情境相符的店；說清楚是資料裡沒有、所以沒查公車（D002：先找店才查交通）。"""
+    path = data_path()
+    kind = "示意資料" if path.parent.name == "prototype" else "影片抽取的資料"
+    return (f"資料裡沒有和「{s.query['context']}」相符的餐廳，所以沒有查公車（要先找到店才查交通）。"
+            f"目前用的是{kind}（{path.relative_to(ROOT).as_posix()}，共 {len(s.restaurants)} 家）")
+
+
 def agent_json(session_id, s, out, offline):
     done = out["status"] != "asking"
     found = explain.explain(out["recommended"], s.query["context"], use_llm=not offline) if done else []
@@ -320,8 +335,12 @@ def agent_json(session_id, s, out, offline):
         "trace": [{k: v for k, v in t.items() if k != "_model" and not (k == "result" and t["tool"] == "finish")}
                   for t in out["trace"]],
         **({k: [item_json(x) for x in out[k]] for k in ("recommended", "uncertain", "rejected")} if done else {}),
-        "notes": found + (["offline：所有店套用同一份路線樣本，交通結果不是真的"] if offline else []),
+        "notes": found + (["offline：所有店套用同一份路線樣本，交通結果不是真的"] if offline else [])
+                 + ([no_match(s)] if done and not any(out[k] for k in ("recommended", "uncertain", "rejected")) else []),
     }
+
+
+HERE_CACHE = {}   # 店家資料（HERE）查過就留著，同一家不重查；重開後端才清掉
 
 
 @app.post("/agent", response_model=AgentResponse, responses={400: {"model": Error}, 502: {"model": Error}},
@@ -330,9 +349,12 @@ def agent_start(req: AgentRequest):
     import uuid
     args = proto_args(req)
     query = {k: getattr(args, k) for k in ("context", "budget", "depart", "origin", "walk", "meal")}
+    if req.likes or req.avoids:
+        query.update(likes=req.likes, avoids=req.avoids)
     restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
     s = (agent.Session(query, restaurants, proto.plans_offline) if req.offline
-         else agent.Session(query, restaurants, proto.plans_online, proto.eta_fetcher()))
+         else agent.Session(query, restaurants, proto.plans_online, proto.eta_fetcher(), now=datetime.now(),
+                            lookup=proto.here_lookup(cache=HERE_CACHE) if os.environ.get("HERE_API_KEY") else None))
     llm = agent.rule_llm(req.recall_k) if req.planner == "rule" else agent.gemini_llm(query)
     session_id = uuid.uuid4().hex
     SESSIONS[session_id] = (s, llm, req.offline)
@@ -449,6 +471,13 @@ def selftest():
     assert [x["id"] for x in ag["recommended"]] == [x["id"] for x in res["recommended"]]
     assert [t["tool"] for t in ag["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
     assert "_model" not in ag["trace"][0] and ag["trace"][-1]["result"] is None   # 不外洩模型原始回應、不重複結果
+    # 使用者偏好（喜歡吃／避開）一起送給 agent：進到需求裡、召回結果標出碰到的偏好；不影響程式判定與排序
+    status, ag = post_to("/agent", {**good, "planner": "rule", "likes": ["示意"], "avoids": ["辣"]})
+    assert status == 200 and ag["query"]["likes"] == ["示意"] and ag["query"]["avoids"] == ["辣"], ag
+    assert all(c["prefs"]["likes"] == ["示意"] for c in ag["trace"][0]["result"]["candidates"]), ag["trace"][0]
+    assert [x["id"] for x in ag["recommended"]] == [x["id"] for x in res["recommended"]]
+    status, bad = post_to("/agent", {**good, "likes": ["x" * 21]})
+    assert status == 400, bad
     # /agent 問問題 → /agent/{id}/answer 回答（換成寫好劇本的假模型，不打 Gemini）
     script = iter([{"tool": "retrieve_candidates", "args": {}},
                    {"tool": "ask_user", "args": {"question": "改 19:15？", "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}},
@@ -462,6 +491,25 @@ def selftest():
     status, ag2 = post_to(f"/agent/{ag['session_id']}/answer", {"text": "同意", "accept": True})
     assert status == 200 and ag2["status"] == "done" and ag2["query"]["depart"] == "2026-11-20T19:15", ag2
     assert post_to("/agent/nope/answer", {"text": "x"})[0] == 404
+    # 抽取資料可能保留沒有座標的店（等 HERE 補）：離線查不到也不能壞，交通判 U
+    real_path = data_path
+    shops = json.loads(real_path().read_text(encoding="utf-8"))["restaurants"]
+    tmp = HERE / "_selftest_restaurants.json"
+    tmp.write_text(json.dumps({"restaurants": [{k: v for k, v in r.items() if k not in ("lat", "lng")} if r["id"] == "R1" else r
+                                               for r in shops]}, ensure_ascii=False), encoding="utf-8")
+    globals()["data_path"] = lambda: tmp
+    try:
+        status, ag = post_to("/agent", {**good, "planner": "rule"})
+        r1 = next(x for g in ("recommended", "uncertain", "rejected") for x in ag[g] if x["id"] == "R1")
+        assert status == 200 and r1["state"] == "U" and r1["lat"] is None and r1["checks"]["transit"]["reason"] == "缺座標，查不到公車", r1
+    finally:
+        globals()["data_path"] = real_path
+        tmp.unlink()
+    # 找不到情境相符的店：說清楚是資料裡沒有、所以沒查公車，並說明用的是哪份資料
+    status, ag = post_to("/agent", {**good, "context": "咖啡廳", "planner": "rule"})
+    assert status == 200 and not ag["recommended"] and not ag["rejected"], ag
+    assert "沒有和「咖啡廳」相符的餐廳" in ag["notes"][-1] and "沒有查公車" in ag["notes"][-1], ag["notes"]
+    assert f"共 {len(json.loads(data_path().read_text(encoding='utf-8'))['restaurants'])} 家" in ag["notes"][-1]
     with urllib.request.urlopen(base + "/health") as r:
         assert json.load(r)["ok"]
     with urllib.request.urlopen(base + "/openapi.json") as r:

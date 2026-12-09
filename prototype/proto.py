@@ -56,6 +56,102 @@ def plans_offline(origin, r, depart, walk_min):
     return out
 
 
+# ---------- 2b. 查店家資料（HERE Geocoding & Search）：補影片語料缺的營業時間、座標、地址 ----------
+DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]   # 和 datetime.weekday() 同順序
+
+
+def hours_on(opening_hours, depart):
+    """HERE 的 openingHours → 出發當天的 (營業時段, 是否公休)。當天沒有資料回 (None, False)＝未知（HERE：沒列的日子不知道）。"""
+    import re
+    day, spans, closed, known = DAYS[depart.weekday()], [], False, False
+    for block in opening_hours or []:
+        for x in block.get("structured", []):
+            days = re.search(r"BYDAY:([A-Z,]+)", x.get("recurrence", ""))
+            if not days or day not in days.group(1).split(","):
+                continue
+            known = True
+            d = x.get("duration", "")
+            h, m = re.search(r"(\d+)H", d), re.search(r"(\d+)M", d)
+            minutes = int(h.group(1)) * 60 + int(m.group(1)) if h and m else int(h.group(1)) * 60 if h else \
+                sum(int(a) * b for a, b in zip(re.findall(r"\d+", d), (60, 1)))
+            if minutes == 0:
+                closed = True
+                continue
+            start = datetime.strptime(x["start"][1:5], "%H%M")
+            spans.append([f"{start:%H:%M}", f"{start + timedelta(minutes=minutes):%H:%M}"])
+    if not known:
+        return None, False
+    return ([], True) if closed and not spans else (spans, False)
+
+
+def distance_m(a, b):
+    from math import asin, cos, radians, sin, sqrt
+    (la1, lo1), (la2, lo2) = map(lambda p: map(radians, p), (a, b))
+    return 2 * 6371000 * asin(sqrt(sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2))
+
+
+def here_match(shop, items):
+    """同一家店：店名（去掉括號裡的分店）和 HERE 的名稱互相包含；影片語料有座標時還要在 match_max_m 內，取最近的。"""
+    import re
+    norm = lambda x: re.sub(r"[\W_]+", "", x).replace("臺", "台")
+    key = norm(re.sub(r"[（(].*?[）)]", "", shop["name"]))
+    named = [x for x in items if key and (key in norm(x["title"]) or norm(x["title"]) in key)]
+    if shop.get("lat") is None:
+        return named[0] if named else None
+    dist = lambda x: distance_m((shop["lat"], shop["lng"]), (x["position"]["lat"], x["position"]["lng"]))
+    near = [x for x in named if dist(x) <= setting("here", "match_max_m")]
+    return min(near, key=dist) if near else None
+
+
+def enrich(shop, item, depart):
+    """只補影片語料缺的欄位，不改已有的（價格 HERE 沒有，照舊）。回傳 (新的店, 補了哪些)。"""
+    out, filled = {**shop, "here_id": item["id"]}, []
+    if not shop.get("hours"):
+        spans, closed = hours_on(item.get("openingHours"), depart)
+        if closed:
+            out["closed_weekdays"] = sorted(set(shop.get("closed_weekdays") or []) | {depart.weekday()})
+            out["hours"] = [["00:00", "00:00"]]   # 只為了讓 check_hours 走到公休判斷
+            filled.append("公休日")
+        elif spans:
+            out["hours"] = spans
+            filled.append("營業時間")
+    if shop.get("lat") is None:
+        out["lat"], out["lng"] = item["position"]["lat"], item["position"]["lng"]
+        filled.append("座標")
+    if not shop.get("address"):
+        out["address"] = item["address"]["label"]
+        filled.append("地址")
+    return out, filled
+
+
+def here_search(q, at):
+    """呼叫 HERE /discover：有座標就在附近找，沒有就在臺中市範圍找。只送店名與座標。"""
+    import urllib.parse
+    import urllib.request
+    from settings import secret
+    center = f"{at[0]},{at[1]};r={setting('here', 'near_radius_m')}" if at else setting("here", "city_circle")
+    query = urllib.parse.urlencode({"q": q, "in": f"circle:{center}", "lang": setting("here", "lang"),
+                                    "limit": setting("here", "limit"), "apiKey": secret("HERE_API_KEY")})
+    try:
+        with urllib.request.urlopen(f"{setting('here', 'base_url')}/discover?{query}", timeout=10) as r:
+            return json.load(r).get("items", [])
+    except OSError:
+        return []   # 查不到就不補，該欄位維持未知（U）
+
+
+def here_lookup(search=here_search, cache=None):
+    """回傳 look(店, 出發時刻) → (補過的店, 補了哪些)；同一家只查一次。"""
+    cache = {} if cache is None else cache
+
+    def look(shop, depart):
+        if shop["id"] not in cache:
+            at = (shop["lat"], shop["lng"]) if shop.get("lat") is not None else None
+            cache[shop["id"]] = search(shop["name"], at)
+        item = here_match(shop, cache[shop["id"]])
+        return enrich(shop, item, depart) if item else (shop, [])
+    return look
+
+
 def tdx_get(path):
     import tdx  # 延後載入：selftest／offline 不需要金鑰
     status, text = tdx.call(path)
@@ -252,15 +348,18 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     results, cands = [], []
     # 模組 6 粗篩：預算、營業已確定不符的不查 TDX（每家省 13 秒），也不佔召回名額 K
     for r in relevant:
-        budget = check_budget(r["price"], args.budget)
-        hours = precheck_hours(r["hours"], depart, args.meal, r.get("closed_weekdays", ()))
+        budget = check_budget(r.get("price"), args.budget)
+        hours = precheck_hours(r.get("hours"), depart, args.meal, r.get("closed_weekdays", ()))
         if F in (budget[0], hours[0]):
             results.append(dict(**tag(r), state=F,
                                 checks={"預算": budget, "交通": (U, "未查（其他條件已不符）"), "營業": hours}))
         elif len(cands) < args.k:
             cands.append(r)
     for r in cands:
-        budget = check_budget(r["price"], args.budget)
+        budget = check_budget(r.get("price"), args.budget)
+        if r.get("lat") is None:
+            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={"預算": budget, "交通": (U, "缺座標，查不到公車")}))
+            continue
         routes = get_plans(args.origin, r, depart, args.walk)
         if isinstance(routes, int):
             hint = "，超過每分鐘 5 次，稍後重跑" if routes == 429 else ""
@@ -275,9 +374,9 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
             checks = {"預算": budget, "交通": check_route(route, args.walk, depart),
                       "上車": boarding(route, depart, get_eta),
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
-                      "營業": check_hours(r["hours"], arrive, args.meal, r.get("closed_weekdays", ()))}
+                      "營業": check_hours(r.get("hours"), arrive, args.meal, r.get("closed_weekdays", ()))}
             state = combine([c[0] for c in checks.values()])
-            s = score(hits[r["id"]]["score"], r["price"], args.budget, transit_burden(route, depart)) if state == T else None
+            s = score(hits[r["id"]]["score"], r.get("price"), args.budget, transit_burden(route, depart)) if state == T else None
             options.append((state, route["travel_time"], checks, route, s))
         # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
         state, tt, checks, route, s = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], -(o[4] or 0), o[1]))
@@ -426,6 +525,48 @@ def selftest():
     late = {**plan("19:05", "19:50"), "sections": [leg("pedestrian", "19:00", "19:05", 300), leg("transit", "19:40", "19:50")]}
     _, _, no_, _ = recommend(argparse.Namespace(**{**vars(args2), "depart": "2026-11-20T19:00"}), [shop2("LATE")], lambda *a: [late])
     assert no_[0]["checks"]["上車"][0] == F and no_[0]["checks"]["轉乘"][0] == T
+    # 查店家資料（HERE Geocoding & Search）：營業時間取出發當天那幾段；週末另有時段就用週末的
+    oh = [{"text": ["週一-週五: 11:00 - 22:00", "週六, 週日: 10:30 - 22:00"], "structured": [
+        {"start": "T110000", "duration": "PT11H00M", "recurrence": "FREQ:DAILY;BYDAY:MO,TU,WE,TH,FR"},
+        {"start": "T103000", "duration": "PT11H30M", "recurrence": "FREQ:DAILY;BYDAY:SA,SU"},
+        {"start": "T170000", "duration": "PT08H00M", "recurrence": "FREQ:DAILY;BYDAY:FR"}]}]
+    fri, sat = datetime(2026, 11, 20, 19, 0), datetime(2026, 11, 21, 19, 0)
+    assert hours_on(oh, fri) == ([["11:00", "22:00"], ["17:00", "01:00"]], False)   # 跨午夜照 check_hours 的寫法
+    assert hours_on(oh, sat) == ([["10:30", "22:00"]], False)
+    assert hours_on([{"structured": [{"start": "T000000", "duration": "PT00:00M", "recurrence": "FREQ:DAILY;BYDAY:FR"}]}], fri) == ([], True)
+    assert hours_on([{"structured": [{"start": "T110000", "duration": "PT1H", "recurrence": "FREQ:DAILY;BYDAY:MO"}]}], fri) == (None, False)  # 當天沒資料＝未知
+    # 對店：店名互相包含、而且離影片給的座標夠近才算同一家；沒有座標就只看店名
+    item = lambda title, lat, lng, **kw: {"title": title, "id": f"here:{title}", "position": {"lat": lat, "lng": lng},
+                                           "address": {"label": f"台中市{title}"}, **kw}
+    near, far = item("春水堂 四維店", 24.1515, 120.6636, openingHours=oh), item("春水堂", 24.30, 120.80, openingHours=oh)
+    with_xy = {"id": "S", "name": "春水堂（四維）", "lat": 24.151, "lng": 120.6635, "price": [100, 200], "hours": None, "closed_weekdays": []}
+    assert here_match(with_xy, [far, near]) is near
+    assert here_match(with_xy, [far]) is None                                     # 21 公里外的同名店不算
+    assert here_match(with_xy, [item("鼎王麻辣鍋", 24.1515, 120.6636)]) is None     # 店名對不上不算
+    no_xy = {**with_xy, "lat": None, "lng": None}
+    assert here_match(no_xy, [far]) is far
+    # 只補影片語料缺的欄位（營業時間、座標、地址），不改影片已有的；價格 HERE 沒有，照舊；記下補了哪些
+    shop, filled = enrich(no_xy, near, fri)
+    assert shop["hours"] == [["11:00", "22:00"], ["17:00", "01:00"]] and (shop["lat"], shop["lng"]) == (24.1515, 120.6636)
+    assert shop["price"] == [100, 200] and shop["address"] == "台中市春水堂 四維店" and shop["here_id"] == "here:春水堂 四維店"
+    assert filled == ["營業時間", "座標", "地址"]
+    kept, filled = enrich({**with_xy, "hours": [["09:00", "18:00"]], "address": "影片的地址"}, near, fri)
+    assert kept["hours"] == [["09:00", "18:00"]] and kept["lat"] == 24.151 and kept["address"] == "影片的地址" and filled == []
+    shut, filled = enrich(no_xy, item("春水堂", 24.15, 120.66, openingHours=[{"structured": [
+        {"start": "T000000", "duration": "PT00:00M", "recurrence": "FREQ:DAILY;BYDAY:FR"}]}]), fri)
+    assert shut["closed_weekdays"] == [4] and shut["hours"] == [["00:00", "00:00"]] and filled == ["公休日", "座標", "地址"]
+    # 查詢只送店名與座標；同一家查過就用快取，不重查
+    calls = []
+    fake = lambda q, at: calls.append((q, at)) or [near]
+    look = here_lookup(fake, {})
+    assert look(with_xy, fri)[1] == ["營業時間", "地址"] and look(with_xy, fri)[1] == ["營業時間", "地址"] and len(calls) == 1
+    assert calls[0] == ("春水堂（四維）", (24.151, 120.6635))
+    # 沒有座標、HERE 也找不到的店：不查公車，交通判 U（不猜位置）
+    _, maybe_, _, _ = recommend(args2, [{**shop2("NOXY"), "lat": None, "lng": None}], lambda *a: 1 / 0)
+    assert maybe_[0]["checks"]["交通"] == (U, "缺座標，查不到公車")
+    bare = {"id": "BARE", "name": "只有店名"}   # 抽取資料只留店名、其他都缺：不能壞，條件都判 U
+    _, maybe_, _, _ = recommend(args2, [bare], lambda *a: 1 / 0, hits={"BARE": {"score": 0.5, "quote": ""}})
+    assert maybe_[0]["checks"]["預算"][0] == U and maybe_[0]["checks"]["交通"][0] == U
     print("selftest ok")
 
 

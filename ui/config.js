@@ -59,5 +59,5 @@ export function screenConfig({ dotenv, toml, env }) {
 /** 畫面上的唯讀模式字樣（改設定請改 .env 的 MOCK）。 */
 export function modeText(c) {
   if (c.mock) return "模式：Mock（規則解析＋假資料，不呼叫任何服務）";
-  return `模式：真實（Gemini 解析與 agent＋即時查 TDX）${c.record ? "・🔴 錄音中" : ""}`;
+  return `模式：真實（Gemini 解析與 agent＋即時查 TDX）${c.record ? "・錄音中" : ""}`;
 }

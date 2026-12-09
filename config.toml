@@ -42,6 +42,15 @@ transfer_scale = 2
 
 [agent]   # 選餐 agent（prototype/agent.py，D019）；暫定值
 max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
-max_checks = 8     # 一次查詢最多查幾家公車（TDX 免費方案每分鐘 5 次，每家約 13 秒）
+per_round = 5      # 每輪 agent 挑幾家候選：先查店家資料（HERE），再查交通
+max_checks = 15    # 一次查詢最多查幾家公車（3 輪 × 5 家；TDX 免費方案每分鐘 5 次，每家約 13 秒）
 max_rounds = 3     # 查核最多幾輪：一輪沒有店通過才從候選換下一批；使用者同意改需求後重算
 planner = "llm"    # 畫面呼叫 /agent 時傳的規劃器：llm（Gemini 決定下一步）／rule（固定策略，不用 Gemini）
+
+[here]   # 查店家資料（HERE Geocoding & Search）：補影片語料缺的營業時間、座標、地址；金鑰 HERE_API_KEY 在 .env
+base_url = "https://discover.search.hereapi.com/v1"
+lang = "zh-TW"
+limit = 5
+near_radius_m = 1000                    # 影片語料有座標時，在附近多大範圍找
+city_circle = "24.15,120.67;r=30000"    # 沒有座標時的搜尋範圍（臺中市）
+match_max_m = 500                       # 和影片座標相距多遠以內才算同一家

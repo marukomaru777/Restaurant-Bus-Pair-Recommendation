@@ -3,9 +3,11 @@
 // 兩種資料來源：
 //   - mock：讀 mock_result.json（/recommend 回應格式，含實測與推導樣本）
 //   - api ：呼叫 api/server.py（POST /recommend、POST /parse）
+// 另外首頁的目前氣溫查 Open-Meteo（fetchWeather）。
 // 錄音（下方 makeTape）：api 時可把回應錄下；mock 時同樣的請求有錄音就重播，回應加上 replayed: true
 // 不論哪一種，都先經 normalize() 轉成 UI 用的結構，app.js 只看轉換後的結果。
 // API 格式見 docs/API.md；轉換規則與 relevance 分級見 docs/開發說明.md「畫面」。
+import { readWeather } from "./chat.js";
 import { mockParse } from "./mock_parse.js";
 
 export const DEFAULT_API = "http://127.0.0.1:8000";
@@ -256,7 +258,7 @@ function agentView(raw, mealMin) {
 
 /** 開始一次 agent 查詢。api：POST /agent（可能先回 asking）；mock：有錄音就重播，否則固定流程一次完成。 */
 export async function runAgent(query, opts = {}) {
-  const { offline = true, planner = "llm" } = opts;
+  const { offline = true, planner = "llm", prefs } = opts;
   const body = {
     context: query.context,
     budget: perPersonBudget(query.budget),
@@ -264,6 +266,8 @@ export async function runAgent(query, opts = {}) {
     offline: Boolean(offline), walk_min: query.walk_max_min, recall_k: query.k, planner,
   };
   if (query.meal_min) body.meal_min = query.meal_min;
+  // 使用者偏好（喜歡吃／避開）給 agent 挑候選時參考；沒設定就不帶（錄音的請求內容不變）
+  if (prefs?.likes?.length || prefs?.avoids?.length) Object.assign(body, { likes: prefs.likes, avoids: prefs.avoids });
   const raw = await callOrReplay(opts, "/agent", body, 600000);
   if (raw) return agentView(raw, query.meal_min);
   const result = await getRecommendations(query, opts);
@@ -278,4 +282,16 @@ export async function answerAgent(sessionId, text, accept, opts = {}) {
   const raw = await callOrReplay({ source: "api", ...opts }, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000);
   if (!raw) throw new ApiError(null, "mock 沒有錄到這個回答：請照錄音時的回答，或改用 AI 模式（.env 的 MOCK=false）");
   return agentView(raw);
+}
+
+/** 首頁的目前氣溫：Open-Meteo（免金鑰）。座標只送到小數 2 位（約 1 公里）；查不到回 null，首頁照樣顯示時間。 */
+export async function fetchWeather([lat, lng], fetchFn = fetch) {  // 座標同 places.js：[緯度, 經度]
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lng.toFixed(2)}` +
+    "&current=temperature_2m,weather_code&timezone=Asia%2FTaipei";
+  try {
+    const res = await fetchFn(url);
+    return res.ok ? readWeather(await res.json()) : null;
+  } catch {
+    return null;
+  }
 }

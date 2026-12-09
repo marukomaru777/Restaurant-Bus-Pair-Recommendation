@@ -7,7 +7,7 @@
 import { suggestAnswer } from "./chat.js";
 
 const CONTEXTS = ["朋友聚餐", "家庭聚餐", "約會", "慶生", "聚餐", "商務", "一個人", "古早味", "火鍋", "牛排",
-  "水餃", "甜點", "拉麵", "火星料理"];
+  "水餃", "甜點", "拉麵", "咖啡廳", "火星料理"];
 const MEALS = ["早午餐", "早餐", "午餐", "晚餐", "宵夜", "消夜"]; // 沒有特定場合時，用用餐時段當情境
 const CASUAL = /吃飯|吃個飯|隨便吃|簡單吃|解決.{0,2}一餐|填飽肚子/;
 const PLACES = ["臺中車站", "台中車站", "勤美", "審計新村", "一中街", "逢甲"];
@@ -139,4 +139,23 @@ export function mockParse(text, now = new Date()) {
   if (origin) notes.push(`你提到從「${origin}」出發，請在出發地確認位置`);
 
   return { request, people, origin_text: origin, questions, ready: questions.length === 0, notes };
+}
+
+const FIELD_OF = { context: "context", budget: "budget", people: "budget", depart: "depart" }; // 補問 → request 欄位
+
+/** 追問的回答（D021）：AI 只解析第一句，之後的回答由程式解析。
+ *  ai 是第一次 /parse 的結果；text 是原句加上各次回答。AI 解析到的欄位保留，只用規則補缺的欄位，
+ *  補問與建議答案也由規則產生。 */
+export function followUp(ai, text, now = new Date()) {
+  const rule = mockParse(text, now);
+  const request = { ...rule.request, ...ai.request };
+  const fromAi = (q) => ai.questions.find((a) => a.field === q.field) || q;   // 沿用 AI 一開始的問題與預測答案
+  const questions = rule.questions.filter((q) => !(FIELD_OF[q.field] in request)).map(fromAi);
+  return { ...ai, request, questions, ready: questions.length === 0, notes: ai.notes };
+}
+
+/** 第一次解析後，每個補問都要有預測答案：AI 沒給（或給的是問句被濾掉）就由程式依原句補上。 */
+export function withSuggestions(parsed, sentence) {
+  const questions = parsed.questions.map((q) => (q.suggestion ? q : { ...q, suggestion: suggestAnswer(q, sentence) || undefined }));
+  return { ...parsed, questions };
 }

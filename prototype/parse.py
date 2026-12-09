@@ -49,7 +49,7 @@ class Parsed(BaseModel):
     suggest_context: str = Field("", description="若沒說清楚想吃什麼或場合，依原句語境給一個最可能的回答，例如 朋友聚餐；說清楚了就空字串")
     suggest_budget: str = Field("", description="若預算沒說或沒說每人還是總共，給一個最可能的回答，例如 每人500元、總共；說清楚了就空字串")
     suggest_people: str = Field("", description="若預算是總共但人數不明，給一個最可能的人數回答，例如 2個人；不需要就空字串")
-    suggest_depart: str = Field("", description="若出發日期或時刻沒說清楚，依語境（午餐、晚餐、約會…）給一個最可能的回答，例如 晚上七點、明天中午十二點；說清楚了就空字串")
+    suggest_depart: str = Field("", description="若出發日期或時刻沒說清楚，依語境（午餐、晚餐、約會…）給一個最可能的具體答案（要有幾點），例如 晚上七點、下午兩點、明天中午十二點；不要反問；說清楚了就空字串")
 
 
 SYSTEM_INSTRUCTION = """你是臺中餐廳推薦系統的需求解析器。輸入是使用者的一句需求與現在時間，依 JSON 格式填欄位。
@@ -63,18 +63,25 @@ def squash(s):
     return re.sub(r"\s+", "", s)
 
 
+# 句子裡有講到幾點：19:00、7點、七點半、十二時
+CLOCK = re.compile(r"\d{1,2}\s*[:：點点時]|[一二兩三四五六七八九十]{1,3}\s*[點点時]")
+
+
 def finish(p: Parsed, text, now):
     """程式後處理：查引文、換算預算、檢查時間，產生 request（已確定的欄位）與 questions（補問）。"""
     src = squash(text)
     quoted = lambda q: bool(q) and squash(q) in src
     req, questions, notes = {}, [], []
 
+    # 建議答案要像使用者會說的答案；反問句（「下午幾點比較方便？」）不算
+    def answer_like(x):
+        return x.strip() if x.strip() and not re.search(r"[？?]|幾|多少|哪", x) else ""
     suggestions = {"context": p.suggest_context, "budget": p.suggest_budget, "people": p.suggest_people, "depart": p.suggest_depart}
 
     def ask(field, question):
         q = {"field": field, "question": question}
-        if suggestions[field].strip():
-            q["suggestion"] = suggestions[field].strip()   # AI 的建議答案，使用者同意才採用
+        if answer_like(suggestions[field]):
+            q["suggestion"] = answer_like(suggestions[field])   # AI 的建議答案，使用者同意才採用
         questions.append(q)
 
     # 情境
@@ -109,6 +116,11 @@ def finish(p: Parsed, text, now):
             time = p.depart_time and datetime.strptime(p.depart_time, "%H:%M").time()
         except ValueError:
             date = time = None
+    if time and not CLOCK.search(text):
+        # 只說「下午」「晚上」沒講幾點：模型自己補的時刻不直接採用，改成補問（D007），當作預測答案給使用者確認
+        if not answer_like(suggestions["depart"]):
+            suggestions["depart"] = f"{time:%H:%M}"
+        time = None
     if date and time:
         depart = datetime.combine(date, time)
         if depart <= now:
@@ -240,6 +252,19 @@ def selftest():
     assert r["questions"][0]["suggestion"] == "2個人"
     r = finish(Parsed(context="", context_quote="", suggest_budget="每人500元"), "隨便", now)
     assert [q.get("suggestion") for q in r["questions"]] == [None, "每人500元", None]
+
+    # 只說「下午」「晚上」沒講幾點：模型自己補的時刻不採用，改成補問（D007）；回答「4點」接在後面就算有說
+    vague = Parsed(context="咖啡廳", context_quote="去咖啡廳", budget_amount=300, budget_scope="每人", budget_quote="每人300元",
+                   depart_date="2026-11-20", depart_time="14:00", depart_quote="明天下午")
+    r = finish(vague, "明天下午要和朋友去咖啡廳\n每人300元", now)
+    assert "depart" not in r["request"] and r["questions"][0]["question"] == "11/20（週五）幾點出發？", r
+    r = finish(vague.model_copy(update={"depart_time": "16:00"}), "明天下午要和朋友去咖啡廳\n每人300元\n4點", now)
+    assert r["request"]["depart"] == "2026-11-20T16:00", r
+    # 建議答案必須是答案，不能是反問（「下午幾點比較方便？」）；反問就改用模型自己猜的時刻當預測答案
+    r = finish(vague.model_copy(update={"suggest_depart": "下午幾點比較方便？"}), "明天下午要和朋友去咖啡廳\n每人300元", now)
+    assert r["questions"][0]["suggestion"] == "14:00", r
+    r = finish(vague.model_copy(update={"suggest_depart": "下午三點"}), "明天下午要和朋友去咖啡廳\n每人300元", now)
+    assert r["questions"][0]["suggestion"] == "下午三點", r
 
     # 出發地只提醒，不放進 request
     r = finish(full.model_copy(update={"origin_text": "臺中車站"}), text, now)
