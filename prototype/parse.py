@@ -22,7 +22,7 @@ from settings import secret, setting  # noqa: E402
 TAIPEI = timezone(timedelta(hours=8))   # ponytail: 臺灣沒有日光節約，固定 +8 就好，不必裝 tzdata
 WEEK = "一二三四五六日"
 
-# DESIGN.md §9.1 情境標籤表（和 corpus/2_餐廳抽取.ipynb 同一份；修改須先新增決策，D015）
+# DESIGN.md §9.1 情境標籤表（和 offline-data/2_餐廳抽取.ipynb 同一份；修改須先新增決策，D015）
 Occasion = Literal["約會", "慶生", "朋友聚餐", "家庭聚餐", "商務", "一個人"]
 Companion = Literal["情侶", "家庭", "朋友", "獨自"]
 Aspect = Literal["料理風味", "用餐氛圍", "CP 值", "酒水飲料", "服務品質", "地點交通"]

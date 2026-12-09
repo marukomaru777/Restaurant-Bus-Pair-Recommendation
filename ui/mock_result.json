@@ -622,7 +622,7 @@
    ],
    "rejected": [],
    "notes": [],
-   "data": "corpus/restaurants.json"
+   "data": "offline-data/restaurants.json"
   },
   "rich": {
    "_derived": "實測樣本的示意資料沒有 sources、address、反證、llm 說明、轉乘；此份依 API.md 欄位說明手寫，用來檢查這些版面",
@@ -1029,7 +1029,7 @@
     }
    ],
    "notes": [],
-   "data": "corpus/restaurants.json"
+   "data": "offline-data/restaurants.json"
   },
   "http_400": {
    "_http_error": {

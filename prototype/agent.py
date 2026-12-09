@@ -22,7 +22,7 @@ from retrieve import retrieve  # noqa: E402
 from settings import setting  # noqa: E402
 
 
-TAG = re.compile(r"^【(.*?)(?:｜(.*?))?】")   # corpus/2_餐廳抽取.ipynb 的 tagged()：【面向｜標籤、標籤】原文
+TAG = re.compile(r"^【(.*?)(?:｜(.*?))?】")   # offline-data/2_餐廳抽取.ipynb 的 tagged()：【面向｜標籤、標籤】原文
 
 
 def evidence(shop):

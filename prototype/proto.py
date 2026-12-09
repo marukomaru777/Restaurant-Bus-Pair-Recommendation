@@ -583,7 +583,7 @@ def main():
     p.add_argument("--k", type=int, default=setting("defaults", "recall_k"), help="情境召回幾家")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--data", default=str(HERE / "restaurants.json"),
-                   help="餐廳資料；真實資料由 corpus/2_餐廳抽取.ipynb 產生在 ../corpus/restaurants.json")
+                   help="餐廳資料；真實資料由 offline-data/2_餐廳抽取.ipynb 產生在 ../offline-data/restaurants.json")
     args = p.parse_args()
     data = json.loads(Path(args.data).read_text(encoding="utf-8"))["restaurants"]
     ok, maybe, no, notes = (recommend(args, data, plans_offline) if args.offline

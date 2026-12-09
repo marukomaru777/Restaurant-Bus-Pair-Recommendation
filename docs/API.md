@@ -28,12 +28,12 @@ python server.py                  # http://127.0.0.1:8000
 確認伺服器活著。
 
 ```json
-{ "ok": true, "data": "corpus/restaurants.json" }
+{ "ok": true, "data": "offline-data/restaurants.json" }
 ```
 
 `data` 表示目前用哪份餐廳資料：
 
-- `corpus/restaurants.json`：真實影片資料。
+- `offline-data/restaurants.json`：真實影片資料。
 - `prototype/restaurants.json`：示意資料，有 5 家假餐廳。
 
 ## `POST /recommend`

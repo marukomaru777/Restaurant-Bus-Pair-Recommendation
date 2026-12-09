@@ -34,8 +34,8 @@ State = Literal["T", "U", "F"]
 
 
 def data_path():
-    """有真實資料（corpus/2_餐廳抽取.ipynb 產生）就用真實的，否則用原型的示意資料。"""
-    real = ROOT / "corpus" / "restaurants.json"
+    """有真實資料（offline-data/2_餐廳抽取.ipynb 產生）就用真實的，否則用原型的示意資料。"""
+    real = ROOT / "offline-data" / "restaurants.json"
     return real if real.exists() else ROOT / "prototype" / "restaurants.json"
 
 

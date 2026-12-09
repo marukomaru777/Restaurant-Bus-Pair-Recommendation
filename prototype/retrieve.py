@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 from settings import setting  # noqa: E402
 
 K1, B = 1.5, 0.75
-CACHE = ROOT / "corpus" / "raw" / "embeddings.json"   # 由語料衍生，不進 git（D017）
+CACHE = ROOT / "offline-data" / "raw" / "embeddings.json"   # 由語料衍生，不進 git（D017）
 
 
 def grams(s):
@@ -168,7 +168,7 @@ def selftest():
 
 
 def compare(contexts):
-    data = json.loads((ROOT / "corpus" / "restaurants.json").read_text(encoding="utf-8"))["restaurants"]
+    data = json.loads((ROOT / "offline-data" / "restaurants.json").read_text(encoding="utf-8"))["restaurants"]
     name = {r["id"]: r["name"] for r in data}
     for c in contexts:
         print(f"\n== {c}")
@@ -211,7 +211,7 @@ def evaluate(labels, data, k, methods=METHODS):
 
 
 def run_evaluate(path):
-    data = json.loads((ROOT / "corpus" / "restaurants.json").read_text(encoding="utf-8"))["restaurants"]
+    data = json.loads((ROOT / "offline-data" / "restaurants.json").read_text(encoding="utf-8"))["restaurants"]
     labels = json.loads(Path(path).read_text(encoding="utf-8"))["queries"]
     k = setting("defaults", "recall_k")
     print(f"語料 {len(data)} 家、標註 {len(labels)} 個查詢、k = {k}（config [defaults] recall_k）\n")
