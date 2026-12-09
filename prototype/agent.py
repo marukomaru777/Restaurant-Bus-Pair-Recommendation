@@ -57,6 +57,7 @@ class Session:
         self.get_plans, self.get_eta = get_plans, get_eta
         self.candidates = None        # 最近一次召回：{id: {"score", "quote"}}
         self.checked = {}             # id → proto.recommend 的單店結果
+        self.rounds = 0               # 已查核幾輪（每次 check_restaurants 算一輪）
         self.trace = []
         self.pending = None           # 等使用者回答的 ask_user
         self.graph = graph.build(restaurants)
@@ -79,6 +80,10 @@ class Session:
             raise GuardrailError("要先 retrieve_candidates 召回情境相符的店，才能查交通（D002）")
         if bad := [i for i in ids if i not in self.candidates]:
             raise GuardrailError(f"{bad} 不在這次召回的候選裡，不能查（D002）")
+        if self.rounds >= setting("agent", "max_rounds"):
+            raise GuardrailError(f"已經查核 {setting('agent', 'max_rounds')} 輪，不能再查；請用 ask_user 提替代方案，或 finish")
+        if again := [i for i in ids if i in self.checked]:
+            raise GuardrailError(f"{again} 已經查過，請從候選清單換其他還沒查過的店")
         if len(set(self.checked) | set(ids)) > setting("agent", "max_checks"):
             raise GuardrailError(f"一次查詢最多查 {setting('agent', 'max_checks')} 家公車（TDX 每分鐘 5 次），請用已查的結果 finish")
         shops = [r for r in self.restaurants if r["id"] in ids]
@@ -86,7 +91,8 @@ class Session:
         ok, maybe, no, notes = proto.recommend(args, shops, self.get_plans, self.get_eta, hits=self.candidates)
         for x in ok + maybe + no:
             self.checked[x["r"]["id"]] = x
-        return {"results": [{"id": x["r"]["id"], "state": x["state"],
+        self.rounds += 1
+        return {"round": self.rounds, "results": [{"id": x["r"]["id"], "state": x["state"],
                              "checks": {k: f"{st} {why}" for k, (st, why) in x["checks"].items()}}
                             for x in ok + maybe + no], "notes": notes}
 
@@ -103,7 +109,7 @@ class Session:
         proposal, applied = (self.pending or {}).get("proposal"), False
         if proposal and accept:
             self.query[proposal["field"]] = proposal["value"]
-            self.candidates, self.checked, applied = None, {}, True
+            self.candidates, self.checked, self.rounds, applied = None, {}, 0, True
         self.trace.append({"tool": "user_answer", "args": {"text": text, "accept": accept},
                            "result": {"applied": applied, "query": dict(self.query)}})
         self.pending = None
@@ -143,17 +149,21 @@ class Session:
 
 # ---------- 規則版規劃器 ----------
 def rule_llm(k=None):
-    """不呼叫語言模型的固定策略：召回 → 查情境分數最高的 k 家 → 結束。沒有 Gemini 或離線 demo 時用。"""
+    """不呼叫語言模型的固定策略：召回 → 每輪查情境分數最高、還沒查過的 k 家 → 有通過或查滿輪數就結束。"""
     k = k or setting("defaults", "recall_k")
 
     def llm(trace):
-        done = [t["tool"] for t in trace if "error" not in t]
-        if "retrieve_candidates" not in done:
+        done = [t for t in trace if "error" not in t]
+        recalls = [t for t in done if t["tool"] == "retrieve_candidates"]
+        if not recalls:
             return {"tool": "retrieve_candidates", "args": {}}
-        if "check_restaurants" not in done:
-            ids = [c["id"] for c in next(t for t in trace if t["tool"] == "retrieve_candidates")["result"]["candidates"]][:k]
-            return {"tool": "check_restaurants", "args": {"ids": ids}} if ids else {"tool": "finish", "args": {}}
-        return {"tool": "finish", "args": {}}
+        checks = [t for t in done if t["tool"] == "check_restaurants"]
+        checked = {x["id"] for t in checks for x in t["result"]["results"]}
+        passed = any(x["state"] == proto.T for t in checks for x in t["result"]["results"])
+        rest = [c["id"] for c in recalls[-1]["result"]["candidates"] if c["id"] not in checked][:k]
+        if passed or not rest or len(checks) >= setting("agent", "max_rounds"):
+            return {"tool": "finish", "args": {}}
+        return {"tool": "check_restaurants", "args": {"ids": rest}}
     return llm
 
 
@@ -165,6 +175,7 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的規劃 agent。�
 3. check_restaurants 一次給幾家候選 id，程式會查公車方案並判定預算、步行、上車、轉乘、營業（T 通過、U 查不到、F 不符）。
    查公車很慢、次數有限，先查情境分數高、證據好的店。
 4. 已有全部通過（T）的店就 finish；結果與排序由程式決定，你不能改。
+   一輪都沒有通過時，可以從候選清單挑其他還沒查過的店再查一輪；最多查 3 輪（程式會擋），同一家不能重查。
 5. 都沒有通過時，看 F 與 U 的原因，用 ask_user 向使用者提出一個具體的替代方案並說明原因，例如：
    出發時間早或晚 15–30 分（depart）、單段步行上限多 5 分（walk）、換一個相近的情境說法（context）、調整預算（budget）。
    proposal 只能改 context、budget、depart、walk、meal；使用者同意後程式才會套用，之後要重新召回與查核。不能自己放寬條件。
@@ -323,11 +334,33 @@ def selftest():
     assert cs[4].parts[0].function_response.response == {"error": "還沒有查核"}
     assert "同意" in cs[5].parts[0].text
     assert {d.name for d in declarations()} == set(TOOLS)
-    # 規則版規劃器（沒有 Gemini 或離線 demo 時用；也是做法 A 的對照）：召回 → 查前 k 家 → 結束
+    # 查核輪數（最多 max_rounds 輪）：每輪從候選清單挑還沒查過的店交給程式查核；
+    # 一輪都沒通過才換下一批，超過輪數就只能 ask_user 提替代方案或 finish
+    s = Session({**query, "budget": 1}, restaurants, proto.plans_offline)   # 預算 1 元：每家都不通過
+    s.retrieve_candidates()
+    try:
+        s.check_restaurants(["R4"])
+        s.check_restaurants(["R4"])
+        raise AssertionError("同一家不該重查")
+    except GuardrailError as e:
+        assert "已經查過" in str(e)
+    s.check_restaurants(["R3"])
+    assert s.check_restaurants(["R1"])["round"] == 3
+    try:
+        s.check_restaurants(["R1"])
+        raise AssertionError("超過輪數應該被擋")
+    except GuardrailError as e:
+        assert f"{setting('agent', 'max_rounds')} 輪" in str(e)
+    s.pending = {"question": "q", "options": [], "proposal": {"field": "budget", "value": 600}}
+    s.answer("同意", accept=True)                      # 使用者同意改需求 → 重新召回，輪數重算
+    s.retrieve_candidates()
+    assert s.check_restaurants(["R1"])["round"] == 1
+    # 規則版規劃器（沒有 Gemini 或離線 demo 時用；也是做法 A 的對照）：召回 → 每輪查 k 家，沒通過就查下一批 → 結束
     s = Session(query, restaurants, proto.plans_offline)
     out = s.run(rule_llm(k=2))
-    assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
-    assert out["trace"][1]["args"]["ids"] == ["R4", "R3"]
+    assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "check_restaurants", "finish"]
+    assert [t["args"]["ids"] for t in out["trace"][1:3]] == [["R4", "R3"], ["R1"]]
+    assert [x["r"]["id"] for x in out["recommended"]] == ["R1"]
     # 召回不到任何店時可以直接結束（沒有東西可查），不會卡到步數上限
     out = Session({**query, "context": "火星料理"}, restaurants, proto.plans_offline).run(rule_llm())
     assert out["status"] == "done" and not out["recommended"] and len(out["trace"]) == 2

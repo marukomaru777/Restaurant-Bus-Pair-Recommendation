@@ -1,14 +1,15 @@
 """統一設定入口：所有程式都從這裡拿設定，不要自己讀檔或讀環境變數。
 
-來源優先順序（前面的蓋過後面的）：
-    1. 環境變數        ← 部署（例如 AWS）時在平台上設定
-    2. .env            ← 本機機密，例如 TDX 金鑰（已列入 .gitignore，範本見 .env.example）
-    3. config.toml     ← 一般設定與預設值（進 git，大家共用）
+分兩類：
+    .env（不進 git，範本 .env.example）：金鑰與系統本身的設定（mock 開關、後端位址、主機、埠）
+    config.toml（進 git）：呼叫 API 時傳的參數與演算法參數（TDX 網址與呼叫間隔、預設值、排序權重、召回、Gemini 模型、agent 上限）
+環境變數優先於 .env（部署到 AWS 時在平台上設定同名變數）。
 
 用法：
-    from settings import secret, setting
-    secret("TDX_CLIENT_ID")                 # 機密：只從環境變數／.env 讀
-    setting("defaults", "meal_min")         # 一般設定：可用環境變數 DEFAULTS_MEAL_MIN 覆寫
+    from settings import secret, setting, system
+    secret("TDX_CLIENT_ID")                 # 金鑰：只從環境變數／.env 讀，沒有就結束
+    system("API_PORT", 8000)                # 系統設定：環境變數／.env，沒設用預設
+    setting("defaults", "meal_min")         # API 參數：config.toml，可用環境變數 DEFAULTS_MEAL_MIN 臨時覆寫
 """
 import os
 import sys
@@ -41,6 +42,11 @@ def secret(name):
     return value
 
 
+def system(name, default):
+    value = os.environ.get(name, "").strip()
+    return type(default)(value) if value else default
+
+
 def setting(section, key):
     env = os.environ.get(f"{section}_{key}".upper())
     default = _config[section][key]
@@ -55,6 +61,10 @@ if __name__ == "__main__":
         p.write_text('﻿# 註解\nSETTINGS_TEST_A = "x y"\n\nSETTINGS_TEST_B=1=2\n', encoding="utf-8")
         _load_dotenv(p)
     assert os.environ["SETTINGS_TEST_A"] == "x y" and os.environ["SETTINGS_TEST_B"] == "1=2"
+    # 系統設定只在 .env／環境變數：沒設用程式裡的預設，型別跟著預設值
+    assert system("SETTINGS_TEST_PORT", 8000) == 8000
+    os.environ["SETTINGS_TEST_PORT"] = "9000"
+    assert system("SETTINGS_TEST_PORT", 8000) == 9000
     os.environ["DEFAULTS_MEAL_MIN"] = "120"
     assert setting("defaults", "meal_min") == 120
     print("settings selftest ok")

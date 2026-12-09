@@ -17,98 +17,62 @@
 </script>
 </head>
 <body>
-<div class="layout">
-
-  <main>
-    <nav class="toolbar" aria-label="工具列">
-      <button id="themeBtn" type="button" class="icon-btn">
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-    </nav>
-    <header>
+<div class="app">
+<main class="chat-app">
+  <header class="chat-head">
+    <div>
       <h1>🚌 臺中餐廳＋公車推薦</h1>
-      <p class="meta">研究原型：店家資料目前是示意資料，路線在離線模式下也不是真的。</p>
-      <p id="mode" class="meta" title="開發設定：預設在 config.toml [ui]，可在 .env 覆寫（例如 DEMO=true）"></p>
-    </header>
-
-    <div class="columns">
-      <section id="input">
-        <h2>① 你想怎麼吃？</h2>
-        <div id="demoBox" hidden>
-          <p id="demoBanner" class="note warn"></p>
-          <label>預存的例句<select id="demoPick"></select></label>
-        </div>
-        <label for="sentence">一句話描述需求</label>
-        <textarea id="sentence" rows="3" placeholder="例如：明天晚上七點跟女友慶生，兩個人預算一千五（Enter 解析，Shift+Enter 換行）"></textarea>
-        <button id="parseBtn" type="button" class="wide">解析</button>
-        <p id="parseHint" class="meta">目前是 mock 解析（簡單規則，不呼叫 Gemini），只認得常見說法。</p>
-        <div id="parseOut" aria-live="polite"></div>
-        <div id="ask" hidden>
-          <p id="question" class="note warn"></p>
-          <label for="answer">回答</label>
-          <div class="row">
-            <input id="answer" placeholder="輸入後按 Enter">
-            <button id="answerBtn" type="button">回答</button>
-          </div>
-          <button id="demoAnswer" type="button" class="wide" hidden></button>
-        </div>
-
-        <p id="summary"></p>
-        <details id="formBox">
-          <summary>修改條件</summary>
-          <form id="form" autocomplete="off">
-            <label>用餐情境<input id="context" placeholder="例如：慶生、約會、火鍋、古早味"></label>
-            <div class="row">
-              <label>出發日期<input id="day" type="date"></label>
-              <label>出發時間<input id="time" type="time"></label>
-            </div>
-            <div class="row">
-              <label>預算（元）<input id="amount" type="number" min="1" step="50"></label>
-              <label>單位<select id="unit"><option value="per_person">每人</option><option value="group">整團</option></select></label>
-              <label id="partyRow" hidden>人數<input id="party" type="number" min="1" value="2"></label>
-            </div>
-            <p id="partyHint" class="meta" hidden>後端只收每人預算，會換算後送出。</p>
-            <h3>進階設定</h3>
-            <label>單段步行上限（分）<input id="walk" type="number" min="1" max="30" value="10"></label>
-            <label class="inline"><input id="mealGiven" type="checkbox"> 自己指定用餐時長</label>
-            <label>用餐時長（分）<input id="meal" type="number" min="10" max="300" step="15" value="90" disabled></label>
-            <label>召回家數<input id="k" type="number" min="1" max="10" value="5"></label>
-          </form>
-        </details>
-
-        <h2>② 從哪裡出發？</h2>
-        <p id="originText"></p>
-        <button id="locateBtn" type="button">📍 使用目前位置</button>
-        <span id="locateMsg" class="meta" role="status"></span>
-        <!-- 【地址搜尋：暫停】
-        <div id="searchBox">
-          <label for="address">輸入地址或地標</label>
-          <div class="row">
-            <input id="address" placeholder="例如：勤美誠品、公益路" autocomplete="off">
-            <button id="searchBtn" type="button">搜尋</button>
-          </div>
-          <div id="places" aria-live="polite"></div>
-          <p class="meta">搜尋文字會送到 OpenStreetMap 查詢。地址資料 © OpenStreetMap contributors</p>
-        </div>
-        -->
-        <details id="mapBox">
-          <summary>用地圖或常用地點更換</summary>
-          <label>常用地點<select id="preset"><option value="">選一個常用地點</option></select></label>
-          <div id="map"></div>
-          <p class="meta">點地圖可更換出發地</p>
-        </details>
-
-        <button id="submitBtn" type="button" class="primary wide">開始推薦</button>
-        <div id="agentChat" aria-live="polite"></div>
-      </section>
-
-      <section id="result" aria-live="polite">
-        <p id="stale" class="note warn" hidden>🔄 條件已變更，下面是上一次查詢的結果。請重新按「開始推薦」。</p>
-        <div id="out"><p class="note">在左側輸入需求、按「解析」，確認條件後按「開始推薦」。</p></div>
-      </section>
+      <p id="mode" class="meta" title="改模式：.env 的 MOCK（true／false）"></p>
     </div>
-  </main>
+    <button id="themeBtn" type="button" class="icon-btn">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </header>
+
+
+  <div id="chat" aria-live="polite"></div>
+
+  <div class="composer-wrap">
+    <details id="formBox">
+      <summary>條件與出發地　<span id="summary" class="meta"></span></summary>
+      <form id="form" class="fgrid" autocomplete="off">
+        <div class="f wide2"><span>情境</span><input id="context" placeholder="慶生、約會、火鍋、古早味…"></div>
+        <div class="f"><span>出發</span><input id="day" type="date"><input id="time" type="time"></div>
+        <div class="f"><span>預算</span><input id="amount" type="number" min="1" step="50" placeholder="元">
+          <input id="unit" type="hidden" value="per_person">
+          <span id="unitChips" class="chips" role="group" aria-label="預算單位"><button type="button" class="chip" data-unit="per_person">每人</button><button type="button" class="chip" data-unit="group">整團</button></span>
+          <label id="partyRow" class="inline" hidden><input id="party" type="number" min="1" value="2">人</label></div>
+        <div class="f"><span>步行上限</span><input id="walk" type="number" min="1" max="30" value="10"><em>分／段</em></div>
+        <div class="f"><span>用餐時長</span><input id="mealGiven" type="checkbox" aria-label="自己指定用餐時長"><input id="meal" type="number" min="10" max="300" step="15" value="90" disabled><em>分</em></div>
+        <div class="f"><span>召回</span><input id="k" type="number" min="1" max="10" value="5"><em>家</em></div>
+        <p id="partyHint" class="meta wide2" hidden>後端只收每人預算，會換算後送出。</p>
+        <div class="f wide2"><span>出發地</span><div id="originChips" class="chips" role="group" aria-label="出發地選項"></div></div>
+        <div class="f wide2 sub"><span></span><span id="originText" class="meta"></span><span id="locateMsg" class="meta" role="status"></span></div>
+        <div class="f wide2"><span>搜尋地點</span><input id="address" placeholder="地標或路名，例如：科博館、公益路" autocomplete="off"><button id="searchBtn" type="button">搜尋</button></div>
+        <div id="places" class="wide2" aria-live="polite"></div>
+        <p class="meta wide2 credit">搜尋文字會送到 OpenStreetMap 查詢（地址資料 © OpenStreetMap contributors）；門牌常查不到，會改給路段位置。</p>
+      </form>
+      <div class="panel-foot">
+        <details id="mapBox">
+          <summary>都不是？在地圖上點選</summary>
+          <div id="map"></div>
+        </details>
+        <button id="submitBtn" type="button">用這些條件開始推薦</button>
+      </div>
+    </details>
+    <div class="composer">
+      <textarea id="sentence" rows="2" aria-label="輸入訊息" placeholder="例如：明天晚上七點跟女友慶生，兩個人預算一千五（Enter 送出，Shift+Enter 換行）"></textarea>
+      <button id="sendBtn" type="button" class="primary">送出</button>
+    </div>
+    <p class="meta foot">研究原型：店家是示意資料，離線模式的路線也不是真的。<span id="parseHint">目前是 mock 解析（簡單規則，不呼叫 Gemini），只認得常見說法。</span></p>
+  </div>
+</main>
+<aside id="examples" aria-label="範例">
+  <h2>範例</h2>
+  <p class="meta">點一下會填進輸入框，可以改完再送出</p>
+  <div id="exampleList"></div>
+</aside>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="app.js"></script>

@@ -4,6 +4,7 @@
 // 和 parse.py 不同的地方（真的 /parse 目前沒有）：
 //   - 沒說幾個人時預設 1 人，不追問
 //   - 只說「解決晚餐」這類話也算有情境
+import { suggestAnswer } from "./agent_view.js";
 
 const CONTEXTS = ["朋友聚餐", "家庭聚餐", "約會", "慶生", "聚餐", "商務", "一個人", "古早味", "火鍋", "牛排",
   "水餃", "甜點", "拉麵", "火星料理"];
@@ -79,7 +80,8 @@ function parseTime(text) {
 
 export function mockParse(text, now = new Date()) {
   const request = {}, questions = [], notes = [];
-  const ask = (field, question) => questions.push({ field, question });
+  // 建議答案：API 由 Gemini 依語境給；mock 不呼叫 AI，用固定規則代替（suggestAnswer）
+  const ask = (field, question) => questions.push({ field, question, suggestion: suggestAnswer({ field, question }, text) });
 
   // 情境：取最後出現的；同一位置結束時取較長的詞
   // 「去聚餐，一個人 500 元」的「一個人」是在講預算人數，不是場合：後面緊接金額時不當情境

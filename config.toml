@@ -1,5 +1,6 @@
-# 一般設定與預設值（進 git，大家共用）。
-# 機密（金鑰）不要寫在這裡，放 .env；部署時可用環境變數覆寫，例如 DEFAULTS_MEAL_MIN=120。
+# 呼叫 API 時傳的參數與演算法參數（進 git，大家共用）。
+# 金鑰和系統本身的設定（mock 開關、後端位址、主機、埠）放 .env，範本見 .env.example。
+# 部署時可用環境變數臨時覆寫，例如 DEFAULTS_MEAL_MIN=120。
 
 [tdx]
 token_url = "https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token"
@@ -22,10 +23,6 @@ realtime_horizon_min = 60 # 出發時間在這之內才查 N1 即時到站，否
 model = "gemini-3.5-flash-lite"            # 可用 .env 的 GEMINI_MODEL 覆寫
 fallback_model = "gemini-3.1-flash-lite"   # 主模型忙線或額度用完時改用；GEMINI_FALLBACK_MODEL 覆寫，留空表示不用備援
 
-[api]
-host = "127.0.0.1"   # 部署（例如 AWS）時用環境變數 API_HOST=0.0.0.0 覆寫
-port = 8000
-
 [retrieval]   # 情境召回（prototype/retrieve.py；RQ1 比較用，O005 未定案）
 method = "bm25"              # bigram／bm25／vector／hybrid
 embed_model = "gemini-embedding-001"
@@ -46,12 +43,5 @@ transfer_scale = 2
 [agent]   # 選餐 agent（prototype/agent.py，D019）；暫定值
 max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
 max_checks = 8     # 一次查詢最多查幾家公車（TDX 免費方案每分鐘 5 次，每家約 13 秒）
-
-[ui]   # 畫面的開發設定（ui/serve.js 提供給畫面，D021）；.env 可用沒前綴的名稱覆寫，例如 DEMO=true
-demo = false                     # true：用預存的解析與推薦結果，不呼叫任何服務
-parse_source = "mock"            # 需求解析：mock（簡單規則）／api（/parse，呼叫 Gemini，免費方案一天 20 次）
-data_source = "mock"             # 推薦資料：mock（mock_result.json）／api（api/server.py）
-mock_scenario = "all_kinds"      # data_source = mock 時用 mock_result.json 的哪個情境
-api_base = "http://127.0.0.1:8000"
-offline = true                   # data_source = api 時：true 不查 TDX（路線是同一份樣本）；false 真的查 TDX
-planner = "llm"                  # data_source = api 時的 agent 規劃器：llm（Gemini 決定下一步）／rule（固定策略，不用 Gemini）
+max_rounds = 3     # 查核最多幾輪：一輪沒有店通過才從候選換下一批；使用者同意改需求後重算
+planner = "llm"    # 畫面呼叫 /agent 時傳的規劃器：llm（Gemini 決定下一步）／rule（固定策略，不用 Gemini）

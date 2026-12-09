@@ -53,10 +53,10 @@ Windows 中文環境請先設 `$env:PYTHONUTF8 = "1"`，否則 pip 讀中文註�
 
 | 檔案 | 放什麼 | 進 git |
 |---|---|---|
-| `.env` | **只放機密**：`TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`、`GEMINI_API_KEY`；也可以臨時覆寫任何預設值 | 不進 |
-| `config.toml` | **一般預設值**：TDX 網址、用餐 90 分、召回方法、Gemini 模型、排序權重（`[ranking]`）、上車與轉乘緩衝（`[defaults]`）、agent 上限（`[agent]`）、畫面開發設定（`[ui]`） | 進 |
+| `.env` | **金鑰與系統本身的設定**：`TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`、`GEMINI_API_KEY`；畫面模式 `MOCK`、錄音開關 `RECORD`、後端位址與埠（範本 `.env.example`，沒填就用預設） | 不進 |
+| `config.toml` | **呼叫 API 時傳的參數與演算法參數**：TDX 網址與呼叫間隔（`[tdx]`）、用餐 90 分、召回方法、Gemini 模型、排序權重（`[ranking]`）、上車與轉乘緩衝（`[defaults]`）、agent 上限與規劃器（`[agent]`） | 進 |
 
-覆寫規則：環境變數 > `.env` > `config.toml`。Python 的設定用 `區段_鍵` 大寫覆寫，例如 `DEFAULTS_MEAL_MIN=120`；畫面的 `[ui]` 用沒前綴的名稱覆寫，例如 `DEMO=true`、`DATA_SOURCE=api`。所有程式都透過 `settings.py` 取設定，不要自己讀檔。
+環境變數優先於 `.env`（部署時在平台上設定同名變數）。`config.toml` 的值必要時可用環境變數 `區段_鍵` 臨時覆寫（例如 `DEFAULTS_MEAL_MIN=120`）。程式都透過 `settings.py` 取設定（`secret`、`system`、`setting`），不要自己讀檔。
 
 金鑰申請：TDX 到 [TDX 會員中心](https://tdx.transportdata.tw/) 註冊免費會員；Gemini 到 [Google AI Studio](https://aistudio.google.com/apikey)。**沒有金鑰也能跑**，見下面的模式。
 
@@ -72,17 +72,18 @@ cd api && python server.py         # 後端 http://127.0.0.1:8000，API 文件 /
 node ui/serve.js                   # 畫面 http://localhost:5173
 ```
 
-畫面標題下方會顯示目前模式。改 `.env` 或 `config.toml [ui]` 後重新整理頁面即可；改 Python 設定要重開後端。
+畫面標題下方會顯示目前模式。改 `.env` 的 `MOCK` 後重新整理頁面即可；改 Python 設定要重開後端。
 
-### 5. 三種跑法
+### 5. 兩種模式（`.env` 的 `MOCK`）
 
-| 模式 | `.env` 要加的設定 | 需要的金鑰 | 說明 |
+| `MOCK` | 需要後端 | 需要的金鑰 | 說明 |
 |---|---|---|---|
-| 只看畫面 | 不用加（預設 `data_source = "mock"`） | 無 | 讀 `ui/mock_result.json`，不用開後端 |
-| 後端離線 | `DATA_SOURCE=api`、`OFFLINE=true`、`PLANNER=rule` | 無 | 走真的後端與 agent 護欄；公車路線是同一份樣本，規劃器用固定策略 |
-| 完整 | `DATA_SOURCE=api`、`OFFLINE=false`、`PLANNER=llm`、`PARSE_SOURCE=api` | TDX、Gemini | Gemini 決定 agent 下一步、真的查 TDX（每家約 13 秒、每分鐘 5 次，出發時間要晚於現在） |
+| `true`（預設） | 不用 | 無 | 規則解析＋`ui/mock_result.json` 假資料 |
+| `false` | 要 | Gemini、TDX | Gemini 解析、agent 決定下一步、真的查 TDX（每家約 13 秒、每分鐘 5 次，出發時間要晚於現在） |
 
-Gemini 免費方案一天約 20 次；一次 agent 查詢約用 4–8 次。`DEMO=true` 會改用預存結果，不呼叫任何服務。
+**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會存進 `ui/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「🎞 重播」）；句子或條件不同時才退回固定規則。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
+
+Gemini 免費方案一天約 20 次；一次 agent 查詢約用 4–8 次。沒有 Gemini 金鑰又想走後端，可把 `config.toml [agent]` 的 `planner` 改成 `"rule"`（固定策略）。
 
 ### 6. 不開畫面直接試
 
@@ -110,7 +111,7 @@ cd ui && node --test; cd ..
 |---|---|
 | `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `api/API.md` |
 | `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`graph.py` SQLite 證據圖譜（D020）；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
-| `ui/` | 畫面：左欄對話、右欄推薦／暫定／排除／Agent 過程（D021）；說明見 `ui/README.md` |
+| `ui/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `ui/README.md` |
 | `corpus/` | YouTube 影片 → 餐廳語料（notebook）；產出不進 git（D017） |
 | `tdx/` | TDX 呼叫程式、實測紀錄與回應樣本 |
 

@@ -14,12 +14,6 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, "Noto Sans TC", sans-serif; line-height: 1.6; }
 
-.layout { display: flex; min-height: 100vh; }
-aside { width: 240px; flex: none; background: var(--side); padding: 20px 16px; }
-aside:has(#dev:not([open])) { width: 108px; padding: 20px 12px; } /* 開發面板收合時縮窄 */
-aside input:not([type=radio]):not([type=checkbox]), aside select { background: var(--bg); }
-main { flex: 1; min-width: 0; padding: 24px 32px 48px; }
-.columns { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 40px; max-width: 1200px; }
 h1 { margin: 0; font-size: 2rem; }
 h2 { font-size: 1.4rem; margin: 20px 0 8px; }
 h3 { font-size: 1rem; margin: 12px 0 4px; }
@@ -87,20 +81,80 @@ button.primary { background: var(--primary); border-color: var(--primary); color
   color: inherit; text-decoration: none; background: rgba(47, 129, 247, .18); border: 1px solid var(--accent); }
 .src a:hover { background: rgba(47, 129, 247, .35); }
 
-@media (max-width: 900px) {
-  .layout { flex-direction: column; }
-  aside { width: auto; }
-  main { padding: 16px; }
-  .columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (max-width: 800px) {
+  .app { grid-template-columns: minmax(0, 1fr); height: auto; }
+  main.chat-app { height: 85vh; }
+  #examples { height: auto; border-left: 0; border-top: 1px solid var(--line); }
+  #chat .bubble { max-width: 92%; }
 }
 
-/* agent 對話與右欄分頁（D021） */
-#agentChat .bubble { border-radius: 12px; padding: 8px 12px; margin: 8px 0; max-width: 90%; }
-#agentChat .bubble.agent { background: var(--field); }
-#agentChat .bubble.me { background: rgba(47, 129, 247, .16); margin-left: auto; }
-#agentChat .row { gap: 8px; flex-wrap: wrap; }
+/* 單一對話窗（D021）：置中、佔滿整個畫面高度；結果也是對話裡的一則 AI 訊息 */
+.app { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); max-width: 1280px; margin: 0 auto; height: 100vh; }
+main.chat-app { min-width: 0; height: 100vh; display: flex; flex-direction: column; padding: 12px 20px; }
+#examples { height: 100vh; overflow-y: auto; padding: 16px 16px 24px; border-left: 1px solid var(--line); }
+#examples h2 { margin: 4px 0; font-size: 1.1rem; }
+#exampleList { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+button.example { text-align: left; padding: 8px 12px; border-radius: 10px; line-height: 1.45; }
+button.example .meta { margin-right: 8px; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.chat-head h1 { font-size: 1.25rem; }
+.chat-head .meta { margin: 0; }
+#chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 2px; }
+#chat .bubble { border-radius: 14px; padding: 10px 14px; max-width: 80%; line-height: 1.55; overflow-wrap: anywhere; }
+#chat .bubble.agent { background: var(--field); align-self: flex-start; white-space: pre-wrap; }
+#chat .bubble.me { background: var(--accent); color: #fff; align-self: flex-end; white-space: pre-wrap; }
+#chat .bubble.result { max-width: 100%; width: 100%; background: transparent; border: 1px solid var(--line); white-space: normal; }
+#chat .bubble.result > p:first-child { margin-top: 0; font-weight: 600; }
+#chat .bubble .meta { margin: 4px 0 0; }
+#chat .choices { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; white-space: normal; }
+#chat .choices button { background: var(--bg); }
+.composer-wrap { flex: none; padding-top: 8px; border-top: 1px solid var(--line); }
+.composer-wrap #formBox { max-height: 45vh; overflow-y: auto; margin: 0 0 8px; }
+.composer { display: flex; gap: 8px; align-items: flex-end; }
+.composer textarea { flex: 1; min-width: 0; resize: none; }
+.composer button.primary { flex: none; margin-top: 0; }
+.foot { text-align: center; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 10px 0; flex-wrap: wrap; }
 .tab { border: none; background: none; color: var(--text); padding: 6px 12px; border-bottom: 2px solid transparent; cursor: pointer; }
 .tab[aria-selected="true"] { border-bottom-color: #2f81f7; font-weight: 600; }
 ol.trace li { margin: 4px 0; }
 ol.trace li.blocked { opacity: .75; }
+
+/* 出發地選項（膠囊按鈕） */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+button.chip { border-radius: 999px; padding: 6px 16px; background: var(--field); border: 1px solid transparent; transition: background .15s, border-color .15s; }
+button.chip:hover { border-color: var(--accent); }
+button.chip[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+#originText { margin: 2px 0 0; }
+
+/* 條件與出發地：展開後一眼看完（兩欄緊密排版） */
+#formBox { padding: 6px 12px; }
+#formBox > summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#formBox > summary .meta { font-weight: 400; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin: 8px 0 4px; font-size: .92rem; }
+.fgrid .wide2 { grid-column: 1 / -1; }
+.fgrid .f { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fgrid .f > span:first-child { flex: none; width: 4.5em; opacity: .75; }
+.fgrid .f input:not([type=checkbox]), .fgrid .f select { width: auto; flex: 1; min-width: 0; padding: 3px 8px; }
+.fgrid .f input[type=number] { flex: 0 1 5em; }
+.fgrid .f #amount { flex: 1 1 6em; }
+.fgrid .f select, .fgrid .f .chips { flex: 0 0 auto; }
+.fgrid .f em { font-style: normal; opacity: .7; flex: none; }
+.fgrid .f label.inline { margin: 0; gap: 4px; flex: none; }
+.fgrid .f label.inline input { width: 4em; padding: 3px 6px; }
+.fgrid .sub { margin-top: -4px; }
+.fgrid .chips { margin: 0; gap: 6px; }
+.fgrid button.chip { padding: 3px 12px; }
+.panel-foot { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.panel-foot #mapBox { flex: 1; margin: 0; padding: 4px 10px; font-size: .9rem; min-width: 220px; }
+.panel-foot #map { height: 260px; }
+.panel-foot #submitBtn { flex: none; }
+.composer-wrap #formBox { max-height: 70vh; }
+@media (max-width: 800px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
+.fgrid #searchBtn { flex: none; padding: 3px 12px; }
+#places:empty { display: none; }
+#places .place { margin-top: 4px; padding: 4px 10px; font-size: .9rem; }
+#places .note { margin: 4px 0; padding: 6px 10px; }
+.fgrid .credit { margin: -2px 0 0; font-size: .75rem; }
+#chat .suggest { margin-top: 6px; }

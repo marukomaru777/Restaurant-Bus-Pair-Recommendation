@@ -1,7 +1,7 @@
 """TDX 台中公車資料：API 實測(probe) 與到站預估蒐集(collect)。
 
 設定一律從 repo 根目錄的 settings.py 取得：金鑰放 .env（範本 .env.example），
-API 網址與呼叫間隔在 config.toml。
+API 網址與呼叫間隔在 config.toml [tdx]。
 
 用法：
     python tdx.py probe                    # 打一次各 API，存回應樣本到 samples/

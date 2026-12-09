@@ -1,7 +1,7 @@
 """推薦 API（FastAPI）：把 prototype/proto.py 包成 HTTP，給前端呼叫。
 
     pip install -r requirements.txt
-    python server.py              # http://127.0.0.1:8000 ；Swagger 文件 /docs（設定在 config.toml [api]）
+    python server.py              # http://127.0.0.1:8000 ；Swagger 文件 /docs（主機與埠在 .env 的 API_HOST、API_PORT）
     python server.py selftest     # 起一個臨時伺服器，用離線模式打一次，檢查回傳格式
 
 欄位說明看 /docs（由下面的 Pydantic 模型自動產生），補充說明見 api/API.md。
@@ -28,7 +28,7 @@ import agent  # noqa: E402
 import explain  # noqa: E402
 import parse as parser  # noqa: E402
 import proto  # noqa: E402
-from settings import setting  # noqa: E402
+from settings import setting, system  # noqa: E402
 
 State = Literal["T", "U", "F"]
 
@@ -196,6 +196,7 @@ class AgentResponse(BaseModel):
 class Question(BaseModel):
     field: str = Field(description="要補的欄位：context、budget、people、depart")
     question: str = Field(description="給使用者看的補問")
+    suggestion: Optional[str] = Field(None, description="AI 建議的回答（例如 晚上七點）；使用者同意才接回原句重新解析")
 
 
 class Tags(BaseModel):
@@ -474,7 +475,7 @@ if __name__ == "__main__":
         selftest()
     else:
         import uvicorn
-        host, port = setting("api", "host"), setting("api", "port")
+        host, port = system("API_HOST", "127.0.0.1"), system("API_PORT", 8000)   # 部署時 API_HOST=0.0.0.0
         print(f"推薦 API：http://{host}:{port}  （示範頁 /、Swagger 文件 /docs）")
         print(f"資料：{data_path().relative_to(ROOT).as_posix()}；Ctrl+C 停止")
         uvicorn.run(app, host=host, port=port)

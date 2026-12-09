@@ -3,9 +3,9 @@
 // 兩種資料來源：
 //   - mock：讀 mock_result.json（/recommend 回應格式，含實測與推導樣本）
 //   - api ：呼叫 api/server.py（POST /recommend、POST /parse）
+// 錄音（tape.js）：api 時可把回應錄下；mock 時同樣的請求有錄音就重播，回應加上 replayed: true
 // 不論哪一種，都先經 normalize() 轉成 UI 用的結構，app.js 只看轉換後的結果。
 // API 格式見 api/API.md；轉換規則與 relevance 分級見 ui/README.md。
-import { demoParse, demoRecommend } from "./demo.js";
 import { mockParse } from "./mock_parse.js";
 
 export const DEFAULT_API = "http://127.0.0.1:8000";
@@ -43,6 +43,17 @@ async function post(baseUrl, path, body, timeoutMs) {
     throw new ApiError(res.status, `後端回應 HTTP ${res.status}`);
   }
   if (!res.ok) throw new ApiError(res.status, data.error || `後端回應 HTTP ${res.status}`);
+  return data;
+}
+
+/** api：呼叫後端並錄下（有 tape 時）；mock：回傳錄音，沒有就 null。 */
+async function callOrReplay({ source, baseUrl = DEFAULT_API, tape }, path, body, timeoutMs) {
+  if (source !== "api") {
+    const hit = tape?.lookup(path, body);
+    return hit && { ...hit, replayed: true };
+  }
+  const data = await post(baseUrl, path, body, timeoutMs);
+  tape?.record(path, body, data);
   return data;
 }
 
@@ -159,18 +170,13 @@ const perPersonBudget = (b) => (b.unit === "group" ? Math.max(1, Math.floor(b.am
 
 // ---------------- 對外介面 ----------------
 /** 一句話 → /recommend 欄位與補問。mock 用簡單規則；api 會呼叫 Gemini，免費方案一天只有 20 次。 */
-export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_API, demo } = {}) {
-  if (source === "mock") return mockParse(text);
-  if (source === "demo") {
-    const hit = demoParse(demo, text);
-    if (!hit) throw new ApiError(null, "這句沒有預存的解析結果，請從例句挑一句");
-    return hit;
-  }
-  return post(baseUrl, "/parse", { text }, 150000); // 後端忙線時會重試
+export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_API, tape } = {}) {
+  // 後端忙線時會重試，所以等久一點
+  return (await callOrReplay({ source, baseUrl, tape }, "/parse", { text }, 150000)) || mockParse(text);
 }
 
 /** query 欄位：context、depart、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?、k。 */
-export async function getRecommendations(query, { source = "mock", mock, demo, scenario = "all_kinds", baseUrl = DEFAULT_API, offline = true } = {}) {
+export async function getRecommendations(query, { source = "mock", mock, scenario = "all_kinds", baseUrl = DEFAULT_API, offline = true } = {}) {
   const b = query.budget;
   const perPerson = perPersonBudget(b);
   const extra = b.unit === "group" ? [`預算 ${b.amount} 元是 ${b.party_size} 人總共，換算每人 ${perPerson} 元`] : [];
@@ -178,13 +184,6 @@ export async function getRecommendations(query, { source = "mock", mock, demo, s
   if (source === "mock") {
     raw = mock.scenarios[scenario];
     if (raw._http_error) throw new ApiError(raw._http_error.status, raw._http_error.error);
-  } else if (source === "demo") {
-    // 進階設定沒有跟著快取存，改過就視為沒有預存結果
-    raw = query.walk_max_min === 10 && query.k === 5 && demoRecommend(demo, {
-      context: query.context, budget: perPerson, depart: query.depart,
-      origin: [query.origin.lat, query.origin.lng], meal_min: query.meal_min,
-    });
-    if (!raw) throw new ApiError(null, "這組條件沒有預存結果。請重新選例句並按「解析」，不要修改條件或出發地");
   } else {
     const body = {
       context: query.context,
@@ -202,7 +201,7 @@ export async function getRecommendations(query, { source = "mock", mock, demo, s
 }
 
 // ---------------- 選餐 agent（D019） ----------------
-/** mock／demo 沒有 agent：用固定流程的結果，補上對應的 Agent 過程（召回 → 查核 → 結束）。 */
+/** mock 沒有 agent：用固定流程的結果，補上對應的 Agent 過程（召回 → 查核 → 結束）。 */
 function fixedTrace(res) {
   const all = GROUPS.flatMap((g) => res.groups[g]);
   return [
@@ -220,17 +219,13 @@ function agentView(raw, mealMin) {
     question: raw.question, options: raw.options || [], proposal: raw.proposal || null,
     query: raw.query, trace: raw.trace || [],
     result: done ? normalize({ request: { meal_min: raw.query?.meal ?? mealMin }, ...raw }) : null,
+    replayed: Boolean(raw.replayed),
   };
 }
 
-/** 開始一次 agent 查詢。api：POST /agent（可能先回 asking）；mock／demo：固定流程，一次完成。 */
+/** 開始一次 agent 查詢。api：POST /agent（可能先回 asking）；mock：有錄音就重播，否則固定流程一次完成。 */
 export async function runAgent(query, opts = {}) {
-  const { source = "mock", baseUrl = DEFAULT_API, offline = true, planner = "llm" } = opts;
-  if (source !== "api") {
-    const result = await getRecommendations(query, opts);
-    return { sessionId: null, status: "done", question: null, options: [], proposal: null,
-      query, trace: fixedTrace(result), result };
-  }
+  const { offline = true, planner = "llm" } = opts;
   const body = {
     context: query.context,
     budget: perPersonBudget(query.budget),
@@ -238,11 +233,18 @@ export async function runAgent(query, opts = {}) {
     offline: Boolean(offline), walk_min: query.walk_max_min, recall_k: query.k, planner,
   };
   if (query.meal_min) body.meal_min = query.meal_min;
-  return agentView(await post(baseUrl, "/agent", body, 600000), query.meal_min);
+  const raw = await callOrReplay(opts, "/agent", body, 600000);
+  if (raw) return agentView(raw, query.meal_min);
+  const result = await getRecommendations(query, opts);
+  return { sessionId: null, status: "done", question: null, options: [], proposal: null,
+    query, trace: fixedTrace(result), result, replayed: false };
 }
 
-/** 回答 agent 的問題。accept 只在有 proposal 時給（true 同意、false 不要）。 */
-export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_API } = {}) {
+/** 回答 agent 的問題。accept 只在有 proposal 時給（true 同意、false 不要）。mock 只能重播錄到的回答。 */
+export async function answerAgent(sessionId, text, accept, opts = {}) {
   const body = accept === undefined || accept === null ? { text } : { text, accept };
-  return agentView(await post(baseUrl, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000));
+  // 只有 API 或重播錄音會走到追問，所以沒指定來源時當成 API
+  const raw = await callOrReplay({ source: "api", ...opts }, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000);
+  if (!raw) throw new ApiError(null, "mock 沒有錄到這個回答：請照錄音時的回答，或改用 AI 模式（.env 的 MOCK=false）");
+  return agentView(raw);
 }
