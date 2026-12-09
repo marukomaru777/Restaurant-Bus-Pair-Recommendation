@@ -109,7 +109,7 @@ class Session:
         self.pending = None
 
     def finish(self):
-        if not self.checked:
+        if self.candidates is None or (self.candidates and not self.checked):
             raise GuardrailError("還沒有查核任何餐廳，不能結束；請先 check_restaurants，或用 ask_user 請使用者調整需求")
         return self.results()
 
@@ -328,6 +328,9 @@ def selftest():
     out = s.run(rule_llm(k=2))
     assert [t["tool"] for t in out["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
     assert out["trace"][1]["args"]["ids"] == ["R4", "R3"]
+    # 召回不到任何店時可以直接結束（沒有東西可查），不會卡到步數上限
+    out = Session({**query, "context": "火星料理"}, restaurants, proto.plans_offline).run(rule_llm())
+    assert out["status"] == "done" and not out["recommended"] and len(out["trace"]) == 2
     # 步數上限：模型一直不結束 → 停下來，仍回傳目前已查證的結果
     s = Session(query, restaurants, proto.plans_offline)
     out = s.run(lambda history: {"tool": "retrieve_candidates", "args": {}})
