@@ -29,6 +29,26 @@ TOOLS = ("retrieve_candidates", "get_evidence", "check_restaurants", "ask_user",
 ADJUSTABLE = ("context", "budget", "depart", "walk", "meal")   # 使用者同意後 agent 可以改的需求欄位
 
 
+def checked_value(field, value):
+    """提議的值轉成需求欄位的型別；不合法就擋下（模型可能給「多一點」這種值）。"""
+    from datetime import datetime
+    if field not in ADJUSTABLE:
+        raise GuardrailError(f"只能提議修改 {ADJUSTABLE}，不能改 {field}")
+    try:
+        if field == "context":
+            if not str(value).strip():
+                raise ValueError
+            return str(value).strip()
+        if field == "depart":
+            return datetime.fromisoformat(str(value)).isoformat(timespec="minutes")
+        number = int(value)
+        if number <= 0:
+            raise ValueError
+        return number
+    except (TypeError, ValueError):
+        raise GuardrailError(f"{field} 的提議值不合法：{value!r}") from None
+
+
 class Session:
     """一次查詢（D016：不跨查詢記憶）。query 欄位同 proto.recommend 的 args：context、budget、depart、origin、walk、meal。"""
 
@@ -72,8 +92,9 @@ class Session:
 
     def ask_user(self, question, options=(), proposal=None):
         """補問或提出替代方案。proposal＝{"field", "value"}：使用者同意後才套用（D007）。"""
-        if proposal and proposal.get("field") not in ADJUSTABLE:
-            raise GuardrailError(f"只能提議修改 {ADJUSTABLE}，不能改 {proposal.get('field')}")
+        if proposal:
+            proposal = {"field": proposal.get("field"), "value": checked_value(proposal.get("field"), proposal.get("value"))}
+            options = ["同意", "不要"]   # 有提議時只問同不同意，答案才能明確對應到 accept
         self.pending = {"question": question, "options": list(options), "proposal": proposal}
         return {"asked": True}
 
@@ -255,7 +276,7 @@ def selftest():
                    {"tool": "ask_user", "args": {"question": "改 19:15 出發？", "options": ["好", "不要"],
                                                  "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}})
     out = s.run(llm)
-    assert out["status"] == "asking" and out["question"] == "改 19:15 出發？" and out["options"] == ["好", "不要"]
+    assert out["status"] == "asking" and out["question"] == "改 19:15 出發？" and out["options"] == ["同意", "不要"]
     s.answer("不要", accept=False)
     assert s.query["depart"] == "2026-11-20T19:00" and s.candidates is not None
     s.pending = {"question": "q", "options": [], "proposal": {"field": "depart", "value": "2026-11-20T19:15"}}
@@ -267,6 +288,15 @@ def selftest():
     out = s.run(scripted({"tool": "ask_user", "args": {"question": "q", "proposal": {"field": "k", "value": 99}}},
                          {"tool": "ask_user", "args": {"question": "從哪裡出發？"}}))
     assert "error" in s.trace[-2] and out["status"] == "asking" and out["proposal"] is None
+    # 提議的值要合法：步行要整數、出發時間要是日期時刻、預算要正整數；不合法 → 護欄錯誤
+    for bad in ({"field": "walk", "value": "多一點"}, {"field": "depart", "value": "晚一點"}, {"field": "budget", "value": -5}):
+        try:
+            s.ask_user("q", proposal=bad)
+            raise AssertionError(bad)
+        except GuardrailError:
+            pass
+    s.ask_user("q", proposal={"field": "walk", "value": "15"})
+    assert s.pending["proposal"]["value"] == 15 and s.pending["options"] == ["同意", "不要"]   # 有提議時按鈕固定為同意／不要
     # Gemini 對話內容由 trace 重建：每步 = 模型的工具呼叫 + 工具結果（或護欄錯誤）；使用者回答是 user 文字
     trace = [{"tool": "retrieve_candidates", "args": {}, "result": {"candidates": []}},
              {"tool": "finish", "args": {}, "error": "還沒有查核"},
