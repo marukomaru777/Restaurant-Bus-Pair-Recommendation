@@ -128,6 +128,22 @@ def check_route(route, walk_min, depart):
     return T, "全程公車＋步行"
 
 
+def check_transfers(route, buffer_min, max_transfers):
+    """式 4.2：每個轉乘點 前段抵達＋轉乘步行（＝前一段的抵達時刻）＋緩衝 ≤ 後段發車；轉乘次數 ≤ N_max。
+    時間來自旅運規劃（推測依班表推算），不是即時資料。"""
+    if route["transfers"] > max_transfers:
+        return F, f"轉乘 {route['transfers']} 次超過上限 {max_transfers} 次"
+    seen_bus, prev_arrival = False, None
+    for s in route["sections"]:
+        if s["type"] == "transit":
+            dep = datetime.fromisoformat(s["departure"]["time"])
+            if seen_bus and (ready := prev_arrival + timedelta(minutes=buffer_min)) > dep:
+                return F, f"轉乘 {s.get('transport', {}).get('name', '')} 來不及：{ready:%H:%M} 才能上車，車 {dep:%H:%M} 開"
+            seen_bus = True
+        prev_arrival = datetime.fromisoformat(s["arrival"]["time"])
+    return T, f"轉乘 {route['transfers']} 次，每次至少留 {buffer_min} 分緩衝"
+
+
 def transit_burden(route):
     """步行、候車、乘車分鐘與轉乘次數；候車 = 公車發車時刻 − 前一段抵達時刻（DESIGN §7.3，不重複相加）。"""
     minutes = lambda a, b: (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 60
@@ -293,6 +309,11 @@ def selftest():
     assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 30}) - 0.30) < 1e-9
     assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 99}) - 0.30) < 1e-9   # 超過尺度上限夾到 1
     assert abs(score(0.0, [0, 0], 600, {"walk": 0, "wait": 15, "ride": 60, "transfers": 1}) + 0.05 + 0.1125) < 1e-9
+    # 式 4.2 轉乘：前段抵達 + 轉乘步行 + 緩衝 ≤ 後段發車；次數 ≤ N_max（緩衝與上限在 config.toml [defaults]，暫定，O008）
+    assert check_transfers(trip, buffer_min=3, max_transfers=2)[0] == T          # 19:31 走到，+3 = 19:34 ≤ 19:37
+    assert check_transfers(trip, buffer_min=7, max_transfers=2)[0] == F          # 19:38 > 19:37 接不上
+    assert check_transfers(trip, buffer_min=3, max_transfers=0)[0] == F          # 轉乘 1 次超過上限 0
+    assert check_transfers({**trip, "transfers": 0, "sections": trip["sections"][:3]}, 3, 0)[0] == T
     # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
     leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00"},
                                      "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs}}
