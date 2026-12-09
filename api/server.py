@@ -259,7 +259,8 @@ def health():
 def recommend(req: RecommendRequest):
     args = proto_args(req)
     restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
-    ok, maybe, no, found = proto.recommend(args, restaurants, proto.plans_offline if req.offline else proto.plans_online)
+    ok, maybe, no, found = (proto.recommend(args, restaurants, proto.plans_offline) if req.offline
+                            else proto.recommend(args, restaurants, proto.plans_online, proto.eta_fetcher()))
     found += explain.explain(ok, req.context, use_llm=not req.offline)   # offline 不呼叫 Gemini，用固定模板
     notes = found + (["offline：所有店套用同一份路線樣本，交通結果不是真的"] if req.offline else []) \
         + ([f"用餐時長未指定，假設 {req.meal_min} 分鐘"] if "meal_min" not in req.model_fields_set else []) \

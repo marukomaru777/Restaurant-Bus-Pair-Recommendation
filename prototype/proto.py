@@ -443,7 +443,8 @@ def main():
                    help="餐廳資料；真實資料由 corpus/2_餐廳抽取.ipynb 產生在 ../corpus/restaurants.json")
     args = p.parse_args()
     data = json.loads(Path(args.data).read_text(encoding="utf-8"))["restaurants"]
-    ok, maybe, no, notes = recommend(args, data, plans_offline if args.offline else plans_online)
+    ok, maybe, no, notes = (recommend(args, data, plans_offline) if args.offline
+                            else recommend(args, data, plans_online, eta_fetcher()))
     import explain
     notes += explain.explain(ok, args.context, use_llm=not args.offline)
     for n in notes:
