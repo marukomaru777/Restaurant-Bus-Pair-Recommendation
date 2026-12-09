@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { screenConfig } from "./config.js";
-import { addRecording } from "./tape.js";
+import { addRecording } from "./backend.js";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT) || 5173;

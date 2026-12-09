@@ -4,7 +4,7 @@
     python server.py              # http://127.0.0.1:8000 ；Swagger 文件 /docs（主機與埠在 .env 的 API_HOST、API_PORT）
     python server.py selftest     # 起一個臨時伺服器，用離線模式打一次，檢查回傳格式
 
-欄位說明看 /docs（由下面的 Pydantic 模型自動產生），補充說明見 api/API.md。
+欄位說明看 /docs（由下面的 Pydantic 模型自動產生），補充說明見 docs/API.md。
 ponytail: 路由用一般 def（FastAPI 會丟到執行緒池跑），TDX 免費方案每分鐘只能 5 次，
 多人同時查會被擋（429）；要多人用時先換付費 TDX 方案或加佇列。
 """

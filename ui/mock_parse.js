@@ -4,7 +4,7 @@
 // 和 parse.py 不同的地方（真的 /parse 目前沒有）：
 //   - 沒說幾個人時預設 1 人，不追問
 //   - 只說「解決晚餐」這類話也算有情境
-import { suggestAnswer } from "./agent_view.js";
+import { suggestAnswer } from "./chat.js";
 
 const CONTEXTS = ["朋友聚餐", "家庭聚餐", "約會", "慶生", "聚餐", "商務", "一個人", "古早味", "火鍋", "牛排",
   "水餃", "甜點", "拉麵", "火星料理"];

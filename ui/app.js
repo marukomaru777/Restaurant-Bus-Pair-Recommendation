@@ -1,13 +1,10 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
-import { agentNote, chatTarget, resultMessage, traceLines } from "./agent_view.js";
-import { ApiError, DEFAULT_API, answerAgent, parseRequest, runAgent } from "./backend.js";
-import { exampleSentences } from "./demo.js";
+import { agentNote, chatTarget, exampleSentences, resultMessage, traceLines } from "./chat.js";
+import { ApiError, DEFAULT_API, answerAgent, makeTape, parseRequest, runAgent } from "./backend.js";
 import { modeText, uiConfig } from "./config.js";
-import { makeTape } from "./tape.js";
-import { ORIGIN_CHOICES, PRESETS, matchPlace } from "./places.js";
+import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "./places.js";
 // 地點搜尋（OpenStreetMap）：地標、路名找得到；臺中門牌資料少，查不到門牌時退而給路段位置（標示出來）。
-import { searchPlaces } from "./geocode.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -465,7 +462,7 @@ function show(...nodes) {
 }
 
 let mock = null;
-// AI 回應錄音（tape.js）：mock 時用來重播；.env 的 RECORD=true（且 MOCK=false）才把新的回應存回 recordings.json
+// AI 回應錄音（backend.js 的 makeTape）：mock 時用來重播；.env 的 RECORD=true（且 MOCK=false）才把新的回應存回 recordings.json
 let tape = makeTape();
 
 async function loadTape() {

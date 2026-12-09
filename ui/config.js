@@ -43,7 +43,7 @@ export function uiConfig(env) {
   const mock = String(env.MOCK).toLowerCase() !== "false";
   return {
     mock,
-    record: !mock && String(env.RECORD).toLowerCase() === "true",   // 錄下 AI 回應給 mock 重播（tape.js）
+    record: !mock && String(env.RECORD).toLowerCase() === "true",   // 錄下 AI 回應給 mock 重播（backend.js 的 makeTape）
     ...SOURCES[mock],
     mockScenario: env.MOCK_SCENARIO || "all_kinds",
     apiBase: env.API_BASE || "http://127.0.0.1:8000",

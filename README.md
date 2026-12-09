@@ -7,7 +7,7 @@
 | Proposal Document | [Proposal doc/Proposal Document.pdf](<Proposal doc/Proposal Document.pdf>) |
 | Proposal PPT      | [Proposal doc/Proposal PPT.pdf](<Proposal doc/Proposal PPT.pdf>)           |
 | GitHub Repository | https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation        |
-| DESIGN.md         |  [DESIGN.md](DESIGN.md)                                                    |
+| DESIGN.md         |  [docs/DESIGN.md](docs/DESIGN.md)                                                    |
 
 ## 專案簡介
 
@@ -109,11 +109,12 @@ cd ui && node --test; cd ..
 
 | 路徑 | 內容 |
 |---|---|
-| `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `api/API.md` |
+| `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `docs/API.md` |
 | `prototype/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`graph.py` SQLite 證據圖譜（D020）；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
-| `ui/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `ui/README.md` |
+| `ui/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `docs/開發說明.md` |
 | `corpus/` | YouTube 影片 → 餐廳語料（notebook）；產出不進 git（D017） |
-| `tdx/` | TDX 呼叫程式、實測紀錄與回應樣本 |
+| `tdx/` | TDX 呼叫程式與回應樣本 |
+| `docs/` | 文件：`DESIGN.md` 設計與決策、`API.md` API 格式、`開發說明.md` 各模組細節（語料、原型、畫面）、`TDX實測紀錄.md` |
 
 ## 論文連結
 
@@ -123,7 +124,8 @@ cd ui && node --test; cd ..
 
 | 路徑                                                                             | 說明                                     |
 | ------------------------------------------------------------------------------ | -------------------------------------- |
-| [DESIGN.md](DESIGN.md)                                                         | 自 Proposal 階段開始維護的系統設計、資料模型、規則、決策與未決事項 |
+| [docs/](docs/) | 設計（`DESIGN.md`）、API 格式（`API.md`）、各模組開發說明（`開發說明.md`）、TDX 實測紀錄 |
+| [docs/DESIGN.md](docs/DESIGN.md)                                                         | 自 Proposal 階段開始維護的系統設計、資料模型、規則、決策與未決事項 |
 | [latex_doc/](latex_doc/)                                                       | 已同步修訂的正式提案 LaTeX，主文件載入摘要與第一至四章         |
 | [Proposal doc/Proposal Document.pdf](<Proposal doc/Proposal Document.pdf>) | Proposal 正式文件 |
 | [Proposal doc/Proposal PPT.pdf](<Proposal doc/Proposal PPT.pdf>) | 19 頁簡報 PDF，含頂端章節標籤、文獻、架構、流程與具行號演算法 |
@@ -142,10 +144,10 @@ cd ui && node --test; cd ..
 | 文件 | 回答什麼 | 維護原則 |
 |---|---|---|
 | 論文 | 為什麼做、相關研究、研究問題與方法 | 研究內容大幅修訂先確認文稿，再同步 LaTeX；本輪已授權的勘誤直接修正 |
-| `DESIGN.md` | 系統怎麼設計、理由、判定規則、決策與未決項 | 系統行為與設計決策以此為主要依據；矛盾時回報並釐清 |
+| `docs/DESIGN.md` | 系統怎麼設計、理由、判定規則、決策與未決項 | 系統行為與設計決策以此為主要依據；矛盾時回報並釐清 |
 | 簡報 | 用非本科生也能理解的方式呈現研究故事與設計 | 與論文、設計文件同步，保留示例與研究結果的區別 |
 | README | 文件入口、專案範圍、使用方式與實際進度 | 文件或階段改變時更新 |
-| 未來開發規格 | 技術棧、欄位、模組介面與實作驗收 | 建立後須與 `DESIGN.md` 一致，不把尚未決定事項寫成定案 |
+| 未來開發規格 | 技術棧、欄位、模組介面與實作驗收 | 建立後須與 `docs/DESIGN.md` 一致，不把尚未決定事項寫成定案 |
 
 ## 資料來源
 
@@ -159,7 +161,7 @@ cd ui && node --test; cd ..
 | 即時到站與狀態 | TDX 公車預估到站 N1 |
 | 站位、方向、服務日、班表與站間時間 | TDX 公車資料，實際欄位及版本待介接驗證 |
 
-來源與時間欄位的要求見 [DESIGN.md §4](DESIGN.md#4-資料來源與使用邊界) 及 §11。來源入口：[TDX 旅運規劃](https://tdx.transportdata.tw/api-service/swagger/maas/4513f9d6-caae-4cf7-a50c-e7887bec804e)、[TDX 公車](https://tdx.transportdata.tw/api-service/swagger/basic/2998e851-81d0-40f5-b26d-77e2f5ac4118)、[Places API 政策](https://developers.google.com/maps/documentation/places/web-service/policies)。
+來源與時間欄位的要求見 [DESIGN.md §4](docs/DESIGN.md#4-資料來源與使用邊界) 及 §11。來源入口：[TDX 旅運規劃](https://tdx.transportdata.tw/api-service/swagger/maas/4513f9d6-caae-4cf7-a50c-e7887bec804e)、[TDX 公車](https://tdx.transportdata.tw/api-service/swagger/basic/2998e851-81d0-40f5-b26d-77e2f5ac4118)、[Places API 政策](https://developers.google.com/maps/documentation/places/web-service/policies)。
 
 Google 評論不預設為可大量保存的向量語料。影片發布時間、來源更新或觀測時間與系統取得時間分開保存。上述來源為設計規劃，尚非已完成介接。
 
@@ -169,15 +171,15 @@ Google 評論不預設為可大量保存的向量語料。影片發布時間、�
 
 | 改了什麼 | 一併檢查 |
 |---|---|
-| 目標、範圍與排名單位 | `DESIGN.md` §1–2、README、`abs/`、第一／四章、簡報 |
-| 資料來源、API 與時間欄位 | `DESIGN.md` §4、§6、§11；第四章、`ch4_data_model_entities.tex`、書目及簡報來源頁 |
-| 預算、營業、步行與搭乘規則 | `DESIGN.md` §7–8、§15；第四章式 4.1–4.3、三值表、演算法、流程及示例 |
-| 排序、尺度與權重 | `DESIGN.md` §9、§15–16；第四章式 4.4、演算法及簡報排序頁 |
-| 模組與架構 | `DESIGN.md` §5、§10；第四章、架構 TikZ／PNG、流程圖及簡報 |
+| 目標、範圍與排名單位 | `docs/DESIGN.md` §1–2、README、`abs/`、第一／四章、簡報 |
+| 資料來源、API 與時間欄位 | `docs/DESIGN.md` §4、§6、§11；第四章、`ch4_data_model_entities.tex`、書目及簡報來源頁 |
+| 預算、營業、步行與搭乘規則 | `docs/DESIGN.md` §7–8、§15；第四章式 4.1–4.3、三值表、演算法、流程及示例 |
+| 排序、尺度與權重 | `docs/DESIGN.md` §9、§15–16；第四章式 4.4、演算法及簡報排序頁 |
+| 模組與架構 | `docs/DESIGN.md` §5、§10；第四章、架構 TikZ／PNG、流程圖及簡報 |
 | 文獻資料或研究限制 | 第二／三章、`ch2_article_summary.tex`、`thesis.bib`、簡報文獻與講者備註 |
 | 書目語言順序或引用 | `chapters/proposal_macros.tex` 的 `nocite`、正文 `[x]`、文獻表與簡報來源編號 |
-| 未決事項定案 | `DESIGN.md` §15 新增決策，更新 §16 狀態，再同步受影響內容 |
-| 設計文件內容 | 每次於 `DESIGN.md` §17 新增變更紀錄，註明論文及簡報是否需同步 |
+| 未決事項定案 | `docs/DESIGN.md` §15 新增決策，更新 §16 狀態，再同步受影響內容 |
+| 設計文件內容 | 每次於 `docs/DESIGN.md` §17 新增變更紀錄，註明論文及簡報是否需同步 |
 | 階段、摘要或預期成果 | README 狀態、`abs/`、第一／四章與簡報 |
 
 架構圖主流程統一由左至右。論文目前直接載入 TikZ，PNG 為同步預覽。主檔尚未載入的第五、六章及舊表格不得當成本次正式提案內容。
@@ -191,16 +193,16 @@ Google 評論不預設為可大量保存的向量語料。影片發布時間、�
 - 年份採西元，圖、表與式使用 `4.1` 等點號格式。
 - 不虛構數據、來源、作者或結果；資訊不足時如實說明。
 - 實驗尚未執行，預期成果與示例不可寫成實驗結論；本輪不新增評估計畫及研究限制章節。
-- 餐費中點只供顯示與評分，硬預算依區間查核；最後點餐未知時沿用用餐結束不晚於打烊並揭露未確認。變更前先於 `DESIGN.md` §15 新增決策。
+- 餐費中點只供顯示與評分，硬預算依區間查核；最後點餐未知時沿用用餐結束不晚於打烊並揭露未確認。變更前先於 `docs/DESIGN.md` §15 新增決策。
 
 ## LaTeX 與編譯
 
 主檔：[latex_doc/main.tex](latex_doc/main.tex)。使用者以 Overleaf 編譯；保留原主檔、模板與字型設定。
 
-LaTeX 修改範圍限 `abs/`、`alg/`、`bib/`、`chapters/`、`figures/`、`tables/`，沿用原本風格。本次另依要求更新根目錄 README、建立 `DESIGN.md` 及簡報輸出。
+LaTeX 修改範圍限 `abs/`、`alg/`、`bib/`、`chapters/`、`figures/`、`tables/`，沿用原本風格。本次另依要求更新根目錄 README、建立 `docs/DESIGN.md` 及簡報輸出。
 
 ## 狀態
 
-目前處於 Proposal 階段。摘要及第一至四章已同步 LaTeX，文獻限制已核對，第三章改採正式論述，架構主流程已改為由左至右。簡報提供 19 頁 PDF，`DESIGN.md` 自本階段開始維護。
+目前處於 Proposal 階段。摘要及第一至四章已同步 LaTeX，文獻限制已核對，第三章改採正式論述，架構主流程已改為由左至右。簡報提供 19 頁 PDF，`docs/DESIGN.md` 自本階段開始維護。
 
-已有可執行的原型（`prototype/`、`api/`、`ui/`），包含固定流程與選餐 agent（D019）；店家資料仍是示意資料，尚未執行實驗。正式評論來源、TDX 實際回應、技術棧、參數、權重、緩衝及部分輸入定義仍待確認，詳見 [DESIGN.md §16](DESIGN.md#16-待確認事項)。文件中的示例與計畫值均不代表實測成果。
+已有可執行的原型（`prototype/`、`api/`、`ui/`），包含固定流程與選餐 agent（D019）；店家資料仍是示意資料，尚未執行實驗。正式評論來源、TDX 實際回應、技術棧、參數、權重、緩衝及部分輸入定義仍待確認，詳見 [DESIGN.md §16](docs/DESIGN.md#16-待確認事項)。文件中的示例與計畫值均不代表實測成果。

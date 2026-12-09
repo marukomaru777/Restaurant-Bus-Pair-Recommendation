@@ -172,7 +172,7 @@ python server.py                  # http://127.0.0.1:8000
 ```
 
 - `request` 只放**確定的**欄位，可以拿來預填表單。`origin` 不會出現，出發地一樣要用定位。
-- `questions` 不是空的，就依序顯示給使用者回答（`question` 可直接顯示）。使用者回答後，**把回答接在原句後面再送一次**，例如 `"原句\n每人"`。後端不記狀態。寫法照 `demo.html` 的 `parseText()`。
+- `questions` 不是空的，就依序顯示給使用者回答（`question` 可直接顯示）。使用者回答後，**把回答接在原句後面再送一次**，例如 `"原句\n每人"`。後端不記狀態。寫法照 `api/demo.html` 的 `parseText()`。
 - `ready` 是 `true` 時，`request` 加上 `origin` 就能送 `/recommend`。
 - 預算說「總共」又沒說幾個人、或沒講每人還是總共，會補問，不會亂猜。
 - 每次約 5–15 秒（呼叫 Gemini），畫面要有「解析中」。
@@ -225,6 +225,6 @@ console.log(data.recommended.map(r => `${r.name}：${r.route?.summary}`));
 
 ## 目前限制
 
-- **出發地只吃經緯度，不要讓使用者自己打**。用瀏覽器的 `navigator.geolocation` 取得目前位置；使用者拒絕定位時，改讓他從常用地點選。寫法照 `demo.html` 的 `myLocation()`。定位只在 **https 或 localhost** 能用。需要輸入地址的話跟後端說。
+- **出發地只吃經緯度，不要讓使用者自己打**。用瀏覽器的 `navigator.geolocation` 取得目前位置；使用者拒絕定位時，改讓他從常用地點選。寫法照 `api/demo.html` 的 `myLocation()`。定位只在 **https 或 localhost** 能用。需要輸入地址的話跟後端說。
 - **情境預設是字面比對（BM25）**：`context` 用語料裡的說法比較容易對到，例如 `慶生`、`約會`、`聚餐`、`水餃`。後端可改成語意檢索（`config.toml` `[retrieval] method = "hybrid"`），查「甜點」這種評論沒寫到的詞也找得到，每次多約 1.5–4 秒（呼叫 Gemini）。召回有退回字面比對時，`notes` 會說明。
 - 伺服器一次只處理一個請求，因為 TDX 免費額度的限制，所以不適合多人同時測。

@@ -83,12 +83,12 @@
 
 ### 4.1 TDX 實測結果
 
-2026-10-21 與 2026-11-06 以 TDX 免費會員金鑰實際呼叫，測試臺中公車路線 300，路線規劃起訖點為臺中車站 → 勤美誠品。完整紀錄、對照表與回應範例見 [`tdx/TDX實測紀錄.md`](tdx/TDX實測紀錄.md) 及 `tdx/samples/`；呼叫程式為 `tdx/tdx.py`。
+2026-10-21 與 2026-11-06 以 TDX 免費會員金鑰實際呼叫，測試臺中公車路線 300，路線規劃起訖點為臺中車站 → 勤美誠品。完整紀錄、對照表與回應範例見 [`TDX實測紀錄.md`](TDX實測紀錄.md) 及 `tdx/samples/`；呼叫程式為 `tdx/tdx.py`。
 
 | API | 實測結果 | 對設計的影響 |
 |---|---|---|
 | 旅運規劃 `/api/maas/routing` | 未帶接駁參數時，第一哩與最後一哩回傳 YOXI 計程車（`type: drive`），與官方文件「預設走路」不符；帶 `first_mile_mode=0`、`last_mile_mode=0` 後為步行（`type: pedestrian`），`gc` 設 0 或 1 結果相同 | 須明確指定步行，並檢查回傳路段類型，見 D018 |
-| 同上 | 指定 `depart=19:00` 時，仍可能回傳 18:53 出發的方案（2026-11-18 實測，`tdx/TDX實測紀錄.md` 4.2）；該方案旅行時間最短，若只依時間挑最佳方案會被選中 | 須檢查方案 `start_time` 不早於使用者出發時間，早於者交通條件判 F，見 D018 |
+| 同上 | 指定 `depart=19:00` 時，仍可能回傳 18:53 出發的方案（2026-11-18 實測，`docs/TDX實測紀錄.md` 4.2）；該方案旅行時間最短，若只依時間挑最佳方案會被選中 | 須檢查方案 `start_time` 不早於使用者出發時間，早於者交通條件判 F，見 D018 |
 | 同上 | `first_mile_time`、`last_mile_time` 為可接受分鐘數（預設 10、上限 60）；`transfer_time` 為轉乘時間範圍（預設 15–60 分鐘） | 可對應 `L_max` 與 `N_max` 相關查核，但單段／總量定義仍依 D009 由程式判定 |
 | 同上 | 回傳 `total_price`（本次 18 元）；中途站時間皆為整分鐘，推測依班表推算 | 票價可作交通費用；中途站時間不視為即時資料 |
 | 同上 | 不接受 `$format`；`depart` 早於送出當下回 400；官方 OAS 標示計次、計量皆不計入 | 呼叫不扣點，仍受免費方案每分鐘 5 次頻率限制 |
@@ -353,3 +353,4 @@ LaTeX 修改範圍維持 `abs/`、`alg/`、`bib/`、`chapters/`、`figures/`、`
 | 2026-12-09 | 依使用者要求簡化畫面設定：只留一個 `MOCK = true／false`；移除 Demo 模式（預存結果回放、`?demo`） | — |
 | 2026-12-09 | 依使用者要求重新分配設定：`config.toml` 只放呼叫 API 時傳的參數與演算法參數（`[tdx]`、`[defaults]`、`[gemini]`、`[retrieval]`、`[ranking]`、`[agent]`，規劃器移到 `[agent] planner`）；系統本身的設定（`MOCK`、`MOCK_SCENARIO`、`API_BASE`、`API_HOST`、`API_PORT`）移到 `.env`，由 `settings.system()` 讀取，沒填用程式預設；原 `[api]`、`[ui]` 區段移除 | 取代 2026-11-18「一般設定放 config.toml」的分法 |
 | 2026-12-09 | 依使用者要求新增 AI 回應錄音（`ui/tape.js`）：`.env` 的 `RECORD=true` 且 `MOCK=false` 時，`/parse`、`/agent`、`/agent/{id}/answer` 的回應存進 `ui/recordings.json`；`MOCK=true` 時同樣的請求（不計 offline）重播錄音、畫面標示「重播」，沒錄到才用固定規則；mock 下 agent 的追問只能照錄到的回答 | 錄音含使用者輸入與出發地座標，是否進 git 由使用者決定 |
+| 2026-12-09 | 依使用者要求整理（結構變更，行為不變）：文件收進 `docs/`（`DESIGN.md`、`API.md`、`TDX實測紀錄.md`；`corpus/`、`prototype/`、`ui/` 的 README 併成 `docs/開發說明.md`），`Proposal doc/`、`latex_doc/` 不動；畫面程式依功能合併：`geocode.js` 併入 `places.js`、錄音併入 `backend.js`、`agent_view.js` 與 `demo.js` 併成 `chat.js`；刪除已被錄音取代的 `collect.js`、`demo_cache*.json` | — |

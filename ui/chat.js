@@ -1,4 +1,4 @@
-// Agent 過程（D019）：把 /agent 回傳的 trace 轉成給人看的步驟。每一步都是程式紀錄，判定由程式產生。
+// 對話內容：Agent 過程（D019）把 /agent 回傳的 trace 轉成給人看的步驟、AI 的回覆文字、右側範例句。每一步都是程式紀錄，判定由程式產生。
 
 const TITLES = {
   retrieve_candidates: "召回候選", get_evidence: "查評論證據", check_restaurants: "查公車與條件",
@@ -82,4 +82,9 @@ export function suggestAnswer(question, sentence = "") {
     default:
       return null;
   }
+}
+
+/** 右側範例清單：demo_sentences.json 的句子，照編號排。 */
+export function exampleSentences(json) {
+  return [...json.sentences].sort((a, b) => a.id.localeCompare(b.id)).map(({ id, text }) => ({ id, text }));
 }

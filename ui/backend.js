@@ -3,9 +3,9 @@
 // 兩種資料來源：
 //   - mock：讀 mock_result.json（/recommend 回應格式，含實測與推導樣本）
 //   - api ：呼叫 api/server.py（POST /recommend、POST /parse）
-// 錄音（tape.js）：api 時可把回應錄下；mock 時同樣的請求有錄音就重播，回應加上 replayed: true
+// 錄音（下方 makeTape）：api 時可把回應錄下；mock 時同樣的請求有錄音就重播，回應加上 replayed: true
 // 不論哪一種，都先經 normalize() 轉成 UI 用的結構，app.js 只看轉換後的結果。
-// API 格式見 api/API.md；轉換規則與 relevance 分級見 ui/README.md。
+// API 格式見 docs/API.md；轉換規則與 relevance 分級見 docs/開發說明.md「畫面」。
 import { mockParse } from "./mock_parse.js";
 
 export const DEFAULT_API = "http://127.0.0.1:8000";
@@ -44,6 +44,37 @@ async function post(baseUrl, path, body, timeoutMs) {
   }
   if (!res.ok) throw new ApiError(res.status, data.error || `後端回應 HTTP ${res.status}`);
   return data;
+}
+
+// ---------------- AI 回應錄音 ----------------
+// AI 回應錄音（D021）：.env 的 RECORD=true 且 MOCK=false 時，把 /parse、/agent、/agent/{id}/answer 的回應存進
+// ui/recordings.json；MOCK=true 時同樣的請求就重播錄到的回應（含 Gemini 解析、建議答案、agent 步驟、TDX 查核、推薦理由），
+// 沒錄到才退回固定規則。offline 只是模式差異，不算在請求裡。
+
+/** 同一個請求 → 同一把鑰匙（欄位順序不影響）。 */
+export function tapeKey(path, body) {
+  const { offline, ...rest } = body || {};
+  const sorted = Object.fromEntries(Object.keys(rest).sort().map((k) => [k, rest[k]]));
+  return `${path} ${JSON.stringify(sorted)}`;
+}
+
+/** entries：之前存的 [{path, body, response}]；save：每錄一筆就呼叫（寫檔）。後錄的蓋過先錄的。 */
+export function makeTape(entries = [], save = () => {}) {
+  const map = new Map(entries.map((e) => [tapeKey(e.path, e.body), e.response]));
+  return {
+    size: () => map.size,
+    lookup: (path, body) => map.get(tapeKey(path, body)) ?? null,
+    record(path, body, response) {
+      map.set(tapeKey(path, body), response);
+      save({ path, body, response, at: new Date().toISOString() });
+    },
+  };
+}
+
+/** serve.js 用：把一筆錄音加進 recordings.json 的內容；同一個請求只留最新一筆。 */
+export function addRecording(file, entry) {
+  const key = tapeKey(entry.path, entry.body);
+  return { entries: [...(file?.entries || []).filter((e) => tapeKey(e.path, e.body) !== key), entry] };
 }
 
 /** api：呼叫後端並錄下（有 tape 時）；mock：回傳錄音，沒有就 null。 */

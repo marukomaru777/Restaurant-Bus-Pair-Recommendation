@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ApiError, getRecommendations, parseRequest } from "./backend.js";
-import { queryVariants, searchPlaces } from "./geocode.js";
+import { queryVariants, searchPlaces } from "./places.js";
 import { mockParse } from "./mock_parse.js";
 
 const mock = JSON.parse(readFileSync(new URL("./mock_result.json", import.meta.url), "utf-8"));
@@ -144,7 +144,7 @@ test("agent（API）：先問問題，回答後完成；回答時帶 accept", as
 });
 
 test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來", async () => {
-  const { traceLines } = await import("./agent_view.js");
+  const { traceLines } = await import("./chat.js");
   const lines = traceLines([
     { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A" }, { id: "R2", name: "B" }] } },
     { tool: "check_restaurants", args: { ids: ["R1"] }, error: "要先召回" },
@@ -162,7 +162,7 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
 });
 
 test("agent 的提問：有提議時附上要改哪一項、改成什麼", async () => {
-  const { agentNote } = await import("./agent_view.js");
+  const { agentNote } = await import("./chat.js");
   assert.equal(agentNote({ question: "從哪裡出發？", proposal: null }), "從哪裡出發？");
   assert.equal(agentNote({ question: "都要走太遠，放寬一點？", proposal: { field: "walk", value: 15 } }),
     "都要走太遠，放寬一點？（提議：單段步行上限 → 15 分）");
@@ -176,7 +176,7 @@ test("「一個人500元」的一個人是預算人數，不是用餐場合", ()
 });
 
 test("聊天框：agent 查完後的回覆說明各組家數與第一名", async () => {
-  const { resultMessage } = await import("./agent_view.js");
+  const { resultMessage } = await import("./chat.js");
   const groups = (r, u, x) => ({ recommended: Array(r).fill({ name: "示意餐廳 B" }), uncertain: Array(u).fill({}), rejected: Array(x).fill({}) });
   assert.equal(resultMessage({ status: "ok", groups: groups(2, 1, 1) }),
     "查好了：推薦 2 家、暫定 1 家、排除 1 家。第一名是「示意餐廳 B」，詳細路線在下面。");
@@ -192,14 +192,14 @@ test("聊天框：agent 查完後的回覆說明各組家數與第一名", async
 });
 
 test("聊天框只有一個輸入框：agent 在問就回 agent，解析在追問就當回答，否則是新需求", async () => {
-  const { chatTarget } = await import("./agent_view.js");
+  const { chatTarget } = await import("./chat.js");
   assert.equal(chatTarget({ agentAsking: true, pendingQuestion: true }), "agent");
   assert.equal(chatTarget({ agentAsking: false, pendingQuestion: true }), "answer");
   assert.equal(chatTarget({ agentAsking: false, pendingQuestion: false }), "new");
 });
 
 test("右側範例：從 demo_sentences.json 取句子，照編號排", async () => {
-  const { exampleSentences } = await import("./demo.js");
+  const { exampleSentences } = await import("./chat.js");
   const json = JSON.parse(readFileSync(new URL("./demo_sentences.json", import.meta.url), "utf-8"));
   const list = exampleSentences(json);
   assert.equal(list.length, json.sentences.length);
@@ -231,7 +231,7 @@ test("出發地選項：現在位置、中興大學、台中火車站、勤美�
 });
 
 test("追問時 AI 先給建議答案，而且接回原句後解析得出來", async () => {
-  const { suggestAnswer } = await import("./agent_view.js");
+  const { suggestAnswer } = await import("./chat.js");
   const s = (field, question, sentence = "") => suggestAnswer({ field, question }, sentence);
   assert.equal(s("budget", "每人預算大概多少元？"), "每人500元");
   assert.equal(s("budget", "預算 1500 元是每人還是總共？"), "總共");
@@ -257,7 +257,7 @@ test("補問的建議答案跟著解析結果回來（API 由 Gemini 給，mock 
 });
 
 test("錄音：AI 模式的回應存下來，mock 用同樣的請求就重播；offline 不算在請求裡", async () => {
-  const { makeTape } = await import("./tape.js");
+  const { makeTape } = await import("./backend.js");
   const saved = [];
   const tape = makeTape([], (e) => saved.push(e));
   tape.record("/agent", { context: "慶生", offline: false, depart: "2026-12-10T19:00" }, { status: "done" });
@@ -268,7 +268,7 @@ test("錄音：AI 模式的回應存下來，mock 用同樣的請求就重播；
 });
 
 test("mock 解析：有錄音就重播 AI 的解析（含建議答案），沒有才用規則", async () => {
-  const { makeTape } = await import("./tape.js");
+  const { makeTape } = await import("./backend.js");
   const recorded = { request: { context: "拉麵" }, questions: [{ field: "budget", question: "預算？", suggestion: "每人300元" }], ready: false, notes: [] };
   const tape = makeTape([{ path: "/parse", body: { text: "想吃拉麵" }, response: recorded }]);
   const r = await parseRequest("想吃拉麵", { source: "mock", tape });
@@ -278,7 +278,7 @@ test("mock 解析：有錄音就重播 AI 的解析（含建議答案），沒�
 });
 
 test("mock agent：有錄音就重播（含追問與回答），回答沒錄到就明說，不亂編", async () => {
-  const { makeTape } = await import("./tape.js");
+  const { makeTape } = await import("./backend.js");
   const { runAgent, answerAgent } = await import("./backend.js");
   const query = { context: "慶生", depart: "2026-12-10T19:00", origin: { lat: 24.15, lng: 120.66 },
     budget: { amount: 600, unit: "per_person" }, walk_max_min: 10, k: 5, meal_min: null };
@@ -296,7 +296,7 @@ test("mock agent：有錄音就重播（含追問與回答），回答沒錄到�
 });
 
 test("serve.js 的錄音存檔：同一個請求只留最新一筆，其他照舊", async () => {
-  const { addRecording } = await import("./tape.js");
+  const { addRecording } = await import("./backend.js");
   const a = { path: "/parse", body: { text: "a" }, response: { v: 1 } };
   const b = { path: "/parse", body: { text: "b" }, response: { v: 1 } };
   const a2 = { path: "/parse", body: { text: "a" }, response: { v: 2 } };
