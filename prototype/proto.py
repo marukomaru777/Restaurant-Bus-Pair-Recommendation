@@ -168,10 +168,11 @@ def check_boarding(route, etas, buffer_min, wait_max_min):
     return F, f"{name} 在 {ready:%H:%M}–{latest:%H:%M} 沒有車到「{stop}」（趕不上或要等超過 {wait_max_min} 分）"
 
 
-def transit_burden(route):
-    """步行、候車、乘車分鐘與轉乘次數；候車 = 公車發車時刻 − 前一段抵達時刻（DESIGN §7.3，不重複相加）。"""
+def transit_burden(route, depart):
+    """步行、候車、乘車分鐘與轉乘次數；候車 = 公車發車時刻 − 前一段抵達時刻（DESIGN §7.3，不重複相加）。
+    TDX 方案從發車時刻往回推出發時刻，使用者可出發到方案開始之間的空檔也算候車。"""
     minutes = lambda a, b: (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 60
-    out = {"walk": 0, "wait": 0, "ride": 0, "transfers": route["transfers"]}
+    out = {"walk": 0, "wait": minutes(depart.isoformat(), route["start_time"]), "ride": 0, "transfers": route["transfers"]}
     prev_arrival = route["start_time"]
     for s in route["sections"]:
         dep, arr = s["departure"]["time"], s["arrival"]["time"]
@@ -234,7 +235,7 @@ def recommend(args, restaurants, get_plans):
             arrive = datetime.fromisoformat(route["end_time"])
             checks = {"預算": budget, "交通": check_route(route, args.walk, depart), "營業": check_hours(r["hours"], arrive, args.meal, r.get("closed_weekdays", ()))}
             state = combine([c[0] for c in checks.values()])
-            s = score(hits[r["id"]]["score"], r["price"], args.budget, transit_burden(route)) if state == T else None
+            s = score(hits[r["id"]]["score"], r["price"], args.budget, transit_burden(route, depart)) if state == T else None
             options.append((state, route["travel_time"], checks, route, s))
         # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
         state, tt, checks, route, s = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], -(o[4] or 0), o[1]))
@@ -326,7 +327,10 @@ def selftest():
         sec("pedestrian", "19:00", "19:05"), sec("transit", "19:09", "19:29"),     # 候車 4 分
         sec("pedestrian", "19:29", "19:31"), sec("transit", "19:37", "19:47"),     # 轉乘候車 6 分
         sec("pedestrian", "19:47", "19:50")]}
-    assert transit_burden(trip) == {"walk": 10, "wait": 10, "ride": 30, "transfers": 1}
+    dep19 = datetime(2026, 11, 20, 19, 0)
+    assert transit_burden(trip, dep19) == {"walk": 10, "wait": 10, "ride": 30, "transfers": 1}
+    # TDX 方案不留空檔、從公車發車往回推出發時刻：18:57 就能出發、方案 19:00 才開始走，多出的 3 分也算候車
+    assert transit_burden(trip, dep19 - timedelta(minutes=3))["wait"] == 13
     # 式 4.4：情境加分、餐費與交通負擔扣分；權重與尺度在 config.toml [ranking]（暫定值，O006）
     zero = {"walk": 0, "wait": 0, "ride": 0, "transfers": 0}
     assert abs(score(1.0, [200, 400], 600, zero) - 0.45) < 1e-9          # 0.5·1 − 0.1·(300/600)
