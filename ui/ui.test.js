@@ -192,3 +192,12 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
   assert.equal(lines[3].detail, "改 19:15？（提議：出發時間 → 2026-12-10T19:15）");
   assert.equal(lines[4].detail, "同意（已套用，重新召回與查核）");
 });
+
+test("agent 的提問：有提議時附上要改哪一項、改成什麼", async () => {
+  const { agentNote } = await import("./agent_view.js");
+  assert.equal(agentNote({ question: "從哪裡出發？", proposal: null }), "從哪裡出發？");
+  assert.equal(agentNote({ question: "都要走太遠，放寬一點？", proposal: { field: "walk", value: 15 } }),
+    "都要走太遠，放寬一點？（提議：單段步行上限 → 15 分）");
+  assert.equal(agentNote({ question: "晚一點出發？", proposal: { field: "depart", value: "2026-12-10T19:15" } }),
+    "晚一點出發？（提議：出發時間 → 12/10 19:15）");
+});

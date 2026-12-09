@@ -92,3 +92,14 @@ button.primary { background: var(--primary); border-color: var(--primary); color
   main { padding: 16px; }
   .columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+
+/* agent 對話與右欄分頁（D021） */
+#agentChat .bubble { border-radius: 12px; padding: 8px 12px; margin: 8px 0; max-width: 90%; }
+#agentChat .bubble.agent { background: var(--field); }
+#agentChat .bubble.me { background: rgba(47, 129, 247, .16); margin-left: auto; }
+#agentChat .row { gap: 8px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 10px 0; flex-wrap: wrap; }
+.tab { border: none; background: none; color: var(--text); padding: 6px 12px; border-bottom: 2px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { border-bottom-color: #2f81f7; font-weight: 600; }
+ol.trace li { margin: 4px 0; }
+ol.trace li.blocked { opacity: .75; }

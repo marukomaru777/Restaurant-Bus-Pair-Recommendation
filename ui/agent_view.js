@@ -33,3 +33,17 @@ export function traceLines(trace) {
     return { title, detail, blocked: false };
   });
 }
+
+const UNITS = { budget: " 元", walk: " 分", meal: " 分" };
+
+/** 給使用者看的提議值：出發時間只留月日時分。 */
+function proposalValue(p) {
+  if (p.field === "depart") return String(p.value).slice(5, 16).replace("-", "/").replace("T", " ");
+  return `${p.value}${UNITS[p.field] || ""}`;
+}
+
+/** agent 提問的顯示文字；有提議時附上要改哪一項、改成什麼（使用者同意才會套用，D007）。 */
+export function agentNote(res) {
+  const p = res.proposal;
+  return p ? `${res.question}（提議：${FIELDS[p.field] || p.field} → ${proposalValue(p)}）` : res.question;
+}

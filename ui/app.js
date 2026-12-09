@@ -1,6 +1,7 @@
 // 臺中餐廳＋公車推薦介面。流程照 api/demo.html：一句話 → 解析 → 追問 → 確認條件 → 推薦。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
-import { ApiError, DEFAULT_API, getRecommendations, parseRequest } from "./backend.js";
+import { agentNote, traceLines } from "./agent_view.js";
+import { ApiError, DEFAULT_API, answerAgent, parseRequest, runAgent } from "./backend.js";
 import { demoSentences, nextAnswer } from "./demo.js";
 import { modeText, uiConfig } from "./config.js";
 // 【地址搜尋：暫停】準確度不足（臺中門牌查不到）。要恢復：把本檔與 index.html 標有此字樣的段落取消註解。
@@ -350,22 +351,42 @@ function rejectedCard(item) {
     skipped.length > 0 && el("p", { class: "meta" }, `未查：${skipped.join("、")}（已有條件不符，不再查詢）`));
 }
 
-function resultView(res) {
+/** 右欄分頁（D021）：推薦／暫定／排除／Agent 過程。 */
+function tabs(pages, initial) {
+  const bodies = pages.map((pg) => el("div", { class: "tab-body" }, pg.body));
+  const buttons = pages.map((pg, i) => el("button", { type: "button", class: "tab", role: "tab" }, pg.label));
+  const select = (i) => {
+    buttons.forEach((btn, j) => btn.setAttribute("aria-selected", String(i === j)));
+    bodies.forEach((body, j) => (body.hidden = i !== j));
+  };
+  buttons.forEach((btn, i) => (btn.onclick = () => select(i)));
+  select(initial);
+  return el("div", {}, el("div", { class: "tabs", role: "tablist" }, buttons), bodies);
+}
+
+function traceView(trace) {
+  if (!trace.length) return el("p", { class: "meta" }, "還沒有步驟");
+  return el("ol", { class: "trace" }, traceLines(trace).map((l) =>
+    el("li", { class: l.blocked ? "blocked" : "" }, el("strong", {}, l.title), ` ${l.detail}`)));
+}
+
+function resultView(res, trace) {
   const top = [
     ...res.notes.map((n) => note(`ℹ️ ${n}`)),
     res.derived && el("p", { class: "meta" }, `（開發提醒：此為推導樣本，非實測。${res.derived}）`),
   ];
-  if (res.status === "no_candidates") return [...top, note(res.empty_reason || "沒有情境相符的餐廳。", "warn")];
   const { recommended: rec, uncertain: unc, rejected: rej } = res.groups;
+  const empty = res.status === "no_candidates" && note(res.empty_reason || "沒有情境相符的餐廳。", "warn");
   return [
     ...top,
-    el("p", {}, el("strong", {}, `${rec.length} 間推薦 · ${unc.length} 間不確定 · ${rej.length} 間不通過`)),
-    !rec.length && note("沒有全部條件通過的餐廳，系統不會自行放寬條件。", "warn"),
-    ...rec.map((item, i) => itemCard(item, { rank: i + 1 })),
-    unc.length > 0 && el("details", { class: "group", open: !rec.length },
-      el("summary", {}, `不確定：請自行確認（${unc.length}）`), unc.map((item) => itemCard(item, { compact: true }))),
-    rej.length > 0 && el("details", { class: "group" },
-      el("summary", {}, `不通過（${rej.length}）`), rej.map(rejectedCard)),
+    tabs([
+      { label: `推薦 ${rec.length}`, body: empty || [
+        !rec.length && note("沒有全部條件通過的餐廳，系統不會自行放寬條件。", "warn"),
+        ...rec.map((item, i) => itemCard(item, { rank: i + 1 }))] },
+      { label: `暫定 ${unc.length}`, body: unc.length ? unc.map((item) => itemCard(item, { compact: true })) : el("p", { class: "meta" }, "沒有") },
+      { label: `排除 ${rej.length}`, body: rej.length ? rej.map(rejectedCard) : el("p", { class: "meta" }, "沒有") },
+      { label: `Agent 過程 ${trace.length}`, body: traceView(trace) },
+    ], !rec.length && unc.length ? 1 : 0),
   ];
 }
 
@@ -448,20 +469,58 @@ async function submit() {
   const inputs = signature();
   shownInputs = null;
   $("submitBtn").disabled = true;
-  show(el("p", { class: "meta" }, "正在查詢…（真的查 TDX 時每家店約 13 秒）"));
+  show(el("p", { class: "meta" }, "agent 查詢中…（真的查 TDX 時每家店約 13 秒）"));
+  $("agentChat").replaceChildren();
   try {
-    const result = await getRecommendations(query, { ...options, mock, demo });
-    const label = options.source === "demo" &&
-      el("p", { class: "meta" }, demoIsFake ? "🎭 Demo 假資料" : "🎭 Demo：預先儲存的結果");
-    show(label, resultView(result));
+    renderAgent(await runAgent(query, { ...options, mock, demo, planner: cfg.planner }), options);
   } catch (e) {
-    show(note(`🚫 ${e.message}`, "error"), e.status === 429 && el("p", { class: "meta" }, "超過每分鐘 5 次，稍後重試。"));
-    if (!(e instanceof ApiError)) console.error(e);
+    showError(e);
   } finally {
     shownInputs = inputs;
     $("submitBtn").disabled = false;
     refresh();
   }
+}
+
+function showError(e) {
+  show(note(`🚫 ${e.message}`, "error"), e.status === 429 && el("p", { class: "meta" }, "超過每分鐘 5 次，稍後重試。"));
+  if (!(e instanceof ApiError)) console.error(e);
+}
+
+/** agent 回應：asking → 左欄出現提問與按鈕；done → 右欄分頁結果。 */
+function renderAgent(res, options) {
+  if (res.status === "asking") {
+    show(note("🤖 agent 在左邊問你一個問題，回答後會繼續。"), tabs([{ label: `Agent 過程 ${res.trace.length}`, body: traceView(res.trace) }], 0));
+    const reply = async (text, accept) => {
+      $("agentChat").append(el("div", { class: "bubble me" }, text));
+      $("agentChat").querySelectorAll("button, input").forEach((b) => (b.disabled = true));
+      show(el("p", { class: "meta" }, "agent 繼續查詢中…"));
+      try {
+        renderAgent(await answerAgent(res.sessionId, text, accept, { baseUrl: options.baseUrl }), options);
+      } catch (e) {
+        showError(e);
+      }
+    };
+    const free = el("input", { placeholder: "或自己打字回答，按 Enter" });
+    free.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.isComposing && free.value.trim()) reply(free.value.trim(), null);
+    };
+    $("agentChat").append(
+      el("div", { class: "bubble agent" }, `🤖 ${agentNote(res)}`),
+      el("div", { class: "row" }, res.options.map((o, i) => {
+        const btn = el("button", { type: "button" }, o);
+        btn.onclick = () => reply(o, res.proposal ? i === 0 : null); // 有提議時按鈕固定為「同意」「不要」
+        return btn;
+      })),
+      ...(res.proposal ? [] : [free]));
+    return;
+  }
+  const label = options.source === "demo" &&
+    el("p", { class: "meta" }, demoIsFake ? "🎭 Demo 假資料" : "🎭 Demo：預先儲存的結果");
+  const limit = res.status === "step_limit" && note("agent 步數用完，以下是目前已查證的結果。", "warn");
+  const changed = res.trace.some((t) => t.tool === "user_answer" && t.result?.applied) &&
+    note("🤖 已依你的同意修改條件後重新查詢（左邊「目前條件」是原本輸入的；修改內容見「Agent 過程」）。");
+  show(label, limit, changed, resultView(res.result, res.trace));
 }
 
 // ---------------- 外觀 ----------------
