@@ -284,6 +284,43 @@ def selftest():
     print("agent selftest ok")
 
 
+def main():
+    """python agent.py --context 慶生 --budget 600 --depart 2026-11-20T19:00 --origin 24.1372,120.6869 [--offline]
+    在終端機跟 agent 對話：它問問題時輸入回答；有提議時輸入 y 同意、n 不同意。"""
+    p = argparse.ArgumentParser()
+    for name in ("context", "depart", "origin"):
+        p.add_argument(f"--{name}", required=True)
+    p.add_argument("--budget", type=int, required=True)
+    p.add_argument("--walk", type=int, default=setting("defaults", "walk_min"))
+    p.add_argument("--meal", type=int, default=setting("defaults", "meal_min"))
+    p.add_argument("--offline", action="store_true")
+    p.add_argument("--data", default=str(HERE / "restaurants.json"))
+    a = p.parse_args()
+    query = {k: getattr(a, k) for k in ("context", "budget", "depart", "origin", "walk", "meal")}
+    restaurants = json.loads(Path(a.data).read_text(encoding="utf-8"))["restaurants"]
+    s = (Session(query, restaurants, proto.plans_offline) if a.offline
+         else Session(query, restaurants, proto.plans_online, proto.eta_fetcher()))
+    llm = gemini_llm(query)
+    while True:
+        out = s.run(llm)
+        for t in out["trace"][-3:]:
+            print(f"· {t['tool']}({json.dumps(t['args'], ensure_ascii=False)})", "✗ " + t["error"] if "error" in t else "")
+        if out["status"] != "asking":
+            break
+        print(f"\nagent：{out['question']}  {out['options']}")
+        text = input("你：").strip()
+        s.answer(text, accept={"y": True, "n": False}.get(text.lower()) if out["proposal"] else None)
+    print(f"\n== {out['status']} ==")
+    for x in out["recommended"]:
+        print(f"推薦 {x['r']['name']}  分數 {x['score']:.3f}")
+    for x in out["uncertain"]:
+        print(f"暫定 {x['r']['name']}")
+    for x in out["rejected"]:
+        print(f"不通過 {x['r']['name']}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["selftest"]:
         selftest()
+    else:
+        main()
