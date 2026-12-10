@@ -1,6 +1,6 @@
 # 情境感知餐廳推薦與臺中公車分析
 
-## 期末繳交
+## [期末繳交](Proposal doc/期末)
 
 | 項目                                        | 位置                                                                                                                                                                      |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -9,16 +9,16 @@
 | 3. video 10 min                           | 待補                                                                                                                                                                      |
 | 4. ppt 20 pages                           | 待補                                                                                                                                                                      |
 | 5. report : 專案解析 (DIC3)+ Infograph (資訊圖表) | [專案解析.pdf](<Proposal doc/期末/5.專案解析.pdf>)、[資訊圖表](<Proposal doc/期末/5.資訊圖表.png>)                                                                                           |
-| 6. 對話開發 log 匯出                            | [6.開發對話紀錄.pdf](<Proposal doc/期末/6.開發對話紀錄.pdf>)                                                                                                                          |
+| 6. 對話開發 log 匯出                            | [開發對話紀錄.pdf](<Proposal doc/期末/6.開發對話紀錄.pdf>)、[決策紀錄.pdf](<Proposal doc/期末/6.決策紀錄.pdf>)                                                                                   |
 
-## Proposal 階段繳交
+## [期中繳交](Proposal doc/期中)
 
-| 繳交檔案              | 位置                                                                               |
-| ----------------- | -------------------------------------------------------------------------------- |
-| Proposal Document | [Proposal doc/期中/Proposal Document.pdf](<Proposal doc/期中/Proposal Document.pdf>) |
-| Proposal PPT      | [Proposal doc/Proposal PPT.pdf](<Proposal doc/Proposal PPT.pdf>)                 |
-| GitHub Repository | https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation              |
-| DESIGN.md         | [docs/DESIGN.md](docs/DESIGN.md)                                                 |
+| 繳交檔案              | 位置                                                                  |
+| ----------------- | ------------------------------------------------------------------- |
+| Proposal Document | [Proposal Document.pdf](<Proposal doc/期中/Proposal Document.pdf>)    |
+| Proposal PPT      | [Proposal PPT.pdf](<Proposal doc/期中/Proposal PPT.pdf>)              |
+| GitHub Repository | https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation |
+| DESIGN.md         | [docs/DESIGN.md](docs/DESIGN.md)                                    |
 
 ## 線上試用
 
