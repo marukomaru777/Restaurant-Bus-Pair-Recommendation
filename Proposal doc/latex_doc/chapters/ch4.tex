@@ -25,7 +25,7 @@ q=(c,o,t_{\mathrm{book}},B,L_{\max},W_{\max},N_{\max},D_{\mathrm{meal}})
 
 第一，先找情境相符的餐廳，再安排交通，避免因為交通方便而推薦明顯不符情境的餐廳。第二，在最終排名前分析交通，避免只在既定餐廳後附一條路線。第三，必要限制由程式查核，語言模型的判斷不能推翻程式判定的預算、交通、上車、轉乘與營業結果。第四，來源不足時表達不確定，不把資料缺漏當成已確認可行。第五，推薦說明須能回到評論、資料與判定紀錄，引文與數字皆由程式核對。第六，語言模型可以決定下一步要挑哪些店、是否再挑一輪或提出替代方案，但每一步都在程式設下的上限與檢查內進行。
 
-除查詢當下的推薦外，系統也提供出發後的公車追蹤與下車提醒（\ref{sec:tracking} 節）；延誤時改推替代餐廳與回程檢查列為未來工作。
+除查詢當下的推薦外，系統也提供出發後的公車追蹤與下車提醒（\ref{sec:tracking} 節）。
 
 \section{系統架構}
 \label{sec:architecture}
@@ -47,7 +47,7 @@ q=(c,o,t_{\mathrm{book}},B,L_{\max},W_{\max},N_{\max},D_{\mathrm{meal}})
 
 評論是本研究的核心語意資料。本研究以 25 支 YouTube 美食影片的字幕為來源，由語言模型抽取出 171 家餐廳與 292 則評論片段；每則片段標記立場，其中正面 244 則、反面 18 則、中立 30 則。反面評論可作為情境不符合的證據；中立評論（如需提早訂位、需要排隊）不加分也不扣分，在畫面上預設收合。影片敘述只代表發布當時的描述，不能證明店家價格或營業時間至今未變。
 
-店家的座標、營業時間與價格，於離線階段以 HERE Geocoding \& Search 與 Google Places 補齊後匯入，線上推薦時不再呼叫這兩項服務。平台內容的保存與展示是否符合各服務條款，列為 \ref{sec:risk} 節的限制，正式公開前須再核對~\cite{google_places_policy}。
+店家的座標、營業時間與價格，於離線階段以 HERE Geocoding \& Search 與 Google Places 補齊後匯入，線上推薦時不再呼叫這兩項服務。平台內容的使用須遵循各服務條款，相關限制見 \ref{sec:risk} 節~\cite{google_places_policy}。
 
 知識圖譜以 Neo4j 實作，所有店家資料與路網皆由圖譜讀取，JSON 檔僅在無法連線時作為備援。圖譜共有 8,544 個節點與 54,236 條關係：節點包含 7,069 個站牌、954 條路線、171 家店、292 則評論片段、25 支影片、21 種料理、6 種情境與 6 種面向；關係以停靠（39,091）、可轉乘（8,219）與鄰近（5,755）為主，另有提及、面向、來自、出現於、料理與支持等關係。系統只使用 Neo4j 一個資料庫；挑店由語言模型閱讀評論完成，因此不需要向量索引。
 
@@ -96,7 +96,7 @@ U, & \text{其餘情形},
 \]
 在此設定下，只有情境查不到時 \(m=5/5.5\approx0.91\)，仍可推薦但排名往後；其他任一項查不到時 \(m=4.5/5.5\approx0.82\)，列為暫定；任一項為 F 則排除。權重與門檻均為暫定值。
 
-某餐廳的一條路線不符合時，仍可檢查其他允許路線，不立即排除整間餐廳。最後點餐時間目前未納入檢查，沿用只檢查用餐結束不晚於打烊的規則。
+某餐廳的一條路線不符合時，仍可檢查其他允許路線，不立即排除整間餐廳。
 
 \subsection{上車與轉乘}
 
@@ -142,10 +142,10 @@ t_{\mathrm{leave}} = t_{\mathrm{book}}+D_{\mathrm{meal}}.
 
 \begin{equation}\label{eq:ranking}
 \begin{aligned}
-S(r,p\mid q) &= \alpha s_{\mathrm{sem}}+\beta s_{\mathrm{ctx}}
+S(r,p\mid q) &= \alpha s_{\mathrm{sem}}
 -\gamma c_{\mathrm{food}}-\delta u_{\mathrm{walk}}\\
 &\quad-\varepsilon u_{\mathrm{wait}}
--\zeta u_{\mathrm{ride\_transfer}}-\eta u_{\mathrm{evid}},\\
+-\zeta u_{\mathrm{ride\_transfer}},\\
 p^*(r) &= \operatorname*{arg\,max}_{p\in\mathcal{P}_{T}(r,q)}S(r,p\mid q),\\
 S_{\mathrm{restaurant}}(r\mid q)&=S(r,p^*(r)\mid q).
 \end{aligned}
@@ -164,7 +164,7 @@ c_{\mathrm{food}}=\mathcal{N}_{B}\bigl(\max(0,\,B-\bar{p})\bigr),
 \]
 其中 \(\bar{p}\) 為價格區間上界；不限預算時 \(c_{\mathrm{food}}=0\)。使用者沒有指定料理時，價格上限低於預算六成的店不列入挑選。硬預算仍以價格區間查核。
 
-\(s_{\mathrm{ctx}}\) 與 \(u_{\mathrm{evid}}\) 目前沒有可計算的資料，暫不納入，即 \(\beta=\eta=0\)，列為未來工作。最終排序鍵為 \(m(r,p^*)-1+S_{\mathrm{restaurant}}(r\mid q)\)：只有情境未能確認而通過的店，會被扣掉少拿的約 0.09 分。輸出最多五間餐廳，同分以固定 ID 排序。
+最終排序鍵為 \(m(r,p^*)-1+S_{\mathrm{restaurant}}(r\mid q)\)：只有情境未能確認而通過的店，會被扣掉少拿的約 0.09 分。輸出最多五間餐廳，同分以固定 ID 排序。
 
 \section{推薦說明}
 \label{sec:explain}
@@ -194,7 +194,7 @@ c_{\mathrm{food}}=\mathcal{N}_{B}\bigl(\max(0,\,B-\bar{p})\bigr),
 
 路線預設採用最快到店者，其餘收合供使用者切換；需等候 60 分鐘以上的車不視為可搭乘。轉乘時先找轉乘站的其他公車，等候超過 20 分鐘或沒有車才重新查詢路線；使用者在車上時，從下車站接續查詢。TDX 沒有回傳路線時，改查附近每一站的直達車。缺少即時資料時改用班表並標明；無法得知車輛所在站位時，改以距離下車站 500 公尺或剩餘 2 分鐘作為提醒條件。
 
-地圖使用 OpenStreetMap 資料，版面依手機尺寸設計。提醒需要網頁保持開啟。延誤時改推替代餐廳、回程檢查仍列為未來工作。
+地圖使用 OpenStreetMap 資料，版面依手機尺寸設計。提醒需要網頁保持開啟。
 
 \section{系統實作與部署}
 \label{sec:implementation}

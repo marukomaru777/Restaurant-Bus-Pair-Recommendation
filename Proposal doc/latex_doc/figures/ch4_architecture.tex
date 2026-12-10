@@ -1,8 +1,7 @@
-\input{figures/ch4_styles}
+% 圖檔由 figures/ch4_architecture_fig.tex 預先編譯，避免每次編譯都重畫 TikZ（Overleaf 免費版會超時）。
 \begin{figure}[H]
-\singlespacing
 \centering
-\resizebox{\textwidth}{!}{\input{figures/ch4_architecture_src}}
+\includegraphics[width=\textwidth]{figures/ch4_architecture_fig.pdf}
 \caption[系統架構圖]{系統架構圖：模組 1--3 建立 Neo4j 知識圖譜，模組 4--9 由左至右完成需求確認、圖譜粗篩、提案 agent 挑店、驗證 agent 查核、加權判定排序與推薦說明；模組 10 為選定餐廳後的公車追蹤。藍色為語言模型，綠色為程式。}
 \label{fig:architecture}
 \end{figure}

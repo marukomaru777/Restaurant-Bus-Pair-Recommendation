@@ -1,0 +1,194 @@
+% IEEE conference paper draft, based on the official IEEE conference LaTeX template
+% (conference_101719.tex, template version as of 6/27/2024). Compiles with pdfLaTeX (Overleaf default).
+% Figures are prebuilt PDFs; their TikZ sources are in figures/src/ (see the header of each file).
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+
+\begin{document}
+
+\title{Occasion-Aware Restaurant Recommendation with Taichung Bus Accessibility Using LLM Agents}
+
+\author{
+\IEEEauthorblockN{Chin-Te Lin, Yen-Che Ku, Yu-Chieh Wei, and Chun-Yu Yeh}
+\IEEEauthorblockA{\textit{National Chung Hsing University}\\
+Taichung, Taiwan}
+}
+
+\maketitle
+
+\begin{abstract}
+Taichung had 22,612 registered food-service businesses at the end of 2024. When choosing a restaurant for a date, a birthday or a group dinner, users must weigh the dining context, budget, opening hours and transit access at the same time, which makes the decision complex: a restaurant whose reviews fit the occasion may not be reachable by bus, and checking transit only after choosing forces users to start over. We present an LLM-agent system that recommends restaurants by both dining context and Taichung bus accessibility. A language model parses a one-sentence request, and the program confirms each field with the user. A Neo4j knowledge graph that combines the TDX static bus network with 171 restaurants and 292 review snippets screens restaurants reachable from the origin. A proposer agent reads reviews and picks candidates; a verifier agent judges whether the reviews support the requested context, while program tools query bus plans, back-calculate the departure time from the booking time, and assign true, false or unknown to six constraints. A weighted threshold decides whether a restaurant is recommended, and the program computes the ranking. The language model cannot override program verdicts, and every number and quote in the generated explanation is checked by the program. After the user picks a restaurant, the system tracks the bus with real-time arrivals and alerts the user one stop before alighting. The system is deployed online as a live version and a replay demo version.
+\end{abstract}
+
+\begin{IEEEkeywords}
+knowledge graph, large language model agents, occasion-aware recommendation, public transit, restaurant recommendation, three-valued verification
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Dining out is a daily decision. A report by the Taichung City Government states that the city had 22,612 registered food-service businesses at the end of 2024, 47.55\% more than in 2015~\cite{taichung_eat_outside}. With so many options, users who plan a date, a birthday or a group dinner must also consider the dining context, the budget, opening hours and how to get there. These conditions interact, which makes the choice complex and tedious: reviews may show that a restaurant suits the occasion, yet it may not be reachable by bus; if transit is checked only after a restaurant is chosen, an unreachable result forces the user to go back and choose again.
+
+Reviews often describe contexts such as ``good for chatting'' or ``nice for a birthday,'' and these phrases rarely match the user's wording~\cite{subjective_attributes,critique_preference}. Bus trips, in turn, are constrained by schedules, walking and transfer timing~\cite{bus_dynamic_replanning}. Using Taichung buses as the setting, this paper asks how transit conditions can shape the restaurant choice before the final recommendation while preserving context relevance, and how the system should present unknown items when venue or transit data are missing, so that explanations do not claim more than the evidence supports.
+
+Our contributions are:
+\begin{enumerate}
+\item An LLM reads reviews to select restaurants, and the program verifies each verbatim quote, so every recommendation traces back to concrete review evidence.
+\item A Neo4j knowledge graph integrates the TDX static bus network with restaurant data; the graph screens candidates first and only candidates are sent to TDX, so transit convenience affects the ranking before the final choice.
+\item A proposer agent and a verifier agent, combined with three-valued verdicts and a weighted threshold, separate ``fails'' from ``insufficient evidence''; the LLM cannot override program verdicts on hard constraints.
+\item Post-departure bus tracking alerts the user one stop before alighting and re-plans when a transfer is missed. The system is deployed as a public website.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.pdf}
+\caption{System architecture. Modules 1--3 build the knowledge graph offline. Modules 4--9 form the online pipeline: request parsing, graph screening, proposer agent, verifier agent, weighted verdict and ranking, and explanation. Module 10 tracks the bus after a restaurant is chosen.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Article Summary Table}
+\label{tab:summary}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}P{0.035\textwidth}P{0.03\textwidth}P{0.10\textwidth}P{0.12\textwidth}P{0.11\textwidth}P{0.14\textwidth}P{0.18\textwidth}P{0.20\textwidth}@{}}
+\toprule
+Ref. & Year & Problem & AI Method & Domain Knowledge & Dataset & Findings & Limitations \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{AI techniques}} \\
+\cite{llm_planning} & 2024 & Multi-constraint travel planning & Language agents with tool use (benchmark) & Travel arrangements and constraints & TravelPlanner, 1,225 planning intents & GPT-4 reaches a 0.6\% final pass rate in the two-stage setting & Commonsense criteria set by author consensus; not all users' commonsense judgments covered \\
+\cite{llm_planning_tools} & 2025 & Verifiable constrained planning & LLM translates requests into formal constraints for a solver & Travel constraints; diagnosis of unsatisfiable requests & TravelPlanner and an authors' international travel dataset & 93.9\% success rate in its setting & Prompt and encoding design is costly; solver may time out; cannot detect wrong or unsafe data \\
+\cite{ttg} & 2024 & Solving natural-language travel requests & Fine-tuned LLM with mixed-integer linear programming & Flights, lodging and attractions & Synthetic data built from real statistics & About 91\% exact match by back-translation; user study & Feasibility and optimality assume correct parsing; personalization and multi-turn dialog left open \\
+\cite{bright} & 2025 & Reasoning-intensive retrieval & Evaluation of BM25, dense and other retrievers & Reasoning needs across domains & BRIGHT, 1,384 queries & Reasoning-intensive retrieval remains challenging & Relevance labels are subjective; multimodal retrieval not covered \\
+\cite{hybrid_retrieval} & 2023 & Complementarity of sparse and dense retrieval & Hybrid retrieval training objectives & General information retrieval & MS MARCO, Natural Questions, TREC Robust04 & Complementarity objectives improve retrieval metrics & Sparse labels may cause false negatives; MS MARCO labels favor exact lexical match \\
+\cite{knowledge_graph_llm_recommendation} & 2025 & Knowledge support for LLM recommendation & K-RagRec & Movie and book recommendation & MovieLens, Amazon Book & Structured knowledge improves recommendation; hallucinated items analyzed & Only 7B/8B models and Freebase; selective retrieval based on popularity \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Restaurant and bus domain}} \\
+\cite{subjective_attributes} & 2022 & Expressing subjective attributes & Conceptual framework & Perspective and subjectivity in recommendation language & None (position paper) & Organizes problems and directions for subjective attributes & Preliminary framework; formal semantics, methods and metrics left open \\
+\cite{critique_preference} & 2021 & Turning restaurant critiques into preferences & LM transformation, embeddings and review ranking & Dining atmosphere and preference revision & Restaurant critiques and reviews & Ablation shows critique transformation helps recommendation & Excluding unsuitable restaurants via critiques and clarifying critique scope not addressed \\
+\cite{restaurant_habib} & 2016 & Location-, time- and preference-aware restaurant recommendation & Time decay, mutual reinforcement and product scoring & Distance, check-in-based active hours and popularity & Foursquare Paris subset: 7,991 restaurants, 111,325 check-ins, 6,903 users & Two query cases show the effect of preference and time; breakfast case fits meal time better than baselines & Customer reviews not used; only illustrative cases, no overall accuracy or significance test \\
+\cite{poi_stisan} & 2022 & Next-POI recommendation & STiSAN spatio-temporal attention & Spatio-temporal intervals between visits & Gowalla, Brightkite, Weeplaces, Changchun & Evaluates interval modeling for sequential recommendation & TAAD helps only in some cases, possibly due to ignoring intervals between the last and candidate POIs \\
+\cite{bus_dynamic_replanning} & 2025 & Dynamic replanning in public transport & Connection scan, relevant timetable range, push/pull updates & Trips, transfers, walking and delays & GTFS networks of Perth, Berlin, Paris and London with synthetic delays & Improves arrival times and reduces update queries in simulation & Delays are synthetic; real-delay validation and multicriteria routing left open \\
+\cite{bus_delay_uncertainty} & 2022 & Bus delay and prediction uncertainty & Student-t model with Bayesian inference & Waiting reliability, time of day and stop relations & Stockholm high-frequency bus data & Probabilistic delay prediction; Student-t outperforms Gaussian & Needs broader data for network effects and frequency differences; possible overparameterization at end-of-route stops \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Related Work}
+
+\subsection{Natural-Language Requests and Verifiable Planning}
+TravelPlanner shows that language agents struggle with many constraints and long planning horizons~\cite{llm_planning}. Later work translates requests into formal constraints solved by external tools~\cite{llm_planning_tools,ttg}, while HyperTree Planning improves planning on the model side with hierarchical reasoning~\cite{hypertree_planning}. These results support separating language understanding from constraint verification. In our system, the LLM picks restaurants and judges context within limits set by the program, and hard constraints are always decided by the program.
+
+\subsection{Semantic Retrieval and Structured Evidence}
+BRIGHT shows that dense retrieval does not always beat keyword search on reasoning-intensive queries~\cite{bright}, and hybrid retrieval combines sparse and dense signals~\cite{hybrid_retrieval}. K-RagRec uses a knowledge graph to supply structured information for LLM-based recommendation~\cite{knowledge_graph_llm_recommendation}. We link restaurants, reviews, stops and routes in a Neo4j graph, let the LLM read all reviews to select restaurants, and keep retrieval methods as baselines for evaluation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/flow.pdf}
+\caption{Decision flow. The program builds candidates from the knowledge graph; the proposer agent picks restaurants and the verifier agent checks them, repeating for up to three rounds when fewer than five pass; finally the program ranks the results and checks the explanation.}
+\label{fig:flow}
+\end{figure*}
+
+\subsection{Dining Preferences and Bus Transit}
+Work on subjective attributes and critique-based conversational recommendation shows that dining preferences are subjective and that original phrases and sources should be kept~\cite{subjective_attributes,critique_preference}. Habib \textit{et al.} and STiSAN bring location and time into recommendation~\cite{restaurant_habib,poi_stisan}, but neither checks whether a bus can actually be caught. Public transport research models trips with schedules, transfers and walking and studies dynamic replanning~\cite{bus_dynamic_replanning}, and bus arrival predictions are uncertain~\cite{bus_delay_uncertainty}. We connect restaurant context with Taichung bus verification, using TDX trip planning and real-time arrivals as transit evidence~\cite{tdx_planner,tdx_bus}.
+
+
+\subsection{Research Gap}
+Table~\ref{tab:summary} summarizes six AI-technique papers and six domain papers. Their stated limitations point to three design issues: formal solving still depends on correct encoding and data~\cite{llm_planning_tools}; retrieval labels are subjective and incomplete, so relevance scores are not guarantees of fact~\cite{bright,hybrid_retrieval}; and dynamic transit methods evaluated on synthetic delays still need real data~\cite{bus_dynamic_replanning}. Existing work covers review-based preferences, spatio-temporal recommendation and transit planning separately, but does not decide how transit conditions should change which restaurant is chosen~\cite{critique_preference,bus_dynamic_replanning}. The gap we address is: for occasions such as dates and birthdays, can restaurants that match the context be selected from reviews and then filtered and ranked by Taichung bus walking, waiting, riding and transfer conditions, and how can candidates that cannot yet be judged be kept from being presented as confirmed? We position this work as a pipeline and field study, not as a claim that no related work exists.
+
+\section{Proposed Scheme}
+
+\subsection{Problem Definition}
+The input is one sentence, an origin $o$ and a booking time $t_{\mathrm{book}}$. A request is
+$q=(c,o,t_{\mathrm{book}},B,L_{\max},W_{\max},N_{\max},D_{\mathrm{meal}})$:
+context, origin, booking time, per-person budget (possibly unlimited), per-leg walking limit, waiting limit, transfer limit and meal duration. The output is at most five restaurants, each with review evidence, six verdicts and a bus plan. The decision object is the restaurant; only the best route of each restaurant enters the ranking.
+
+\subsection{Architecture and Data}
+Fig.~\ref{fig:arch} shows the architecture. Offline, an LLM extracts 171 restaurants and 292 review snippets from the subtitles of 25 YouTube food videos and labels each snippet as positive (244), negative (18) or neutral (30). Coordinates, opening hours and prices are filled in with HERE and Google Places~\cite{google_places_policy} and imported into Neo4j together with the TDX static bus network. The graph has 8,544 nodes (including 7,069 stops and 954 routes) and 54,236 relationships (mainly \emph{stops-at}, \emph{transfers-to} and \emph{near}).
+
+Fig.~\ref{fig:flow} shows the online flow. The LLM parses the request and predicts all missing fields in one call; the program then asks the user to confirm each field with yes or no. Requests for non-existent cuisines or unrelated tasks are rejected with an explanation. The program queries the graph from the origin for walkable stops, the routes through them and the restaurants those routes reach, and removes restaurants that are closed, over budget, unable to fit the meal or missing coordinates. This screening does not call TDX, which keeps the system within the free plan limit of five calls per minute.
+
+\subsection{Proposer and Verifier Agents}
+The proposer agent receives the candidate list with reviews and picks five restaurants per round (three safe and two bold), each with a fit level (high, medium or low, mapped to a context score of 0.8, 0.5 or 0.2) and a verbatim quote. The program checks that each pick is a candidate and that the safe/bold ratio holds; a quote is accepted only if it appears verbatim in that restaurant's reviews. The verifier agent sees only names and reviews and judges the context as T, F or U. A T verdict needs a quote the program can match, otherwise it becomes U; negative reviews can support F. The other five constraints are checked by program tools. If fewer than five restaurants pass, the proposer picks again from unchecked ones, for at most three rounds and 15 restaurants. If none pass, it may propose an alternative, which is applied only if the user agrees.
+
+\subsection{Six Verdicts and Weighted Threshold}
+The six constraints are context (verifier agent), budget, walking and route, boarding, transfer and opening hours (program), each with a verdict $h_j\in\{T,F,U\}$ (Table~\ref{tab:checks}). The weighted score is
+\begin{equation}
+m=\frac{\sum_j w_j\,\mathbf{1}[h_j=T]}{\sum_j w_j},\quad w_{\mathrm{ctx}}=0.5,\; w_{j\neq\mathrm{ctx}}=1 .
+\end{equation}
+Any F rejects the restaurant; $m\geq0.9$ recommends it; otherwise it is provisional. Thus a restaurant whose only unknown is context ($m\approx0.91$) can still be recommended at a lower rank, while any other unknown ($m\approx0.82$) makes it provisional.
+
+\begin{table}[t]
+\centering
+\caption{Verdict Rules for the Six Constraints}
+\label{tab:checks}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}P{0.19\columnwidth}P{0.42\columnwidth}P{0.31\columnwidth}@{}}
+\toprule
+Constraint & T (pass) & F (fail) \\
+\midrule
+Context & fit confirmed with a matched quote & reviews show a poor fit \\
+Budget & upper price within budget, or no budget & lower price above budget \\
+Walking and route & every walking leg within the limit & all plans exceed the limit \\
+Boarding & real-time or timetable bus within the waiting limit & no allowed bus can be caught \\
+Transfer & count within limit and next leg reachable & too many or missed \\
+Opening hours & booking-to-leave interval within hours & known to be closed \\
+\bottomrule
+\multicolumn{3}{@{}P{0.95\columnwidth}@{}}{\scriptsize U is used when evidence is insufficient, e.g., the context is not mentioned, a quote does not match, or hours or prices are missing.}
+\end{tabular}
+\end{table}
+
+\subsection{Time Model}
+The booking time is the anchor. Among the plans returned by TDX, the system keeps those arriving no later than $t_{\mathrm{book}}+\Delta_{\mathrm{late}}$ (5 minutes) and back-calculates the departure time $t_{\mathrm{dep}}$ from the first bus. Boarding and transfers must satisfy
+\begin{equation}
+t_{\mathrm{ready}}\leq t_{\mathrm{bus}}\leq t_{\mathrm{ready}}+W_{\max},\qquad a_i+w_i+b_i\leq d_{i+1},
+\end{equation}
+where $t_{\mathrm{ready}}=t_{\mathrm{dep}}+T_{\mathrm{walk}}+b_{\mathrm{board}}$, and $a_i$, $w_i$, $b_i$ and $d_{i+1}$ are the arrival of leg $i$, the transfer walk, the buffer and the departure of the next leg. We use $b_{\mathrm{board}}=2$, a transfer buffer of 3, $W_{\max}=20$ and $L_{\max}=10$ minutes, and $N_{\max}=2$. When departure is within 60 minutes, $t_{\mathrm{bus}}$ uses real-time estimates; otherwise it uses the timetable, and the interface says so. Opening hours are checked over the booking-to-leave interval ($D_{\mathrm{meal}}=90$ minutes by default) with a 20-minute tolerance.
+
+\subsection{Ranking and Explanation}
+Restaurants that pass are ranked by
+\begin{equation}
+S=\alpha s_{\mathrm{sem}}-\gamma c_{\mathrm{food}}-\delta u_{\mathrm{walk}}-\varepsilon u_{\mathrm{wait}}-\zeta u_{\mathrm{rt}},
+\end{equation}
+where $\mathcal{N}_b(x)=\min(1,x/b)$, $u_{\mathrm{walk}}=\mathcal{N}_{30}(\text{walk min})$, $u_{\mathrm{wait}}=\mathcal{N}_{30}(\text{wait min})$ and $u_{\mathrm{rt}}=0.5\,\mathcal{N}_{60}(\text{ride min})+0.5\,\mathcal{N}_{2}(\text{transfers})$. The food term $c_{\mathrm{food}}=\mathcal{N}_B(\max(0,B-\bar p))$, where $\bar p$ is the upper price, penalizes restaurants far cheaper than the budget so that prices stay close to it. The weights are $\alpha=0.4$, $\gamma=0.2$, $\delta=0.15$, $\varepsilon=0.1$ and $\zeta=0.15$, and the final sort key is $m-1+S$. The LLM writes the explanation from verified facts; the program checks every number, time, route number and quote and falls back to a template on any mismatch.
+
+\subsection{Bus Tracking}
+After the user picks a restaurant, the program (without the LLM) asks TDX for a route from the current location to the restaurant to obtain boarding and alighting stops, uses the knowledge graph to find buses at the boarding stop that reach the restaurant or a transfer stop, and filters TDX real-time arrivals by these routes, refreshing every minute. Once the user taps ``on board,'' the system checks the bus position every minute and alerts the user after the stop before the alighting stop. At a transfer, it first looks for other buses at the transfer stop and re-plans only if the wait exceeds 20 minutes or no bus exists. Without real-time data it falls back to the timetable; if the bus position is unknown, it alerts within 500 meters or 2 minutes of the alighting stop.
+
+\section{Implementation}
+The back end is written in Python, uses Gemini as the language model, and limits TDX calls to five per minute. The front end has a recommendation chat page and a bus-tracking page. The live version runs its front end on Vercel and its back end on Render and calls Gemini, TDX and Neo4j in real time; the demo version replays recorded real results for six example sentences. Every push to GitHub runs back-end and interface tests in GitHub Actions, and deployment proceeds only when the tests pass.
+
+During development, two observations on single queries shaped the design; they are not sampled comparisons and do not establish that one method is better. First, keyword retrieval only found restaurants whose reviews used the same words: a query for ``dinner'' matched 1 of 171 restaurants, so we let the LLM read reviews instead. Second, requiring all six verdicts to be T was too strict, with 1 of 15 restaurants passing in one query, while treating an unmentioned context as a pass caused false matches; this led to the weighted threshold.
+
+Limitations include selection bias in the video-based corpus, the need to follow the terms of the platforms used to fill venue data, the short horizon of real-time estimates (beyond which the timetable is used), weights, thresholds and buffers set from development observations, and the restriction to Taichung buses.
+
+\section{Conclusion and Future Work}
+We presented a restaurant recommender that checks both ``suits this meal'' and ``reachable by bus'' before the final recommendation: a knowledge graph screens reachable restaurants, two LLM agents pick restaurants and judge context within program limits, the program decides outcomes with three-valued verdicts, a weighted threshold and a ranking function, and the system extends to bus tracking after departure. Quantitative experiments have not yet been run, so this paper reports no performance figures.
+
+\subsection{Evaluation Plan}
+The research questions are: RQ1, whether an LLM reading reviews finds context-matching restaurants better than keyword, dense and hybrid retrieval; RQ2, whether transit filtering after candidate selection balances context and transit better than adding routes at the end; RQ3, whether three-valued verdicts and the verifier agent reduce constraint violations and unsupported claims; and RQ4, whether a full timeline better prevents missed boarding, failed transfers and dining past closing time. For RQ1 we plan about 12 contexts in which each method picks five restaurants, two blind annotators label fit, and methods are compared by Precision@5, with the LLM run three times to check stability. For RQ2--RQ4 we plan a query set stratified by constraint type and meal period, reporting violation rate, unsupported-claim rate, coverage and refusal rate, with timetable-based and real-time verdicts counted separately, and paired comparisons with bootstrap 95\% confidence intervals and Holm correction. Bus tracking will be validated by replay, fault injection and field rides, measuring alert lead time and false alerts.
+
+\subsection{Future Work}
+Beyond the evaluation, future work includes adding a context-label support score and an evidence-quality cost to the ranking and calibrating weights and thresholds on labeled data; checking last-order times, storing verdict records centrally and manually verifying venue data; extending tracking to recommend alternatives under delay, check the return trip and alert when the page is closed; and expanding the corpus and other transport modes.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

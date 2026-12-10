@@ -575,27 +575,27 @@
 % University, institute, and title
   \begin{center}
     % University
-    \fontsize{18}{27}{\selectfont{} \@universityzh}\\
+    \fontsize{18}{27}{\selectfont{} \@universityzh}\par
     % Institute
-    \fontsize{18}{27}{\selectfont{} \@institutezh}\\
+    \fontsize{18}{27}{\selectfont{} \@institutezh}\par
     % Thesis type
-    \fontsize{18}{27}{\selectfont{} \@thesistypezh}\\
+    \fontsize{18}{27}{\selectfont{} \@thesistypezh}\par
     \ifTHESISOPTIONdraft
-      %\makebox[2cm][s]{\textbf{\textsf{初稿}}}\\
-      \fontsize{18}{27}{初稿}\\
+      %\makebox[2cm][s]{\textbf{\textsf{初稿}}}\par
+      \fontsize{18}{27}{初稿}\par
     \fi
     \vspace{2\baselineskip}
     
-    \fontsize{14}{21}{\selectfont{} \@institute}\\
-    \fontsize{16}{24}{\selectfont{} \@university}\\
-    \fontsize{16}{24}{\selectfont{} \@thesistype}\\
+    \fontsize{14}{21}{\selectfont{} \@institute}\par
+    \fontsize{16}{24}{\selectfont{} \@university}\par
+    \fontsize{16}{24}{\selectfont{} \@thesistype}\par
     \vspace{3\baselineskip} % set single spacing
 
     % Chinese title
-    \fontsize{18}{27}{\selectfont{} \@titlezh}\\
+    \fontsize{18}{27}{\selectfont{} \@titlezh}\par
     \vspace{0.75\baselineskip}
     % English title
-    \fontsize{18}{27}{\selectfont{} \@title}\\
+    \fontsize{18}{27}{\selectfont{} \@title}\par
     \vspace{3\baselineskip} % set single spacing
   
 % Author & advisors
@@ -622,8 +622,8 @@
   % Submission date in Chinese
   \vspace{3cm}
   
-  \fontsize{18}{27}\Large{\@nation} \Large{\@yearmonth}\\
-  \LARGE{\@degreemonth} \ \LARGE{\@degreeyear} \\
+  \fontsize{18}{27}\Large{\@nation} \Large{\@yearmonth}\par
+  \LARGE{\@degreemonth} \ \LARGE{\@degreeyear}\par
   \end{center}
 }
 

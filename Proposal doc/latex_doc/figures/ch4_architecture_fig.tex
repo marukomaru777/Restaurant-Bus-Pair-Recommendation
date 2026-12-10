@@ -1,0 +1,11 @@
+% 只用來輸出圖檔，不會被 main.tex 載入。修改 ch4_architecture_src 後，在 latex_doc 資料夾執行：
+%   xelatex -output-directory=figures figures/ch4_architecture_fig.tex
+% 產生 figures/ch4_architecture_fig.pdf，再重新編譯 main.tex。
+\documentclass[border=4pt,12pt]{standalone}
+\usepackage{xeCJK}
+\usepackage{tikz}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{AR PL UKai TW}{\setCJKmainfont[AutoFakeBold=2.5]{AR PL UKai TW}}{\setCJKmainfont[AutoFakeBold=2.5]{Kaiti TC}}
+\begin{document}
+\input{figures/ch4_architecture_src}
+\end{document}

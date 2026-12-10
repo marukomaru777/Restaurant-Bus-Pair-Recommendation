@@ -1,0 +1,58 @@
+% System architecture (English). Build from conference_paper/:
+%   pdflatex -output-directory=figures figures/src/architecture.tex
+\documentclass[border=4pt,12pt]{standalone}
+\usepackage{tikz}
+\usepackage{mathptmx}
+\begin{document}
+\input{figures/src/styles}
+\begin{tikzpicture}[font=\normalsize,>=Stealth,
+  box/.style={draw=archProd,fill=archPro,line width=0.8pt,rounded corners=4pt,
+    minimum width=3.6cm,minimum height=2.6cm,text width=3.4cm,align=center,inner sep=4pt},
+  llm/.style={box,draw=archLLMd,fill=archLLM},
+  mix/.style={box,draw=archLLMd,fill=archLLM!50!archPro},
+  kb/.style={box,draw=archKBd,fill=archKB},
+  src/.style={box,draw=archSrcd,fill=archSrc,dashed,minimum height=1.6cm},
+  badge/.style={circle,fill=archGray,text=white,font=\normalsize\bfseries,inner sep=2pt,minimum size=0.6cm},
+  arr/.style={-{Stealth[length=2.4mm,width=2mm]},line width=1pt,archGray},
+  fb/.style={arr,dashed,archSrcd}]
+\fill[archPro!35,draw=archProd,dashed,rounded corners=7pt] (-2.4,4.7) rectangle (10.8,9.2);
+\node[anchor=north west,text=archProd,font=\normalsize\bfseries] at (-2.2,9.1) {Offline data preparation};
+\node[box] (n1) at (0,6.6)   {\textbf{Data collection}\\YouTube subtitles\\venue data\\TDX bus network};
+\node[llm] (n2) at (4.2,6.6) {\textbf{Extraction}\\restaurants and\\review snippets\\stance labels};
+\node[kb]  (n3) at (8.4,6.6) {\textbf{Neo4j}\\\textbf{knowledge graph}\\venues, reviews\\stops, routes};
+\node[src] (u)   at (0,3.3)    {\textbf{User request}\\context, origin\\booking time};
+\node[src] (tdx) at (12.6,3.3) {\textbf{TDX}\\trip planning\\real-time arrivals};
+\node[llm] (n4) at (0,0)    {\textbf{Request parsing}\\one LLM call\\field-by-field\\confirmation};
+\node[box] (n5) at (4.2,0)  {\textbf{Graph screening}\\origin $\to$ stops\\$\to$ routes\\$\to$ restaurants};
+\node[llm] (n6) at (8.4,0)  {\textbf{Proposer agent}\\reads reviews\\picks 5\\with quotes};
+\node[mix] (n7) at (12.6,0) {\textbf{Verifier agent}\\LLM: context fit\\tools: bus plans\\and hours};
+\node[box] (n8) at (16.8,0) {\textbf{Verdict and ranking}\\T / F / U\\threshold 0.9\\Eq.~(4)};
+\node[llm] (n9) at (21.0,0) {\textbf{Explanation}\\LLM writes\\program checks};
+\node[box] (n10) at (21.0,3.3) {\textbf{Bus tracking}\\real-time arrivals\\alert one stop\\before alighting};
+\foreach \i in {1,...,10}{\node[badge] at (n\i.north west) {\i};}
+\draw[arr] (n1.east)--(n2.west);
+\draw[arr] (n2.east)--(n3.west);
+\draw[arr] (n3.south)--(8.4,4.3)--(4.2,4.3)--(n5.north);
+\draw[arr] (u.south)--(n4.north);
+\foreach \a/\b in {4/5,5/6,6/7,7/8,8/9}{\draw[arr] (n\a.east)--(n\b.west);}
+\draw[arr,archSrcd] (tdx.south)--(n7.north);
+\draw[arr,archSrcd] (tdx.east)--(n10.west);
+\draw[arr] (n9.north)--(n10.south);
+\draw[fb] (n8.south)--(16.8,-2.0)--(8.4,-2.0)--(n6.south);
+\node[fill=white,inner sep=3pt,text=archSrcd,font=\small] at (12.6,-2.0) {fewer than 5 passed: pick again, up to 3 rounds};
+\draw[fb] (n9.south)--(21.0,-2.9)--(0,-2.9)--(n4.south);
+\node[fill=white,inner sep=3pt,text=archSrcd,font=\small] at (5.2,-2.9) {no result: propose an alternative, re-run only if the user agrees};
+\begin{scope}[shift={(0,-4.0)}]
+ \draw[archLLMd,fill=archLLM] (0,0) rectangle (0.45,0.3);
+ \node[anchor=west,font=\small] at (0.6,0.15) {LLM (Gemini)};
+ \draw[archLLMd,fill=archLLM!50!archPro] (4.4,0) rectangle (4.85,0.3);
+ \node[anchor=west,font=\small] at (5.0,0.15) {LLM + program tools};
+ \draw[archProd,fill=archPro] (9.6,0) rectangle (10.05,0.3);
+ \node[anchor=west,font=\small] at (10.2,0.15) {Program};
+ \draw[archKBd,fill=archKB] (12.8,0) rectangle (13.25,0.3);
+ \node[anchor=west,font=\small] at (13.4,0.15) {Data store};
+ \draw[archSrcd,fill=archSrc,dashed] (16.2,0) rectangle (16.65,0.3);
+ \node[anchor=west,font=\small] at (16.8,0.15) {External input};
+\end{scope}
+\end{tikzpicture}
+\end{document}

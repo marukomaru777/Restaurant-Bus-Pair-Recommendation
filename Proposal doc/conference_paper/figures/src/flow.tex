@@ -1,0 +1,64 @@
+% Decision flow (English). Build from conference_paper/:
+%   pdflatex -output-directory=figures figures/src/flow.tex
+\documentclass[border=4pt,12pt]{standalone}
+\usepackage{tikz}
+\usepackage{mathptmx}
+\begin{document}
+\input{figures/src/styles}
+\begin{tikzpicture}[font=\small,>=Stealth,
+  st/.style={draw=archProd,fill=archPro,line width=0.8pt,rounded corners=4pt,
+    minimum width=4.3cm,minimum height=1.0cm,align=center,inner sep=4pt},
+  llm/.style={st,draw=archLLMd,fill=archLLM},
+  dc/.style={diamond,aspect=2.4,draw=archKBd,fill=archKB,line width=0.8pt,
+    text width=3.1cm,align=center,inner sep=1pt},
+  tm/.style={st,draw=archGray,fill=white,rounded corners=7pt},
+  bad/.style={st,draw=archSrcd,fill=archSrc,minimum width=3.7cm},
+  arr/.style={-{Stealth[length=2.3mm,width=1.8mm]},line width=0.9pt,archGray},
+  lab/.style={font=\scriptsize\bfseries,text=archGray,inner sep=2pt}]
+\node[tm]  (a) at (0,0)     {1 Enter one sentence\\or pick an example};
+\node[llm] (b) at (0,-1.7)  {2 LLM parses the request\\and predicts missing fields};
+\node[dc]  (c) at (0,-3.6)  {3 Confirmed and\\valid?};
+\node[st]  (d) at (0,-5.6)  {4 Query Neo4j subgraph\\drop clearly infeasible venues};
+\node[dc]  (e) at (0,-7.5)  {5 Any\\candidates?};
+\node[bad] (ask)   at (-5.4,-3.6) {Explain why and\\ask to rephrase};
+\node[bad] (empty) at (-5.4,-7.5) {Report that no\\venue matches};
+\node[llm] (g) at (8,0)     {6 Proposer agent picks 5\\(3 safe, 2 bold)};
+\node[llm] (h) at (8,-1.7)  {7 Verifier agent\\LLM judges context T/F/U};
+\node[st]  (i) at (8,-3.5)  {8 Program queries TDX,\\back-calculates departure,\\checks the other five};
+\node[dc]  (j) at (8,-5.6)  {9 Any F?\\Score $\geq 0.9$?};
+\node[dc]  (l) at (8,-8.1)  {10 5 passed or\\3 rounds done?};
+\node[st]  (m) at (8,-10.3) {11 Rank by Eq.~(4)\\at most 5};
+\node[dc]  (n) at (8,-12.3) {12 Any\\recommendation?};
+\node[llm] (o) at (8,-14.4) {13 LLM writes reasons\\program checks facts};
+\node[tm]  (p) at (8,-16.1) {14 Show recommended,\\provisional and rejected;\\start bus tracking};
+\node[bad] (reject) at (13.6,-5.6)  {F: reject\\below threshold:\\provisional};
+\node[bad] (none)   at (13.6,-12.3) {LLM proposes an\\alternative; re-run\\if the user agrees};
+\draw[arr] (a.south)--(b.north);
+\draw[arr] (b.south)--(c.north);
+\draw[arr] (c.south)--node[lab,right]{yes}(d.north);
+\draw[arr] (d.south)--(e.north);
+\draw[arr] (c.west)--node[lab,above]{no}(ask.east);
+\draw[arr] (ask.north)|-(b.west);
+\draw[arr] (e.west)--node[lab,above]{no}(empty.east);
+\draw[arr] (e.east)--node[lab,above,pos=0.3]{yes}(3.4,-7.5)--(3.4,1.3)--(8,1.3)--(g.north);
+\draw[arr] (g.south)--(h.north);
+\draw[arr] (h.south)--(i.north);
+\draw[arr] (i.south)--(j.north);
+\draw[arr] (j.south)--node[lab,right]{pass}(l.north);
+\draw[arr] (l.south)--node[lab,right]{yes}(m.north);
+\draw[arr] (m.south)--(n.north);
+\draw[arr] (n.south)--node[lab,right]{yes}(o.north);
+\draw[arr] (o.south)--(p.north);
+\draw[arr] (j.east)--node[lab,above]{F / low}(reject.west);
+\draw[arr] (reject.south)|-(l.east);
+\draw[arr] (l.west)--node[lab,above,pos=0.5]{no}(4.9,-8.1)--(4.9,0)--(g.west);
+\draw[arr] (n.east)--node[lab,above]{no}(none.west);
+\draw[arr] (none.south)--(13.6,-17.5)--(-7.8,-17.5)--(-7.8,-5.6)--(d.west);
+\node[anchor=north west,text width=4.6cm,font=\scriptsize,align=left] at (-7.3,-10.0) {
+Blue: LLM (Gemini)\\
+Green: program\\
+Yellow: decision\\
+Orange: reject, provisional or ask the user\\[4pt]
+The LLM cannot override program verdicts; venues with context F are not checked for buses.};
+\end{tikzpicture}
+\end{document}
