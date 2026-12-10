@@ -4,7 +4,7 @@ import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, hm, joinOptions, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetHeight, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, hm, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetHeight, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
 const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
@@ -133,7 +133,7 @@ async function loadStops() {
     const key = legKey(l);
     if (stopInfo.has(key)) continue;
     stopInfo.set(key, null);
-    stopInfo.set(key, await fetchStops(l, { baseUrl: baseUrl(), shop: l === trip.legs.at(-1) ? trip.shopAt : null, walk: trip.plan.walk }));
+    stopInfo.set(key, await fetchStops(l, { baseUrl: baseUrl() }));
     polledAt = 0;   // 多了可以搭的車：馬上問
   }
 }
@@ -164,25 +164,21 @@ async function findBoard(key, fallback = trip.plan.origin) {
   }
 }
 
-/** TDX 給的路線，加上知識圖譜裡同一個上車站（和它旁邊的站牌）也到得了餐廳或轉乘站的公車。TDX 沒給路線：看附近每一站的直達車。 */
+/** TDX 給的路線，加上知識圖譜裡從同一個上車站到同一個下車站（要轉乘就是到轉乘站）的其他公車。TDX 沒給路線：看附近每一站到餐廳的直達車。 */
 async function alsoRides(planned, origin, riding) {
-  const found = async (from, to, walk, fromWalk) => (to ? fetchDirect(from, to, walk, { baseUrl: baseUrl(), fromWalk }) : []);
-  const goal = trip.shopAt ?? trip.item.to ?? planned[0]?.sections.at(-1).to_location ?? (await fetchShops(trip.item.name, { baseUrl: baseUrl() })).find((x) => x.id === trip.item.id && x.lat != null);
-  const shop = goal && { lat: goal.lat, lng: goal.lng };
-  const toShop = (rides, walk = 0) => rides.map((r) => rideOption({ ...r, walk_in: r.walk_in + walk, shop }, now()));
-  const rides = planned.map((o) => o.sections.filter((x) => x.type === "bus"));
-  if (!rides.some((x) => x.length)) return riding ? planned : [...planned, ...toShop(await found(origin, shop, trip.plan.walk))];
-  const stops = new Map(), transfers = new Map();
-  planned.forEach((o, i) => {
-    const [ride, next] = rides[i];
-    if (!ride?.from_location) return;
-    if (!stops.has(ride.from)) stops.set(ride.from, { at: ride.from_location, walk: o.sections[0].type === "walk" ? o.sections[0].minutes : 0 });
-    if (next) transfers.set(legKey(ride), ride);
-  });
-  const direct = (await Promise.all([...stops.values()].map(async ({ at, walk }) => toShop(await found(at, shop, trip.plan.walk, SAME_STOP), walk)))).flat();
-  const rideOf = (r) => [r.bus, r.from].join("|"), known = new Set(direct.map((o) => rideOf(o.sections[1])));   // 這班不用轉就到：不列成轉乘的
-  const others = new Map(await Promise.all([...transfers].map(async ([key, ride]) => [key, (await found(ride.from_location, ride.to_location, 1, SAME_STOP)).filter((r) => !known.has(rideOf(r))).map((r) => ({ ...r, ...r.to_location }))])));
-  return joinOptions(withDirect(planned, (ride) => others.get(legKey(ride)) ?? []), direct);
+  const found = (from, to, walk, fromWalk) => fetchDirect(from, to, walk, { baseUrl: baseUrl(), fromWalk });
+  const rides = new Map(planned.map((o) => o.sections.find((x) => x.type === "bus")).filter((x) => x?.from_location).map((x) => [legKey(x), x]));
+  if (!rides.size) return riding ? planned : [...planned, ...await nearby(found, origin)];
+  const others = new Map(await Promise.all([...rides].map(async ([key, ride]) => [key, (await found(ride.from_location, ride.to_location, SAME_STOP, SAME_STOP)).map((r) => ({ ...r, ...r.to_location }))])));
+  return withDirect(planned, (ride) => others.get(legKey(ride)) ?? []);
+}
+
+/** 走得到的每一站，搭一班就到餐廳的公車。 */
+async function nearby(found, origin) {
+  const goal = trip.shopAt ?? trip.item.to ?? (await fetchShops(trip.item.name, { baseUrl: baseUrl() })).find((x) => x.id === trip.item.id && x.lat != null);
+  if (!goal) return [];
+  const shop = { lat: goal.lat, lng: goal.lng };
+  return (await found(origin, shop, trip.plan.walk)).map((r) => rideOption({ ...r, shop }, now()));
 }
 
 /** 現在可以改搭的公車。 */

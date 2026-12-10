@@ -722,6 +722,13 @@ test("追蹤頁只留圓形箭頭重整，沒有「重新查路線」「搜尋�
   assert.match(page, /"aria-label": polling \? "查詢中" : "重整"/);
 });
 
+test("追蹤：別路車照 TDX 的上車站到下車站（或轉乘站）查知識圖譜，不是查到餐廳附近", () => {
+  const page = readFileSync(new URL("../web/track/page.js", import.meta.url), "utf8");
+  assert.match(page, /found\(ride\.from_location, ride\.to_location, /);
+  assert.doesNotMatch(page, /found\(at, shop/);
+  assert.doesNotMatch(page, /fetchStops\([^;]*shop:/);
+});
+
 test("追蹤頁固定一個手機畫面：整頁不捲，按鈕固定在底部，長的內容在中間那塊自己捲", () => {
   const read = (f) => readFileSync(new URL(`../web/track/${f}`, import.meta.url), "utf8");
   const html = read("index.html"), css = read("style.css");
@@ -1108,7 +1115,7 @@ test("追蹤：TDX 給的路線沒車了，同一站知識圖譜說能直達、�
   const now = clock("18:40"), option = { ...trackRoute, sections: trackRoute.sections.filter((s) => s.bus !== "51") };
   const all = withDirect([option], () => [{ bus: "50", to: "乙站", lat: 24.2, lng: 120.7, walk: 5 }, { bus: "60", to: "丁站", lat: 24.3, lng: 120.8, walk: 2 }, { bus: "70", to: "乙站", lat: 24.2, lng: 120.7, walk: 5 }]);
   const leg = makeTrip(trackItem, all[2], trackPlan);
-  assert.deepEqual([all.length, leg.legs[0].bus, leg.legs[0].to, leg.legs[0].off.lat, all[2].sections[all[2].sections.findIndex((s) => s.bus) + 1].minutes], [4, "60", "丁站", 24.3, 2]);
+  assert.deepEqual([all.length, leg.legs[0].bus, leg.legs[0].to, leg.legs[0].off.lat, all[2].sections[all[2].sections.findIndex((s) => s.bus) + 1].minutes], [4, "60", "丁站", 24.3, option.sections[option.sections.findIndex((s) => s.bus) + 1].minutes + 2]);   // 走到原本下車站 2 分，再照原路走
   const none = { minutes: null, time: null, arrivals: [], at: now };
   const lives = [[{ ...none, bus: "89", status: "末班車已過" }], [{ ...none, bus: "50", status: null, minutes: 12, arrivals: [{ plate: "B-1", minutes: 12, to_minutes: 20 }] }],
     [{ ...none, bus: "60", status: null, time: "19:20" }], [{ ...none, bus: "70", status: "沒有即時資料" }]];
@@ -1118,17 +1125,14 @@ test("追蹤：TDX 給的路線沒車了，同一站知識圖譜說能直達、�
   assert.deepEqual(withDirect([trackRoute], (l) => (l.to === "乙站" ? [{ bus: "50", to: "乙站" }] : []))[1].sections.filter((s) => s.type === "bus").map((s) => s.bus), ["50", "51"]);
 });
 
-test("追蹤：附近每一站的直達車都能選，有即時資料才算；TDX 已經給的那條不重複", async () => {
-  const { alternatives, joinOptions, rideOption, withDirect } = await import("../web/track/track.js");
+test("追蹤：附近每一站的直達車都能選，有即時資料才算", async () => {
+  const { alternatives, rideOption, withDirect } = await import("../web/track/track.js");
   const now = clock("18:40"), ride = (bus, from) => ({ bus, from, to: "店前", from_location: { lat: 24.1, lng: 120.6 }, to_location: { lat: 24.2, lng: 120.7 }, walk_in: 5, walk: 2, minutes: 12 });
   const options = [rideOption(ride("333", "近站"), now), rideOption(ride("77", "遠站"), now)];
   const live = [[{ bus: "333", minutes: 8, arrivals: [{ plate: "K-1", minutes: 8, to_minutes: null }], time: null, status: null, at: now }], [{ bus: "77", minutes: null, arrivals: [], time: null, status: "末班車已過", at: now }]];
   const [row, ...rest] = alternatives(options, live, now, null);
   assert.deepEqual([row.bus, row.from, row.when, row.arrive, rest.length], ["333", "近站", "8 分", now + 22 * 60000, 0]);   // 8＋坐 12＋走 2
   assert.equal(alternatives(options, null, now, null).length, 0);                // 還沒有即時資料：不猜
-  // TDX 規劃的路線排前面，知識圖譜查到同一條就不重複
-  const planned = { ...trackRoute, sections: trackRoute.sections.filter((s) => s.bus !== "51").map((s) => (s.bus ? { ...s, bus: "333", from: "近站" } : s)) };
-  assert.deepEqual(joinOptions([planned], options).map((o) => [o.sections.find((x) => x.bus).bus, Boolean(o.direct)]), [["333", false], ["77", true]]);
   // 到轉乘站的別路車可以在旁邊的站牌上車：上車站、走到站牌的時間跟著換
   const [, other] = withDirect([trackRoute], () => [{ bus: "50", from: "隔壁站", from_location: { lat: 1, lng: 2 }, walk_in: 2, to: "乙站", lat: 24.2, lng: 120.7, walk: 1 }]);
   const i = other.sections.findIndex((x) => x.bus);

@@ -359,12 +359,6 @@ export function rideOption(r, now) {
 
 const rideKey = (o) => o.sections.filter((s) => s.type === "bus").map((s) => [s.bus, s.from]).join("|");
 
-/** TDX 規劃的路線，加上知識圖譜查到的直達車；同一條只留 TDX 的。 */
-export function joinOptions(planned, direct) {
-  const has = new Set(planned.map(rideKey));
-  return [...planned, ...direct.filter((o) => !has.has(rideKey(o)))];
-}
-
 /** 每個搭法的第一段，加上同一站也能直達的其他公車（othersOf(段) 查知識圖譜）。多出來的標 direct：只有即時資料說有車才算數。 */
 export function withDirect(options, othersOf) {
   const out = [...options], known = new Set(out.map(rideKey));
@@ -373,7 +367,7 @@ export function withDirect(options, othersOf) {
     for (const o of ride ? othersOf(ride) : []) {
       const moved = o.to !== ride.to;
       const sections = option.sections.map((s, k) => k === i ? { ...s, bus: o.bus, headsign: o.toward ?? null, from: o.from ?? s.from, from_location: o.from_location ?? s.from_location, to: o.to, to_location: moved ? { lat: o.lat, lng: o.lng } : s.to_location }
-        : k === i + 1 && moved && s.type !== "bus" ? { ...s, minutes: o.walk } : k === i - 1 ? { ...s, minutes: s.minutes + (o.walk_in ?? 0) } : s);
+        : k === i + 1 && moved && s.type !== "bus" ? { ...s, minutes: s.minutes + o.walk } : k === i - 1 ? { ...s, minutes: s.minutes + (o.walk_in ?? 0) } : s);
       const next = { ...option, sections, direct: true };
       if (!known.has(rideKey(next))) { known.add(rideKey(next)); out.push(next); }
     }
