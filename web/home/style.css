@@ -49,7 +49,7 @@
 .features p { margin: 0; color: var(--muted); line-height: 1.75; }
 .key { border-bottom: 1px solid currentColor; }
 /* 插圖的顏色固定，深淺色模式都一樣 */
-.art { display: block; width: 100%; border-radius: 14px; background: #0b1622 radial-gradient(circle, #1c2f42 1px, transparent 1.2px) 0 0 / 16px 16px; }
+.art { display: block; width: 100%; border-radius: 14px; background: #0b1622 radial-gradient(circle, #142332 1px, transparent 1.2px) 0 0 / 16px 16px; }
 .art text { font-family: inherit; font-weight: 500; }
 .art .t { fill: #eef3f8; }
 .art .dim { fill: #a3b5c6; }
@@ -72,7 +72,7 @@
 .busline { stroke-dasharray: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .play .glow { animation: glow 9s ease-in-out infinite alternate; }
-  @keyframes glow { from { transform: translate(-70px, -12px); } to { transform: translate(70px, 14px); } }
+  @keyframes glow { from { transform: translate(-50px, -10px); } to { transform: translate(50px, 10px); } }
   .play .in1 { animation: in1 7s infinite; }
   @keyframes in1 { 0%, 10% { opacity: 0; transform: translateY(6px); } 14%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
   .play .in2 { animation: in2 7s infinite; }
