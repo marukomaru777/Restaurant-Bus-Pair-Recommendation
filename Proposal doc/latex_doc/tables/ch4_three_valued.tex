@@ -1,0 +1,19 @@
+{\small\singlespacing
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|P{\dimexpr 0.1400\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|P{\dimexpr 0.2900\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|P{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|P{\dimexpr 0.2900\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|}
+\caption{六項判定的 T／F／U 規則}\label{table:three_valued}\\
+\hline
+\textbf{項目} & \textbf{通過 T} & \textbf{不通過 F} & \textbf{不確定 U} \\ \hline
+\endfirsthead
+\hline
+\textbf{項目} & \textbf{通過 T} & \textbf{不通過 F} & \textbf{不確定 U} \\ \hline
+\endhead
+情境（AI，權重 0.5） & 驗證 agent 判定相符，且附有程式核對得到的逐字引文 & 評論（含反面評論）顯示不適合此情境 & 評論未提及、引文對不上或模型漏答 \\ \hline
+餐費預算 & 價格區間上界不超過每人預算，或不限預算 & 區間下界已超過預算 & 價格不明或區間跨預算 \\ \hline
+步行與路線 & 有公車方案且每段步行不超過上限，或步行即可到達 & 已知方案皆超過步行或轉乘上限 & 查不到路線或缺步行資料 \\ \hline
+上車 & 依即時預估或班表，可在候車上限內上車（班表依據另行標明） & 允許範圍內的班次皆趕不上或需等超過上限 & 即時預估範圍看不到所需時段 \\ \hline
+轉乘 & 次數符合，前段到達加步行與緩衝仍接得上後段 & 已知超過次數或接不上 & 後段時間無法確認 \\ \hline
+營業時間 & 訂位至離店區間落在營業時段內（前後容許 20 分鐘） & 用餐區間已知不在營業時段或為公休日 & 缺營業時段 \\ \hline
+\end{longtable}
+}

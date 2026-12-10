@@ -1,13 +1,24 @@
 # 情境感知餐廳推薦與臺中公車分析
 
+## 期末繳交
+
+| 項目                                        | 位置                                                                                                                                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. github with demo site                  | [GitHub](https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation)、[Demo 版](https://demo-restaurant-bus.vercel.app)、[正式版](https://restaurant-bus.vercel.app) |
+| 2. conference style draft                 | [draft.pdf](<Proposal doc/期末/draft.pdf>)                                                                                                                                |
+| 3. video 10 min                           | 待補                                                                                                                                                                      |
+| 4. ppt 20 pages                           | 待補                                                                                                                                                                      |
+| 5. report : 專案解析 (DIC3)+ Infograph (資訊圖表) | [專案解析.pdf](<Proposal doc/期末/5.專案解析.pdf>)、[資訊圖表](<Proposal doc/期末/5.資訊圖表.png>)                                                                                           |
+| 6. 對話開發 log 匯出                            | [6.開發對話紀錄.pdf](<Proposal doc/期末/6.開發對話紀錄.pdf>)                                                                                                                          |
+
 ## Proposal 階段繳交
 
-| 繳交檔案              | 位置                                                                         |
-| ----------------- | -------------------------------------------------------------------------- |
-| Proposal Document | [Proposal doc/Proposal Document.pdf](<Proposal doc/Proposal Document.pdf>) |
-| Proposal PPT      | [Proposal doc/Proposal PPT.pdf](<Proposal doc/Proposal PPT.pdf>)           |
-| GitHub Repository | https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation        |
-| DESIGN.md         |  [docs/DESIGN.md](docs/DESIGN.md)                                                    |
+| 繳交檔案              | 位置                                                                               |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Proposal Document | [Proposal doc/期中/Proposal Document.pdf](<Proposal doc/期中/Proposal Document.pdf>) |
+| Proposal PPT      | [Proposal doc/Proposal PPT.pdf](<Proposal doc/Proposal PPT.pdf>)                 |
+| GitHub Repository | https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation              |
+| DESIGN.md         | [docs/DESIGN.md](docs/DESIGN.md)                                                 |
 
 ## 線上試用
 
@@ -147,26 +158,14 @@ node --test tests/ui.test.mjs          # 畫面
 | `tests/` | 測試：後端 `test_*.py`、畫面 `ui.test.mjs` |
 | `docs/` | 文件：`DESIGN.md` 設計與決策、`API.md` API 格式、`開發說明.md` 各模組細節（語料、原型、畫面）、`TDX實測紀錄.md` |
 
-## 論文連結
-
-- [Overleaf 線上檢視](https://www.overleaf.com/read/dvdycnsdfbhd#adf99d)
-
 ## 專案內容
 
-| 路徑                                                                             | 說明                                     |
-| ------------------------------------------------------------------------------ | -------------------------------------- |
-| [docs/](docs/) | 設計（`DESIGN.md`）、API 格式（`API.md`）、各模組開發說明（`開發說明.md`）、TDX 實測紀錄 |
-| [docs/DESIGN.md](docs/DESIGN.md)                                                         | 自 Proposal 階段開始維護的系統設計、資料模型、規則、決策與未決事項 |
-| [latex_doc/](latex_doc/)                                                       | 已同步修訂的正式提案 LaTeX，主文件載入摘要與第一至四章         |
-| [Proposal doc/Proposal Document.pdf](<Proposal doc/Proposal Document.pdf>) | Proposal 正式文件 |
-| [Proposal doc/Proposal PPT.pdf](<Proposal doc/Proposal PPT.pdf>) | 19 頁簡報 PDF，含頂端章節標籤、文獻、架構、流程與具行號演算法 |
-| [Proposal doc/Proposal Revision.md](<Proposal doc/Proposal Revision.md>)       | 前期修訂文稿，保留作為修訂過程的參考；本輪後續勘誤已直接同步正式 LaTeX |
-| [latex_doc/abs/](latex_doc/abs/)                                               | 中文與英文摘要；英文摘要是否顯示依主檔設定                  |
-| [latex_doc/chapters/](latex_doc/chapters/)                                     | 各章正文與共用欄位、書目順序設定                       |
-| [latex_doc/tables/](latex_doc/tables/)                                         | 文獻、資料來源、三值及領域推理問題等表格                   |
-| [latex_doc/figures/](latex_doc/figures/)                                       | 原生 TikZ 架構與流程圖，及架構 PNG                 |
-| [latex_doc/alg/](latex_doc/alg/)                                               | 具行號的核心演算法                              |
-| [latex_doc/bib/](latex_doc/bib/)                                               | 書目資料與原模板書目設定                           |
+| 路徑                                                   | 說明                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| [docs/](docs/)                                       | 設計（`DESIGN.md`）、API 格式（`API.md`）、各模組開發說明（`開發說明.md`）、TDX 實測紀錄 |
+| [docs/DESIGN.md](docs/DESIGN.md)                     | 自 Proposal 階段開始維護的系統設計、資料模型、規則、決策與未決事項                       |
+| [Proposal doc/latex_doc/](<Proposal doc/latex_doc/>) | 已同步修訂的正式提案 LaTeX，主文件載入摘要與第一至四章                               |
+
 
 尚未建立獨立的 `specs/spec.md`。`latex_doc/README.md` 是原論文模板的使用說明。
 

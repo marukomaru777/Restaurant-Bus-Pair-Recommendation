@@ -1,0 +1,19 @@
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+
+\begin{table}[H]
+    \centering
+    \caption[研究假設、比較對象與評估指標]{研究假設、比較對象與評估指標（皆尚未執行）}\label{table:hypotheses}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{5pt}
+    \normalsize
+    \begin{tabular}{|Y{\dimexpr 0.1200\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.3800\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.5000\textwidth-2\tabcolsep\relax}|}
+        \hline
+        \textbf{假設} & \textbf{比較對象} & \textbf{看的指標} \\ \hline
+        H1（RQ1） & AI 讀評論挑店 vs. 關鍵字、向量、混合檢索 & 前五家符合情境的家數（Precision@5，兩人盲標）；AI 三次執行的穩定性 \\ \hline
+        H2（RQ2） & 挑店後加入交通篩選與排序 vs. 只依情境挑選、最後才補路線 & 總旅程時間、候車時間與違反率；排名因交通而改變的比例 \\ \hline
+        H3a（RQ3） & 驗證 agent 加三值與加權門檻 vs. 規則版（無驗證 agent、全部 T 才推薦） & 違反限制率、未知誤承諾率；同時報告覆蓋率與拒答率 \\ \hline
+        H3b（RQ3） & 上車判定採班表依據 vs. 即時到站依據 & 判定與實際能否上車的一致率，兩種依據分開統計 \\ \hline
+        H4（RQ4） & 以訂位至離店區間查營業 vs. 只看出發時營業 & 營業違反率，依用餐時段分層 \\ \hline
+        H5（探索） & 公車追蹤提醒 vs. 不追蹤 & 提醒領先時間、誤報率、錯過轉乘後重查的可搭乘比例（重播資料上計算，現場結果僅描述） \\ \hline
+    \end{tabular}
+\end{table}

@@ -1,0 +1,21 @@
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+
+\begin{table}[H]
+    \centering
+    \caption[風險與因應]{風險與因應}\label{table:risk_mitigation}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{5pt}
+    \normalsize
+    \begin{tabular}{|Y{\dimexpr 0.2600\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.7400\textwidth-2\tabcolsep\relax}|}
+        \hline
+        \textbf{風險} & \textbf{因應} \\ \hline
+        語料偏誤 & 影片只介紹特定餐廳，存在選擇偏誤；字幕抽取可能出錯，評論以反面與中立標記保留不同觀點 \\ \hline
+        語言模型的錯誤與隨機性 & 引文須逐字對上評論，否則改判 U；語言模型不能推翻程式判定；推薦說明由程式核對，不符改用模板；評估時多次執行並報告變異 \\ \hline
+        平台資料條款 & 店家資料由 HERE 與 Google Places 離線補齊，線上不呼叫；保存與展示方式是否符合條款，須於正式公開前再核對 \\ \hline
+        營業時間與價格缺漏或過期 & 缺漏時判為 U，不說符合；尚未逐家人工核對，列為未完成項目 \\ \hline
+        即時到站只涵蓋短時間 & 60 分鐘外改用班表判定並標明依據；評估時班表與即時分開統計 \\ \hline
+        TDX 流量限制 & 免費方案每分鐘 5 次；以知識圖譜先篩選，只對候選查 TDX，一次查詢最多 15 家 \\ \hline
+        暫定參數 & 權重、門檻、緩衝與尺度皆為暫定值，正式測試前凍結，不以測試資料調整 \\ \hline
+        範圍 & 只涵蓋臺中市公車，單一地區的結果無法支持跨城市結論；正式報告須包含失敗案例與負向結果 \\ \hline
+    \end{tabular}
+\end{table}

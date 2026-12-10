@@ -1,0 +1,27 @@
+{\small\singlespacing
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|P{\dimexpr 0.1300\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|P{\dimexpr 0.2200\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|P{\dimexpr 0.3300\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|P{\dimexpr 0.3200\linewidth-2\tabcolsep-1.2500\arrayrulewidth\relax}|}
+\caption{最終版與提案版本的差異}\label{table:proposal_diff}\\
+\hline
+\textbf{項目} & \textbf{提案} & \textbf{最終版} & \textbf{改動原因} \\ \hline
+\endfirsthead
+\hline
+\textbf{項目} & \textbf{提案} & \textbf{最終版} & \textbf{改動原因} \\ \hline
+\endhead
+流程控制 & 程式化規劃器安排工具 & 語言模型 agent 在程式限制內決定下一步；判定與分數仍由程式計算 & 需要換店再查與提出替代方案 \\ \hline
+挑店 & 關鍵字、向量或混合檢索 & 提案 agent 閱讀評論挑店，給高、中、低符合程度與逐字引文 & 關鍵字檢索只找到寫了相同字的店，查「晚餐」171 家只中 1 家 \\ \hline
+驗證 & 全部由程式查核 & 增加驗證 agent：語言模型判斷情境，硬條件仍由程式查 & 提案與驗證分開把關；RQ3 可檢查證據不足時是否誤報 \\ \hline
+推薦門檻 & 六項全部為 T 才推薦 & 加權計分，情境權重 0.5，達 0.9 即推薦；有 F 一律排除 & 全部 T 太嚴，開發時 15 家只通過 1 家 \\ \hline
+上車判定 & 時間依據不足判 U & 超出即時範圍時以班表判 T，並標明尚未確認即時到站 & 否則提前查詢幾乎都是 U \\ \hline
+資料儲存 & 圖譜、關聯表與向量索引 & 全部放 Neo4j，從出發地查站牌、公車與餐廳；JSON 只作備援 & 一個資料庫即可容納；挑店不需向量索引 \\ \hline
+評論立場 & 保存片段與來源，衝突證據並存 & 每則標記正面、反面或中立；反面可作為 F 的依據，中立不計分 & 讓情境判定能看到反面證據 \\ \hline
+推薦家數 & 最多 3 家 & 最多 5 家 & 配合每輪挑 5 家 \\ \hline
+時間起點 & 給出發時間，往後推 & 給訂位時間，往回推出發時間 & 使用者描述的通常是訂位時間 \\ \hline
+餐費項 & 價格越高扣分越多 & 比預算便宜越多扣分越多；可選不限預算 & 使用者希望價格接近預算 \\ \hline
+異常需求 & 只擋格式或數值錯誤 & 不存在的料理也擋下，不硬推不相干的店 & 避免湊數 \\ \hline
+推薦說明 & 包含評論與交通資料 & 只說明餐廳，交通放在卡片路線區塊 & 避免內容重複 \\ \hline
+行程中監控 & 列為後續擴充 & 實作公車追蹤、前一站提醒下車與錯過轉乘時重查 & 提前完成 \\ \hline
+RQ1 & 語意或混合檢索能否改善情境對齊 & AI 讀評論挑店是否比檢索方法更能找到符合情境的店 & 原題未測到系統實際使用的方法 \\ \hline
+\end{longtable}
+}

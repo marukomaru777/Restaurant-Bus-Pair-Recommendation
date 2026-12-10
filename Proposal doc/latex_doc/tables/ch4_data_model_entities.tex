@@ -1,0 +1,19 @@
+{\small\singlespacing
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|P{\dimexpr 0.1900\linewidth-2\tabcolsep-1.3333\arrayrulewidth\relax}|P{\dimexpr 0.3200\linewidth-2\tabcolsep-1.3333\arrayrulewidth\relax}|P{\dimexpr 0.4900\linewidth-2\tabcolsep-1.3333\arrayrulewidth\relax}|}
+\caption{資料來源與用途}\label{table:data_sources}\\
+\hline
+\textbf{資料} & \textbf{實際來源} & \textbf{用途與核對方式} \\ \hline
+\endfirsthead
+\hline
+\textbf{資料} & \textbf{實際來源} & \textbf{用途與核對方式} \\ \hline
+\endhead
+餐廳評論與情境描述 & 25 支 YouTube 美食影片字幕，由語言模型抽取 & 171 家店、292 則評論片段；每則標記正面、反面或中立，保存來源影片，不把主觀描述當成事實保證 \\ \hline
+餐廳座標、營業時間與價格 & 離線以 HERE Geocoding \& Search 與 Google Places 補齊 & 線上不再呼叫；有分店時以距離出發地最近者查核 \\ \hline
+站牌與路線 & TDX 靜態公車路網 & 7,069 個站牌、954 條路線匯入知識圖譜，用於初步篩選與追蹤時的路線過濾 \\ \hline
+公車搭乘方案 & TDX 旅運規劃 & 只對進入查核的候選查詢，取得步行與公車路段 \\ \hline
+公車到站與車輛位置 & TDX 預估到站 N1 與班表 & 60 分鐘內用即時預估，否則用班表並標明依據；追蹤時每分鐘更新 \\ \hline
+目前時間與氣溫 & Open-Meteo & 首頁顯示與「幫我找一間」的時段判斷，不影響判定 \\ \hline
+\end{longtable}
+}

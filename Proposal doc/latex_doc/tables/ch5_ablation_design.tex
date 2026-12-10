@@ -1,0 +1,16 @@
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+
+\begin{table}[H]
+    \centering
+    \caption[公車追蹤的三層驗證]{公車追蹤的三層驗證（皆尚未執行）}\label{table:monitor_validation}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{5pt}
+    \normalsize
+    \begin{tabular}{|Y{\dimexpr 0.1400\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.4000\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.4600\textwidth-2\tabcolsep\relax}|}
+        \hline
+        \textbf{層次} & \textbf{做法} & \textbf{限制與用途} \\ \hline
+        重播 & 以固定間隔輪詢並保存 TDX 即時到站與車輛位置，依紀錄時序重播追蹤邏輯，計算提醒領先時間、誤報率與錯過轉乘後的重查結果 & 到站時刻只能由紀錄推定，只檢驗追蹤邏輯相對於 TDX 資料的行為，不能證明預估與實際到站相符 \\ \hline
+        故障注入 & 在重播資料上加入延誤、缺漏與車輛位置不明，檢驗改用班表、500 公尺或剩 2 分鐘提醒等降級規則 & 結果僅說明方法的行為，不視為真實成效 \\ \hline
+        現場 & 抽樣實際搭乘（數量待定），記錄提醒是否在下車前一站發生、推薦班次是否在預估時間內到站、轉乘是否接得上 & 實際到站的標準答案只來自現場記錄；遇到的延誤不足時僅作描述 \\ \hline
+    \end{tabular}
+\end{table}

@@ -1,0 +1,25 @@
+{\small\singlespacing
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|P{\dimexpr 0.2400\linewidth-2\tabcolsep-1.3333\arrayrulewidth\relax}|P{\dimexpr 0.1400\linewidth-2\tabcolsep-1.3333\arrayrulewidth\relax}|P{\dimexpr 0.6200\linewidth-2\tabcolsep-1.3333\arrayrulewidth\relax}|}
+\caption{實作狀態}\label{table:impl_status}\\
+\hline
+\textbf{項目} & \textbf{狀態} & \textbf{說明} \\ \hline
+\endfirsthead
+\hline
+\textbf{項目} & \textbf{狀態} & \textbf{說明} \\ \hline
+\endhead
+需求解析與確認 & 已完成 & 一次呼叫語言模型解析並預測缺漏，程式逐項確認；擋下不存在的料理 \\ \hline
+Neo4j 知識圖譜 & 已完成 & TDX 靜態路網與餐廳、評論；連不上時改讀 JSON 備援 \\ \hline
+提案 agent 與驗證 agent & 已完成 & 每輪 5 家、最多 3 輪；引文由程式核對 \\ \hline
+六項判定與加權門檻 & 已完成 & 權重與門檻為暫定值 \\ \hline
+排序（式~\ref{eq:ranking}） & 部分完成 & \(s_{\mathrm{ctx}}\) 與 \(u_{\mathrm{evid}}\) 沒有資料可算，暫不納入；權重為暫定值 \\ \hline
+推薦說明 & 已完成 & 語言模型撰寫，程式核對，不符改用模板 \\ \hline
+公車追蹤與下車提醒 & 已完成 & 需保持網頁開啟才會提醒 \\ \hline
+真實版與 Demo 版部署 & 已完成 & 測試通過才上線；Demo 版錄製於驗證 agent 加入之前 \\ \hline
+最後點餐時間檢查 & 未完成 & 目前只檢查用餐結束不晚於打烊 \\ \hline
+判定紀錄存檔 & 未完成 & 目前判定紀錄隨結果回傳並存在瀏覽器，尚未集中保存供評估使用 \\ \hline
+店家資料人工核對 & 未完成 & 營業時間與價格尚未逐家人工核對 \\ \hline
+RQ1--RQ4 量化實驗 & 未執行 & 設計見本章，沒有結果數值 \\ \hline
+\end{longtable}
+}

@@ -1,0 +1,65 @@
+\input{figures/ch4_styles}
+\begin{figure}[H]
+\singlespacing
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,>=Stealth,
+  st/.style={draw=archProd,fill=archPro,line width=0.8pt,rounded corners=4pt,
+    minimum width=4.1cm,minimum height=0.95cm,text width=3.85cm,align=center,inner sep=4pt},
+  llm/.style={st,draw=archLLMd,fill=archLLM},
+  dc/.style={diamond,aspect=2.6,draw=archKBd,fill=archKB,line width=0.8pt,
+    text width=2.85cm,align=center,inner sep=1pt},
+  tm/.style={st,draw=archGray,fill=white,rounded corners=7pt},
+  bad/.style={st,draw=archSrcd,fill=archSrc},
+  arr/.style={-{Stealth[length=2.3mm,width=1.8mm]},line width=0.9pt,archGray},
+  lab/.style={font=\scriptsize\bfseries,fill=white,inner sep=1pt,text=archGray}]
+\node[tm] (a) at (0,0) {1 輸入一句需求或點選範例};
+\node[llm] (b) at (0,-1.6) {2 AI 解析並預測缺漏欄位};
+\node[dc] (c) at (0,-3.4) {3 逐項確認後\\需求有效？};
+\node[bad,text width=2.4cm,minimum width=2.6cm] (ask) at (-3.75,-1.6) {說明原因\\請使用者改寫};
+\node[st] (d) at (0,-5.2) {4 查 Neo4j 子圖\\排除明確不行的店};
+\node[dc] (e) at (0,-7) {5 有候選？};
+\node[bad,text width=2.4cm,minimum width=2.6cm] (empty) at (-3.75,-7) {說明沒有符合的店};
+\node[llm] (g) at (6,0) {6 提案 agent\\挑 5 家（3 保守、2 大膽）};
+\node[llm] (h) at (6,-1.7) {7 驗證 agent\\AI 判情境 T／F／U};
+\node[st] (i) at (6,-3.5) {8 程式查 TDX、回推出發\\判定其餘五項};
+\node[dc] (j) at (6,-5.5) {9 有 F？\\加權分數 ≥ 0.9？};
+\node[bad,text width=3.0cm,minimum width=3.2cm] (reject) at (11.3,-5.5) {有 F：排除\\未達門檻：暫定};
+\node[dc] (l) at (6,-7.6) {10 已通過 5 家\\或已查 3 輪？};
+\node[st] (m) at (6,-9.6) {11 依式 4.4 排序\\最多 5 家};
+\node[dc] (n) at (6,-11.5) {12 有推薦？};
+\node[bad,text width=3.0cm,minimum width=3.2cm] (none) at (11.3,-11.5) {AI 提替代方案\\使用者同意才重查};
+\node[llm] (o) at (6,-13.4) {13 AI 寫推薦理由\\程式核對數字與引文};
+\node[tm] (p) at (6,-15.0) {14 顯示推薦、暫定與排除\\可開始追蹤公車};
+\draw[arr] (a)--(b);
+\draw[arr] (b)--(c);
+\draw[arr] (c.west)-|node[lab,pos=0.2,above]{否}(ask.south);
+\draw[arr] (ask.north)|-(-1.5,-0.8)-|(b.north);
+\draw[arr] (c)--node[lab,right]{是}(d);
+\draw[arr] (d)--(e);
+\draw[arr] (e.west)--node[lab,above]{否}(empty.east);
+\draw[arr] (e.south)--node[lab,right]{是}(0,-8.6)--(2.9,-8.6)--(2.9,1.1)-|(g.north);
+\draw[arr] (g)--(h);
+\draw[arr] (h)--(i);
+\draw[arr] (i)--(j);
+\draw[arr] (j.east)--node[lab,above]{F 或未達}(reject.west);
+\draw[arr] (j)--node[lab,right]{通過}(l);
+\draw[arr] (reject.south)--(11.3,-7.6)--(l.east);
+\draw[arr] (l.west)--node[lab,above]{否}(3.4,-7.6)--(3.4,0)--(g.west);
+\draw[arr] (l)--node[lab,right]{是}(m);
+\draw[arr] (m)--(n);
+\draw[arr] (n.east)--node[lab,above]{否}(none.west);
+\draw[arr] (none.south)--(11.3,-16.0)--(-1.2,-16.0)--(-1.2,-5.2)--(d.west);
+\draw[arr] (n)--node[lab,right]{是}(o);
+\draw[arr] (o)--(p);
+\node[anchor=north west,text width=4.2cm,font=\scriptsize,align=left] at (-5.9,-9.4) {
+藍色：語言模型（Gemini）\\
+綠色：程式處理\\
+黃色：條件判斷\\
+橘色：排除、暫定或回問使用者\\[4pt]
+語言模型的判斷不能推翻程式判定；情境為 F 的店不查公車。};
+\end{tikzpicture}%
+}
+\caption[決策流程圖]{決策流程圖：程式先由知識圖譜形成候選，提案 agent 挑店、驗證 agent 查核，通過不到五家時最多再挑三輪，最後由程式排序並核對推薦說明。}
+\label{fig:flow}
+\end{figure}

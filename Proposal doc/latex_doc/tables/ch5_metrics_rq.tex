@@ -1,0 +1,20 @@
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+
+\begin{table}[H]
+    \centering
+    \caption[評估指標與研究問題對應]{評估指標與研究問題對應}\label{table:metrics_rq}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{5pt}
+    \normalsize
+    \begin{tabular}{|Y{\dimexpr 0.1300\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.4000\textwidth-2\tabcolsep\relax}|Y{\dimexpr 0.4700\textwidth-2\tabcolsep\relax}|}
+        \hline
+        \textbf{研究問題} & \textbf{指標} & \textbf{定義與分母} \\ \hline
+        RQ1 & Precision@5；輔以 Recall@\(k\)、MRR & 每種方法挑出的前五家中，兩位評分者都標為符合情境的家數 ÷ 5；無相關餐廳的情境另列 \\ \hline
+        RQ2 & 總旅程時間、候車時間、排名改變比例 & 最終推薦方案的各項時間；加入交通後前五名改變的查詢比例 \\ \hline
+        RQ3 & 限制違反率 & 確有一項違反的「推薦」數 ÷ 所有推薦數 \\ \hline
+        RQ3 & 未知誤承諾率 & 必要證據不足卻被推薦的數量 ÷ 所有推薦數；情境查核另列 \\ \hline
+        RQ3 & 覆蓋率與拒答率 & 至少回傳一家推薦的查詢 ÷ 所有測試查詢 \\ \hline
+        RQ4 & 營業違反率、無法上車率 & 到店時已打烊的推薦 ÷ 所有推薦；無法上車或轉乘接不上的方案比例，以現場驗證為標準 \\ \hline
+        追蹤（探索） & 提醒領先時間、誤報率 & 提醒時刻到車輛抵達下車站的時間差；在非下車前一站提醒的比例 \\ \hline
+    \end{tabular}
+\end{table}

@@ -1,0 +1,46 @@
+\renewcommand{\lstlistingname}{演算法}   % 標題顯示 Algorithm 而不是 Listing
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible, keepspaces=true,
+  frame=single, rulecolor=\color{black!35}, framerule=0.6pt,
+  backgroundcolor=\color{black!4},
+  framexleftmargin=6pt, framexrightmargin=6pt,
+  framextopmargin=5pt, framexbottommargin=5pt,
+  aboveskip=1em, belowskip=1em,
+  captionpos=t, breaklines=true, breakatwhitespace=false,
+  keywordstyle=\bfseries\color{blue!55!black},
+  morekeywords={if,for,each,in,return,continue,while,is,empty,Input,Output},
+  literate={←}{{$\leftarrow$}}1,   % 讓 ← 在 XeLaTeX 也能正確顯示
+}
+\begin{lstlisting}[caption={Two-agent restaurant recommendation with bus verification},label={alg:recommend}]
+Input : User query Q, origin O, booking time t_book
+Output: Recommended R (max 5), provisional U, rejected F, records D
+
+01: intent ← LLM_PARSE(Q)               # one call; predicts missing fields
+02: for each missing or predicted field: CONFIRM_WITH_USER (program parses replies)
+03: if request is invalid or unsupported: return ASK_TO_REWRITE
+04: G ← NEO4J_SUBGRAPH(O)               # stops -> routes -> restaurants, reviews
+05: C ← REMOVE_CLOSED_OVERBUDGET_LATE_NOCOORD(G, intent)
+06: checked ← {}; round ← 0
+07: while round < 3 and |checked| < 15:
+08:     picks ← PROPOSER_LLM(C \ checked, intent)    # 3 safe + 2 bold, fit, quote
+09:     GUARDRAIL(picks)                  # in C, ratio, quote must match review
+10:     ctx ← VERIFIER_LLM(picks, intent)  # T/F/U + quote; bad quote -> U
+11:     for each restaurant r in picks:
+12:         if ctx[r] = F: record F; continue
+13:         plans ← TDX_PLANS(O, r, t_book)
+14:         for each plan p in plans:
+15:             timeline ← BACKWARD_FROM_BOOKING(p, t_book)
+16:             h ← CHECK_BUDGET_WALK_BOARD_TRANSFER_HOURS(r, p, timeline)
+17:             h.context ← ctx[r]
+18:             state ← F if ANY_FALSE(h) else (T if WEIGHTED(h) >= 0.9 else U)
+19:             SAVE_DECISION(r, p, h, state, evidence, boarding_basis)
+20:         checked[r] ← BEST_PLAN(r)
+21:     round ← round + 1
+22:     if PASSED(checked) >= 5 or no suitable candidate left: break
+23: if PASSED(checked) = 0: return PROPOSE_ALTERNATIVE (applied only if user agrees)
+24: R ← TOP_5(SORT_BY(WEIGHTED(h) - 1 + S_restaurant))   # Eq. 4.4
+25: explanation ← LLM_EXPLAIN(R, records)
+26: if explanation fails fact checks: explanation ← TEMPLATE(R, records)
+27: return R, provisional, rejected, explanation, records
+\end{lstlisting}
