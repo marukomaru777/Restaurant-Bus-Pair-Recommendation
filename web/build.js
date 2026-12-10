@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { screenConfig } from "./shared/config.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const PAGES = ["index.html", "chat", "track", "shared"];   // 給瀏覽器的檔案
+const PAGES = ["index.html", "home", "chat", "track", "shared"];   // 給瀏覽器的檔案
 
 export async function build(out, env) {
   for (const name of ["API_BASE", "MOCK"]) {

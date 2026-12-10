@@ -490,7 +490,7 @@ function trackButton(item, route, plan) {
       return;
     }
     saveTrip(localStorage, trip());
-    if (!window.open("track/", "track")) location.href = "track/";   // 同名視窗：不會越開越多；被擋就同一頁開
+    if (!window.open("../track/", "track")) location.href = "../track/";   // 同名視窗：不會越開越多；被擋就同一頁開
     delete btn.dataset.sure;
     btn.textContent = "選這家，開始追蹤公車";
   };
@@ -949,7 +949,7 @@ async function main() {
   document.addEventListener("change", refresh);
 
   try {
-    cfg = await (await fetch("config.json")).json();
+    cfg = await (await fetch("../config.json")).json();
   } catch (e) {
     say("agent", `讀不到畫面設定 config.json（本機請用 node web/serve.js 開啟），改用預設：${e.message}`);
   }

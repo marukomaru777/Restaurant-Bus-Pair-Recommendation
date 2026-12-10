@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>臺中餐廳＋公車推薦</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='20' fill='%232f81f7'/></svg>">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="home/style.css">
 <script>
   // 畫面出現前就套用外觀，避免先閃一下另一種顏色
   (() => {
@@ -17,144 +16,110 @@
   })();
 </script>
 </head>
-<body>
-<div class="app">
-<aside id="profile" aria-label="我的偏好">
-  <div class="side-head">
-    <h2>我的偏好</h2>
-    <button id="profileClose" type="button" class="icon-btn" aria-label="關閉我的偏好">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  </div>
-  <p class="meta">存在這台瀏覽器；推薦時會一起交給 AI 挑候選餐廳，並在結果上標示。條件判定與排序仍由程式決定。</p>
-  <form id="prefForm" class="pref-form" autocomplete="off">
-    <div class="tag-field-budget">
-      <div class="tag-label"><label for="prefBudget">每人預算</label></div>
-      <div class="pref-budget"><input id="prefBudget" type="number" min="1" step="50" placeholder="例如：300"><span>元</span></div>
-      <p class="meta">訊息裡沒寫預算時會建議用這個金額；「幫我找一間」也用它當上限，沒填就是 300 元。</p>
-    </div>
-    <div class="tag-field" data-key="likes">
-      <div class="tag-label"><label for="likesInput">喜歡吃</label><span class="meta tag-count"></span></div>
-      <div class="tag-add"><input id="likesInput" placeholder="例如：火鍋，再按新增"><button type="button">新增</button></div>
-      <ul class="tag-box" aria-label="喜歡吃的清單"></ul>
-    </div>
-    <div class="tag-field" data-key="avoids">
-      <div class="tag-label"><label for="avoidsInput">避開</label><span class="meta tag-count"></span></div>
-      <div class="tag-add"><input id="avoidsInput" placeholder="例如：辣，再按新增"><button type="button">新增</button></div>
-      <ul class="tag-box" aria-label="避開的清單"></ul>
-    </div>
-  </form>
-  <section>
-    <h3>儲存的推薦</h3>
-    <ul id="savedList" class="side-list"></ul>
-  </section>
-  <section class="saved-area" hidden><!-- 先隱藏（使用者要求）；app.js 的 SHOW_SAVED 打開 -->
-    <h3>收藏</h3>
-    <ul id="favList" class="side-list"></ul>
-  </section>
-  <section class="saved-area" hidden><!-- 先隱藏（使用者要求）；app.js 的 SHOW_SAVED 打開 -->
-    <h3>最近推薦</h3>
-    <ul id="historyList" class="side-list"></ul>
-  </section>
-  <section class="saved-area" hidden><!-- 先隱藏（使用者要求）；app.js 的 SHOW_SAVED 打開 -->
-    <h3>收藏的影片／文章</h3>
-    <p id="linkCount" class="meta"></p>
-    <button id="linksBtn" type="button" class="side-btn">管理收藏網址</button>
-  </section>
-</aside>
-<dialog id="linksDialog" aria-labelledby="linksTitle">
-  <div class="dlg-head">
-    <h2 id="linksTitle">收藏的影片／文章</h2>
-    <button id="linksClose" type="button" class="icon-btn" aria-label="關閉">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  </div>
-  <p class="meta">貼上你看過的美食影片或文章網址。目前只存在這台瀏覽器；之後會抽取成你的個人資料，和研究用的語料分開，不影響別人的推薦。</p>
-  <form id="linkForm" class="link-form" autocomplete="off">
-    <input id="linkUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="網址" required>
-    <input id="linkNote" placeholder="備註（選填），例如：想帶家人去" aria-label="備註">
-    <button type="submit" class="side-btn primary-btn">加入</button>
-  </form>
-  <p id="linkMsg" class="meta" aria-live="polite"></p>
-  <ul id="linkList" class="link-list"></ul>
-</dialog>
-<div id="scrim" hidden></div>
-<main class="chat-app">
-  <header class="chat-head">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-4M16 21v-4"/></svg>
-      </div>
-      <div>
-        <h1>臺中餐廳＋公車推薦</h1>
-        <p id="mode" class="meta mode" title="改模式：.env 的 MOCK（true／false）"></p>
-      </div>
-    </div>
-    <div class="head-actions">
-      <a class="icon-btn track-link" href="track/" target="track">追蹤公車</a>
-      <!-- 窄螢幕時打開左側「我的偏好」抽屜 -->
-      <button id="profileBtn" type="button" class="icon-btn" aria-label="我的偏好" aria-controls="profile" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-      </button>
+<body class="home">
+<header class="home-head">
+  <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-4M16 21v-4"/></svg></div><strong>臺中餐廳＋公車推薦</strong></div>
+  <nav aria-label="主要功能">
+    <a href="#features">功能</a>
+    <a href="#howto">使用教學</a>
     <button id="themeBtn" type="button" class="icon-btn" aria-label="切換深色模式">
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-    </div>
-  </header>
+  </nav>
+</header>
 
-
-  <div id="chat" aria-live="polite"></div>
-
-  <div class="composer-wrap">
-    <details id="formBox">
-      <summary>條件與出發地　<span id="summary" class="meta"></span></summary>
-      <form id="form" class="fgrid" autocomplete="off">
-        <div class="f wide2"><span>情境</span><input id="context" placeholder="慶生、約會、火鍋、古早味…"></div>
-        <div class="f"><span>訂位時間</span><input id="day" type="date"><input id="time" type="time"></div>
-        <div class="f"><span>預算</span><input id="amount" type="number" min="1" step="50" placeholder="元">
-          <input id="unit" type="hidden" value="per_person">
-          <span id="unitChips" class="chips" role="group" aria-label="預算單位"><button type="button" class="chip" data-unit="per_person">每人</button><button type="button" class="chip" data-unit="group">整團</button><button type="button" class="chip" data-unit="none">不限</button></span>
-          <label id="partyRow" class="inline" hidden><input id="party" type="number" min="1" value="2">人</label></div>
-        <div class="f"><span>步行上限</span><input id="walk" type="number" min="1" max="30" value="10"><em>分／段</em></div>
-        <div class="f"><span>用餐時長</span><input id="mealGiven" type="checkbox" aria-label="自己指定用餐時長"><input id="meal" type="number" min="10" max="300" step="15" value="90" disabled><em>分</em></div>
-        <p id="partyHint" class="meta wide2" hidden>後端只收每人預算，會換算後送出。</p>
-        <div class="f wide2"><span>出發地</span><div id="originChips" class="chips" role="group" aria-label="出發地選項"></div></div>
-        <div class="f wide2 sub"><span></span><span id="originText" class="meta"></span><span id="locateMsg" class="meta" role="status"></span></div>
-        <div class="f wide2"><span>搜尋地點</span><input id="address" placeholder="地標或路名，例如：科博館、公益路" autocomplete="off"><button id="searchBtn" type="button">搜尋</button></div>
-        <div id="places" class="wide2" aria-live="polite"></div>
-        <p class="meta wide2 credit">搜尋文字會送到 OpenStreetMap 查詢（地址資料 © OpenStreetMap contributors）；門牌常查不到，會改給路段位置。</p>
-      </form>
-      <div class="panel-foot">
-        <details id="mapBox">
-          <summary>都不是？在地圖上點選</summary>
-          <div id="map"></div>
-        </details>
-        <button id="submitBtn" type="button">用這些條件開始推薦</button>
+<main>
+  <section class="hero">
+    <div class="pitch">
+      <h1><span>找一家合適的餐廳，</span><span>搭公車就到得了</span></h1>
+      <p>說一句想怎麼吃、幾點、預算多少。我們從臺中的餐廳裡找出符合情境、趕得上訂位，也搭得到公車的店。</p>
+      <div class="cta">
+        <a class="btn solid" href="chat/">開始找餐廳</a>
+        <a class="btn" href="track/" target="track">追蹤公車</a>
       </div>
-    </details>
-    <div class="composer">
-      <textarea id="sentence" rows="1" aria-label="輸入訊息" placeholder="想吃什麼、幾點、幾個人"></textarea>
-      <button id="sendBtn" type="button" class="send" aria-label="送出">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6.5 18-3-7.5L3 11.5z"/><path d="M11.5 13.5L21 3"/></svg>
-      </button>
+      <p class="meta" data-only="demo" hidden>這是 Demo 版，播放錄好的查詢結果。要即時查詢，請到<a href="https://restaurant-bus.vercel.app">正式版</a>。</p>
     </div>
-    <p id="parseHint" class="meta foot">目前是 Demo 模式：只能重播右邊範例錄好的結果。</p>
-  </div>
+
+    <figure class="sample">
+      <p class="ask">明天晚上七點跟女友慶生，兩個人預算一千五</p>
+      <div class="pick">
+        <div class="pick-head"><h2>祥戎華·茶餐室</h2><span>每人 500 元</span></div>
+        <p>評論提到「裡面的裝潢非常典雅，它是用老宅去改建的」。</p>
+        <ol class="trip">
+          <li><time>18:30</time><div><strong>中興大學(國光路)</strong><span class="ride">搭 23 路，往中清同榮路口</span></div></li>
+          <li class="off"><time>18:51</time><div><strong>美村五權五街口</strong><span>下車走 5 分</span></div></li>
+          <li class="end"><time>18:56</time><div><strong>到店</strong><span>訂位 19:00</span></div></li>
+        </ol>
+      </div>
+      <figcaption class="meta">一次實際查詢的結果，公車時間依班表</figcaption>
+    </figure>
+  </section>
+
+  <section id="features" class="features" aria-labelledby="featuresTitle">
+    <h2 id="featuresTitle">功能</h2>
+    <ul>
+      <li>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true"><rect x="24" y="26" width="272" height="66" rx="14" class="box"/><text x="160" y="54" class="t" text-anchor="middle" font-size="15">明天晚上七點跟女友慶生，</text><text x="160" y="78" class="t" text-anchor="middle" font-size="15">兩個人預算一千五</text><path d="M65 92v20" class="line"/><rect x="24" y="112" width="82" height="46" rx="10" class="box hot"/><text x="65" y="130" class="dim" text-anchor="middle" font-size="11">時間</text><text x="65" y="149" class="hi" text-anchor="middle" font-size="14">19:00</text><path d="M160 92v20" class="line"/><rect x="119" y="112" width="82" height="46" rx="10" class="box hot"/><text x="160" y="130" class="dim" text-anchor="middle" font-size="11">情境</text><text x="160" y="149" class="hi" text-anchor="middle" font-size="14">慶生</text><path d="M255 92v20" class="line"/><rect x="214" y="112" width="82" height="46" rx="10" class="box hot"/><text x="255" y="130" class="dim" text-anchor="middle" font-size="11">預算</text><text x="255" y="149" class="hi" text-anchor="middle" font-size="14">每人 750</text></svg>
+        <h3>說一句話就推薦</h3>
+        <p>用平常講話的方式，說情境、時間和預算。<span class="key">不用填表單</span>，AI 會看懂你的需求。</p>
+      </li>
+      <li>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true"><rect x="24" y="28" width="216" height="66" rx="14" class="box"/><text x="42" y="55" class="t" text-anchor="start" font-size="14">沒有說用餐時間，</text><text x="42" y="79" class="t" text-anchor="start" font-size="14">建議晚上七點，可以嗎？</text><rect x="150" y="112" width="62" height="34" rx="17.0" class="fill"/><text x="181.0" y="133.68" class="on" text-anchor="middle" font-size="13">是</text><rect x="222" y="112" width="74" height="34" rx="17.0" class="box"/><text x="259.0" y="133.68" class="t" text-anchor="middle" font-size="13">自己改</text></svg>
+        <h3>先猜再確認</h3>
+        <p>沒講到的資料會一項一項問，<span class="key">附上建議答案</span>。按「是」才採用，也可以自己改。</p>
+      </li>
+      <li>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true"><path d="M52 118L122 118L206 118L270 66M270 66L206 40M270 66L270 130" class="line"/><path d="M122 118L206 118" class="busline"/><circle cx="52" cy="118" r="9" class="node"/><text x="52" y="146" class="dim" text-anchor="middle" font-size="12">出發地</text><circle cx="122" cy="118" r="9" class="node"/><text x="122" y="146" class="dim" text-anchor="middle" font-size="12">上車站</text><circle cx="206" cy="118" r="9" class="node"/><text x="206" y="146" class="dim" text-anchor="middle" font-size="12">下車站</text><circle cx="206" cy="40" r="9" class="node soft"/><text x="206" y="22" class="dim" text-anchor="middle" font-size="12">評論</text><circle cx="270" cy="130" r="9" class="node soft"/><text x="270" y="158" class="dim" text-anchor="middle" font-size="12">價格</text><circle cx="270" cy="66" r="15" class="node big"/><text x="270" y="42" class="dim" text-anchor="middle" font-size="12">餐廳</text><rect x="143" y="82" width="42" height="24" rx="12.0" class="fill"/><text x="164.0" y="98.68" class="on" text-anchor="middle" font-size="13">23</text></svg>
+        <h3>評論和公車一起找</h3>
+        <p>知識圖譜把餐廳、評論和公車路網連在一起，只挑<span class="key">公車到得了的店</span>，再附上 YouTube 影片裡的評論原句。</p>
+      </li>
+      <li>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true"><rect x="24" y="24" width="132" height="38" rx="10" class="box"/><circle cx="45" cy="43" r="9" class="fill"/><path d="M41 43l3 3 6-6" class="tick"/><text x="64" y="48" class="t" text-anchor="start" font-size="14">情境</text><rect x="164" y="24" width="132" height="38" rx="10" class="box"/><circle cx="185" cy="43" r="9" class="fill"/><path d="M181 43l3 3 6-6" class="tick"/><text x="204" y="48" class="t" text-anchor="start" font-size="14">預算</text><rect x="24" y="70" width="132" height="38" rx="10" class="box"/><circle cx="45" cy="89" r="9" class="fill"/><path d="M41 89l3 3 6-6" class="tick"/><text x="64" y="94" class="t" text-anchor="start" font-size="14">步行</text><rect x="164" y="70" width="132" height="38" rx="10" class="box"/><circle cx="185" cy="89" r="9" class="fill"/><path d="M181 89l3 3 6-6" class="tick"/><text x="204" y="94" class="t" text-anchor="start" font-size="14">上車</text><rect x="24" y="116" width="132" height="38" rx="10" class="box"/><circle cx="45" cy="135" r="9" class="fill"/><path d="M41 135l3 3 6-6" class="tick"/><text x="64" y="140" class="t" text-anchor="start" font-size="14">轉乘</text><rect x="164" y="116" width="132" height="38" rx="10" class="box"/><circle cx="185" cy="135" r="9" class="fill"/><path d="M181 135l3 3 6-6" class="tick"/><text x="204" y="140" class="t" text-anchor="start" font-size="14">營業時間</text></svg>
+        <h3>逐項查核，最多 5 家</h3>
+        <p>每家店都查<span class="key">六個條件</span>，結果列給你看。沒有符合的店，AI 會建議放寬哪個條件，你同意才改。</p>
+      </li>
+      <li>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true"><path d="M36 96H284" class="line"/><path d="M36 96H196" class="busline"/><circle cx="36" cy="96" r="7" class="node"/><circle cx="116" cy="96" r="7" class="node"/><circle cx="196" cy="96" r="7" class="node"/><circle cx="284" cy="96" r="7" class="node big"/><text x="36" y="124" class="dim" text-anchor="middle" font-size="12">上車</text><text x="284" y="124" class="hi" text-anchor="middle" font-size="12">下車</text><g transform="translate(180 58)"><rect width="32" height="24" rx="6" class="fill"/><path d="M4 13h24M9 24v4M23 24v4" class="tick"/></g><rect x="176" y="16" width="120" height="30" rx="10" class="box hot"/><text x="236" y="36" class="hi" text-anchor="middle" font-size="13">準備下車</text><rect x="36" y="138" width="248" height="26" rx="8" class="box"/><text x="50" y="156" class="t" text-anchor="start" font-size="12">23 路</text><text x="270" y="156" class="dim" text-anchor="end" font-size="12">每分鐘更新</text></svg>
+        <h3>追蹤公車、提醒下車</h3>
+        <p>看這一站的車<span class="key">還有幾分到</span>。上車後按一下，接近下車站時通知你；沒趕上就重新查。</p>
+      </li>
+      <li>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true"><rect x="24" y="22" width="272" height="38" rx="19" class="box hot"/><circle cx="46" cy="40" r="6" class="line"/><path d="M50 44l5 5" class="line"/><text x="66" y="46" class="t" text-anchor="start" font-size="14">中興大學</text><path d="M126 32v18" class="caret"/><rect x="24" y="70" width="272" height="90" rx="14" class="box"/><circle cx="46" cy="93" r="5" class="node"/><text x="66" y="98" class="t" text-anchor="start" font-size="14">中興大學(國光路)</text><text x="280" y="98" class="dim" text-anchor="end" font-size="12">公車站牌</text><circle cx="46" cy="137" r="5" class="node"/><text x="66" y="142" class="t" text-anchor="start" font-size="14">中興大學</text><text x="280" y="142" class="dim" text-anchor="end" font-size="12">地標</text><path d="M24 115H296" class="rule"/></svg>
+        <h3>搜尋公車站牌</h3>
+        <p>不選餐廳也能查公車。起訖點可以輸入<span class="key">站牌、餐廳、地標或路名</span>。<span data-only="demo" hidden>Demo 版沒有這項。</span></p>
+      </li>
+    </ul>
+  </section>
+  <section id="howto" class="howto" aria-labelledby="howtoTitle">
+    <h2 id="howtoTitle">使用教學</h2>
+    <div class="guides">
+      <div>
+        <h3>找餐廳，再搭公車去</h3>
+        <ol>
+          <li><strong>打一句話</strong><span>例如「明天晚上七點慶生，每人 800 元」，或直接點範例。</span></li>
+          <li><strong>確認缺的資料</strong><span>系統會附上建議答案。對的按「是」，不對就自己改。</span></li>
+          <li><strong>開始推薦</strong><span>要的話先改出發地和步行上限。查詢約要 2 到 4 分鐘。</span></li>
+          <li><strong>看結果，選一家</strong><span>展開卡片看評論、交通和查核結果，再按「選這家，開始追蹤公車」。</span></li>
+          <li><strong>搭上車，等提醒</strong><span>按「上車了」，接近下車站時會通知你。網頁要開著。</span></li>
+        </ol>
+        <a class="btn solid" href="chat/">開始找餐廳</a>
+      </div>
+      <div>
+        <h3>只查公車</h3>
+        <ol>
+          <li><strong>打開追蹤公車</strong><span>不用先選餐廳。</span></li>
+          <li><strong>輸入目的地</strong><span>站牌、餐廳、地標或路名都可以。</span></li>
+          <li><strong>設定出發地</strong><span>允許定位就用你現在的位置，也可以自己輸入。</span></li>
+          <li><strong>搭上車，等提醒</strong><span>看哪班車快到了，上車後按「上車了」。</span></li>
+        </ol>
+        <a class="btn" href="track/" target="track">追蹤公車</a>
+      </div>
+    </div>
+  </section>
 </main>
-<aside id="examples" aria-label="範例">
-  <h2>範例</h2>
-  <p class="meta">點一下會填進輸入框，可以改完再送出</p>
-  <div id="exampleList"></div>
-</aside>
-</div>
-<dialog id="wake" closedby="none" aria-labelledby="wakeTitle">
-  <h2 id="wakeTitle">正在喚醒伺服器</h2>
-  <div id="wakeBody" role="status"></div>
-</dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js"></script>
-<script type="module" src="chat/app.js"></script>
+
+<footer class="home-foot meta">公車資料來自交通部 TDX，地圖資料 © OpenStreetMap 貢獻者</footer>
+<script type="module" src="home/page.js"></script>
 </body>
 </html>

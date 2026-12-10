@@ -20,7 +20,7 @@ html, body { height: 100%; overflow: hidden; }
 #grip::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--chip-line); }
 .track-page header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .track-page h1 { font-size: 1.15rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.track-page header a { flex: none; }
+.track-page header nav { flex: none; display: flex; gap: 14px; }
 #panel { flex: 1 1 auto; margin: 6px 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .track-page footer .meta { margin: 0 0 6px; font-size: 12px; text-align: center; }
 .track-page footer .meta:empty { display: none; }

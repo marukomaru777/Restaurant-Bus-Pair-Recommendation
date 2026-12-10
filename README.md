@@ -138,6 +138,7 @@ node --test tests/ui.test.mjs
 │   ├── core/             解析、召回、agent、查核與排序
 │   └── tdx/              TDX 呼叫程式與回應樣本
 ├── web/                  前端
+│   ├── home/             首頁
 │   ├── chat/             推薦對話
 │   ├── track/            追蹤公車
 │   └── shared/           共用程式與樣式

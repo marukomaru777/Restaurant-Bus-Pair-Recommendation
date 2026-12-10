@@ -93,7 +93,7 @@ test("Vercel 打包：只放畫面的檔案，設定由環境變數寫進 config
   try {
     await build(out, { API_BASE: "https://bus.onrender.com", MOCK: "false" });
     const files = await readdir(out, { recursive: true });
-    for (const f of ["index.html", "chat/app.js", "shared/style.css", "shared/config.js", "config.json", "track/index.html", "track/page.js", "track/style.css", "track/sw.js"]) assert.ok(files.includes(f), f);
+    for (const f of ["index.html", "home/style.css", "home/page.js", "chat/index.html", "chat/app.js", "shared/style.css", "shared/config.js", "config.json", "track/index.html", "track/page.js", "track/style.css", "track/sw.js"]) assert.ok(files.includes(f), f);
     for (const f of ["serve.js", "build.js", "package.json"]) assert.ok(!files.includes(f), f);
     const cfg = JSON.parse(await readFile(`${out}/config.json`, "utf-8"));
     assert.deepEqual([cfg.apiBase, cfg.mock], ["https://bus.onrender.com", false]);
@@ -406,7 +406,7 @@ test("首頁天氣：向 Open-Meteo 查出發地附近（座標只到小數 2 �
 
 test("畫面上不用 emoji（使用者要求）：介面程式、HTML、範例句都不含 emoji", () => {
   const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{23E9}-\u{23FA}\u{2328}\u{231A}\u{231B}\u{26F6}]/u;
-  for (const f of [...["chat", "track", "shared"].flatMap((d) => readdirSync(new URL(`../web/${d}`, import.meta.url)).map((f) => `${d}/${f}`)), "index.html", "../offline-data/demo_sentences.json"]) {
+  for (const f of [...["home", "chat", "track", "shared"].flatMap((d) => readdirSync(new URL(`../web/${d}`, import.meta.url)).map((f) => `${d}/${f}`)), "index.html", "../offline-data/demo_sentences.json"]) {
     const lines = readFileSync(new URL(`../web/${f}`, import.meta.url), "utf-8").split("\n");
     const bad = lines.map((l, i) => [i + 1, l]).filter(([, l]) => EMOJI.test(l));
     assert.deepEqual(bad, [], `${f} 還有 emoji`);
@@ -808,6 +808,13 @@ test("路線寫出建議幾點出發、訂位幾點；早到的話從訂位時�
   assert.equal(route.dine, res.request.dine_at.slice(11, 16));
   assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: "19:00" }), "建議 18:32 出發，18:53 到（訂位 19:00）");
   assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: null }), "18:32 出發，18:53 到");
+});
+
+test("首頁：介紹功能，連到推薦和追蹤公車；兩頁都能回首頁", () => {
+  const read = (f) => readFileSync(new URL(`../web/${f}`, import.meta.url), "utf8");
+  for (const href of ['href="chat/"', 'href="track/"']) assert.ok(read("index.html").includes(href), href);
+  for (const f of ["chat/index.html", "track/index.html"]) assert.match(read(f), /href="\.\.\/"/, f);
+  assert.match(read("track/index.html"), /href="\.\.\/chat\/"/);
 });
 
 test("外觀：預設淺色，不跟隨系統；按過切換才用記住的選擇", async () => {

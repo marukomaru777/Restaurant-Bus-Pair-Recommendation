@@ -32,7 +32,7 @@ createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": TYPES[".json"], "Cache-Control": "no-store" }).end(JSON.stringify(demo ? demoConfig(await config()) : await config()));
       return;
     }
-    if (path === "/track") return void res.writeHead(302, { Location: `${demo ? "/demo" : ""}/track/` }).end();
+    if (path === "/track" || path === "/chat") return void res.writeHead(302, { Location: `${demo ? "/demo" : ""}${path}/` }).end();
     const file = resolve(join(root, path.endsWith("/") ? `${path}index.html` : path));
     const type = TYPES[extname(file)];
     if (!file.startsWith(root + sep) || !type) throw new Error("not found");
