@@ -33,8 +33,8 @@ embed_model = "gemini-embedding-001"
 hybrid_weight = 0.5          # hybrid = w·bm25 + (1−w)·vector
 min_cos = 0.70               # vector 進候選的餘弦門檻；embedding-001 在 12 家語料上看的（無關的約 0.60–0.68），語料擴充後要重調
 
-[ranking]   # 式 4.4 排序（api/core/proto.py score）；全部是暫定值，正式測試前凍結（O006）
-w_sem = 0.5            # 情境相關性（召回分數 0–1）加分
+[ranking]   # 式 4.4 排序（api/core/proto.py score）；五個權重總和要是 1；全部是暫定值，正式測試前凍結（O006）
+w_sem = 0.4            # 情境相關性（召回分數 0–1）加分
 w_food = 0.2           # 餐費：比每人預算便宜多少（預算 − 價格上限）÷ 預算；差越多扣越多
 price_min_ratio = 0.6  # 價格上限不到預算的幾成算「偏低」，AI 挑店時避開
 w_walk = 0.15          # 步行總分鐘 ÷ walk_scale_min

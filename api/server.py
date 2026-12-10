@@ -172,6 +172,7 @@ class Restaurant(BaseModel):
     relevance: float = Field(description="情境符合程度 0–1")
     style: Optional[str] = Field(None, description="保守／大膽：AI 挑店時的選擇類型；固定流程為 null")
     score: Optional[float] = Field(None, description="式 4.4 排序分數（情境加分、餐費與交通負擔扣分）；只有全部通過的有，權重為暫定值")
+    boarding_basis: Optional[Literal["timetable", "live"]] = Field(None, description="上車判定的依據：timetable 班表、live 即時到站；沒查或不用搭公車是 null")
     explanation: Optional[str] = Field(None, description="推薦說明，可直接顯示；只有 recommended 有，其他組是 null")
     explanation_source: Optional[Literal["llm", "template"]] = Field(None, description="llm：Gemini 寫且通過事實查核；template：固定模板（離線、失敗或查核沒過）")
     evidence: Optional[str] = Field(None, description="支持情境的原文引文；開頭【面向｜標籤】可拆成徽章")
@@ -306,7 +307,7 @@ def item_json(x):
     checks = {key: dict(zip(("state", "reason"), x["checks"].get(k, (proto.U, "未查核")))) for key, k in keys.items()}
     return {
         "id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r.get("lat"), "lng": r.get("lng"),
-        "state": x["state"], "relevance": x["rel"], "style": x.get("style"), "score": x.get("score"),
+        "state": x["state"], "relevance": x["rel"], "style": x.get("style"), "score": x.get("score"), "boarding_basis": x.get("basis"),
         "explanation": x.get("explanation"), "explanation_source": x.get("explanation_source"),
         "evidence": x["quote"], "evidence_summary": tidy.get(x["quote"]) or None,
         "counter_summaries": [tidy.get(c) or None for c in r.get("counter", [])],

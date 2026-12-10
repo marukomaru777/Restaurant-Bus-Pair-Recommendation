@@ -1,6 +1,6 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
-import { agentNote, budgetChoices, chatTarget, exampleSentences, firstBus, homeHeader, liveRows, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
+import { agentNote, boardingNote, budgetChoices, chatTarget, exampleSentences, firstBus, homeHeader, liveRows, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
 import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchWeather, liveArrivals, parseRequest, pingServer, recheckShop, runAgent, waitForServer } from "./backend.js";
 import { modeText, uiConfig } from "./config.js";
 import { followUp, withSuggestions } from "./mock_parse.js";
@@ -482,6 +482,7 @@ function itemCard(item, { rank, plan } = {}) {
     item.explanation && el("p", {}, item.explanation),
     evidenceView(item),
     foldedRoute(rt, plan?.originLabel ?? origin.label),
+    boardingNote(item) && note(boardingNote(item)),
     slackNotes(item.checks).map((n) => note(n)),
     item.sources.map(sourceView),
     // 有未知項時，警示框已經把原因講完；再放「看原因」會重複同一件事

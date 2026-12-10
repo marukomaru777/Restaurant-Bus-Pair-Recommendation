@@ -148,6 +148,7 @@ function normalizeItem(x, mealMin, dine) {
     state: x.state,
     relevance: x.relevance,
     level: relevanceLevel(x.relevance),
+    boarding_basis: x.boarding_basis ?? null,   // 上車判定依據：timetable 班表／live 即時到站
     style: x.style ?? null,   // 保守／大膽（AI 挑店時才有）
     // 固定模板只是把下面的欄位串成一句，沒有新資訊；只有通過事實查核的 LLM 說明才顯示
     explanation: x.explanation_source === "llm" ? x.explanation : null,

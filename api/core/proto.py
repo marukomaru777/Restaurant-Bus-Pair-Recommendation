@@ -352,6 +352,8 @@ def check_boarding(route, etas, depart, buffer_min, wait_max_min):
         return U, f"{name} 在「{stop}」沒有即時到站資料"
     if ok := [(t, p) for t, p in times if ready <= t <= latest]:
         t, plate = ok[0]
+        if etas is None:
+            return T, f"{name} 班表 {t:%H:%M} 到「{stop}」，你 {ready:%H:%M} 可上車；尚未確認即時到站"
         return T, f"{name}（{plate}）預估 {t:%H:%M} 到「{stop}」，你 {ready:%H:%M} 可上車"
     if times[-1][0] < latest:
         return U, f"{name} 即時預估只到 {times[-1][0]:%H:%M}，看不到 {ready:%H:%M}–{latest:%H:%M} 之間的車"
@@ -394,14 +396,16 @@ def combine(states):
 
 # ---------- 4. 主流程 ----------
 def boarding(route, get_eta):
-    """出發時間是從班次往回推的：比方案的起步時間再早一個上車緩衝出門。"""
+    """回傳 (狀態, 理由, 依據)；依據 timetable＝班表、live＝即時到站、None＝不用搭公車（RQ3 要分開統計）。
+    出發時間是從班次往回推的：比方案的起步時間再早一個上車緩衝出門。"""
     bus = next((s for s in route["sections"] if s["type"] == "transit"), None)
     if bus is None:
-        return T, "不用搭公車"
+        return T, "不用搭公車", None
     buffer = setting("defaults", "boarding_buffer_min")
     leave = datetime.fromisoformat(route["start_time"]) - timedelta(minutes=buffer)
     etas = get_eta(bus["transport"]["name"], leave)
-    return check_boarding(route, etas, leave, buffer, setting("defaults", "wait_max_min"))
+    check = check_boarding(route, etas, leave, buffer, setting("defaults", "wait_max_min"))
+    return (*check, "timetable" if etas is None else "live")
 
 
 def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: None, hits=None):
@@ -446,16 +450,17 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
         for route in routes:
             arrive = datetime.fromisoformat(route["end_time"])
             meet = arrive if leave else dine   # 幾點開始用餐
+            *aboard, basis = boarding(route, get_eta)
             checks = {"預算": budget, "交通": check_route(route, args.walk, meet, setting("defaults", "late_max_min"), now),
-                      "上車": boarding(route, get_eta),
+                      "上車": tuple(aboard),
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
                       "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack)}
             state = combine([c[0] for c in checks.values()])
             s = score(hits[r["id"]]["score"], r.get("price"), None if cap_only else args.budget, transit_burden(route, meet)) if state == T else None
-            options.append((state, route["travel_time"], checks, route, s, arrive > meet))
+            options.append((state, route["travel_time"], checks, route, s, arrive > meet, basis))
         # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
-        state, tt, checks, route, s, _ = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], o[5], -(o[4] or 0), o[1]))   # 同狀態時，不遲到的優先
-        results.append(dict(**tag(r), state=state, checks=checks, route=route, score=s))
+        state, tt, checks, route, s, _, basis = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], o[5], -(o[4] or 0), o[1]))   # 同狀態時，不遲到的優先
+        results.append(dict(**tag(r), state=state, checks=checks, route=route, score=s, basis=basis))
     ok = sorted([x for x in results if x["state"] == T], key=lambda x: (-x["score"], x["r"]["id"]))[:setting("defaults", "max_results")]
     maybe = [x for x in results if x["state"] == U]
     no = [x for x in results if x["state"] == F]

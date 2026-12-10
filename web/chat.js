@@ -201,5 +201,8 @@ export function liveRows(options, live, now = new Date()) {
 export const slackNotes = (checks) => checks.filter((c) => c.state === "T" && c.reason.includes("（緩衝內）"))
   .map((c) => c.reason.replace("（緩衝內）", "").replace("全程公車＋步行，", ""));
 
+/** 公車時間只有班表依據時要講明；有即時到站或沒有公車方案就不用。 */
+export const boardingNote = (item) => (item.route && item.boarding_basis === "timetable" ? "公車時間依班表，尚未確認即時到站" : null);
+
 /** 店名點下去開的 Google 地圖網址。 */
 export const mapUrl = ({ name, address }) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${name} ${address || "台中"}` })}`;

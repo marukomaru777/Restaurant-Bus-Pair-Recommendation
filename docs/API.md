@@ -90,7 +90,7 @@ python server.py                  # http://127.0.0.1:8000
   "state": "T",
   "relevance": 1.0,
   "score": 0.21,
-  "explanation": "示意餐廳 A 的包廂「很適合慶生」，搭 309 約 24 分鐘、19:23 到店，每人 450–580 元在預算內。",
+  "explanation": "示意餐廳 A 的包廂「很適合慶生」，每人 450–580 元在預算內。",
   "explanation_source": "llm",
   "evidence": "包廂很適合慶生，店家會幫忙準備蛋糕",
   "counter_evidence": [],
@@ -100,7 +100,7 @@ python server.py                  # http://127.0.0.1:8000
   "checks": {
     "budget":  { "state": "T", "reason": "450–580 元，在 600 元內" },
     "transit":  { "state": "T", "reason": "全程公車＋步行" },
-    "boarding": { "state": "T", "reason": "309（班表）預估 19:06 到「臺中車站(A月台)」，你 19:03 可上車" },
+    "boarding": { "state": "T", "reason": "309 班表 19:06 到「臺中車站(A月台)」，你 19:03 可上車；尚未確認即時到站" },
     "transfer": { "state": "T", "reason": "轉乘 0 次，每次至少留 3 分緩衝" },
     "hours":    { "state": "T", "reason": "19:23 到、20:53 吃完，21:30 打烊前" }
   },
@@ -125,8 +125,8 @@ python server.py                  # http://127.0.0.1:8000
 | 欄位 | 說明 |
 |---|---|
 | `state` | `T` 全部通過、`U` 有條件查不到、`F` 有條件不符合 |
-| `explanation` | 推薦說明，可直接顯示。**只有 `recommended` 有**，其他組是 `null`，請改顯示 `checks.*.reason` |
-| `explanation_source` | `llm`：Gemini 寫的，已由程式查核數字、時間、路線號與「」引文都出自紀錄；`template`：固定模板（離線模式、Gemini 失敗或查核沒過） |
+| `explanation` | 推薦說明，只講餐廳本身（交通看 `route`），可直接顯示。**只有 `recommended` 有**，其他組是 `null`，請改顯示 `checks.*.reason` |
+| `explanation_source` | `llm`：Gemini 寫的，已由程式查核數字、時間與「」引文都出自紀錄；`template`：固定模板（離線模式、Gemini 失敗或查核沒過） |
 | `evidence` | 支持這個情境的原文引文，例如影片裡怎麼說，建議顯示成引號。開頭的 `【面向｜標籤】` 是標籤，可以拆開來顯示成標籤徽章 |
 | `counter_evidence` | 負評（反證），例如「口味稍微偏鹹」，可以收合顯示 |
 | `price` | `[最低, 最高]` 或 `null`（查不到） |
@@ -134,6 +134,7 @@ python server.py                  # http://127.0.0.1:8000
 | `closed_weekdays` | 公休日，`0`＝週一、`6`＝週日 |
 | `score` | 式 4.4 排序分數：情境加分，減去比預算便宜的程度、步行、候車、乘車與轉乘負擔；**只有全部通過的店有**，其他是 `null`。權重在 `config.toml [ranking]`，是暫定值（O006） |
 | `checks` | `budget` 預算、`transit` 步行與路線、`boarding` 上車（式 4.1：趕得上且候車不超過上限，出發時間在即時範圍內用 N1 即時到站，否則用表定發車）、`transfer` 轉乘（式 4.2：次數上限與轉乘緩衝）、`hours` 營業 |
+| `boarding_basis` | 上車判定的依據：`timetable` 班表（請標明尚未確認即時到站）、`live` 即時到站；沒查或不用搭公車是 `null` |
 | `checks.*.reason` | 給使用者看的判定理由，請照原文顯示 |
 | `route` | 公車方案；查不到時是 `null`（看 `checks.transit.reason`）。預算或營業已確定不符的店**不會去查公車**（省時間），`route` 是 `null`、`checks.transit.reason` 是「未查（其他條件已不符）」 |
 | `route.sections` | 依序的每一段：`walk` 走路、`bus` 公車（`bus` 路線號、`headsign` 往哪個方向）。要畫地圖就用 `from_location` → `to_location` 連線 |

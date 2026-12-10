@@ -225,9 +225,9 @@ test("聊天框：agent 查完後的回覆說明各組家數與第一名", async
     "查好了：推薦 0 家、暫定 1 家、排除 2 家。沒有全部條件都通過的店，我不會自己放寬條件；可以看下面的暫定，或換個條件再問我。");
   // 第一名有 AI 寫的推薦理由（已通過事實查核）就接在後面；排序仍是程式決定的
   const withWhy = groups(1, 0, 0);
-  withWhy.recommended = [{ name: "示意餐廳 B", explanation: "「學生聚餐首選」，搭 309 約 14 分到。" }];
+  withWhy.recommended = [{ name: "示意餐廳 B", explanation: "評論提到「學生聚餐首選」。" }];
   assert.equal(resultMessage({ status: "ok", groups: withWhy }),
-    "查好了：推薦 1 家、暫定 0 家、排除 0 家。第一名是「示意餐廳 B」：「學生聚餐首選」，搭 309 約 14 分到。詳細路線在下面。");
+    "查好了：推薦 1 家、暫定 0 家、排除 0 家。第一名是「示意餐廳 B」：評論提到「學生聚餐首選」。詳細路線在下面。");
   assert.equal(resultMessage({ status: "no_candidates", groups: groups(0, 0, 0), empty_reason: null }),
     "沒有情境相符的餐廳。換個說法或情境再問我看看。");
   // 後端說明原因（例如資料裡沒有這類店、所以沒查公車）就照著說，不叫使用者換說法
@@ -710,6 +710,18 @@ test("即時到站看板：快到的排前面，顯示幾分、下一班時刻�
   assert.deepEqual(rows.map((r) => [r.bus, r.when]), [["73", "即將進站"], ["50", "5 分"], ["89", "18:30"], ["33", "末班車已過"]]);
   assert.deepEqual(rows[0], { bus: "73", when: "即將進站", headsign: "某地", stop: "成功路口", detail: "走 4 分到站，坐 8 分到郵局", option: options[2] });
   assert.equal(liveRows(options, null)[0].when, "…"); // 還在查
+});
+
+test("公車時間只有班表依據時，卡片標明尚未確認即時到站", async () => {
+  const { boardingNote } = await import("../web/chat.js");
+  const { normalize } = await import("../web/backend.js");
+  assert.equal(boardingNote({ route: {}, boarding_basis: "timetable" }), "公車時間依班表，尚未確認即時到站");
+  assert.equal(boardingNote({ route: {}, boarding_basis: "live" }), null);
+  assert.equal(boardingNote({ route: null, boarding_basis: "timetable" }), null);
+  const { response } = JSON.parse(readFileSync(new URL("../offline-data/recordings.json", import.meta.url), "utf-8"))
+    .entries.find((e) => e.response.recommended?.length);
+  const raw = { ...response, request: { meal_min: 90, dine_at: "2026-12-23T19:00" } };
+  assert.equal(normalize(raw).groups.recommended[0].boarding_basis, "timetable");
 });
 
 test("卡片只標出緩衝內的提醒，其他通過的條件不顯示", async () => {

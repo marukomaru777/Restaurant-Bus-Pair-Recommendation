@@ -7,7 +7,7 @@ import unittest
 
 import paths  # noqa: F401  先設好模組路徑
 from settings import setting  # noqa: E402
-from proto import (F, T, U, check_boarding, check_budget, price_fit, check_hours, check_route, check_transfers, combine, enrich, eta_fetcher, here_lookup, here_match, here_search, hours_on, in_time, live_bus, recommend, score, transit_burden, without_waiting)
+from proto import (F, T, U, boarding, check_boarding, check_budget, price_fit, check_hours, check_route, check_transfers, combine, enrich, eta_fetcher, here_lookup, here_match, here_search, hours_on, in_time, live_bus, recommend, score, transit_burden, without_waiting)
 
 
 class ProtoTest(unittest.TestCase):
@@ -76,12 +76,15 @@ class ProtoTest(unittest.TestCase):
         assert transit_burden(trip, dep19)["wait"] == 10                              # 遲到不會變成負的
         # 式 4.4：情境加分、餐費與交通負擔扣分；權重與尺度在 config.toml [ranking]（暫定值，O006）
         zero = {"walk": 0, "wait": 0, "ride": 0, "transfers": 0}
-        # 餐費扣的是「比預算便宜多少」：0.5·1 − 0.2·(600 − 400)/600
-        base = 0.5 - 0.2 / 3
-        assert abs(score(1.0, [200, 400], 600, zero) - base) < 1e-9 and score(1.0, [300, 600], 600, zero) == 0.5
+        # Proposal 4.6：權重非負、總和為 1
+        weights = [setting("ranking", k) for k in ("w_sem", "w_food", "w_walk", "w_wait", "w_ride_transfer")]
+        assert min(weights) >= 0 and abs(sum(weights) - 1) < 1e-9, weights
+        # 餐費扣的是「比預算便宜多少」：0.4·1 − 0.2·(600 − 400)/600
+        base = 0.4 - 0.2 / 3
+        assert abs(score(1.0, [200, 400], 600, zero) - base) < 1e-9 and score(1.0, [300, 600], 600, zero) == 0.4
         assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 30}) - base + 0.15) < 1e-9
         assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 99}) - base + 0.15) < 1e-9   # 超過尺度上限夾到 1
-        assert score(1.0, [1, 200], None, zero) == score(1.0, None, None, zero) == 0.5   # 不限預算：餐費不扣分
+        assert score(1.0, [1, 200], None, zero) == score(1.0, None, None, zero) == 0.4   # 不限預算：餐費不扣分
         assert abs(score(0.0, [600, 600], 600, {"walk": 0, "wait": 15, "ride": 60, "transfers": 1}) + 0.05 + 0.1125) < 1e-9
         # 式 4.2 轉乘：前段抵達 + 轉乘步行 + 緩衝 ≤ 後段發車；次數 ≤ N_max（緩衝與上限在 config.toml [defaults]，暫定，O008）
         assert check_transfers(trip, buffer_min=3, max_transfers=2)[0] == T          # 19:31 走到，+3 = 19:34 ≤ 19:37
@@ -109,7 +112,11 @@ class ProtoTest(unittest.TestCase):
         assert check_boarding(first, [eta(180)], dep19 - timedelta(minutes=5), 2, 15)[0] == T
         # 沒有即時資料（出發時間超出即時預估範圍）時用方案的表定發車 19:09
         assert check_boarding(first, None, dep19, 2, 15)[0] == T
+        assert check_boarding(first, None, dep19, 2, 15)[1] == "300 班表 19:09 到「臺中車站」，你 19:07 可上車；尚未確認即時到站"
         assert check_boarding(first, None, dep19, 2, 1)[0] == F                       # 19:09 > 19:07 + 1
+        # 判定依據分開記：班表、即時（查了但沒資料也算）、不用搭公車就沒有
+        assert boarding(first, lambda *_: None)[2] == "timetable" and boarding(first, lambda *_: [])[2] == "live"
+        assert boarding({**first, "sections": first["sections"][:1]}, lambda *_: None)[2] is None
         # N1 只在出發時間落在即時範圍內才查（否則回 None → 用表定），同一路線只查一次；失敗回空清單 → U
         fetched = []
         fake_call = lambda path: fetched.append(path) or (200, "[1]")

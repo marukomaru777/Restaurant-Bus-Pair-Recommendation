@@ -59,6 +59,7 @@ class ServerTest(unittest.TestCase):
         for x in res["recommended"]:
             assert x["checks"]["budget"]["state"] == "T" and x["evidence"]
             assert x["checks"]["boarding"]["state"] == "T" and x["checks"]["transfer"]["state"] == "T"   # 式 4.1、4.2
+            assert x["boarding_basis"] == "timetable"   # 離線不查即時到站
             assert -1 <= x["score"] <= 1   # 式 4.4：加分項減扣分項，權重和為 1，可能為負
             assert x["explanation_source"] == "template" and x["explanation"].startswith(x["name"])   # offline → 模板
             assert "from" in x["route"]["sections"][1] and x["route"]["sections"][1]["bus"]   # 欄位名是 from，不是 from_
