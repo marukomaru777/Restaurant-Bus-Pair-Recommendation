@@ -24,6 +24,8 @@ Restaurant-Bus-Pair-Recommendation 是物聯網應用與資料分析課程專題
 
 最終推薦單位是餐廳。交通方案參與餐廳的篩選與排序，每間餐廳附上評論依據、建議公車方案、判定結果及未知項。
 
+使用者流程、系統流程圖，以及和 Proposal 的差異，整理在 [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md)。
+
 ## 核心流程
 
 1. 理解需求並確認情境、出發地、時間與必要條件。
