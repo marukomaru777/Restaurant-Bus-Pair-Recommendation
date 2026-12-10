@@ -9,6 +9,15 @@
 | GitHub Repository | https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation        |
 | DESIGN.md         |  [docs/DESIGN.md](docs/DESIGN.md)                                                    |
 
+## 線上試用
+
+| 版本 | 網址 | 說明 |
+| --- | --- | --- |
+| Demo | https://demo-restaurant-bus.vercel.app | 重播錄好的真實結果，日期固定當作 12/23 |
+| 真實版 | https://restaurant-bus.vercel.app | 使用 Gemini 與即時 TDX，會用到額度 |
+
+後端 15 分鐘沒人用會休眠，第一次打開約等一分鐘。
+
 ## 專案簡介
 
 Restaurant-Bus-Pair-Recommendation 是物聯網應用與資料分析課程專題。系統先將約會、慶生、朋友聚餐等需求與餐廳評論語意對齊，找出候選餐廳，再分析臺中公車的步行、候車、乘車與轉乘條件，選出情境合適且方便前往的餐廳。
