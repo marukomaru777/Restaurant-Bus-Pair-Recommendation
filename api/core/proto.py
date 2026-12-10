@@ -49,7 +49,7 @@ def plans_online(origin, r, when, walk_min, top=5, by="arrival"):
     if by == "depart":
         when = max(when, datetime.now() + timedelta(minutes=1))   # agent 挑店要幾分鐘，輪到查時可能已過；TDX 不收過去的時間
 
-    def ask(at):
+    def ask(at, by):
         status, text = tdx.call("/maas/routing", origin=origin, destination=f"{r['lat']},{r['lng']}",
                                 gc="1.0", top=str(top), transit="5", **{by: at.strftime("%Y-%m-%dT%H:%M:%S")},
                                 first_mile_mode="0", first_mile_time=str(walk_min),
@@ -57,7 +57,34 @@ def plans_online(origin, r, when, walk_min, top=5, by="arrival"):
         if status != 200:
             return status  # 工具失敗 → 交通條件 U（429 通常是同一把金鑰同時有人在跑）
         return [without_waiting(r) for r in json.loads(text).get("data", {}).get("routes", [])]
-    return in_time(ask, when) if by == "arrival" else ask(when)
+    return search_routes(ask, origin, r, when, walk_min, by)
+
+
+def search_routes(ask, origin, shop, when, walk_min, by, now=None):
+    """ask(時間, by) → 方案。查不到路線時，走路就到的直接走；走不到的換個時間再查一次（TDX 對那個時間附近沒車的查詢會回 404）。"""
+    routes = in_time(lambda at: ask(at, by), when, now) if by == "arrival" else ask(when, by)
+    if routes not in (404, []):
+        return routes
+    if walk := walk_route(origin, shop, when, walk_min, by):
+        return [walk]
+    gap = timedelta(minutes=setting("tdx", "retry_depart_min"))
+    again = ask(max(when - gap, (now or datetime.now()) + timedelta(minutes=1)) if by == "arrival" else when + gap, "depart")
+    return routes if isinstance(again, int) or not again else again
+
+
+def walk_route(origin, shop, when, walk_min, by):
+    """走路就到的店：組成和 TDX 同格式的全程步行路線；太遠回 None。時間用直線距離估。"""
+    at = tuple(float(x) for x in origin.split(","))
+    meters = distance_m(at, (shop["lat"], shop["lng"]))
+    minutes = max(1, math.ceil(meters / setting("defaults", "walk_m_per_min")))
+    if minutes > walk_min:
+        return None
+    start = when if by == "depart" else when - timedelta(minutes=5 + minutes)
+    place = lambda time, lat, lng: {"time": time.isoformat(), "place": {"type": "place", "location": {"lat": lat, "lng": lng}}}
+    end = start + timedelta(minutes=minutes)
+    return {"start_time": start.isoformat(), "end_time": end.isoformat(), "travel_time": minutes * 60, "transfers": 0, "total_price": 0,
+            "sections": [{"type": "pedestrian", "travelSummary": {"duration": minutes * 60, "length": meters},
+                          "departure": place(start, *at), "arrival": place(end, shop["lat"], shop["lng"])}]}
 
 
 def plans_offline(origin, r, when, walk_min, by="arrival"):
@@ -221,19 +248,165 @@ NO_LIVE = {"minutes": None, "time": None, "status": "沒有即時資料"}
 def live_bus(bus, etas, now):
     """一條公車在上車站的即時到站：{"minutes": 幾分鐘後, "time": 還沒發車時的下一班時刻, "status": 其他狀況}。
     同一站名去程回程都停時，用「上車站排在下車站前面」決定方向。"""
-    rows = [e for e in etas if e["RouteName"]["Zh_tw"] == bus["bus"]]
-    at = lambda e, stop: e["StopName"]["Zh_tw"] == stop
-    heading = lambda e: any(at(d, bus["to"]) and d["Direction"] == e["Direction"] and d["StopSequence"] > e["StopSequence"] for d in rows)
-    here = [e for e in rows if at(e, bus["from"])]
-    here = [e for e in here if heading(e)] or ([] if any(at(e, bus["to"]) for e in rows) else here)
-    coming = [e for e in here if e.get("EstimateTime") is not None and e["StopStatus"] in (0, 1)]
-    if coming:
-        left = lambda e: e["EstimateTime"] - (now - datetime.fromisoformat(e["SrcUpdateTime"]).replace(tzinfo=None)).total_seconds()
-        minutes = int(min(map(left, coming)) // 60)
+    here = heading_rows(bus, etas)
+    if coming := [e for e in here if arriving(e)]:
+        minutes = int(min(seconds_left(e, now) for e in coming) // 60)
         return {**NO_LIVE, "status": "即將進站"} if minutes < 1 else {"minutes": minutes, "time": None, "status": None}
     if times := [e["NextBusTime"] for e in here if e["StopStatus"] == 1 and e.get("NextBusTime")]:
         return {"minutes": None, "time": min(times)[11:16], "status": None}
     return {**NO_LIVE, "status": STOP_STATUS.get(here[0]["StopStatus"], NO_LIVE["status"])} if here else NO_LIVE
+
+
+def plate_at(bus, etas, now):
+    """下一班到上車站的車牌；TDX 沒給回 None。"""
+    coming = [e for e in heading_rows(bus, etas) if arriving(e)]
+    return real_plate(min(coming, key=lambda e: seconds_left(e, now))) if coming else None
+
+
+def stop_line(bus, etas, now, plate=None):
+    """上車站到下車站的每一站還幾分到；TDX 沒資料回 None。plate：已經搭上的車牌，沒給就看下一班到上車站的那台。
+    at：那台車下一個要到第幾站（0 是上車站，負的是還差幾站才到上車站；不知道是 None）。"""
+    run = run_between(bus, etas)
+    if not run:
+        return None
+    rows, start, end = run
+    plate = plate or plate_at(bus, rows, now)
+    times = [minutes_to(e, now, plate) for e in rows]
+    if all(t is None for t in times[start:end + 1]):
+        return None
+    at = next((i - start for i, t in enumerate(times) if t is not None), None) if plate else None
+    return {"plate": plate, "at": at, "stops": [{"name": e["StopName"]["Zh_tw"], "minutes": t} for e, t in list(zip(rows, times))[start:end + 1]]}
+
+
+def arrivals(bus, etas, now):
+    """接下來到上車站的每一班：車牌、幾分後到、那台車幾分後到下車站（不知道是 None）。"""
+    run = run_between(bus, etas)
+    if not run or not arriving(run[0][run[1]]):
+        return []
+    rows, start, end = run
+    out = {}
+    for x in rows[start].get("Estimates") or [rows[start]]:
+        if x.get("EstimateTime") is not None:
+            plate = real_plate(x)
+            later = minutes_to(rows[end], now, plate) if plate else None
+            here = max(0, int(seconds_left(rows[start], now, x["EstimateTime"]) // 60))
+            out.setdefault((here, plate), {"plate": plate, "minutes": here, "to_minutes": later if later is not None and later >= here else None})
+    return [out[k] for k in sorted(out, key=lambda k: k[0])]
+
+
+def minutes_to(e, now, plate):
+    """這一站還幾分到；plate 有給就只看那台車。"""
+    waits = [x["EstimateTime"] for x in [e, *(e.get("Estimates") or [])] if x.get("EstimateTime") is not None
+             and (plate is None or x.get("PlateNumb") == plate)] if arriving(e) else []
+    return max(0, int(seconds_left(e, now, min(waits)) // 60)) if waits else None
+
+
+def run_between(bus, etas):
+    """這路車從上車站開往下車站的那個方向 → (依站序排好的資料, 上車站, 下車站)；找不到回 None。"""
+    runs = {}
+    for e in etas:
+        if e["RouteName"]["Zh_tw"] == bus["bus"]:
+            runs.setdefault((e.get("SubRouteUID"), e["Direction"]), []).append(e)
+    cuts = []
+    for rows in runs.values():
+        rows.sort(key=lambda e: e.get("StopSequence") or 0)
+        if cut := cut_between([e["StopName"]["Zh_tw"] for e in rows], bus["from"], bus["to"]):
+            cuts.append((rows, *cut))
+    return min(cuts, key=lambda c: c[2] - c[1], default=None)
+
+
+def cut_between(names, a, b):
+    """站名串裡從 a 到後面的 b 最短的一段 → (開始, 結束)；沒有回 None。"""
+    pairs = [(i, j) for i, x in enumerate(names) if x == a for j in range(i + 1, len(names)) if names[j] == b]
+    return min(pairs, key=lambda p: p[1] - p[0], default=None)
+
+
+def stops_between(network, bus, a, b):
+    """離線路網（bus_network.json）裡這路車從 a 到 b 的站名；站名寫法不同就去掉括號再比，還是找不到就只列這兩站。"""
+    return [a, *(s["name"] for s in stops_on(network, bus, a, b)[1:-1]), b]
+
+
+def stops_on(network, bus, a, b):
+    """離線路網裡這路車從 a 到 b 的每一站（有座標，畫地圖用）；找不到回 []。"""
+    bare = lambda name: name.split("(")[0]
+    lines = [[network["stations"][i] for i in r["stations"]] for r in network["routes"] if r["name"] == bus]
+    for same in (str, bare):
+        found = [line[cut[0]:cut[1] + 1] for line in lines if (cut := cut_between([same(s["name"]) for s in line], same(a), same(b)))]
+        if found:
+            return min(found, key=len)
+    return []
+
+
+def direct_buses(network, bus, a, b, shop=None, meters=0):
+    """知識圖譜：同一站上車、一班就能到的其他路線 [{bus, to, lat, lng, walk}]，坐的站數少的排前面。
+    下車站是 b；給了店的座標時，下車後走得到店（meters 公尺內）的站也算，walk 是走幾分。繞太遠（站數超過兩倍）的不列。"""
+    minutes = lambda m: round(m * setting("graph", "detour") / setting("graph", "walk_m_per_min"))
+    stations, found = network["stations"], {}
+    for r in network["routes"]:
+        line = [stations[i] for i in r["stations"]]
+        starts = [i for i, s in enumerate(line) if s["name"] == a]
+        for i in starts:
+            for j in range(i + 1, len(line)):
+                end = line[j]
+                m = distance_m(shop, (end["lat"], end["lng"])) if shop else None
+                if end["name"] == b or (shop and m <= meters):
+                    rank = (end["name"] != b, m or 0, j - i)   # 同一路線有好幾站可以下：先選原本那站，再選離店最近的
+                    if r["name"] not in found or rank < found[r["name"]][0]:
+                        found[r["name"]] = (rank, j - i, {"bus": r["name"], "to": end["name"], "lat": end.get("lat"), "lng": end.get("lng"), "walk": None if m is None else minutes(m)})
+    base = found[bus][1] if bus in found else min((h for _, h, _ in found.values()), default=0)
+    keep = sorted((h, n, x) for n, (_, h, x) in found.items() if n != bus and h <= 2 * max(2, base))
+    return [x for *_, x in keep]
+
+
+def direct_rides(network, origin, shop, meters):
+    """知識圖譜：從 origin 走得到的每一站，搭一班車、下車走得到 shop 的公車，走路少的排前面。每路車只留走最少的那種搭法。
+    walk_in：走到上車站幾分；walk：下車後走幾分；minutes：估的車程。"""
+    minutes = lambda m: round(m * setting("graph", "detour") / setting("graph", "walk_m_per_min"))
+    at = lambda s: {"lat": s["lat"], "lng": s["lng"]}
+    stations, best = network["stations"], {}
+    near = lambda point: {i: d for i, s in stations.items() if (d := distance_m(point, (s["lat"], s["lng"]))) <= meters}
+    starts, ends = near(origin), near(shop)
+    for r in network["routes"]:
+        line = r["stations"]
+        rides = [(starts[a] + ends[b], j - i, a, b) for i, a in enumerate(line) if a in starts for j, b in enumerate(line) if j > i and b in ends]
+        if rides and min(rides) < best.get(r["name"], ((float("inf"),),))[0]:
+            best[r["name"]] = (min(rides),)
+    out = []
+    for name, ((_, hops, a, b),) in sorted(best.items(), key=lambda kv: kv[1]):
+        walk_in, walk, a, b = starts[a], ends[b], stations[a], stations[b]
+        out.append({"bus": name, "from": a["name"], "to": b["name"], "from_location": at(a), "to_location": at(b),
+                    "walk_in": minutes(walk_in), "walk": minutes(walk), "minutes": hops * setting("graph", "ride_min_per_stop")})
+    return out
+
+
+def ride_minutes(bus, etas, now, plate):
+    """搭上的那台車還幾分到下車站；TDX 沒有那台車的資料回 None。"""
+    stops = [e for e in etas if e["RouteName"]["Zh_tw"] == bus["bus"] and e["StopName"]["Zh_tw"] == bus["to"]]
+    waits = [seconds_left(e, now, x["EstimateTime"]) for e in stops for x in [e, *(e.get("Estimates") or [])]
+             if x.get("PlateNumb") == plate and x.get("EstimateTime") is not None]
+    return max(0, int(min(waits) // 60)) if waits else None
+
+
+def arriving(e):
+    return e.get("EstimateTime") is not None and e["StopStatus"] in (0, 1)
+
+
+def seconds_left(e, now, estimate=None):
+    """TDX 估的秒數扣掉這筆資料已經過了多久。"""
+    return (e["EstimateTime"] if estimate is None else estimate) - (now - datetime.fromisoformat(e["SrcUpdateTime"]).replace(tzinfo=None)).total_seconds()
+
+
+def real_plate(e):
+    return e.get("PlateNumb") if e.get("PlateNumb") not in ("", "-1") else None
+
+
+def heading_rows(bus, etas):
+    """這路車在上車站、往下車站方向的資料。"""
+    rows = [e for e in etas if e["RouteName"]["Zh_tw"] == bus["bus"]]
+    at = lambda e, stop: e["StopName"]["Zh_tw"] == stop
+    heading = lambda e: any(at(d, bus["to"]) and d["Direction"] == e["Direction"] and d["StopSequence"] > e["StopSequence"] for d in rows)
+    here = [e for e in rows if at(e, bus["from"])]
+    return [e for e in here if heading(e)] or ([] if any(at(e, bus["to"]) for e in rows) else here)
 
 
 # ---------- 3. 查核 ----------
@@ -310,7 +483,8 @@ def check_route(route, walk_min, dine, slack=0, now=None):
             return F, "路段含計程車／開車（D018）"
         if s["type"] == "pedestrian" and walk_minutes(s) > walk_min:
             return F, f"單段步行 {walk_minutes(s)} 分超過 {walk_min} 分"
-    return T, "全程公車＋步行" + (f"，會比訂位晚 {late} 分到（緩衝內）" if late > 0 else "")
+    way = "走路就到，不用搭公車" if [s["type"] for s in route["sections"]] == ["pedestrian"] else "全程公車＋步行"
+    return T, way + (f"，會比訂位晚 {late} 分到（緩衝內）" if late > 0 else "")
 
 
 def check_transfers(route, buffer_min, max_transfers):
@@ -378,7 +552,7 @@ def transit_burden(route, dine):
 
 
 def score(rel, price, budget, burden):
-    """式 4.4（只對全 T 的路線算）：w_sem·s_sem − w_food·c_food − w_walk·u_walk − w_wait·u_wait − w_rt·u_ride_transfer。
+    """式 4.4（只對通過的路線算）：w_sem·s_sem − w_food·c_food − w_walk·u_walk − w_wait·u_wait − w_rt·u_ride_transfer。
     ponytail: 式 4.4 的 s_ctx（情境標籤支持）與 u_evid（證據品質）還沒有資料可算，暫不納入。"""
     w = lambda k: setting("ranking", k)
     unit = lambda v, scale: min(v / scale, 1.0)
@@ -392,6 +566,19 @@ def combine(states):
     if F in states:
         return F
     return T if all(s == T for s in states) else U
+
+
+def match(checks):
+    """各項查核的加權分數 0–1：通過的項目權重加總 ÷ 全部權重（D033）。"""
+    weights = {k: setting("checks", "w_context") if k == "情境" else 1 for k in checks}
+    return sum(w for k, w in weights.items() if checks[k][0] == T) / sum(weights.values())
+
+
+def verdict(checks):
+    """有一項不符合（F）就是 F；沒有的話，加權分數過門檻就算通過，不用每項都查得到（D033）。"""
+    if any(c[0] == F for c in checks.values()):
+        return F
+    return T if match(checks) >= setting("checks", "pass_score") else U
 
 
 # ---------- 4. 主流程 ----------
@@ -443,7 +630,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
         routes = get_plans(args.origin, r, leave, args.walk, by="depart") if leave else get_plans(args.origin, r, dine, args.walk)
         if isinstance(routes, int):
             hint = "，超過每分鐘 5 次，稍後重跑" if routes == 429 else ""
-            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={**fit(r), "預算": budget, "交通": (U, f"TDX 查詢失敗 HTTP {routes}{hint}")}))
+            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={**fit(r), "預算": budget, "交通": (U, "TDX 查不到這個時間的公車路線（HTTP 404）" if routes == 404 else f"TDX 查詢失敗 HTTP {routes}{hint}")}))
             continue
         if not routes:
             results.append(dict(**tag(r), state=F, checks={**fit(r), "預算": budget, "交通": (F, "找不到公車方案")}))
@@ -457,10 +644,10 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
                       "上車": tuple(aboard),
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
                       "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack)}
-            state = combine([c[0] for c in checks.values()])
-            s = score(hits[r["id"]]["score"], r.get("price"), None if cap_only else args.budget, transit_burden(route, meet)) if state == T else None
+            state = verdict(checks)
+            s = match(checks) - 1 + score(hits[r["id"]]["score"], r.get("price"), None if cap_only else args.budget, transit_burden(route, meet)) if state == T else None
             options.append((state, route["travel_time"], checks, route, s, arrive > meet, basis))
-        # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
+        # 每店只保留一條代表路線（D008）：有通過的路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
         state, tt, checks, route, s, _, basis = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], o[5], -(o[4] or 0), o[1]))   # 同狀態時，不遲到的優先
         results.append(dict(**tag(r), state=state, checks=checks, route=route, score=s, basis=basis))
     ok = sorted([x for x in results if x["state"] == T], key=lambda x: (-x["score"], x["r"]["id"]))[:setting("defaults", "max_results")]

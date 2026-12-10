@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { demoConfig, screenConfig } from "./config.js";
+import { demoConfig, screenConfig } from "./shared/config.js";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const port = Number(process.env.PORT) || 5173;
@@ -32,7 +32,8 @@ createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": TYPES[".json"], "Cache-Control": "no-store" }).end(JSON.stringify(demo ? demoConfig(await config()) : await config()));
       return;
     }
-    const file = resolve(join(root, path === "/" ? "index.html" : path));
+    if (path === "/track") return void res.writeHead(302, { Location: `${demo ? "/demo" : ""}/track/` }).end();
+    const file = resolve(join(root, path.endsWith("/") ? `${path}index.html` : path));
     const type = TYPES[extname(file)];
     if (!file.startsWith(root + sep) || !type) throw new Error("not found");
     const body = await readFile(file);

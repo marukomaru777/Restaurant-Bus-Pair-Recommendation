@@ -124,7 +124,7 @@ python server.py                  # http://127.0.0.1:8000
 
 | 欄位 | 說明 |
 |---|---|
-| `state` | `T` 全部通過、`U` 有條件查不到、`F` 有條件不符合 |
+| `state` | `T` 通過（六項加權分數過門檻，情境查不到扣得少，見 `config.toml [checks]`）、`U` 查不到的太多、`F` 有條件不符合 |
 | `explanation` | 推薦說明，只講餐廳本身（交通看 `route`），可直接顯示。**只有 `recommended` 有**，其他組是 `null`，請改顯示 `checks.*.reason` |
 | `explanation_source` | `llm`：Gemini 寫的，已由程式查核數字、時間與「」引文都出自紀錄；`template`：固定模板（離線模式、Gemini 失敗或查核沒過） |
 | `evidence` | 支持這個情境的原文引文，例如影片裡怎麼說，建議顯示成引號。開頭的 `【面向｜標籤】` 是標籤，可以拆開來顯示成標籤徽章 |
@@ -132,7 +132,7 @@ python server.py                  # http://127.0.0.1:8000
 | `price` | `[最低, 最高]` 或 `null`（查不到） |
 | `hours` | 當天營業時段，可能有多段；打烊早於開店表示營業到隔天 |
 | `closed_weekdays` | 公休日，`0`＝週一、`6`＝週日 |
-| `score` | 式 4.4 排序分數：情境加分，減去比預算便宜的程度、步行、候車、乘車與轉乘負擔；**只有全部通過的店有**，其他是 `null`。權重在 `config.toml [ranking]`，是暫定值（O006） |
+| `score` | 式 4.4 排序分數：情境加分，減去比預算便宜的程度、步行、候車、乘車與轉乘負擔；**只有通過的店有**，其他是 `null`。權重在 `config.toml [ranking]`，是暫定值（O006） |
 | `checks` | `budget` 預算、`transit` 步行與路線、`boarding` 上車（式 4.1：趕得上且候車不超過上限，出發時間在即時範圍內用 N1 即時到站，否則用表定發車）、`transfer` 轉乘（式 4.2：次數上限與轉乘緩衝）、`hours` 營業 |
 | `boarding_basis` | 上車判定的依據：`timetable` 班表（請標明尚未確認即時到站）、`live` 即時到站；沒查或不用搭公車是 `null` |
 | `checks.*.reason` | 給使用者看的判定理由，請照原文顯示 |
@@ -173,7 +173,7 @@ python server.py                  # http://127.0.0.1:8000
 ```
 
 - `request` 只放**確定的**欄位，可以拿來預填表單。`origin` 不會出現，出發地一樣要用定位。
-- `questions` 不是空的，就依序顯示給使用者回答（`question` 可直接顯示）。使用者回答後，**把回答接在原句後面再送一次**，例如 `"原句\n每人"`。後端不記狀態。寫法見 `web/app.js` 的 `runParse()`。
+- `questions` 不是空的，就依序顯示給使用者回答（`question` 可直接顯示）。使用者回答後，**把回答接在原句後面再送一次**，例如 `"原句\n每人"`。後端不記狀態。寫法見 `web/chat/app.js` 的 `runParse()`。
 - `ready` 是 `true` 時，`request` 加上 `origin` 就能送 `/recommend`。
 - 預算說「總共」又沒說幾個人、或沒講每人還是總共，會補問，不會亂猜。
 - 每次約 5–15 秒（呼叫 Gemini），畫面要有「解析中」。
@@ -211,9 +211,23 @@ agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有
 
 回應：`{ "item": 一間餐廳（格式同上）, "options": [搭法…] }`。`options` 是所有搭得到的公車，格式同 `route`。店家不存在或已停業回 404。
 
+`to`（`[緯度, 經度]`）與 `to_name` 選填：目的地是使用者自己搜尋的地點，不是店家，這時 `id` 隨意、不看店家資料。
+
+## `GET /direct?lat=&lng=&to_lat=&to_lng=&walk=`（直達的公車）
+
+回 `{ "rides": [{ "bus", "from", "to", "from_location", "to_location", "walk_in", "walk", "minutes" }] }`：從這裡走得到的每一站，搭一班車就到目的地的公車，走路少的在前。`walk_in`、`walk` 是上車前、下車後走幾分，`minutes` 是估的車程。只看知識圖譜的路網，不呼叫 TDX，有沒有車要再問 `/live`。
+
+## `GET /shops?q=`（用店名找店）
+
+回 `{ "shops": [{ "id", "name", "address", "lat", "lng" }] }`，最多 5 家；追蹤公車搜尋目的地用。
+
 ## `POST /live`（即時到站）
 
-請求 `{ "buses": [{ "bus": "89", "from": "臺中車站(復興路)", "to": "興大郵局" }] }`，1–10 條，只呼叫 TDX 一次。回應 `updated`（HH:MM）與同順序的 `buses`，每條多 `minutes`（幾分鐘後）、`time`（還沒發車時的下一班時刻）、`status`（即將進站、末班車已過、沒有即時資料…），三者只有一個有值。
+請求 `{ "buses": [{ "bus": "89", "from": "臺中車站(復興路)", "to": "興大郵局" }] }`，1–100 條，只呼叫 TDX 一次：還沒上車的只抓上車站和下車站，已經上車的（帶 `plate`）抓整條路線。回應 `updated`（HH:MM）與同順序的 `buses`，每條多 `minutes`（幾分鐘後）、`time`（還沒發車時的下一班時刻）、`status`（即將進站、末班車已過、沒有即時資料…），三者只有一個有值。另有 `plate`（下一班的車牌，沒有是 `null`）；請求帶 `plate`（已經搭上的車牌）時，多回 `ride_minutes`（那台車幾分鐘後到 `to`，TDX 沒資料是 `null`）。只查市區公車，公路客運沒有即時資料。`arrivals` 是接下來每一班的 `plate`、`minutes`（到上車站）、`to_minutes`（那台車到下車站，不知道是 `null`）。`line` 是上車站到下車站的站序（請求有帶 `plate` 才有）：`plate`、`at`（那台車下一個要到第幾站，負的＝還差幾站到上車站）、`stops`（每站 `name`、`minutes`）。
+
+## `GET /stops?bus=&from=&to=`（經過哪些站）
+
+回 `{ "stops": ["上車站", …, "下車站"], "points": [{ "lat", "lng" }, …], "others": [{ "bus", "to", "lat", "lng", "walk" }, …] }`，`points` 是各站座標（畫地圖用），`others` 是同一站上車、一班就能到的其他公車（`to` 在哪一站下車、`walk` 下車後走到店幾分，沒給店的座標是 `null`）；多給 `shop_lat`、`shop_lng`、`walk`（最多走幾分）時，下車後走得到店的車也算；讀離線路網 `offline-data/bus_network.json`，不呼叫 TDX；查不到就只有上下車兩站。
 
 ## 直接複製的範例
 
@@ -236,6 +250,6 @@ console.log(data.recommended.map(r => `${r.name}：${r.route?.summary}`));
 
 ## 目前限制
 
-- **出發地只吃經緯度，不要讓使用者自己打**。用瀏覽器的 `navigator.geolocation` 取得目前位置；使用者拒絕定位時，改讓他從常用地點選。寫法見 `web/app.js`。定位只在 **https 或 localhost** 能用。需要輸入地址的話跟後端說。
+- **出發地只吃經緯度，不要讓使用者自己打**。用瀏覽器的 `navigator.geolocation` 取得目前位置；使用者拒絕定位時，改讓他從常用地點選。寫法見 `web/chat/app.js`。定位只在 **https 或 localhost** 能用。需要輸入地址的話跟後端說。
 - **情境預設是字面比對（BM25）**：`context` 用語料裡的說法比較容易對到，例如 `慶生`、`約會`、`聚餐`、`水餃`。後端可改成語意檢索（`config.toml` `[retrieval] method = "hybrid"`），查「甜點」這種評論沒寫到的詞也找得到，每次多約 1.5–4 秒（呼叫 Gemini）。召回有退回字面比對時，`notes` 會說明。
 - 伺服器一次只處理一個請求，因為 TDX 免費額度的限制，所以不適合多人同時測。

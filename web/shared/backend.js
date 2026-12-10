@@ -5,7 +5,7 @@
 // 另外首頁的目前氣溫查 Open-Meteo（fetchWeather）。
 // 不論哪一種，都先經 normalize() 轉成 UI 用的結構，app.js 只看轉換後的結果。
 // API 格式見 docs/API.md；轉換規則與 relevance 分級見 docs/開發說明.md「畫面」。
-import { readWeather } from "./chat.js";
+import { readWeather } from "../chat/chat.js";
 import { mockParse } from "./mock_parse.js";
 
 export const DEFAULT_API = "http://127.0.0.1:8000";
@@ -266,11 +266,11 @@ export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_A
 /** 儲存的推薦重查一家店：所有搭得到的公車，加上現在去不了的原因（例如公休）。不呼叫 AI。 */
 export async function recheckShop(item, plan, { dine_at, leave_at }, { baseUrl = DEFAULT_API, offline = false } = {}) {
   const raw = await post(baseUrl, "/recheck", {
-    id: item.id, relevance: item.relevance ?? 0, context: plan.context, budget: plan.budget, dine_at, ...(leave_at && { leave_at }),
+    id: item.id, ...(item.to && { to: [item.to.lat, item.to.lng], to_name: item.name }), relevance: item.relevance ?? 0, context: plan.context, budget: plan.budget, dine_at, ...(leave_at && { leave_at }),
     origin: [plan.origin.lat, plan.origin.lng], walk_min: plan.walk, meal_min: plan.meal, offline: Boolean(offline),
   }, 120000);
   const { hours, transit } = raw.item.checks;
-  const failed = [hours, !raw.options.length && transit].filter((c) => c && (c.state === "F" || c === transit));
+  const failed = [hours, !raw.options.length && !/^未查/.test(transit.reason) && transit].filter((c) => c && (c.state === "F" || c === transit));
   return { options: raw.options.map((r) => normalizeRoute(r, item, plan.meal, leave_at ? null : dine_at)), warnings: failed.map((c) => `${leave_at ? "現在出發的話：" : ""}${c.reason}`) };
 }
 
@@ -288,6 +288,38 @@ export async function fetchExamples(baseUrl = DEFAULT_API) {
 
 /** 每條公車的即時到站：[{bus, from, to}] → { updated, buses }，順序相同。 */
 export const liveArrivals = (buses, { baseUrl = DEFAULT_API } = {}) => post(baseUrl, "/live", { buses }, 120000);
+
+/** 用店名找店；查不到或連不上回 []。 */
+export async function fetchShops(q, { baseUrl = DEFAULT_API } = {}) {
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/shops?${new URLSearchParams({ q })}`, { signal: AbortSignal.timeout(8000) });
+    return res.ok ? (await res.json()).shops : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 從 origin 走得到的站，搭一班車就到 to 的公車（知識圖譜，不用 TDX）；查不到回 []。 */
+export async function fetchDirect(origin, to, walk, { baseUrl = DEFAULT_API } = {}) {
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/direct?${new URLSearchParams({ lat: origin.lat, lng: origin.lng, to_lat: to.lat, to_lng: to.lng, walk })}`, { signal: AbortSignal.timeout(20000) });
+    return res.ok ? (await res.json()).rides : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 這路車從上車站到下車站的站名（stops）、座標（points）、同一站一班就能到的其他公車（others，查知識圖譜）；查不到就只有這兩站。
+ *  shop：餐廳座標，給了就連「下車後走得到餐廳」的車也算。 */
+export async function fetchStops({ bus, from, to }, { baseUrl = DEFAULT_API, shop = null, walk = 10 } = {}) {
+  const none = { stops: [from, to], points: [], others: [] };
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/stops?${new URLSearchParams({ bus, from, to, ...(shop && { shop_lat: shop.lat, shop_lng: shop.lng, walk }) })}`, { signal: AbortSignal.timeout(90000) });
+    return res.ok ? await res.json() : none;
+  } catch {
+    return none;
+  }
+}
 
 /** 首頁的目前氣溫：Open-Meteo（免金鑰）。座標只送到小數 2 位（約 1 公里）；查不到回 null，首頁照樣顯示時間。 */
 export async function fetchWeather([lat, lng], fetchFn = fetch) {  // 座標同 places.js：[緯度, 經度]

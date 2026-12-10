@@ -12,10 +12,11 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Annotated, List, Literal, Optional
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -97,6 +98,8 @@ class AgentRequest(RecommendRequest):
 class RecheckRequest(RecommendRequest):
     id: str = Field(min_length=1, description="餐廳 id（先前推薦結果裡的）", examples=["R1"])
     relevance: float = Field(0, ge=0, le=1, description="先前推薦時的情境分數，只用來算排序分數")
+    to: Optional[List[float]] = Field(None, min_length=2, max_length=2, description="有給：目的地是這個地點 [緯度, 經度]，不是店家（追蹤公車自己搜尋的目的地）")
+    to_name: str = Field("目的地", max_length=100, description="to 的名稱")
 
 
 class AnswerRequest(BaseModel):
@@ -179,10 +182,10 @@ class Restaurant(BaseModel):
     address: Optional[str] = None
     lat: Optional[float] = Field(None, description="沒有座標（影片沒地址、HERE 也查不到）時是 null，交通判 U")
     lng: Optional[float] = None
-    state: State = Field(description="T 全部通過、U 有條件查不到、F 有條件不符合")
+    state: State = Field(description="T 通過（加權分數過門檻，D033）、U 查不到的太多、F 有條件不符合")
     relevance: float = Field(description="情境符合程度 0–1")
     style: Optional[str] = Field(None, description="保守／大膽：AI 挑店時的選擇類型；固定流程為 null")
-    score: Optional[float] = Field(None, description="式 4.4 排序分數（情境加分、餐費與交通負擔扣分）；只有全部通過的有，權重為暫定值")
+    score: Optional[float] = Field(None, description="式 4.4 排序分數（情境加分、餐費與交通負擔扣分）；只有通過的有，權重為暫定值")
     boarding_basis: Optional[Literal["timetable", "live"]] = Field(None, description="上車判定的依據：timetable 班表、live 即時到站；沒查或不用搭公車是 null")
     explanation: Optional[str] = Field(None, description="推薦說明，可直接顯示；只有 recommended 有，其他組是 null")
     explanation_source: Optional[Literal["llm", "template"]] = Field(None, description="llm：Gemini 寫且通過事實查核；template：固定模板（離線、失敗或查核沒過）")
@@ -217,14 +220,18 @@ class LiveBus(BaseModel):
     bus: str = Field(min_length=1, max_length=20, description="公車路線號")
     from_: str = Field(alias="from", min_length=1, max_length=50, description="上車站")
     to: str = Field(min_length=1, max_length=50, description="下車站，用來判斷方向")
+    plate: Optional[str] = Field(None, max_length=20, description="請求：已經搭上的車牌（會回 ride_minutes）；回應：下一班到上車站的車牌")
 
 
 class LiveRequest(BaseModel):
-    buses: List[LiveBus] = Field(min_length=1, max_length=10)
+    buses: List[LiveBus] = Field(min_length=1, max_length=100)
 
 
 class LiveArrival(LiveBus):
     minutes: Optional[int] = Field(None, description="幾分鐘後到")
+    arrivals: List[dict] = Field(default_factory=list, description="接下來每一班：plate、minutes（到上車站）、to_minutes（那台車到下車站，不知道是 null）")
+    line: Optional[dict] = Field(None, description="上車站到下車站：plate 那台車、at 它下一個要到第幾站（負的＝還差幾站到上車站）、stops 每站的 name 與 minutes；TDX 沒資料是 null")
+    ride_minutes: Optional[int] = Field(None, description="搭上的那台車幾分鐘後到下車站；沒選車牌或 TDX 沒資料是 null")
     time: Optional[str] = Field(None, description="還沒發車時，下一班的時刻 HH:MM")
     status: Optional[str] = Field(None, description="其他狀況：即將進站、末班車已過、今天沒開、沒有即時資料…")
 
@@ -420,12 +427,18 @@ def recommend(req: RecommendRequest):
 def recheck(req: RecheckRequest):
     args = proto_args(req)
     dine = datetime.fromisoformat(args.dine_at)
-    _, shops, _ = load_shops(args.origin, req.offline)
-    shop = next((r for r in shops if r["id"] == req.id and not r.get("closed")), None)
+    if not req.offline:
+        import tdx  # 延後載入：offline 不需要金鑰
+        tdx.spare.set(1)   # 路線規劃要查好幾次：留一個名額給即時到站
+    if req.to:
+        shop = {"id": req.id, "name": req.to_name, "lat": req.to[0], "lng": req.to[1]}
+    else:
+        _, shops, _ = load_shops(args.origin, req.offline)
+        shop = next((r for r in shops if r["id"] == req.id and not r.get("closed")), None)
     if shop is None:
         return JSONResponse({"error": "這家店目前沒有資料或已停業"}, status_code=404)
     shop = proto.nearest_branch(shop, args.origin)
-    if not req.offline:
+    if not (req.offline or req.to):
         shop, _ = proto.here_lookup(cache=HERE_CACHE)(shop, dine)
     found = []   # TDX 給的全部搭法：推薦只留一條代表路線，這裡每條都要列
 
@@ -457,14 +470,43 @@ def bus_options(routes, dine=None):
           responses={400: {"model": Error}, 502: {"model": Error}},
           summary="每條公車在上車站的即時到站（TDX N1，所有路線一次問完）")
 def live(req: LiveRequest):
-    names = sorted({b.bus for b in req.buses})
-    query = " or ".join("RouteName/Zh_tw eq '" + n.replace("'", "''") + "'" for n in names)
+    # 一次問完：已經上車的要整條路線的站序；還沒上車的只問上下車那兩站，經過的每一路車都會回
+    either = lambda field, names: [f"{field} eq '" + n.replace("'", "''") + "'" for n in sorted(names)]
+    query = " or ".join(either("RouteName/Zh_tw", {b.bus for b in req.buses if b.plate}) + either("StopName/Zh_tw", {n for b in req.buses if not b.plate for n in (b.from_, b.to)}))
     status, text = proto.tdx_get("/basic/v2/Bus/EstimatedTimeOfArrival/City/Taichung", **{"$filter": query})
     if status != 200:
         return JSONResponse({"error": f"TDX 查詢失敗 HTTP {status}" + ("，超過每分鐘 5 次" if status == 429 else "")}, status_code=502)
     etas, now = json.loads(text), datetime.now()
     buses = [b.model_dump(by_alias=True) for b in req.buses]
-    return {"updated": f"{now:%H:%M}", "buses": [{**b, **proto.live_bus(b, etas, now)} for b in buses]}
+    return {"updated": f"{now:%H:%M}", "buses": [{**b, **proto.live_bus(b, etas, now), "plate": proto.plate_at(b, etas, now), "line": b["plate"] and proto.stop_line(b, etas, now, b["plate"]), "arrivals": proto.arrivals(b, etas, now),
+                                              "ride_minutes": b["plate"] and proto.ride_minutes(b, etas, now, b["plate"])} for b in buses]}
+
+
+@app.get("/direct", summary="從這裡走得到的站，搭一班車就到目的地的公車（知識圖譜的路網，不呼叫 TDX）")
+def direct(lat: float, lng: float, to_lat: float, to_lng: float, walk: int = Query(10, ge=1, le=60)):
+    return {"rides": proto.direct_rides(bus_network(), (lat, lng), (to_lat, to_lng), walk * setting("graph", "walk_m_per_min") / setting("graph", "detour"))}
+
+
+@app.get("/shops", summary="用店名找店（追蹤公車搜尋目的地用），最多 5 家")
+def find_shops(q: str = Query(min_length=1, max_length=50)):
+    shops = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
+    found = [r for r in shops if q.strip().lower() in r["name"].lower() and not r.get("closed")]
+    return {"shops": [{"id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r.get("lat"), "lng": r.get("lng")} for r in found[:5]]}
+
+
+@app.get("/stops", summary="這路車從上車站到下車站經過哪些站（stops），和同一段路也能搭的其他公車（others）（離線路網，不呼叫 TDX）")
+def stops(bus: str = Query(max_length=20), from_: str = Query(alias="from", max_length=50), to: str = Query(max_length=50),
+          shop_lat: Optional[float] = None, shop_lng: Optional[float] = None, walk: int = Query(10, ge=1, le=60)):
+    net = bus_network()
+    shop = (shop_lat, shop_lng) if shop_lat is not None and shop_lng is not None else None
+    return {"stops": proto.stops_between(net, bus, from_, to),
+            "points": [{"lat": s["lat"], "lng": s["lng"]} for s in proto.stops_on(net, bus, from_, to)],
+            "others": proto.direct_buses(net, bus, from_, to, shop, walk * setting("graph", "walk_m_per_min") / setting("graph", "detour"))}
+
+
+@cache
+def bus_network():
+    return json.loads((ROOT / "offline-data" / "bus_network.json").read_text(encoding="utf-8"))
 
 
 SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就沒了，多台部署要改放外部儲存
@@ -531,6 +573,9 @@ def agent_answer(session_id: str, req: AnswerRequest):
 
 def run_agent(session_id):
     s, llm, offline = SESSIONS[session_id]
+    if not offline:
+        import tdx  # 延後載入：offline 不需要金鑰
+        tdx.spare.set(1)   # 留一個名額給追蹤公車，不用等推薦查完
     try:
         out = s.run(llm)
     except Exception as e:

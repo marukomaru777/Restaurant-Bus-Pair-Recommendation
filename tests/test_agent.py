@@ -139,7 +139,9 @@ class AgentTest(unittest.TestCase):
         assert said["近"] == ("T", "T 評論說湯好喝「湯很好喝」"), said
         assert said["遠"] == ("F", "F 不是晚餐") and "遠" not in asked_bus          # 情境不符就不浪費 TDX
         assert said["價格不明"][1].startswith("U ") and said["價格不明"][0] == "U"   # 引文對不上：不能當成通過
-        assert said["漏掉"][0] == "U" and "沒有判斷" in said["漏掉"][1]             # AI 漏答也不能當成通過
+        assert said["漏掉"][0] == "T" and said["漏掉"][1].startswith("U ") and "沒有判斷" in said["漏掉"][1]   # D033：只有情境查不到，加權分數還在門檻以上
+        ranked = checked_by_ai.results()["recommended"]
+        assert [x["r"]["id"] for x in ranked] == ["近", "漏掉"], [x["score"] for x in ranked]   # 有評論佐證的排前面
         # 已經有店通過就不能再問替代方案：推薦會被問題蓋掉
         try:
             checked_by_ai.ask_user("要提高預算嗎？", proposal={"field": "budget", "value": 300})

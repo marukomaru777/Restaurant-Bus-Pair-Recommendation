@@ -10,6 +10,7 @@ import threading
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import paths  # noqa: F401  先設好模組路徑
@@ -141,6 +142,18 @@ class ServerTest(unittest.TestCase):
         assert datetime.fromisoformat(o1["depart"]) - datetime.fromisoformat(o1["leave_by"]) == timedelta(minutes=setting("defaults", "boarding_buffer_min"))
         assert re1["options"] and re1["options"][0]["sections"][1]["bus"], re1      # 到得了的搭法
         assert re1["item"]["route"] and re1["item"]["checks"]["transit"]["state"] == "T" and re1["item"]["relevance"] == 0.8
+        # to：目的地不是推薦的店，使用者自己搜尋的地點；不看店家資料
+        status, spot = post_to("/recheck", {**good, "id": "place", "to_name": "自選地點", "to": [24.15, 120.66], "leave_at": "2026-11-20T18:00"})
+        assert status == 200 and spot["item"]["name"] == "自選地點" and "options" in spot, spot
+        # /direct：知識圖譜裡從這裡一班車就到的路線，不呼叫 TDX
+        with urllib.request.urlopen(base + "/direct?lat=24.1793&lng=120.6235&to_lat=24.1559&to_lng=120.6565&walk=10") as r:
+            rides = json.loads(r.read())["rides"]
+        assert any(x["bus"] == "302" for x in rides) and all(x["walk"] <= 10 and x["walk_in"] <= 10 for x in rides), rides
+        # /shops：用店名找目的地
+        name = res["recommended"][0]["name"]
+        with urllib.request.urlopen(base + "/shops?q=" + urllib.parse.quote(name[:3])) as r:
+            status, hits = r.status, json.loads(r.read())
+        assert status == 200 and any(h["name"] == name and h["lat"] for h in hits["shops"]), hits
         assert post_to("/recheck", {**good, "id": "nope"}) == (404, {"error": "這家店目前沒有資料或已停業"})
         assert post_to("/recheck", good) == (400, {"error": HINTS["id"]})
         # /live：每條公車的即時到站（換成假的 TDX）；一次問完所有路線
@@ -151,9 +164,11 @@ class ServerTest(unittest.TestCase):
         proto.tdx_get = lambda path, **q: asked.append((path, q)) or (200, json.dumps([eta]))
         buses = [{"bus": "89", "from": "車站", "to": "郵局"}, {"bus": "O'1", "from": "車站", "to": "郵局"}]
         status, lv = post_to("/live", {"buses": buses})
-        assert status == 200 and lv["buses"][0] == {**buses[0], "minutes": None, "time": "18:30", "status": None}, lv
+        assert status == 200 and lv["buses"][0] == {**buses[0], "plate": None, "minutes": None, "ride_minutes": None, "line": None, "arrivals": [], "time": "18:30", "status": None}, lv
         assert lv["buses"][1]["status"] == "沒有即時資料" and len(lv["updated"]) == 5
-        assert len(asked) == 1 and "RouteName/Zh_tw eq 'O''1'" in asked[0][1]["$filter"], asked
+        assert len(asked) == 1 and asked[0][1]["$filter"] == "StopName/Zh_tw eq '車站' or StopName/Zh_tw eq '郵局'", asked   # 還沒上車：只抓上下車那兩站
+        post_to("/live", {"buses": [{**buses[1], "plate": "AAA-1"}]})   # 已經上車：抓整條路線
+        assert asked[1][1]["$filter"] == "RouteName/Zh_tw eq 'O''1'", asked
         proto.tdx_get = lambda path, **q: (429, "")
         assert post_to("/live", {"buses": buses})[0] == 502
         assert post_to("/live", {"buses": []})[0] == 400

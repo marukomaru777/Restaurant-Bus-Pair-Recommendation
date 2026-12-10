@@ -1,10 +1,10 @@
 // 轉換與 mock 解析的檢查：cd ui && node --test
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ApiError, getRecommendations, parseRequest } from "../web/backend.js";
-import { queryVariants, searchPlaces } from "../web/places.js";
-import { mockParse } from "../web/mock_parse.js";
+import { ApiError, getRecommendations, parseRequest } from "../web/shared/backend.js";
+import { queryVariants, searchPlaces } from "../web/shared/places.js";
+import { mockParse } from "../web/shared/mock_parse.js";
 
 const mock = JSON.parse(readFileSync(new URL("./mock_result.json", import.meta.url), "utf-8"));
 const query = { context: "慶生", dine_at: "2026-12-10T19:00", origin: { lat: 24.1372, lng: 120.6869 },
@@ -75,7 +75,7 @@ test("門牌查不到時退而查路段，並標示是近似位置", async () =>
 });
 
 test("只有一個開關 mock：true 由後端重播錄音；false 用 Gemini 與即時 TDX；沒設當 true", async () => {
-  const { uiConfig } = await import("../web/config.js");
+  const { uiConfig } = await import("../web/shared/config.js");
   const base = { apiBase: "http://127.0.0.1:8000", planner: "llm" };
   assert.deepEqual(uiConfig({}), { mock: true, record: false, ...base });
   assert.equal(uiConfig({ MOCK: "false", RECORD: "true" }).record, true);   // 錄音開關（.env 的 RECORD），預設關
@@ -92,8 +92,8 @@ test("Vercel 打包：只放畫面的檔案，設定由環境變數寫進 config
   const out = await mkdtemp(new URL("_tmp_dist_", import.meta.url).pathname);
   try {
     await build(out, { API_BASE: "https://bus.onrender.com", MOCK: "false" });
-    const files = await readdir(out);
-    for (const f of ["index.html", "app.js", "style.css", "config.js", "config.json"]) assert.ok(files.includes(f), f);
+    const files = await readdir(out, { recursive: true });
+    for (const f of ["index.html", "chat/app.js", "shared/style.css", "shared/config.js", "config.json", "track/index.html", "track/page.js", "track/style.css", "track/sw.js"]) assert.ok(files.includes(f), f);
     for (const f of ["serve.js", "build.js", "package.json"]) assert.ok(!files.includes(f), f);
     const cfg = JSON.parse(await readFile(`${out}/config.json`, "utf-8"));
     assert.deepEqual([cfg.apiBase, cfg.mock], ["https://bus.onrender.com", false]);
@@ -105,7 +105,7 @@ test("Vercel 打包：只放畫面的檔案，設定由環境變數寫進 config
 });
 
 test("後端休眠時等它醒來：馬上有回應就不打擾，太慢或沒回應才鎖畫面，等太久就放棄", async () => {
-  const { waitForServer } = await import("../web/backend.js");
+  const { waitForServer } = await import("../web/shared/backend.js");
   const never = () => new Promise(() => {});
   const run = async (answers, extra = {}) => {
     let slow = 0, at = 0;
@@ -120,13 +120,13 @@ test("後端休眠時等它醒來：馬上有回應就不打擾，太慢或沒�
 });
 
 test("/demo 一律重播錄音，不管 MOCK 設定", async () => {
-  const { demoConfig, uiConfig } = await import("../web/config.js");
+  const { demoConfig, uiConfig } = await import("../web/shared/config.js");
   const c = demoConfig(uiConfig({ MOCK: "false", RECORD: "true", API_BASE: "http://x:1/" }));
   assert.deepEqual([c.mock, c.record, c.apiBase], [true, false, "http://x:1/demo"]);
 });
 
 test("畫面上的唯讀模式字樣", async () => {
-  const { modeText, uiConfig } = await import("../web/config.js");
+  const { modeText, uiConfig } = await import("../web/shared/config.js");
   assert.equal(modeText(uiConfig({})), "模式：Demo（重播錄好的查詢，不呼叫 Gemini 與 TDX）");
   assert.equal(modeText(uiConfig({ MOCK: "false" })), "模式：真實（Gemini 解析與 agent＋即時查 TDX）");
   assert.equal(modeText(uiConfig({ MOCK: "false", RECORD: "true" })), "模式：真實（Gemini 解析與 agent＋即時查 TDX）・錄音中");
@@ -134,7 +134,7 @@ test("畫面上的唯讀模式字樣", async () => {
 });
 
 test("系統設定（mock、mock_scenario、api_base）讀 .env；呼叫 API 的參數（agent 規劃器）讀 config.toml [agent]", async () => {
-  const { parseDotenv, tomlSection, screenConfig } = await import("../web/config.js");
+  const { parseDotenv, tomlSection, screenConfig } = await import("../web/shared/config.js");
   assert.deepEqual(parseDotenv('\uFEFF# 註解\nMOCK = "false"\n\nTDX_CLIENT_SECRET=a=b\n'), { MOCK: "false", TDX_CLIENT_SECRET: "a=b" });
   const toml = '[api]\nport = 8000\n\n[agent]   # 註解\nplanner = "rule"   # 行尾註解\n[x]\nplanner = "llm"\n';
   assert.deepEqual(tomlSection(toml, "agent"), { PLANNER: "rule" });
@@ -145,7 +145,7 @@ test("系統設定（mock、mock_scenario、api_base）讀 .env；呼叫 API 的
 });
 
 test("agent（mock 資料）：一次完成，Agent 過程列出召回、查核、結束", async () => {
-  const { runAgent } = await import("../web/backend.js");
+  const { runAgent } = await import("../web/shared/backend.js");
   const res = await runAgent(query, { mock, scenario: "rich" });
   assert.equal(res.status, "done");
   assert.deepEqual(res.trace.map((t) => t.tool), ["retrieve_candidates", "check_restaurants", "finish"]);
@@ -153,7 +153,7 @@ test("agent（mock 資料）：一次完成，Agent 過程列出召回、查核�
 });
 
 test("agent（API）：先問問題，回答後完成；回答時帶 accept", async () => {
-  const { runAgent, answerAgent } = await import("../web/backend.js");
+  const { runAgent, answerAgent } = await import("../web/shared/backend.js");
   const sent = [];
   const replies = [
     { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"],
@@ -183,7 +183,7 @@ test("agent（API）：先問問題，回答後完成；回答時帶 accept", as
 });
 
 test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來", async () => {
-  const { traceLines } = await import("../web/chat.js");
+  const { traceLines } = await import("../web/chat/chat.js");
   const lines = traceLines([
     { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A" }, { id: "R2", name: "B" }] } },
     { tool: "check_restaurants", args: { ids: ["R1"] }, error: "要先召回" },
@@ -203,7 +203,7 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
 });
 
 test("agent 的提問：有提議時附上要改哪一項、改成什麼", async () => {
-  const { agentNote } = await import("../web/chat.js");
+  const { agentNote } = await import("../web/chat/chat.js");
   assert.equal(agentNote({ question: "從哪裡出發？", proposal: null }), "從哪裡出發？");
   assert.equal(agentNote({ question: "都要走太遠，放寬一點？", proposal: { field: "walk", value: 15 } }),
     "都要走太遠，放寬一點？（提議：單段步行上限 → 15 分）");
@@ -217,12 +217,12 @@ test("「一個人500元」的一個人是預算人數，不是用餐場合", ()
 });
 
 test("聊天框：agent 查完後的回覆說明各組家數與第一名", async () => {
-  const { resultMessage } = await import("../web/chat.js");
+  const { resultMessage } = await import("../web/chat/chat.js");
   const groups = (r, u, x) => ({ recommended: Array(r).fill({ name: "示意餐廳 B" }), uncertain: Array(u).fill({}), rejected: Array(x).fill({}) });
   assert.equal(resultMessage({ status: "ok", groups: groups(2, 1, 1) }),
     "查好了：推薦 2 家、暫定 1 家、排除 1 家。第一名是「示意餐廳 B」，詳細路線在下面。");
   assert.equal(resultMessage({ status: "ok", groups: groups(0, 1, 2) }),
-    "查好了：推薦 0 家、暫定 1 家、排除 2 家。沒有全部條件都通過的店，我不會自己放寬條件；可以看下面的暫定，或換個條件再問我。");
+    "查好了：推薦 0 家、暫定 1 家、排除 2 家。沒有分數過門檻的店，我不會自己放寬條件；可以看下面的暫定，或換個條件再問我。");
   // 第一名有 AI 寫的推薦理由（已通過事實查核）就接在後面；排序仍是程式決定的
   const withWhy = groups(1, 0, 0);
   withWhy.recommended = [{ name: "示意餐廳 B", explanation: "評論提到「學生聚餐首選」。" }];
@@ -236,14 +236,14 @@ test("聊天框：agent 查完後的回覆說明各組家數與第一名", async
 });
 
 test("聊天框只有一個輸入框：agent 在問就回 agent，解析在追問就當回答，否則是新需求", async () => {
-  const { chatTarget } = await import("../web/chat.js");
+  const { chatTarget } = await import("../web/chat/chat.js");
   assert.equal(chatTarget({ agentAsking: true, pendingQuestion: true }), "agent");
   assert.equal(chatTarget({ agentAsking: false, pendingQuestion: true }), "answer");
   assert.equal(chatTarget({ agentAsking: false, pendingQuestion: false }), "new");
 });
 
 test("右側範例：從 demo_sentences.json 取句子，照編號排", async () => {
-  const { exampleSentences } = await import("../web/chat.js");
+  const { exampleSentences } = await import("../web/chat/chat.js");
   const json = JSON.parse(readFileSync(new URL("../offline-data/demo_sentences.json", import.meta.url), "utf-8"));
   const list = exampleSentences(json);
   assert.equal(list.length, json.sentences.length);
@@ -252,7 +252,7 @@ test("右側範例：從 demo_sentences.json 取句子，照編號排", async ()
 });
 
 test("訊息裡提到的出發地對到常用地點：簡稱、台／臺都認得，認不得回 null", async () => {
-  const { matchPlace } = await import("../web/places.js");
+  const { matchPlace } = await import("../web/shared/places.js");
   assert.equal(matchPlace("逢甲"), "逢甲夜市");
   assert.equal(matchPlace("勤美"), "勤美誠品");
   assert.equal(matchPlace("台中車站"), "臺中車站");
@@ -265,7 +265,7 @@ test("訊息裡提到的出發地對到常用地點：簡稱、台／臺都認�
 });
 
 test("出發地選項：現在位置、中興大學、台中火車站、勤美誠品；訊息提到中興也認得", async () => {
-  const { ORIGIN_CHOICES, PRESETS, matchPlace } = await import("../web/places.js");
+  const { ORIGIN_CHOICES, PRESETS, matchPlace } = await import("../web/shared/places.js");
   assert.deepEqual(ORIGIN_CHOICES.map((c) => c.label), ["現在位置", "中興大學（國光路）", "台中火車站", "勤美誠品"]);
   assert.deepEqual(PRESETS["中興大學（國光路）"], [24.1213, 120.6793]); // TDX 站牌「中興大學(國光路)」兩個方向的中點
   assert.equal(ORIGIN_CHOICES[0].place, null); // 現在位置用瀏覽器定位
@@ -275,7 +275,7 @@ test("出發地選項：現在位置、中興大學、台中火車站、勤美�
 });
 
 test("追問時 AI 先給建議答案，而且接回原句後解析得出來", async () => {
-  const { suggestAnswer } = await import("../web/chat.js");
+  const { suggestAnswer } = await import("../web/chat/chat.js");
   const s = (field, question, sentence = "") => suggestAnswer({ field, question }, sentence);
   assert.equal(s("budget", "每人預算大概多少元？"), "每人500元");
   assert.equal(s("budget", "預算 1500 元是每人還是總共？"), "總共");
@@ -301,14 +301,14 @@ test("補問的建議答案跟著解析結果回來（API 由 Gemini 給，mock 
 });
 
 test("重播的追問：「明天」從錄音那天算，哪天打開都組得出同一個查詢", async () => {
-  const { followUp } = await import("../web/mock_parse.js");
+  const { followUp } = await import("../web/shared/mock_parse.js");
   const r = { request: { context: "朋友聚餐", budget: 300 }, notes: [], recorded_at: "2026-12-10T06:30:00.000Z",
     questions: [{ field: "dine_at", question: "哪一天幾點用餐？", suggestion: "明天晚上七點" }] };
   assert.equal(followUp(r, "朋友聚餐\n明天晚上七點", new Date(r.recorded_at)).request.dine_at, "2026-12-11T19:00");
 });
 
 test("後端重播的回應，畫面標示「重播」", async () => {
-  const { runAgent } = await import("../web/backend.js");
+  const { runAgent } = await import("../web/shared/backend.js");
   const old = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ replayed: true, status: "asking", trace: [] }) });
   try {
@@ -319,7 +319,7 @@ test("後端重播的回應，畫面標示「重播」", async () => {
 });
 
 test("追問的回答由程式解析：AI 第一次解析的欄位保留，只補缺的；不再呼叫 AI", async () => {
-  const { followUp } = await import("../web/mock_parse.js");
+  const { followUp } = await import("../web/shared/mock_parse.js");
   const now = new Date(2026, 11, 9, 23, 0);
   const ai = { request: { context: "咖啡廳" }, tags: { occasions: [], companions: ["朋友"], aspects: [] }, people: null, origin_text: null,
     questions: [{ field: "budget", question: "每人預算大概多少元？", suggestion: "每人300元" },
@@ -335,13 +335,13 @@ test("追問的回答由程式解析：AI 第一次解析的欄位保留，只�
 });
 
 test("程式的建議時間依句子裡的時段：下午 → 下午三點、早上 → 早上九點", async () => {
-  const { suggestAnswer } = await import("../web/chat.js");
+  const { suggestAnswer } = await import("../web/chat/chat.js");
   assert.equal(suggestAnswer({ field: "dine_at", question: "12/10（週四）幾點用餐？" }, "明天下午要和朋友去咖啡廳"), "下午三點");
   assert.equal(suggestAnswer({ field: "dine_at", question: "12/10（週四）幾點用餐？" }, "明天早上吃早餐"), "早上九點");
 });
 
 test("第一次 AI 解析就給每個缺的欄位預測答案；AI 沒給的由程式補；之後逐一確認沿用 AI 的預測", async () => {
-  const { followUp, withSuggestions } = await import("../web/mock_parse.js");
+  const { followUp, withSuggestions } = await import("../web/shared/mock_parse.js");
   const now = new Date(2026, 11, 9, 23, 0);
   const sentence = "明天下午要和朋友去咖啡廳";
   const ai = { request: { context: "咖啡廳" }, tags: { occasions: [], companions: ["朋友"], aspects: [] }, people: null, origin_text: null,
@@ -358,7 +358,7 @@ test("第一次 AI 解析就給每個缺的欄位預測答案；AI 沒給的由�
 });
 
 test("AI 的建議答案程式看不懂時改用程式的建議，按「是」才不會一直問同一題", async () => {
-  const { followUp, withSuggestions } = await import("../web/mock_parse.js");
+  const { followUp, withSuggestions } = await import("../web/shared/mock_parse.js");
   const sentence = "朋友聚餐，每人500元", recorded_at = "2026-12-23T04:00:00.000Z";
   const ai = { request: { context: "朋友聚餐", budget: 500 }, recorded_at, notes: [],
     questions: [{ field: "dine_at", question: "哪一天幾點用餐？", suggestion: "晚餐七點" }] };   // 沒說哪一天
@@ -368,7 +368,7 @@ test("AI 的建議答案程式看不懂時改用程式的建議，按「是」�
 });
 
 test("首頁：目前時間與氣溫；天氣讀不到也照樣顯示時間", async () => {
-  const { homeHeader, readWeather } = await import("../web/chat.js");
+  const { homeHeader, readWeather } = await import("../web/chat/chat.js");
   const w = readWeather({ current: { temperature_2m: 22.5, weather_code: 53 } });
   assert.deepEqual(w, { temp: 22.5, text: "毛毛雨" });
   const at = new Date(2026, 11, 10, 18, 7);
@@ -377,7 +377,7 @@ test("首頁：目前時間與氣溫；天氣讀不到也照樣顯示時間", as
 });
 
 test("首頁：依時段與氣溫產生當下的查詢；從現在（5 分鐘後）出發、預算是標明的假設", async () => {
-  const { nowQuery } = await import("../web/chat.js");
+  const { nowQuery } = await import("../web/chat/chat.js");
   const at = new Date(2026, 11, 10, 18, 7);
   const q = nowQuery(at, { temp: 24 });
   assert.equal(q.context, "晚餐");
@@ -395,7 +395,7 @@ test("首頁：依時段與氣溫產生當下的查詢；從現在（5 分鐘後
 });
 
 test("首頁天氣：向 Open-Meteo 查出發地附近（座標只到小數 2 位）；失敗回 null 不擋畫面", async () => {
-  const { fetchWeather } = await import("../web/backend.js");
+  const { fetchWeather } = await import("../web/shared/backend.js");
   let url = "";
   const ok = async (u) => { url = u; return { ok: true, json: async () => ({ current: { temperature_2m: 19, weather_code: 0 } }) }; };
   assert.deepEqual(await fetchWeather([24.13721, 120.68694], ok), { temp: 19, text: "晴" });
@@ -406,7 +406,7 @@ test("首頁天氣：向 Open-Meteo 查出發地附近（座標只到小數 2 �
 
 test("畫面上不用 emoji（使用者要求）：介面程式、HTML、範例句都不含 emoji", () => {
   const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{23E9}-\u{23FA}\u{2328}\u{231A}\u{231B}\u{26F6}]/u;
-  for (const f of ["app.js", "chat.js", "config.js", "backend.js", "mock_parse.js", "places.js", "prefs.js", "saved.js", "index.html", "../offline-data/demo_sentences.json"]) {
+  for (const f of [...["chat", "track", "shared"].flatMap((d) => readdirSync(new URL(`../web/${d}`, import.meta.url)).map((f) => `${d}/${f}`)), "index.html", "../offline-data/demo_sentences.json"]) {
     const lines = readFileSync(new URL(`../web/${f}`, import.meta.url), "utf-8").split("\n");
     const bad = lines.map((l, i) => [i + 1, l]).filter(([, l]) => EMOJI.test(l));
     assert.deepEqual(bad, [], `${f} 還有 emoji`);
@@ -414,7 +414,7 @@ test("畫面上不用 emoji（使用者要求）：介面程式、HTML、範例�
 });
 
 test("Agent 過程：查交通前查店家資料（HERE）補了什麼要寫出來", async () => {
-  const { traceLines } = await import("../web/chat.js");
+  const { traceLines } = await import("../web/chat/chat.js");
   const lines = traceLines([
     { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "甲" }, { id: "R2", name: "乙" }] } },
     { tool: "check_restaurants", args: { ids: ["R1", "R2"] },
@@ -425,7 +425,7 @@ test("Agent 過程：查交通前查店家資料（HERE）補了什麼要寫出�
 });
 
 test("推薦時刻表：每列是名次、餐廳、路線號、上車站與時間、抵達、每人價位", async () => {
-  const { timetableRows } = await import("../web/chat.js");
+  const { timetableRows } = await import("../web/chat/chat.js");
   const walk = (start, end, minutes, from, to) => ({ type: "walk", start, end, minutes, from, to, bus: null });
   const bus = (start, end, minutes, from, to, b) => ({ type: "bus", start, end, minutes, from, to, bus: b });
   const items = [
@@ -433,15 +433,17 @@ test("推薦時刻表：每列是名次、餐廳、路線號、上車站與時�
       sections: [walk("18:25", "18:28", 3, "出發地", "國光路口"), bus("18:28", "18:45", 17, "國光路口", "公益忠明路口", "35"),
         bus("18:48", "18:49", 1, "公益忠明路口", "向上路", "300"), walk("18:49", "18:51", 2, "向上路", "森川燒肉")] } },
     { name: "沒路線的店", level: "中", price: null, route: null },
+    { name: "隔壁的店", level: "中", price: [500, 500], route: { arrive: "18:55", travel_min: 9, sections: [walk("18:46", "18:55", 9, "出發地", "隔壁的店")] } },
   ];
   assert.deepEqual(timetableRows(items), [
     { rank: 1, name: "森川燒肉", sub: "情境符合度 高", buses: ["35", "300"], board: "國光路口 18:28", arrive: "18:51", price: "約 600–800" },
     { rank: 2, name: "沒路線的店", sub: "情境符合度 中", buses: [], board: "未取得公車方案", arrive: "—", price: "價格未知" },
+    { rank: 3, name: "隔壁的店", sub: "情境符合度 中", buses: [], board: "走路 9 分", arrive: "18:55", price: "約 500" },   // 上下限一樣只寫一個數字
   ]);
 });
 
 test("第一名的路線步驟：步行、搭車（站名與時間）、抵達", async () => {
-  const { routeSteps } = await import("../web/chat.js");
+  const { routeSteps } = await import("../web/chat/chat.js");
   const route = { arrive: "18:51", sections: [
     { type: "walk", start: "18:25", minutes: 3, from: "出發地", to: "國光路口" },
     { type: "bus", start: "18:28", minutes: 17, from: "國光路口", to: "公益忠明路口", bus: "35" },
@@ -456,7 +458,7 @@ test("第一名的路線步驟：步行、搭車（站名與時間）、抵達",
 });
 
 test("個人化：偏好存在瀏覽器（localStorage），讀不到或格式壞了就用預設", async () => {
-  const { loadPrefs, savePrefs, DEFAULT_PREFS } = await import("../web/prefs.js");
+  const { loadPrefs, savePrefs, DEFAULT_PREFS } = await import("../web/chat/prefs.js");
   const mem = (init = {}) => { const d = { ...init }; return { getItem: (k) => d[k] ?? null, setItem: (k, v) => { d[k] = v; }, d }; };
   assert.deepEqual(loadPrefs(mem()), DEFAULT_PREFS);
   assert.deepEqual(loadPrefs(mem({ prefs: "{壞掉" })), DEFAULT_PREFS);
@@ -467,14 +469,14 @@ test("個人化：偏好存在瀏覽器（localStorage），讀不到或格式�
 });
 
 test("個人化：喜歡／避開只標示在結果上，不改程式排序（式 4.4）", async () => {
-  const { prefMarks } = await import("../web/prefs.js");
+  const { prefMarks } = await import("../web/chat/prefs.js");
   const item = { name: "好日子鍋物", evidence: "湯頭很濃，適合慶生", counter_evidence: ["有點辣"] };
   assert.deepEqual(prefMarks(item, { likes: ["鍋", "拉麵"], avoids: ["辣"] }), { likes: ["鍋"], avoids: ["辣"] });
   assert.deepEqual(prefMarks(item, { likes: [], avoids: [] }), { likes: [], avoids: [] });
 });
 
 test("個人化：收藏可切換；最近推薦記最新 20 筆、同一家只留最新", async () => {
-  const { toggleFavorite, addHistory } = await import("../web/prefs.js");
+  const { toggleFavorite, addHistory } = await import("../web/chat/prefs.js");
   let p = { favorites: [], history: [] };
   p = toggleFavorite(p, { id: "R1", name: "甲" });
   assert.deepEqual(p.favorites, [{ id: "R1", name: "甲" }]);
@@ -487,13 +489,13 @@ test("個人化：收藏可切換；最近推薦記最新 20 筆、同一家只�
 });
 
 test("個人化：偏好的摘要（給條件與結果上方顯示）", async () => {
-  const { prefsSummary } = await import("../web/prefs.js");
+  const { prefsSummary } = await import("../web/chat/prefs.js");
   assert.equal(prefsSummary({ likes: ["火鍋", "拉麵"], avoids: ["辣"] }), "喜歡 火鍋、拉麵・避開 辣");
   assert.equal(prefsSummary({ likes: [], avoids: [] }), "");
 });
 
 test("個人化：收藏的影片／文章網址只收 http(s)，同網址不重複，可刪除；標出來源類型", async () => {
-  const { addLink, removeLink, linkKind } = await import("../web/prefs.js");
+  const { addLink, removeLink, linkKind } = await import("../web/chat/prefs.js");
   let p = { links: [] };
   let r = addLink(p, { url: "javascript:alert(1)", note: "" }, "2026-12-10");
   assert.equal(r.error, "請貼 http 或 https 開頭的網址");
@@ -511,13 +513,13 @@ test("個人化：收藏的影片／文章網址只收 http(s)，同網址不重
 });
 
 test("個人化：喜歡吃／避開用標籤新增，可一次貼多個（頓號、逗號、空白分開），重複的不再加", async () => {
-  const { addTags } = await import("../web/prefs.js");
+  const { addTags } = await import("../web/chat/prefs.js");
   assert.deepEqual(addTags(["火鍋"], " 拉麵、火鍋, 燒肉  壽司 "), ["火鍋", "拉麵", "燒肉", "壽司"]);
   assert.deepEqual(addTags(["火鍋"], "   "), ["火鍋"]);
 });
 
 test("個人化：喜歡吃／避開一起送給 agent（/agent 的 likes、avoids）；沒設定就不帶", async () => {
-  const { runAgent } = await import("../web/backend.js");
+  const { runAgent } = await import("../web/shared/backend.js");
   const sent = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
@@ -538,7 +540,7 @@ test("個人化：喜歡吃／避開一起送給 agent（/agent 的 likes、avoi
 });
 
 test("評論開頭的【面向｜標籤】拆成標籤，不混在心得文字裡；沒有標籤、反證也一樣", async () => {
-  const { splitReview } = await import("../web/backend.js");
+  const { splitReview } = await import("../web/shared/backend.js");
   assert.deepEqual(splitReview("【用餐氛圍｜約會、情侶（推論）】環境優美"), { aspect: "用餐氛圍", tags: ["約會", "情侶（推論）"], text: "環境優美" });
   assert.deepEqual(splitReview("【料理風味】湯很好喝"), { aspect: "料理風味", tags: [], text: "湯很好喝" });
   assert.deepEqual(splitReview("【料理風味】那個湯…很好喝齁", "湯頭很好喝。"), { aspect: "料理風味", tags: [], text: "湯頭很好喝。", original: "那個湯…很好喝齁" });
@@ -546,7 +548,7 @@ test("評論開頭的【面向｜標籤】拆成標籤，不混在心得文字�
 });
 
 test("路線步驟：要等車時在上車前多一步「候車 N 分」，不用等就不寫", async () => {
-  const { routeSteps } = await import("../web/chat.js");
+  const { routeSteps } = await import("../web/chat/chat.js");
   const route = { arrive: "18:56", sections: [
     { type: "walk", start: "18:22", end: "18:25", minutes: 3, wait_min: 0, from: "出發地", to: "國光路口" },
     { type: "bus", start: "18:28", end: "18:45", minutes: 17, wait_min: 3, from: "國光路口", to: "公益路口", bus: "35" },
@@ -557,13 +559,13 @@ test("路線步驟：要等車時在上車前多一步「候車 N 分」，不�
 });
 
 test("搭公車那一步寫出往哪個方向", async () => {
-  const { routeSteps } = await import("../web/chat.js");
+  const { routeSteps } = await import("../web/chat/chat.js");
   const route = { arrive: "18:51", sections: [{ type: "bus", start: "18:28", minutes: 17, from: "國光路口", to: "公益忠明路口", bus: "35", headsign: "僑光科技大學" }] };
   assert.equal(routeSteps(route)[0].label, "往僑光科技大學，坐到 公益忠明路口・17 分");
 });
 
 test("沒說預算：問的時候可以選不限預算、用建議的金額、或自己輸入；建議金額以「我的偏好」優先", async () => {
-  const { budgetChoices } = await import("../web/chat.js");
+  const { budgetChoices } = await import("../web/chat/chat.js");
   const ask = { field: "budget", question: "每人預算大概多少元？", suggestion: "每人150元" };
   assert.deepEqual(budgetChoices(ask, { budget: null }), [["不限預算", "不限預算"], ["用每人 150 元", "每人150元"], ["其他", null]]);
   assert.deepEqual(budgetChoices(ask, { budget: 250 })[1], ["用每人 250 元", "每人250元"]);
@@ -573,9 +575,9 @@ test("沒說預算：問的時候可以選不限預算、用建議的金額、�
 });
 
 test("回答不限預算：預算是 null，不再追問，送給後端也是 null", async () => {
-  const { followUp, mockParse } = await import("../web/mock_parse.js");
-  const { runAgent } = await import("../web/backend.js");
-  const { toPlan } = await import("../web/saved.js");
+  const { followUp, mockParse } = await import("../web/shared/mock_parse.js");
+  const { runAgent } = await import("../web/shared/backend.js");
+  const { toPlan } = await import("../web/chat/saved.js");
   const ai = { request: { context: "約會", dine_at: "2026-12-24T19:00" }, questions: [{ field: "budget", question: "每人預算大概多少元？" }], notes: [] };
   const r = followUp(ai, "明天晚上七點約會\n不限預算", new Date(2026, 11, 23, 12));
   assert.deepEqual([r.request.budget, r.ready], [null, true]);
@@ -593,8 +595,8 @@ test("回答不限預算：預算是 null，不再追問，送給後端也是 nu
 });
 
 test("首頁自動推薦：預算只當上限，送給後端；一般查詢不帶", async () => {
-  const { nowQuery } = await import("../web/chat.js");
-  const { runAgent } = await import("../web/backend.js");
+  const { nowQuery } = await import("../web/chat/chat.js");
+  const { runAgent } = await import("../web/shared/backend.js");
   assert.equal(nowQuery(new Date(2026, 11, 10, 18, 0), null).cap_only, true);
   const real = globalThis.fetch, sent = [];
   globalThis.fetch = async (_, o) => { sent.push(JSON.parse(o.body)); throw new Error("stop"); };
@@ -604,7 +606,7 @@ test("首頁自動推薦：預算只當上限，送給後端；一般查詢不�
 });
 
 test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
-  const { nowQuery, HOME_BUDGET } = await import("../web/chat.js");
+  const { nowQuery, HOME_BUDGET } = await import("../web/chat/chat.js");
   const at = new Date(2026, 11, 10, 18, 0);
   assert.equal(nowQuery(at, null, 250).budget, 250);
   assert.equal(nowQuery(at, null).budget, HOME_BUDGET);
@@ -613,7 +615,7 @@ test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
 const memStore = (d = {}) => ({ getItem: (k) => d[k] ?? null, setItem: (k, v) => { d[k] = v; }, d });
 
 test("儲存推薦：agent 與固定流程的查詢都整理成同一種用餐計畫", async () => {
-  const { toPlan } = await import("../web/saved.js");
+  const { toPlan } = await import("../web/chat/saved.js");
   const plan = { context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: { lat: 24.15, lng: 120.66 }, originLabel: "勤美", walk: 10, meal: 90 };
   assert.deepEqual(toPlan({ context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: "24.15,120.66", walk: 10, meal: 90 }, "勤美"), plan);
   assert.deepEqual(toPlan({ context: "約會", budget: { amount: 1000, unit: "group", party_size: 2 }, dine_at: "2026-12-11T18:00",
@@ -621,7 +623,7 @@ test("儲存推薦：agent 與固定流程的查詢都整理成同一種用餐�
 });
 
 test("儲存推薦：新的放前面、最多 20 筆、可刪除；壞掉或存不下不影響推薦", async () => {
-  const { addSaved, loadSaved, removeSaved } = await import("../web/saved.js");
+  const { addSaved, loadSaved, removeSaved } = await import("../web/chat/saved.js");
   const s = memStore();
   for (let i = 0; i < 25; i++) addSaved(s, { id: `s${i}` });
   assert.equal(loadSaved(s).length, 20);
@@ -634,7 +636,7 @@ test("儲存推薦：新的放前面、最多 20 筆、可刪除；壞掉或存�
 });
 
 test("儲存推薦：只存有推薦或暫定店家的結果，不存很大的 Agent 過程", async () => {
-  const { toSaved } = await import("../web/saved.js");
+  const { toSaved } = await import("../web/chat/saved.js");
   const at = new Date(2026, 11, 10, 5, 0);
   const query = { context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: "24.15,120.66", walk: 10, meal: 90 };
   const res = (groups) => ({ query, trace: [{ tool: "x" }], result: { notes: [], groups: { recommended: [], uncertain: [], rejected: [], ...groups } } });
@@ -647,7 +649,7 @@ test("儲存推薦：只存有推薦或暫定店家的結果，不存很大的 A
 });
 
 test("儲存推薦：標今天、明天；查即時交通一律從現在出發", async () => {
-  const { dayLabel, loadSaved, recheckTimes } = await import("../web/saved.js");
+  const { dayLabel, loadSaved, recheckTimes } = await import("../web/chat/saved.js");
   const plan = { dine_at: "2026-12-11T18:00" };
   assert.equal(dayLabel(plan, new Date(2026, 11, 11, 8, 0)), "今天");
   assert.equal(dayLabel(plan, new Date(2026, 11, 10, 8, 0)), "明天");
@@ -660,7 +662,7 @@ test("儲存推薦：標今天、明天；查即時交通一律從現在出發",
 });
 
 test("查即時交通：先問有哪些搭法；店家條件不符（例如沒開）才提醒", async () => {
-  const { recheckShop } = await import("../web/backend.js");
+  const { recheckShop } = await import("../web/shared/backend.js");
   const raw = mock.scenarios.all_kinds.recommended[0];
   const item = { id: raw.id, name: raw.name, relevance: 0.8 };
   const plan = { context: "約會", budget: 500, origin: { lat: 24.15, lng: 120.66 }, walk: 10, meal: 60 };
@@ -678,13 +680,16 @@ test("查即時交通：先問有哪些搭法；店家條件不符（例如沒�
     checks = { hours: { state: "F", reason: "週五公休" } };
     r = await recheckShop(item, plan, { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" }, { baseUrl: "http://x" });
     assert.deepEqual(r.warnings, ["現在出發的話：週五公休"]);
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ options: [], item: { ...raw, checks: { ...raw.checks, ...checks, transit: { state: "U", reason: "未查（其他條件已不符）" } } } }) });
+    r = await recheckShop(item, plan, { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" }, { baseUrl: "http://x" });
+    assert.deepEqual(r.warnings, ["現在出發的話：週五公休"]);   // 「未查」對使用者沒有用
   } finally {
     globalThis.fetch = old;
   }
 });
 
 test("現在出發的查詢：leave_at 送給後端，結果不寫訂位時間", async () => {
-  const { runAgent } = await import("../web/backend.js");
+  const { runAgent } = await import("../web/shared/backend.js");
   const route = mock.scenarios.all_kinds.recommended[0];
   const old = globalThis.fetch;
   let sent;
@@ -700,7 +705,7 @@ test("現在出發的查詢：leave_at 送給後端，結果不寫訂位時間",
 });
 
 test("即時到站看板：快到的排前面，顯示幾分、下一班時刻或狀況", async () => {
-  const { firstBus, liveRows } = await import("../web/chat.js");
+  const { firstBus, liveRows } = await import("../web/chat/chat.js");
   const opt = (bus, from) => ({ sections: [{ type: "walk", minutes: 4, from: "出發地", to: from }, { type: "bus", bus, headsign: "某地", from, to: "郵局", minutes: 8 }] });
   const options = [opt("89", "復興路"), opt("50", "成功路口"), opt("73", "成功路口"), opt("33", "臺灣大道")];
   assert.deepEqual(firstBus(options[0]), { bus: "89", from: "復興路", to: "郵局" });
@@ -713,8 +718,8 @@ test("即時到站看板：快到的排前面，顯示幾分、下一班時刻�
 });
 
 test("公車時間只有班表依據時，卡片標明尚未確認即時到站", async () => {
-  const { boardingNote } = await import("../web/chat.js");
-  const { normalize } = await import("../web/backend.js");
+  const { boardingNote } = await import("../web/chat/chat.js");
+  const { normalize } = await import("../web/shared/backend.js");
   assert.equal(boardingNote({ route: {}, boarding_basis: "timetable" }), "公車時間依班表，尚未確認即時到站");
   assert.equal(boardingNote({ route: {}, boarding_basis: "live" }), null);
   assert.equal(boardingNote({ route: null, boarding_basis: "timetable" }), null);
@@ -725,8 +730,8 @@ test("公車時間只有班表依據時，卡片標明尚未確認即時到站",
 });
 
 test("驗證 agent 的情境判斷：徽章叫「情境」，沒有這項的舊資料照樣顯示", async () => {
-  const { normalize } = await import("../web/backend.js");
-  const { traceLines } = await import("../web/chat.js");
+  const { normalize } = await import("../web/shared/backend.js");
+  const { traceLines } = await import("../web/chat/chat.js");
   const item = (checks) => ({ id: "R1", name: "甲", state: "U", relevance: 0.8, route: null, checks: { ...checks, budget: { state: "T", reason: "在預算內" } } });
   const show = (checks) => normalize({ request: { meal_min: 90 }, recommended: [], rejected: [], uncertain: [item(checks)] }).groups.uncertain[0];
   const seen = show({ context: { state: "U", reason: "評論沒提到約會" } });
@@ -738,13 +743,13 @@ test("驗證 agent 的情境判斷：徽章叫「情境」，沒有這項的舊�
 });
 
 test("卡片只標出緩衝內的提醒，其他通過的條件不顯示", async () => {
-  const { slackNotes } = await import("../web/chat.js");
+  const { slackNotes } = await import("../web/chat/chat.js");
   assert.deepEqual(slackNotes([{ state: "T", reason: "400 元，在 500 元內" }, { state: "T", reason: "會比訂位晚 4 分到（緩衝內）" },
     { state: "T", reason: "轉乘 0 次，每次至少留 3 分緩衝" }]), ["會比訂位晚 4 分到"]);
 });
 
 test("等待時間用幾分幾秒顯示，不到一分鐘只寫秒", async () => {
-  const { waitText } = await import("../web/chat.js");
+  const { waitText } = await import("../web/chat/chat.js");
   assert.equal(waitText(45), "已等 45 秒");
   assert.equal(waitText(60), "已等 1 分 0 秒");
   assert.equal(waitText(136), "已等 2 分 16 秒");
@@ -760,7 +765,7 @@ test("mock 解析：情境可以有好幾個，同行對象帶出對應的場合
 });
 
 test("店名連到 Google 地圖：用店名＋地址找", async () => {
-  const { mapUrl } = await import("../web/chat.js");
+  const { mapUrl } = await import("../web/chat/chat.js");
   const url = new URL(mapUrl({ name: "台灣陳沙茶火鍋", address: "400臺中市中區綠川里台灣大道一段81巷23號" }));
   assert.equal(url.origin + url.pathname, "https://www.google.com/maps/search/");
   assert.equal(url.searchParams.get("query"), "台灣陳沙茶火鍋 400臺中市中區綠川里台灣大道一段81巷23號");
@@ -768,7 +773,7 @@ test("店名連到 Google 地圖：用店名＋地址找", async () => {
 });
 
 test("路線寫出建議幾點出發、訂位幾點；早到的話從訂位時間開始算吃完", async () => {
-  const { routeLine } = await import("../web/chat.js");
+  const { routeLine } = await import("../web/chat/chat.js");
   const res = await getRecommendations(query, { mock, scenario: "rich" });
   const route = res.groups.recommended[0].route;
   assert.equal(route.dine, res.request.dine_at.slice(11, 16));
@@ -787,4 +792,401 @@ test("外觀：預設淺色，不跟隨系統；按過切換才用記住的選�
   assert.equal(themeWhen(() => null), "light");
   assert.equal(themeWhen(() => "dark"), "dark");
   assert.equal(themeWhen(() => { throw new Error("無痕模式"); }), "light");
+});
+
+// ---------------- 追蹤公車（web/track.js）----------------
+// 走 8 分到「甲站」，18:50 搭 89（10 分）→ 走 2 分 → 19:05 轉 51（6 分）→ 走 3 分，19:14 到，訂位 19:20
+const trackRoute = { start: "18:40", arrive: "19:14", dine: "19:20", sections: [
+  { type: "walk", minutes: 8, start: "18:40", end: "18:50", from: "出發地", to: "甲站" },
+  { type: "bus", bus: "89", headsign: "火車站", minutes: 10, start: "18:50", end: "19:00", from: "甲站", to: "乙站", from_location: { lat: 24.12, lng: 120.67 }, to_location: { lat: 24.13, lng: 120.68 } },
+  { type: "walk", minutes: 2, start: "19:00", end: "19:02", from: "乙站", to: "丙站" },
+  { type: "bus", bus: "51", headsign: "大坑", minutes: 6, start: "19:05", end: "19:11", from: "丙站", to: "丁站", from_location: { lat: 24.13, lng: 120.68 }, to_location: { lat: 24.14, lng: 120.69 } },
+  { type: "walk", minutes: 3, start: "19:11", end: "19:14", from: "丁站", to: "好店" }] };
+const trackPlan = { context: "約會", budget: 500, dine_at: "2026-12-10T19:20", origin: { lat: 24.12, lng: 120.67 }, originLabel: "中興大學", walk: 10, meal: 90 };
+const trackItem = { id: "R1", name: "好店", address: "某路", relevance: 0.8 };
+const clock = (hm, s = 0) => new Date(2026, 11, 10, ...hm.split(":").map(Number), s).getTime();
+const liveAt = (now, minutes, status = null, time = null) => ({ minutes, status, time, at: now });
+
+test("追蹤：路線變成每一段要搭的車，跨日也算得對", async () => {
+  const { makeTrip } = await import("../web/track/track.js");
+  const t = makeTrip(trackItem, trackRoute, trackPlan);
+  assert.equal(t.stage, "leave");
+  assert.deepEqual(t.legs.map((l) => [l.bus, l.from, l.to, l.walk, l.boardAt, l.ride]), [["89", "甲站", "乙站", 8, clock("18:50"), 10], ["51", "丙站", "丁站", 2, clock("19:05"), 6]]);
+  assert.deepEqual([t.lastWalk, t.arriveAt, t.dineAt], [3, clock("19:14"), clock("19:20")]);
+  const late = makeTrip(trackItem, { ...trackRoute, arrive: "00:10", dine: null }, { ...trackPlan, dine_at: "2026-12-10T23:50" });
+  assert.deepEqual([late.arriveAt, late.dineAt], [new Date(2026, 11, 11, 0, 10).getTime(), null]);
+  assert.equal(makeTrip(trackItem, { ...trackRoute, sections: [trackRoute.sections[0]] }, trackPlan), null); // 不用搭公車
+  assert.equal(makeTrip(trackItem, null, trackPlan), null);                        // 沒有公車方案（暫定的店）：不能壞掉
+});
+
+test("追蹤：該出門、車快到、該下車各提醒一次，轉乘接著追下一班", async () => {
+  const { makeTrip, advance, status } = await import("../web/track/track.js");
+  let t = makeTrip(trackItem, trackRoute, trackPlan);
+  assert.equal(status(t, null, clock("18:20")).alert, null);
+  assert.equal(status(t, liveAt(clock("18:20"), 4), clock("18:20")).alert, null); // 前面的車，不是我要搭的
+  assert.equal(status(t, liveAt(clock("18:20"), 4), clock("18:20")).problem, null);
+  const go = status(t, liveAt(clock("18:40"), 10), clock("18:40"));
+  assert.deepEqual([go.alert.key, go.problem], ["leave", null]);
+  assert.match(go.alert.text, /該出門/);
+  t = advance(t, "left", clock("18:41"));
+  assert.equal(status(t, liveAt(clock("18:45"), 6), clock("18:45")).alert, null);
+  const near = status(t, liveAt(clock("18:48"), 2), clock("18:48"));
+  assert.equal(near.alert.key, "bus0");
+  assert.match(near.title, /89.*2 分/);
+  assert.equal(status(t, liveAt(clock("18:46"), 4), clock("18:48")).alert.key, "bus0"); // 查完過了 2 分鐘，倒數要跟著扣
+  t = advance(t, "boarded", clock("18:50"));
+  assert.equal(status(t, null, clock("18:52")).alert, null);
+  assert.equal(status(t, null, clock("18:58")).alert.key, "off0");              // 沒開定位：照班表，剩 2 分
+  assert.equal(status(t, null, clock("18:58"), 3000).alert, null);              // 有定位：還有 3 公里，不提醒
+  assert.equal(status(t, null, clock("18:53"), 400).alert.key, "off0");         // 有定位：快到了就提醒，不管時間
+  t = advance(t, "alighted", clock("19:00"));
+  assert.deepEqual([t.stage, t.leg], ["wait", 1]);
+  assert.equal(status(t, liveAt(clock("19:03"), 2), clock("19:03")).alert.key, "bus1");
+  t = advance(advance(t, "boarded", clock("19:05")), "alighted", clock("19:11"));
+  assert.equal(t.stage, "walk");
+  assert.equal(advance(t, "arrived", clock("19:14")).stage, "done");
+});
+
+test("追蹤：趕不上、會遲到或沒車時要說出來", async () => {
+  const { makeTrip, advance, retarget, status } = await import("../web/track/track.js");
+  const t = makeTrip(trackItem, trackRoute, trackPlan);
+  const kind = (trip, live, hm) => status(trip, live, clock(hm)).problem?.kind ?? null;
+  assert.equal(kind(t, liveAt(clock("18:44"), 3), "18:44"), "miss");             // 走要 8 分，車 3 分後到
+  assert.match(status(t, liveAt(clock("18:44"), 3), clock("18:44")).alert.key, /^miss0/);
+  assert.equal(kind(t, null, "18:47"), "miss");                                  // 沒有即時資料也看班表
+  const walking = advance(t, "left", clock("18:40"));
+  assert.equal(kind(walking, liveAt(clock("18:46"), 3), "18:46"), null);         // 已經走了 6 分，剩 2 分
+  assert.equal(kind(walking, liveAt(clock("18:52"), 14), "18:52"), "late");      // 車過了，下一班 19:06，到店 19:30
+  assert.equal(kind(retarget(walking, clock("19:06")), liveAt(clock("18:52"), 14), "18:52"), null); // 使用者說要等這班
+  assert.equal(kind(walking, liveAt(clock("18:48"), null, "末班車已過"), "18:48"), "none");
+  assert.equal(kind(t, null, "18:10"), null);
+});
+
+test("追蹤：替代方案只留搭得到的，早到的排前面，標出會不會遲到", async () => {
+  const { alternatives } = await import("../web/track/track.js");
+  const now = clock("18:44");
+  const opt = (bus, walk, start, arrive) => ({ start: "18:46", arrive, sections: [
+    { type: "walk", minutes: walk, start: "18:46", end: start, from: "出發地", to: `${bus}站` },
+    { type: "bus", bus, minutes: 10, start, end: arrive, from: `${bus}站`, to: "乙站" }] });
+  const options = [opt("89", 8, "19:10", "19:30"), opt("50", 5, "18:55", "19:15"), opt("73", 4, "18:50", "19:08"), opt("33", 9, "18:49", "19:05")];
+  const live = [liveAt(now, 3), liveAt(now, 9), liveAt(now, null, "沒有即時資料"), liveAt(now, null, "沒有即時資料")];
+  // 和「查即時交通」同一份清單：搭不到的也列，寫明原因，但不能選
+  const opts2 = [opt("23", 2, "18:30", "18:40"), opt("52副", 0, "18:30", "18:45"), opt("19", 2, "18:30", "18:40")];
+  const said = [liveAt(now, null, "末班車已過"), liveAt(now, 7), { ...liveAt(now, null, null), time: "19:02" }];
+  assert.deepEqual(alternatives(opts2, said, now, null).map((a) => [a.bus, a.when, a.ok]), [["52副", "7 分", true], ["19", "19:02", true], ["23", "末班車已過", false]]);
+  const alts = alternatives(options, live, now, clock("19:20")).filter((a) => a.ok);
+  assert.deepEqual(alts.map((a) => [a.bus, a.board, a.arrive, a.basis, a.lateMin]),
+    [["73", clock("18:50"), clock("19:00"), "班表", 0], ["50", clock("18:53"), clock("19:03"), "即時", 0], ["89", clock("19:10"), clock("19:20"), "班表", 0]]);
+});
+
+test("追蹤：只在快出門到上車之間才問 TDX；搭車中和好幾小時前不問", async () => {
+  const { makeTrip, advance, needsLive } = await import("../web/track/track.js");
+  const t = makeTrip(trackItem, trackRoute, trackPlan);
+  assert.deepEqual([needsLive(t, clock("15:00")), needsLive(t, clock("18:20")), needsLive(advance(t, "left", clock("18:40")), clock("18:45"))], [false, true, true]);
+  assert.equal(needsLive(advance(advance(t, "left", clock("18:40")), "boarded", clock("18:50")), clock("18:55")), true);   // 車上也要查：後面轉乘接不接得到
+});
+
+test("追蹤：Demo 用模擬時間自動走完，三種提醒都會出現", async () => {
+  const { demoStep, makeTrip, simLive, status } = await import("../web/track/track.js");
+  let t = makeTrip(trackItem, trackRoute, trackPlan);
+  const keys = new Set();
+  for (let now = clock("18:34"); now < clock("19:20"); now += 30000) {
+    t = demoStep(t, now);
+    const s = status(t, simLive(t, now), now);
+    assert.equal(s.problem, null, `${new Date(now)} ${t.stage}`);
+    if (s.alert) keys.add(s.alert.key);
+  }
+  assert.equal(t.stage, "done");
+  assert.deepEqual([...keys], ["leave", "bus0", "off0", "bus1", "off1"]);
+});
+
+test("追蹤：用現在的位置算走到站牌要多久", async () => {
+  const { advance, makeTrip, meters, status, target } = await import("../web/track/track.js");
+  const t = makeTrip(trackItem, trackRoute, trackPlan);
+  assert.ok(Math.abs(meters({ lat: 24.12, lng: 120.67 }, { lat: 24.13, lng: 120.67 }) - 1112) < 5);
+  assert.deepEqual(target(t), { lat: 24.12, lng: 120.67 });                           // 還沒上車：上車站
+  assert.deepEqual(target(advance(advance(t, "left", 0), "boarded", 0)), { lat: 24.13, lng: 120.68 });   // 車上：下車站
+  const at = clock("18:44");
+  assert.equal(status(t, liveAt(at, 3), at).problem.kind, "miss");
+  assert.equal(status(t, liveAt(at, 3), at, 60).problem, null);                       // 其實人就在站牌旁
+  assert.equal(status(t, liveAt(clock("18:30"), 20), clock("18:30"), 3000).problem.kind, "miss");
+});
+
+test("追蹤：一次只追一個目的地，新的會蓋掉舊的；壞掉的紀錄當成沒有", async () => {
+  const { loadTrip, makeTrip, saveTrip } = await import("../web/track/track.js");
+  const box = {}, storage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => (box[k] = v), removeItem: (k) => delete box[k] };
+  assert.equal(loadTrip(storage), null);
+  saveTrip(storage, makeTrip(trackItem, trackRoute, trackPlan));
+  saveTrip(storage, makeTrip({ ...trackItem, id: "R2", name: "別家" }, trackRoute, trackPlan));
+  assert.deepEqual([loadTrip(storage).item.name, Object.keys(box).length], ["別家", 1]);
+  saveTrip(storage, null);
+  assert.equal(loadTrip(storage), null);
+  box.trip = "{壞的";
+  assert.equal(loadTrip(storage), null);
+});
+
+test("追蹤：上車選了車牌，就照那台車到下車站的時間提醒", async () => {
+  const { advance, makeTrip, needsLive, status } = await import("../web/track/track.js");
+  let t = advance(makeTrip(trackItem, trackRoute, trackPlan), "left", clock("18:40"));
+  t = advance(t, "boarded", clock("18:50"), "AAA-1");
+  assert.equal(t.plate, "AAA-1");
+  assert.equal(needsLive(t, clock("18:52")), true);                              // 選了車牌才要繼續查
+  const ride = (min, hm, dist = null) => status(t, { ride_minutes: min, at: clock(hm) }, clock(hm), dist);
+  assert.equal(ride(6, "18:59").alert, null);                                    // 塞車：班表說快到了，其實還要 6 分
+  assert.match(ride(6, "18:59").detail, /AAA-1.*6 分/);
+  assert.equal(ride(2, "18:54").alert.key, "off0");                              // 開得快：提早提醒
+  assert.equal(ride(6, "18:54", 400).alert.key, "off0");                         // 定位說快到了也提醒
+  assert.equal(ride(null, "18:59").alert.key, "off0");                           // 那台車沒有資料：退回班表
+  assert.equal(advance(t, "alighted", clock("19:00")).plate, null);              // 轉乘要重新選
+});
+
+test("追蹤：路線圖列出上車站到下車站，每站幾點或還幾分，標出車在哪", async () => {
+  const { advance, makeTrip, stopLine } = await import("../web/track/track.js");
+  const trip = makeTrip(trackItem, trackRoute, trackPlan);
+  const names = ["甲站", "中站", "乙站"];
+  // 沒有即時資料：照班表平均分配，寫時刻，不知道車在哪
+  const plan = stopLine(trip, null, names, clock("18:30"));
+  assert.deepEqual(plan.stops.map((s) => [s.name, s.when, s.tag]), [["甲站", "18:50", "上車"], ["中站", "18:55", null], ["乙站", "19:00", "下車"]]);
+  assert.equal(plan.at, null);
+  // 有即時資料：還幾分（扣掉查了之後過的時間）和車牌；車還差 2 站到上車站
+  const line = { plate: "AAA-1", at: -2, stops: [{ name: "甲站", minutes: 6 }, { name: "新站", minutes: 8 }, { name: "乙站", minutes: 14 }] };
+  const live = stopLine(trip, { line, minutes: 6, at: clock("18:40") }, names, clock("18:42"));
+  assert.deepEqual(live.stops.map((s) => s.when), ["4 分", "6 分", "12 分"]);
+  assert.deepEqual([live.plate, live.at, live.stops[1].name], ["AAA-1", -2, "新站"]);
+  // 車上：過了的站不寫時間
+  const ride = advance(advance(trip, "left", clock("18:40")), "boarded", clock("18:50"), "AAA-1");
+  const gone = stopLine(ride, { line: { plate: "AAA-1", at: 1, stops: [{ name: "甲站", minutes: null }, { name: "中站", minutes: 3 }, { name: "乙站", minutes: 8 }] }, at: clock("18:52") }, names, clock("18:52"));
+  assert.deepEqual(gone.stops.map((s) => [s.when, s.passed]), [["", true], ["3 分", false], ["8 分", false]]);
+  // 快到的站寫「進站」
+  const near = stopLine(ride, { line: { plate: "AAA-1", at: 1, stops: [{ name: "甲站", minutes: null }, { name: "中站", minutes: 0 }, { name: "乙站", minutes: 8 }] }, at: clock("18:52") }, names, clock("18:52"));
+  assert.equal(near.stops[1].when, "進站");
+  // 車上沒選車牌：從上車時刻估車在哪
+  const guess = stopLine(advance(ride, "boarded", clock("18:52")), null, names, clock("18:58"));
+  assert.deepEqual([guess.at, guess.plate, guess.stops[0].passed, guess.stops[2].when], [2, null, true, "19:02"]);
+  // Demo：寫幾分，車會往上車站靠近
+  const demo = stopLine({ ...trip, demo: true, stage: "wait" }, { minutes: 10, at: clock("18:40") }, names, clock("18:40"));
+  assert.deepEqual([demo.stops[0].when, demo.at], ["10 分", -2]);
+  // 班次已經過了、今天沒車了：不列過去的時間
+  assert.equal(stopLine(trip, null, names, clock("22:20")), null);
+  assert.equal(stopLine(trip, { status: "末班車已過", at: clock("18:40") }, names, clock("18:40")), null);
+  // 不在等車或坐車：沒有路線圖
+  assert.equal(stopLine({ ...trip, stage: "walk" }, null, names, clock("19:00")), null);
+});
+
+test("追蹤：一開始只有目的地，從現在的位置搜尋後選一班才開始追", async () => {
+  const { choosing, makeTrip, needsLive, pick, status, stopLine, target } = await import("../web/track/track.js");
+  const trip = choosing(makeTrip(trackItem, trackRoute, trackPlan));
+  assert.equal(trip.stage, "pick");
+  const now = clock("22:21");                                                    // 推薦的那班早就開走了：不提、不提醒
+  const s = status(trip, null, now);
+  assert.deepEqual([s.title, s.alert, s.problem], ["搜尋現在位置到餐廳的路線", null, null]);
+  assert.deepEqual([needsLive(trip, now), stopLine(trip, null, ["甲站", "乙站"], now), target(trip)], [false, null, null]);
+  const option = { ...trackRoute, start: "22:24", arrive: "22:50", sections: [{ ...trackRoute.sections[1], bus: "52副", start: "22:28", end: "22:43" }] };
+  const on = pick(trip, { option, board: clock("22:30"), lateMin: 210 }, { lat: 24.1, lng: 120.6 }, now);
+  assert.deepEqual([on.stage, on.legs[0].bus, on.legs[0].boardAt, on.dineAt, on.plan.origin.lat], ["leave", "52副", clock("22:30"), null, 24.1]);
+  assert.equal(choosing(on), on);                                                // 選好了：重新整理不用再選
+  assert.equal(pick({ ...on, stage: "wait", since: 1 }, { option, board: clock("22:40"), lateMin: 0 }, on.plan.origin, now).stage, "wait");
+  assert.equal(on.legs[0].planAt, clock("22:28"));                              // 班表時刻留著，比早到或晚到用
+  assert.equal(choosing({ ...trip, stage: "ride" }).stage, "ride");
+  assert.equal(choosing(makeTrip(trackItem, trackRoute, trackPlan, { demo: true })).stage, "leave");
+});
+
+test("追蹤：轉乘接不接得到，用兩班車的即時到站算；沒有即時資料才用班表並標示", async () => {
+  const { alternatives, choosing, makeTrip, pick, advance, status } = await import("../web/track/track.js");
+  const now = clock("18:40");
+  const A = (...list) => ({ arrivals: list.map(([minutes, to_minutes = null]) => ({ plate: null, minutes, to_minutes })), minutes: list[0][0], status: null, time: null, at: now });
+  const none = { arrivals: [], minutes: null, status: "沒有即時資料", time: null, at: now };
+  // 89 在 18:50 到甲站、19:04 到乙站（塞車，比班表慢 4 分），走 2 分；51 在 19:05 的接不到，下一班 19:12 接得到
+  const [a] = alternatives([trackRoute], [[A([10, 24]), A([25], [32])]], now, null);
+  assert.deepEqual([a.ok, a.basis, a.board, a.legs[1].board, a.legs[1].basis, a.arrive], [true, "即時", clock("18:50"), clock("19:12"), "即時", clock("19:21")]);
+  // 第一班 2 分後就到，走 8 分趕不上：搭後面那班
+  assert.equal(alternatives([trackRoute], [[A([2], [12]), none]], now, null)[0].board, clock("18:52"));
+  // 第二段沒有即時資料：用班表，整趟標成班表
+  assert.deepEqual(((x) => [x.ok, x.basis, x.legs[1].basis])(alternatives([trackRoute], [[A([10, 20]), none]], now, null)[0]), [true, "班表", "班表"]);
+  // 第二段的末班車已過：不能搭，說明原因
+  const dead = alternatives([trackRoute], [[A([10, 20]), { ...none, status: "末班車已過" }]], now, null)[0];
+  assert.deepEqual([dead.ok, dead.why], [false, "51 末班車已過"]);
+  // 追蹤中：89 誤點，51 唯一一班會先走：馬上提醒
+  const trip = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0 }, trackPlan.origin, now);
+  const late = status(trip, [A([10, 40]), A([25])], now);
+  assert.deepEqual([late.problem.kind, late.problem.text], ["transfer", "19:22 才到丙站，接不到 51"]);
+  assert.equal(status(trip, [A([10, 20]), A([25])], now).problem, null);
+  // 車上也一樣
+  const riding = advance(advance(trip, "left", now), "boarded", now, "AAA-1");
+  assert.equal(status(riding, [{ ...A([0]), ride_minutes: 30 }, A([25])], now).problem.kind, "transfer");
+  // 車上改選後面怎麼轉：現在這班不變，只換後面
+  const other = { ...trackRoute, sections: [{ ...trackRoute.sections[3], bus: "77", start: "19:14", end: "19:20" }, trackRoute.sections[4]] };
+  const changed = pick(riding, { option: other, board: clock("19:14"), lateMin: 0 }, riding.legs[0].off, now);
+  assert.deepEqual([changed.stage, changed.leg, changed.plate, changed.legs.map((l) => l.bus)], ["ride", 0, "AAA-1", ["89", "77"]]);
+});
+
+test("追蹤：列出到轉乘點可以搭的每一班公車和幾分到站，點了就算上車", async () => {
+  const { board, busRows, choosing, makeTrip, pick } = await import("../web/track/track.js");
+  const now = clock("18:40");
+  const trip = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0 }, trackPlan.origin, now);
+  const cands = [{ bus: "89", arrivals: [{ plate: "AAA-1", minutes: 10, to_minutes: 20 }, { plate: "AAA-2", minutes: 30, to_minutes: 41 }], minutes: 10, status: null, time: null, at: now },
+    { bus: "50", arrivals: [{ plate: "BBB-1", minutes: 3, to_minutes: 12 }], minutes: 3, status: null, time: null, at: now },
+    { bus: "73", arrivals: [], minutes: null, status: "末班車已過", time: null, at: now }];
+  // 走過去要 8 分：3 分後到的那班趕不上，但人已經在站牌也可以點
+  assert.deepEqual(busRows(trip, cands, now).map((r) => [r.bus, r.plate, r.when, r.ok]), [["50", "BBB-1", "3 分", false], ["89", "AAA-1", "10 分", true], ["89", "AAA-2", "30 分", true]]);
+  assert.equal(busRows(trip, cands, now, 60)[0].ok, true);                       // 定位：就在站牌旁
+  // 剛進站、TDX 已經不列的那台，3 分鐘內還能點
+  const seen = [{ bus: "50", plate: "BBB-1", at: clock("18:43") }, { bus: "33", plate: "CCC-1", at: clock("18:30") }];
+  assert.deepEqual(busRows(trip, [{ ...cands[0], at: clock("18:44") }], clock("18:44"), null, seen).map((r) => [r.plate, r.when])[0], ["BBB-1", "剛到站"]);
+  // 沒有即時資料：只列原本那路，寫班表時刻
+  assert.deepEqual(busRows(trip, null, now).map((r) => [r.bus, r.plate, r.when, r.basis]), [["89", null, "10 分", "班表"]]);
+  // 還沒發車的車也列：寫還有幾分，一小時以上寫時刻
+  const later = (time) => busRows(trip, [...cands, { bus: "60", arrivals: [], minutes: null, status: null, time, at: now }], now).filter((r) => r.bus === "60").map((r) => [r.when, r.basis]);
+  assert.deepEqual([later("19:05"), later("20:10")], [[["25 分", "班表"]], [["20:10", "班表"]]]);
+  // 點了別路車：換成那一路，之後照那台車追
+  const on = board(trip, { bus: "50", plate: "BBB-1" }, now);
+  assert.deepEqual([on.stage, on.legs[0].bus, on.plate, on.legs[0].to, on.legs[1].bus], ["ride", "50", "BBB-1", "乙站", "51"]);
+  // 直達到別的站、下車走得到店的車：下車站和步行跟著換
+  const straight = makeTrip(trackItem, { ...trackRoute, sections: trackRoute.sections.filter((s) => s.bus !== "51") }, trackPlan), near = { bus: "60", plate: "DDD-1", to: "丁站", off: { lat: 24.2, lng: 120.7 }, walk: 3 };
+  const via = board(straight, near, now);
+  assert.deepEqual([via.legs[0].to, via.legs[0].off, via.lastWalk], ["丁站", near.off, 3]);
+  assert.deepEqual(busRows(straight, [cands[0], { ...cands[1], to: "丁站", off: near.off, walk: 3 }], now).find((r) => r.bus === "50").walk, 3);
+  assert.equal(board(trip, { bus: "89", plate: null }, now).legs[0].headsign, trip.legs[0].headsign);
+});
+
+test("追蹤：可以自己輸入出發地，選了就從那裡查；上車後照真正的位置", async () => {
+  const { advance, choosing, makeTrip, pick, setFrom, startAt, status } = await import("../web/track/track.js");
+  const now = clock("18:40"), me = { lat: 24.1, lng: 120.6 }, place = { label: "逢甲夜市", lat: 24.1797, lng: 120.6462 };
+  const trip = makeTrip(trackItem, trackRoute, trackPlan);
+  assert.deepEqual(startAt(trip, me), me);
+  const set = setFrom(pick(choosing(trip), { option: trackRoute, board: clock("18:50"), lateMin: 0 }, trackPlan.origin, now), place);
+  assert.deepEqual([set.stage, set.picked, startAt(set, me)], ["pick", false, place]);   // 重新選路線
+  assert.equal(status(set, null, now).title, "搜尋逢甲夜市到餐廳的路線");
+  const again = pick(set, { option: trackRoute, board: clock("18:50"), lateMin: 0 }, place, now);
+  assert.deepEqual(startAt(again, me), place);                                            // 選好路線還是從那裡
+  assert.deepEqual(startAt(advance(again, "boarded", now), me), me);
+  assert.deepEqual(startAt(setFrom(again, null), me), me);                                // 改回你的位置
+});
+
+test("追蹤：目的地也能換成自己搜尋的地點，可以換回原本的餐廳", async () => {
+  const { choosing, makeTrip, pick, setTo, status } = await import("../web/track/track.js");
+  const now = clock("18:40"), start = choosing(makeTrip(trackItem, trackRoute, trackPlan));
+  const place = { id: "place", name: "科博館", to: { lat: 24.157, lng: 120.666 } };
+  const moved = setTo(start, place);
+  assert.deepEqual([moved.stage, moved.item, moved.dineAt, moved.home.item.id], ["pick", place, null, trackItem.id]);   // 不是去餐廳：沒有訂位時間
+  assert.equal(status(moved, null, now).title, "搜尋現在位置到科博館的路線");
+  const on = pick(moved, { option: trackRoute, board: clock("18:50"), lateMin: 0 }, trackPlan.origin, now);
+  assert.deepEqual([on.item.to, on.home.item.id], [place.to, trackItem.id]);
+  const back = setTo(on, null);
+  assert.deepEqual([back.item.id, back.dineAt], [trackItem.id, start.dineAt]);
+});
+
+test("追蹤：TDX 給的路線沒車了，同一站知識圖譜說能直達、即時有車的也算搭得到", async () => {
+  const { alternatives, makeTrip, withDirect } = await import("../web/track/track.js");
+  const now = clock("18:40"), option = { ...trackRoute, sections: trackRoute.sections.filter((s) => s.bus !== "51") };
+  const all = withDirect([option], () => [{ bus: "50", to: "乙站", lat: 24.2, lng: 120.7, walk: 5 }, { bus: "60", to: "丁站", lat: 24.3, lng: 120.8, walk: 2 }, { bus: "70", to: "乙站", lat: 24.2, lng: 120.7, walk: 5 }]);
+  const leg = makeTrip(trackItem, all[2], trackPlan);
+  assert.deepEqual([all.length, leg.legs[0].bus, leg.legs[0].to, leg.legs[0].off.lat, all[2].sections[all[2].sections.findIndex((s) => s.bus) + 1].minutes], [4, "60", "丁站", 24.3, 2]);
+  const none = { minutes: null, time: null, arrivals: [], at: now };
+  const lives = [[{ ...none, bus: "89", status: "末班車已過" }], [{ ...none, bus: "50", status: null, minutes: 12, arrivals: [{ plate: "B-1", minutes: 12, to_minutes: 20 }] }],
+    [{ ...none, bus: "60", status: null, time: "19:20" }], [{ ...none, bus: "70", status: "沒有即時資料" }]];
+  const rows = alternatives(all, lives, now, null);
+  assert.deepEqual(rows.map((r) => [r.bus, r.ok, r.when]), [["50", true, "12 分"], ["60", true, "19:20"], ["89", false, "末班車已過"]]);   // 70 不知道有沒有車，不列
+  // 轉乘：只換第一段，後面照舊
+  assert.deepEqual(withDirect([trackRoute], (l) => (l.to === "乙站" ? [{ bus: "50", to: "乙站" }] : []))[1].sections.filter((s) => s.type === "bus").map((s) => s.bus), ["50", "51"]);
+});
+
+test("追蹤：附近每一站的直達車都能選，有即時資料才算；TDX 已經給的那條不重複", async () => {
+  const { alternatives, joinOptions, rideOption } = await import("../web/track/track.js");
+  const now = clock("18:40"), ride = (bus, from) => ({ bus, from, to: "店前", from_location: { lat: 24.1, lng: 120.6 }, to_location: { lat: 24.2, lng: 120.7 }, walk_in: 5, walk: 2, minutes: 12 });
+  const options = [rideOption(ride("333", "近站"), now), rideOption(ride("77", "遠站"), now)];
+  const live = [[{ bus: "333", minutes: 8, arrivals: [{ plate: "K-1", minutes: 8, to_minutes: null }], time: null, status: null, at: now }], [{ bus: "77", minutes: null, arrivals: [], time: null, status: "末班車已過", at: now }]];
+  const [row, ...rest] = alternatives(options, live, now, null);
+  assert.deepEqual([row.bus, row.from, row.when, row.arrive, rest.length], ["333", "近站", "8 分", now + 22 * 60000, 0]);   // 8＋坐 12＋走 2
+  assert.equal(alternatives(options, null, now, null).length, 0);                // 還沒有即時資料：不猜
+  const direct = { options, live }, planned = { ...trackRoute, sections: trackRoute.sections.filter((s) => s.bus !== "51").map((s) => (s.bus ? { ...s, bus: "333", from: "近站" } : s)) };
+  const all = joinOptions(direct, [planned]);
+  assert.deepEqual([all.options.length, all.options[0].direct, all.options[1].direct, all.live[0][0].bus], [2, true, undefined, "77"]);
+});
+
+test("追蹤：要等一小時以上（例如隔天早上的班表）不算到得了", async () => {
+  const { alternatives } = await import("../web/track/track.js");
+  const now = clock("18:40"), at = (start) => ({ ...trackRoute, sections: trackRoute.sections.filter((s) => s.bus !== "51").map((s) => (s.bus ? { ...s, start } : s)) });
+  assert.deepEqual(alternatives([at("20:30"), at("19:10")], [[null], [null]], now, null).map((r) => r.ok), [true, false]);
+});
+
+test("追蹤：換目的地，地圖的終點也跟著換", async () => {
+  const { makeTrip, setTo } = await import("../web/track/track.js");
+  const trip = makeTrip(trackItem, trackRoute, trackPlan), away = setTo(trip, { id: "place", name: "甲", to: { lat: 24.1, lng: 120.6 } });
+  assert.deepEqual([away.shopAt, setTo(trip, { id: "R9", name: "乙店", lat: 24.3, lng: 120.5 }).shopAt, setTo(away, null).shopAt], [{ lat: 24.1, lng: 120.6 }, { lat: 24.3, lng: 120.5 }, trip.shopAt]);
+  assert.equal(setTo({ ...away, home: { item: trip.item, dineAt: null } }, null).shopAt, null);   // 舊版存的行程沒記原本的座標：不能拿錯
+});
+
+test("追蹤：車開過目的地的前一站，就提醒下一站下車", async () => {
+  const { advance, makeTrip, status } = await import("../web/track/track.js");
+  const now = clock("18:52");
+  const ride = advance(advance(makeTrip(trackItem, trackRoute, trackPlan), "left", now), "boarded", now, "AAA-1");
+  const live = (at, prev) => ({ ride_minutes: 5, at: now, line: { plate: "AAA-1", at, stops: [{ name: "甲站", minutes: null }, { name: "中站", minutes: prev }, { name: "乙站", minutes: 5 }] } });
+  assert.equal(status(ride, live(1, 2), now).alert, null);
+  const soon = status(ride, live(2, null), now);                                 // 車已經離開中站，下一站就是乙站
+  assert.deepEqual([soon.alert.key, soon.title], ["off0", "下一站下車：乙站"]);
+  assert.match(soon.alert.text, /下一站.*乙站/);
+  assert.equal(status(ride, live(1, 2), now + 2 * 60000).alert.key, "off0");     // 一分鐘才查一次：到中站的時間一到就提醒
+});
+
+test("追蹤：轉乘的車先到就算錯過，先換轉乘點其他公車；等太久或沒有才要重新查路線", async () => {
+  const { advance, choosing, connect, makeTrip, pick, status } = await import("../web/track/track.js");
+  const now = clock("18:52");
+  const start = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0 }, trackPlan.origin, now);
+  const riding = { ...advance(advance(start, "left", now), "boarded", now, "AAA-1"), dineAt: null };
+  const bus = (name, ...list) => ({ bus: name, arrivals: list.map(([plate, minutes]) => ({ plate, minutes, to_minutes: minutes + 6 })), minutes: list[0]?.[1] ?? null, status: list.length ? null : "沒有即時資料", time: null, at: now });
+  const me = (n) => ({ bus: "89", arrivals: [], minutes: null, status: null, time: null, at: now, ride_minutes: n });
+  // 我 10 分後到乙站、走 2 分；51 的 X 車 13 分後到丙站：接得到，記下來
+  let t = connect(riding, [me(10), [bus("51", ["X", 13]), bus("60", ["Y", 12])]], now);
+  assert.deepEqual([t.next.bus, t.next.plate, t.note ?? null], ["60", "Y", null]);
+  t = { ...riding, next: { bus: "51", plate: "X", board: now + 13 * 60000 } };
+  assert.equal(connect(t, [me(10), [bus("51", ["X", 13]), bus("60", ["Y", 12])]], now).next.bus, "51");     // 還接得到：不換
+  // 塞車，我 15 分後才到：X 車會先開走，改搭 60
+  const missed = connect(t, [me(15), [bus("51", ["X", 13], ["Z", 35]), bus("60", ["Y", 19])]], now);
+  assert.deepEqual([missed.next.bus, missed.next.plate], ["60", "Y"]);
+  assert.match(missed.note, /接不到 51.*改搭 60/);
+  const s = status(missed, [me(15), [bus("51", ["X", 13], ["Z", 35]), bus("60", ["Y", 19])]], now);
+  assert.deepEqual([s.problem, /^swap/.test(s.alert.key)], [null, true]);
+  // 轉乘點其他車要等 20 分以上、或沒有車：要重新查
+  const far = status(t, [me(15), [bus("51", ["X", 13], ["Z", 40])]], now);
+  assert.equal(far.problem.kind, "transfer");
+  assert.match(far.problem.text, /要等 23 分/);
+  assert.equal(status(t, [me(15), [bus("51", ["X", 13]), bus("60")]], now).problem.kind, "transfer");
+  // 下車在轉乘點等：同樣看所有能到的車
+  const waiting = advance(missed, "alighted", now);
+  assert.match(status(waiting, [[bus("51", ["Z", 35]), bus("60", ["Y", 6])]], now).title, /60 再 6 分/);
+  assert.equal(status(waiting, [[bus("51", ["Z", 35])]], now).problem.kind, "transfer");
+  // 使用者自己選了要等很久的路線：不算出問題
+  const patient = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0, legs: [{ wait: 0 }, { wait: 32 * 60000 }] }, trackPlan.origin, now);
+  const later = { ...advance(advance(patient, "left", now), "boarded", now, "AAA-1"), dineAt: null };
+  assert.equal(status(later, [me(15), [bus("51", ["Z", 40])]], now).problem, null);
+});
+
+test("追蹤：還沒出門時原本那班趕不上，先看同一站其他到得了的車", async () => {
+  const { choosing, makeTrip, pick, soonest, status } = await import("../web/track/track.js");
+  const now = clock("18:40"), live = (bus, m) => ({ bus, arrivals: [{ plate: bus, minutes: m, to_minutes: m + 10 }], minutes: m, status: null, time: null, at: now });
+  const trip = { ...pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:42"), lateMin: 99 }, trackPlan.origin, now) };
+  assert.equal(soonest(trip, [[live("89", 2), live("50", 9)]], now).trip.legs[0].bus, "50");
+  assert.equal(status(trip, [[live("89", 2), live("50", 9)]], now).problem, null);
+  assert.equal(soonest(trip, [[live("89", 12), live("50", 9)]], now).trip.legs[0].bus, "89");   // 原本那班趕得上就不換
+});
+
+test("追蹤：訂位時間已經過了就不再說會遲到；車早到，後面轉乘的班表不會跟著提早", async () => {
+  const { choosing, makeTrip, pick, status } = await import("../web/track/track.js");
+  const now = clock("22:21"), option = { ...trackRoute, sections: trackRoute.sections.map((s) => ({ ...s, start: s.start.replace("18:", "22:").replace("19:", "23:"), end: s.end })) };
+  const trip = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option, board: clock("22:45"), lateMin: 0 }, trackPlan.origin, now);
+  assert.equal(status(trip, null, now).problem, null);
+  assert.deepEqual(trip.legs.map((l) => l.boardAt), [clock("22:45"), clock("23:05")]);
+});
+
+test("追蹤：路線摘要（走幾分、搭哪些車）", async () => {
+  const { chips, makeTrip } = await import("../web/track/track.js");
+  const t = makeTrip(trackItem, trackRoute, trackPlan);
+  assert.deepEqual(chips(t), [{ walk: 8 }, { bus: "89" }, { walk: 2 }, { bus: "51" }, { walk: 3 }]);
+  assert.deepEqual(chips({ ...t, stage: "ride" }), [{ bus: "89" }, { walk: 2 }, { bus: "51" }, { walk: 3 }]);
+});
+
+test("追蹤：早到或晚到幾分（和班表比）", async () => {
+  const { offBy } = await import("../web/track/track.js");
+  assert.deepEqual([offBy(clock("22:47"), clock("22:53")), offBy(clock("22:55"), clock("22:53")), offBy(clock("22:53"), clock("22:53")), offBy(clock("23:30"), clock("22:53"))], ["早到 6 分", "晚到 2 分", null, null]);
 });

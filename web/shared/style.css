@@ -377,6 +377,7 @@ button.saved-open .meta { display: block; margin: 2px 0 0; overflow: hidden; tex
 .day-tag.today { background: var(--accent); border-color: var(--accent); color: #fff; }
 .recheck { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .recheck-btn { min-height: 38px; border-radius: 12px; border-color: var(--accent); color: var(--accent); background: var(--bg); font-weight: 600; }
+.track-btn { width: 100%; min-height: 44px; margin-top: 12px; border-radius: 12px; border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
 .recheck-btn:disabled { opacity: .5; cursor: default; }
 
 /* 即時到站看板 */
@@ -403,3 +404,6 @@ details.review:not([open]) > summary.review-tags::after { content: "看心得"; 
 #wake::backdrop { background: rgb(10 20 30 / 60%); backdrop-filter: blur(4px); }
 #wake h2 { margin-top: 0; }
 #wake:focus { outline: none; }
+
+/* 標題列的追蹤公車連結 */
+a.track-link { width: auto; padding: 0 14px; display: inline-flex; align-items: center; color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }

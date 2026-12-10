@@ -63,7 +63,7 @@ export function resultMessage(result) {
   const counts = `查好了：推薦 ${rec.length} 家、暫定 ${unc.length} 家、排除 ${rej.length} 家。`;
   return counts + (rec.length
     ? `第一名是「${rec[0].name}」${rec[0].explanation ? `：${rec[0].explanation}` : "，"}詳細路線在下面。`
-    : "沒有全部條件都通過的店，我不會自己放寬條件；可以看下面的暫定，或換個條件再問我。");
+    : "沒有分數過門檻的店，我不會自己放寬條件；可以看下面的暫定，或換個條件再問我。");
 }
 
 /** 聊天框只有一個輸入框，送出的文字要給誰：agent 的提問優先，再來是解析的追問，否則當成新需求。 */
@@ -152,9 +152,9 @@ export function timetableRows(items) {
       name: item.name,
       sub: `情境符合度 ${item.level}`,
       buses: buses.map((s) => s.bus || "公車"),
-      board: buses.length ? `${buses[0].from} ${buses[0].start}` : "未取得公車方案",
+      board: buses.length ? `${buses[0].from} ${buses[0].start}` : item.route ? `走路 ${item.route.travel_min} 分` : "未取得公車方案",
       arrive: item.route?.arrive || "—",
-      price: item.price ? `約 ${item.price[0]}–${item.price[1]}` : "價格未知",
+      price: item.price ? `約 ${[...new Set(item.price)].join("–")}` : "價格未知",
     };
   });
 }

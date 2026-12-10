@@ -8,15 +8,14 @@ API 網址與呼叫間隔在 config.toml [tdx]。
     python tdx.py probe walk               # 只測路線規劃（含步行參數對照）
     python tdx.py collect 300 [路線...]     # 每分鐘抓一次到站預估，存到 data/eta_YYYYMMDD.jsonl
 """
+import contextvars
 import json
-import math
 import sys
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -29,13 +28,21 @@ API = setting("tdx", "api_url")
 _token = None
 
 
+spare = contextvars.ContextVar("spare", default=0)   # 這次查詢要留幾個名額給別人（推薦在背景查很多家時設 1）
+
+
 def pace(calls, window, now=time.monotonic, sleep=time.sleep):
     """回傳 wait()：任何 window 秒內最多 calls 次，沒用完就不用等。多個使用者同時查也共用同一條隊伍。"""
-    lock, starts = threading.Lock(), deque([-math.inf] * calls, maxlen=calls)   # 最近 calls 次的開始時刻
+    lock, starts = threading.Lock(), []   # 還在計算範圍內的每次開始時刻（包含排好隊、還沒到的）
 
-    def wait():
+    def wait(spare=0):
+        def fits(t):   # 加上 t 這一次之後，任何一段 window 秒都不超過名額
+            ends = [t, *(x for x in starts if t < x < t + window)]
+            return all(sum(e - window < x <= e for x in starts) < calls - spare for e in ends)
         with lock:
-            start = max(now(), starts[0] + window)
+            at = now()
+            starts[:] = [x for x in starts if x + window > at]
+            start = next(t for t in sorted({at, *(x + window for x in starts)}) if fits(t))
             starts.append(start)
         sleep(max(0, start - now()))
     return wait
@@ -66,7 +73,7 @@ def call(path, **params):
     fmt = {"$format": "JSON"} if path.startswith("/basic") else {}
     url = f"{API}{path}?" + urllib.parse.urlencode({**fmt, **params})
     for _ in range(2):
-        _wait_turn()
+        _wait_turn(spare.get())
         req = urllib.request.Request(url, headers={"authorization": f"Bearer {_token}",
                                                    "Accept-Encoding": "identity"})
         try:

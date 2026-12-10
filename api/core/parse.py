@@ -80,7 +80,7 @@ def squash(s):
 CLOCK = re.compile(r"\d{1,2}\s*[:：點点時]|[一二兩三四五六七八九十]{1,3}\s*[點点時]")
 
 
-# 句子裡說了不限預算（和 web/mock_parse.js 同一條）
+# 句子裡說了不限預算（和 web/shared/mock_parse.js 同一條）
 NO_BUDGET = re.compile(r"不限預算|無預算|沒有?預算|預算(不限|無限|沒有?限|無上限|隨便)|不[管看考慮]+預算")
 
 

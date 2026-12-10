@@ -53,7 +53,7 @@ class ProtoTest(unittest.TestCase):
         assert check_route(route(walk(300), {"type": "transit"}, walk(400)), 10, dep)[0] == T
         # 使用者說的是訂位時間：19:00 訂位，19:04 到在緩衝內、19:21 到不行；要出發的時間已經過了也不行
         ends = lambda hm: route(walk(300), end=f"2026-11-20T{hm}:00")
-        assert check_route(ends("19:04"), 10, dep, slack=20) == (T, "全程公車＋步行，會比訂位晚 4 分到（緩衝內）")
+        assert check_route(ends("19:04"), 10, dep, slack=20) == (T, "走路就到，不用搭公車，會比訂位晚 4 分到（緩衝內）")
         assert check_route(ends("19:21"), 10, dep, slack=20) == (F, "19:21 才到，比訂位的 19:00 晚 21 分")
         assert setting("defaults", "late_max_min") == 5   # 訂位最多晚到 5 分
         assert check_route(route(walk(659)), 10, dep)[0] == T and check_route(route(walk(660)), 10, dep)[0] == F   # 10 分 59 秒算 10 分：大於 10 分才排除
@@ -62,6 +62,15 @@ class ProtoTest(unittest.TestCase):
         assert check_route(ends("18:55"), 10, dep, now=datetime(2026, 11, 20, 18, 40)) == (F, "要 18:30 出發，已經來不及")
         assert check_route(ends("18:55"), 10, dep, now=datetime(2026, 11, 20, 18, 20))[0] == T
         assert combine([T, U, T]) == U and combine([T, U, F]) == F and combine([T, T]) == T  # 有 U 無 F
+        # D033：加權分數過門檻就推薦；情境查不到扣得少，其他項查不到還是暫定；有 F 一律排除
+        from proto import match, verdict
+        six = {k: (T, "") for k in ("情境", "預算", "交通", "上車", "轉乘", "營業")}
+        assert match(six) == 1 and verdict(six) == T
+        assert verdict({**six, "情境": (U, "評論沒提到")}) == T and 0.85 <= match({**six, "情境": (U, "")}) < 1
+        assert verdict({**six, "營業": (U, "")}) == U and verdict({**six, "情境": (F, "")}) == F and verdict({**six, "交通": (F, "")}) == F
+        assert verdict({**six, "情境": (U, ""), "預算": (U, "")}) == U
+        five = {k: v for k, v in six.items() if k != "情境"}                            # 對照組沒有情境這項：照舊全 T 才過
+        assert verdict(five) == T and all(verdict({**five, k: (U, "")}) == U for k in five)
         # 交通負擔（式 4.4 的 u_walk、u_wait、u_ride_transfer 原料）：步行、候車、乘車分鐘與轉乘次數
         sec = lambda typ, dep, arr: {"type": typ, "departure": {"time": f"2026-11-20T{dep}:00"}, "arrival": {"time": f"2026-11-20T{arr}:00"},
                                      "travelSummary": {"duration": 0}}
@@ -202,6 +211,23 @@ class ProtoTest(unittest.TestCase):
         assert in_time(ask(lambda when: late_), fri, noon) == late_       # 再問還是遲到：照舊交給查核判不通過
         assert in_time(ask(lambda when: 429), fri, noon) == 429 and in_time(ask(lambda when: []), fri, noon) == []
         assert in_time(ask(lambda when: late_ if when == fri else 429), fri, noon) == late_
+        # TDX 查不到路線：走路就到的直接走；走不到的換個時間再查一次，還是沒有就回原本的結果
+        from proto import search_routes
+        near, far, start = {"lat": 24.1214, "lng": 120.6793}, {"lat": 24.16, "lng": 120.6793}, "24.1213,120.6793"
+        calls = []
+        def tdx_says(*replies):
+            calls.clear()
+            return lambda at, by: calls.append((at, by)) or replies[len(calls) - 1]
+        (walk,) = search_routes(tdx_says(404), start, near, fri, 10, "arrival", noon)
+        assert len(calls) == 1 and [s["type"] for s in walk["sections"]] == ["pedestrian"] and walk["end_time"] == (fri - timedelta(minutes=5)).isoformat()
+        assert check_route(walk, 10, fri) == (T, "走路就到，不用搭公車") and check_transfers(walk, 3, 2)[0] == T
+        assert search_routes(tdx_says([]), start, near, fri, 10, "depart", noon)[0]["start_time"] == fri.isoformat()
+        assert search_routes(tdx_says(404, good_), start, far, fri, 10, "arrival", noon) == good_
+        assert calls[1] == (fri - timedelta(minutes=setting("tdx", "retry_depart_min")), "depart")
+        assert search_routes(tdx_says([], good_), start, far, fri, 10, "depart", noon) == good_ and calls[1][0] > fri
+        assert search_routes(tdx_says(404, 404), start, far, fri, 10, "arrival", noon) == 404 and len(calls) == 2
+        assert search_routes(tdx_says([], 404), start, far, fri, 10, "arrival", noon) == []
+        assert search_routes(tdx_says(429), start, far, fri, 10, "arrival", noon) == 429      # 額度用完再查也沒用
         # 時間抓大約：早到一點、吃到打烊後一點都算可以，理由寫明；差太多仍不行
         six = datetime(2026, 11, 20, 19, 46)
         assert check_hours([["12:00", "21:00"]], six, 90, slack=20) == (T, "19:46 到、21:16 吃完，比 21:00 打烊晚 16 分（緩衝內），用餐抓短一點")
@@ -221,10 +247,62 @@ class ProtoTest(unittest.TestCase):
         assert live(waiting) == {"minutes": None, "time": "18:30", "status": None}  # 還沒發車：下一班的時刻
         assert live([n1("車站", 1, 10, StopStatus=3), n1("郵局", 1, 20)])["status"] == "末班車已過"
         assert live([n1("車站", 1, 10, StopStatus=4), n1("郵局", 1, 20)])["status"] == "今天沒開"
+        # 車牌：下一班到上車站的是哪一台；選定那台後，查它還幾分到下車站（前面別台車的時間不能拿來用）
+        from proto import ride_minutes, plate_at
+        my = {"bus": "89", "from": "車站", "to": "郵局"}
+        rows = [n1("車站", 1, 10, EstimateTime=400, PlateNumb="AAA-1"), n1("郵局", 1, 20, EstimateTime=900, PlateNumb="AAA-1")]
+        assert plate_at(my, rows, at) == "AAA-1" and ride_minutes(my, rows, at, "AAA-1") == 14
+        assert ride_minutes(my, rows, at, "BBB-2") is None
+        assert plate_at(my, [n1("車站", 1, 10, EstimateTime=400, PlateNumb="-1"), n1("郵局", 1, 20)], at) is None
+        both = [n1("郵局", 1, 20, EstimateTime=100, PlateNumb="BBB-2", Estimates=[{"PlateNumb": "BBB-2", "EstimateTime": 100}, {"PlateNumb": "AAA-1", "EstimateTime": 900}])]
+        assert ride_minutes(my, both, at, "AAA-1") == 14
+        # 路線圖：上車站到下車站每一站還幾分、那台車開到哪（at：下一個要到的是第幾站，負的＝還差幾站才到上車站）
+        from proto import stop_line, stops_between
+        sub = lambda stop, seq, sec=None, plate="AAA-1", **kw: n1(stop, 1, seq, SubRouteUID="T89", **({"EstimateTime": sec, "PlateNumb": plate, "Estimates": [{"PlateNumb": plate, "EstimateTime": sec}]} if sec is not None else {}), **kw)
+        run = [sub("前站", 9, 100), sub("車站", 10, 400), sub("公園", 11, 520), sub("郵局", 20, 900), sub("後站", 21, 990)]
+        assert stop_line(my, run, at) == {"plate": "AAA-1", "at": -1, "stops": [{"name": "車站", "minutes": 6}, {"name": "公園", "minutes": 8}, {"name": "郵局", "minutes": 14}]}
+        # 前面有別台車：已經搭上 AAA-1，公園那站還是算 AAA-1 的時間
+        ahead = [sub("車站", 10), sub("公園", 11, 20, "BBB-2", ), sub("郵局", 20, 300, "BBB-2")]
+        ahead[1]["Estimates"].append({"PlateNumb": "AAA-1", "EstimateTime": 330})
+        assert stop_line(my, ahead, at, "AAA-1") == {"plate": "AAA-1", "at": 1, "stops": [{"name": "車站", "minutes": None}, {"name": "公園", "minutes": 5}, {"name": "郵局", "minutes": None}]}
+        assert stop_line(my, [sub("車站", 10), sub("郵局", 20)], at) is None and stop_line(my, [], at) is None
+        # 到上車站的每一班：幾分後到、那台車幾分後到下車站（轉乘接不接得到要用）
+        from proto import arrivals
+        both = [sub("車站", 10, 60, "BBB-2"), sub("郵局", 20, 300, "BBB-2")]
+        both[0]["Estimates"].append({"PlateNumb": "AAA-1", "EstimateTime": 900}); both[1]["Estimates"].append({"PlateNumb": "AAA-1", "EstimateTime": 1500})
+        assert arrivals(my, both, at) == [{"plate": "BBB-2", "minutes": 0, "to_minutes": 4}, {"plate": "AAA-1", "minutes": 14, "to_minutes": 24}]
+        assert arrivals(my, [sub("車站", 10, 400, "-1"), sub("郵局", 20)], at) == [{"plate": None, "minutes": 6, "to_minutes": None}] and arrivals(my, [], at) == []
+        net = {"stations": {"a": {"name": "車站"}, "b": {"name": "公園"}, "c": {"name": "郵局(中山路)"}}, "routes": [{"name": "89", "stations": ["c", "b", "a", "b", "c"]}]}
+        from proto import stops_on
+        assert stops_on(net, "88", "車站", "郵局") == [] and [s["name"] for s in stops_on(net, "89", "車站", "郵局(中山路)")][0] == "車站"   # 畫地圖用
+        assert stops_between(net, "89", "車站", "郵局(中山路)") == ["車站", "公園", "郵局(中山路)"]
+        assert stops_between(net, "89", "車站", "郵局(中正路)") == ["車站", "公園", "郵局(中正路)"]   # 站牌寫法不同，去掉括號再比
+        # 同一站上車、也到得了下車站的其他路線（轉乘接不到時可以改搭）；反方向、繞太遠的不算
+        from proto import direct_buses, direct_rides
+        # 附近每一站都看：走得到的站上車、下車走得到店。同一路車只留走最少的；反方向不算
+        town = {"stations": {str(i): {"name": n, "lat": la, "lng": 120.6} for i, (n, la) in enumerate([("遠站", 24.1), ("近站", 24.103), ("店前", 24.15), ("過頭", 24.2)])},
+                "routes": [{"name": "1", "stations": ["0", "1", "2", "3"]}, {"name": "2", "stations": ["0", "2"]}, {"name": "3", "stations": ["2", "1"]}, {"name": "4", "stations": ["1", "3"]}]}
+        rides = direct_rides(town, (24.103, 120.6), (24.15, 120.6), 600)
+        assert [(x["bus"], x["from"], x["to"], x["walk_in"], x["walk"]) for x in rides] == [("1", "近站", "店前", 0, 0), ("2", "遠站", "店前", 5, 0)], rides
+        assert rides[0]["minutes"] == 2 and rides[0]["from_location"] == {"lat": 24.103, "lng": 120.6} and rides[0]["to_location"]["lat"] == 24.15
+        far = {"stations": {str(i): {"name": n, "lat": 24.1 + i / 100, "lng": 120.6} for i, n in enumerate("甲乙丙丁戊己庚")}, "routes": [{"name": n, "stations": [*map(str, s)]} for n, s in
+               (("1", [0, 1, 2]), ("2", [0, 2]), ("2", [0, 1, 2]), ("3", [2, 1, 0]), ("4", [0, 3, 4, 5, 6, 1, 2]), ("5", [3, 0, 1, 2]), ("6", [0, 1]))]}
+        assert [(x["bus"], x["to"]) for x in direct_buses(far, "1", "甲", "丙")] == [("2", "丙"), ("5", "丙")]
+        # 知識圖譜：下車後走得到店的站也算直達（6 號只到乙站，離店 1.1 公里）
+        by_shop = direct_buses(far, "1", "甲", "丙", shop=(24.11, 120.6), meters=1200)
+        assert [(x["bus"], x["to"]) for x in by_shop] == [("2", "丙"), ("6", "乙"), ("5", "丙")] and by_shop[1]["walk"] == 0 and round(by_shop[1]["lat"], 4) == 24.11, by_shop
+        assert stops_between(net, "88", "車站", "郵局") == ["車站", "郵局"]                          # 沒有這路車：只列上下車站
         assert live(etas, bus="51")["status"] == "沒有即時資料" and live([])["status"] == "沒有即時資料"
         # 兩個人同時查：TDX 呼叫共用同一條隊伍。每分鐘 5 次是總量：前 5 次馬上打，第 6 次等到第 1 次滿一分鐘
         import tdx
         clock, waits = [100.0], []
+        # 推薦在背景查很多家時，永遠留一個名額給正在等畫面的人（追蹤公車）
+        t2, w2 = [0.0], []
+        busy = tdx.pace(5, 61, now=lambda: t2[0], sleep=w2.append)
+        for _ in range(5):
+            busy(1)
+        busy()
+        assert w2 == [0, 0, 0, 0, 61, 0], w2
         turn = tdx.pace(5, 61, now=lambda: clock[0], sleep=waits.append)
         for _ in range(6):
             turn()

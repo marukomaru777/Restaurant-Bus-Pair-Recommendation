@@ -3729,23 +3729,49 @@
         "reason": "400–600 元跨過預算 500 元"
        },
        "transit": {
-        "state": "U",
-        "reason": "TDX 查詢失敗 HTTP 404"
+        "state": "T",
+        "reason": "走路就到，不用搭公車"
        },
        "boarding": {
-        "state": "U",
-        "reason": "未查核"
+        "state": "T",
+        "reason": "不用搭公車"
        },
        "transfer": {
-        "state": "U",
-        "reason": "未查核"
+        "state": "T",
+        "reason": "轉乘 0 次，每次至少留 3 分緩衝"
        },
        "hours": {
-        "state": "U",
-        "reason": "未查核"
+        "state": "T",
+        "reason": "19:00 到、20:30 吃完，21:30 打烊前"
        }
       },
-      "route": null,
+      "route": {
+       "leave_by": "2026-12-24T18:52:00",
+       "depart": "2026-12-24T18:54:00",
+       "arrive": "2026-12-24T18:55:00",
+       "travel_min": 1,
+       "transfers": 0,
+       "fare": 0,
+       "summary": "走 1 分（18:55 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 1,
+         "depart": "2026-12-24T18:54:00",
+         "arrive": "2026-12-24T18:55:00",
+         "from": null,
+         "to": null,
+         "from_location": {
+          "lat": 24.1213,
+          "lng": 120.6793
+         },
+         "to_location": {
+          "lat": 24.1210362,
+          "lng": 120.6796344
+         }
+        }
+       ]
+      },
       "sources": [
        {
         "video": "https://www.youtube.com/watch?v=5DIwiP18oS0",
@@ -6055,6 +6081,92 @@
        }
       ],
       "boarding_basis": "timetable"
+     },
+     {
+      "id": "ext-7ae107ae9d",
+      "name": "翁記剝骨鵝肉",
+      "address": "台灣403008台中市西區向上路一段99-1號翁記剝骨鵝肉",
+      "lat": 24.14652,
+      "lng": 120.66286,
+      "state": "T",
+      "relevance": 0.8,
+      "style": "保守",
+      "score": 0.21833333333333338,
+      "explanation": "翁記剝骨鵝肉：影片提到「煙燻版本的鵝胸…它的煙燻外皮碰到你的嘴唇的時候，就可以感受到一股，非常顯著的煙燻風味…極度香濃的煙燻風味」；200–400 元，在 500 元內；18:30 到、20:00 吃完，00:00 打烊前。",
+      "explanation_source": "template",
+      "evidence": "【料理風味】煙燻版本的鵝胸…它的煙燻外皮碰到你的嘴唇的時候，就可以感受到一股，非常顯著的煙燻風味…極度香濃的煙燻風味",
+      "evidence_summary": "翁記剝骨鵝肉的煙燻鵝胸，外皮帶有非常顯著的煙燻風味。",
+      "counter_summaries": [],
+      "counter_evidence": [],
+      "price": [
+       200,
+       400
+      ],
+      "hours": [
+       [
+        "17:00",
+        "00:00"
+       ]
+      ],
+      "closed_weekdays": [],
+      "checks": {
+       "budget": {
+        "state": "T",
+        "reason": "200–400 元，在 500 元內"
+       },
+       "transit": {
+        "state": "T",
+        "reason": "走路就到，不用搭公車"
+       },
+       "boarding": {
+        "state": "T",
+        "reason": "不用搭公車"
+       },
+       "transfer": {
+        "state": "T",
+        "reason": "轉乘 0 次，每次至少留 3 分緩衝"
+       },
+       "hours": {
+        "state": "T",
+        "reason": "18:30 到、20:00 吃完，00:00 打烊前"
+       }
+      },
+      "route": {
+       "leave_by": "2026-12-25T18:14:00",
+       "depart": "2026-12-25T18:16:00",
+       "arrive": "2026-12-25T18:25:00",
+       "travel_min": 9,
+       "transfers": 0,
+       "fare": 0,
+       "summary": "走 9 分（18:25 到店，0 次轉乘）",
+       "sections": [
+        {
+         "type": "walk",
+         "minutes": 9,
+         "depart": "2026-12-25T18:16:00",
+         "arrive": "2026-12-25T18:25:00",
+         "from": null,
+         "to": null,
+         "from_location": {
+          "lat": 24.151,
+          "lng": 120.6635
+         },
+         "to_location": {
+          "lat": 24.14652,
+          "lng": 120.66286
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "video": "https://www.youtube.com/watch?v=bGJMwvNySZI",
+        "published_at": "2026-10-28",
+        "fetched_at": "",
+        "transcript_source": "Whisper語音辨識(small)"
+       }
+      ],
+      "boarding_basis": null
      }
     ],
     "uncertain": [
@@ -6432,66 +6544,6 @@
        }
       ],
       "boarding_basis": "timetable"
-     },
-     {
-      "id": "ext-7ae107ae9d",
-      "name": "翁記剝骨鵝肉",
-      "address": "台灣403008台中市西區向上路一段99-1號翁記剝骨鵝肉",
-      "lat": 24.14652,
-      "lng": 120.66286,
-      "state": "U",
-      "relevance": 0.8,
-      "style": "保守",
-      "score": null,
-      "explanation": null,
-      "explanation_source": null,
-      "evidence": "【料理風味】煙燻版本的鵝胸…它的煙燻外皮碰到你的嘴唇的時候，就可以感受到一股，非常顯著的煙燻風味…極度香濃的煙燻風味",
-      "evidence_summary": "翁記剝骨鵝肉的煙燻鵝胸，外皮帶有非常顯著的煙燻風味。",
-      "counter_summaries": [],
-      "counter_evidence": [],
-      "price": [
-       200,
-       400
-      ],
-      "hours": [
-       [
-        "17:00",
-        "00:00"
-       ]
-      ],
-      "closed_weekdays": [],
-      "checks": {
-       "budget": {
-        "state": "T",
-        "reason": "200–400 元，在 500 元內"
-       },
-       "transit": {
-        "state": "U",
-        "reason": "TDX 查詢失敗 HTTP 404"
-       },
-       "boarding": {
-        "state": "U",
-        "reason": "未查核"
-       },
-       "transfer": {
-        "state": "U",
-        "reason": "未查核"
-       },
-       "hours": {
-        "state": "U",
-        "reason": "未查核"
-       }
-      },
-      "route": null,
-      "sources": [
-       {
-        "video": "https://www.youtube.com/watch?v=bGJMwvNySZI",
-        "published_at": "2026-10-28",
-        "fetched_at": "",
-        "transcript_source": "Whisper語音辨識(small)"
-       }
-      ],
-      "boarding_basis": null
      },
      {
       "id": "ext-e1c0783bf8",

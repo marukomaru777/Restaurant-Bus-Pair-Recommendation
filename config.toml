@@ -8,8 +8,10 @@ api_url = "https://tdx.transportdata.tw/api"
 max_calls = 5               # 免費方案每分鐘 5 次：一段時間內最多呼叫幾次
 window_sec = 61             # 那段時間多長（秒）；比一分鐘多 1 秒以防誤差
 retry_earlier_min = 10      # TDX 回的班次全都趕不上訂位時間時，提早幾分鐘再問一次
+retry_depart_min = 50       # TDX 查不到路線時，改問訂位前這麼多分鐘出發的車
 
 [defaults]
+walk_m_per_min = 60       # 直線距離換步行時間（走路約 80 公尺／分，街道比直線遠）；只用在走路就到、TDX 沒路線的店
 meal_min = 90   # 使用者沒給用餐時長時的假設值（輸出要標示為假設）
 walk_min = 10   # 單段步行上限（分）
 recall_k = 5    # 情境召回幾家
@@ -45,6 +47,10 @@ wait_scale_min = 30
 ride_scale_min = 60
 transfer_scale = 2
 
+[checks]   # 六項查核的加權分數（D033）：通過的權重 ÷ 全部權重，過門檻就推薦；有一項不符合（F）一律排除；暫定值
+w_context = 0.5     # 情境（AI 看評論判斷）的權重；預算、交通、上車、轉乘、營業各是 1
+pass_score = 0.9    # 門檻：只有情境查不到是 5 ÷ 5.5 ＝ 0.91，過；其他任何一項查不到是 4.5 ÷ 5.5 ＝ 0.82，不過，列為暫定
+
 [agent]   # 選餐 agent（api/core/agent.py，D019）；暫定值
 max_steps = 20     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
 per_round = 5      # 每輪 agent 挑幾家候選查公車（TDX 每分鐘 5 次）
@@ -64,4 +70,5 @@ match_max_m = 500                       # 和影片座標相距多遠以內才�
 [graph]   # 知識圖譜（offline-data/build_graph.py）：步行時間由直線距離估，不是實際路徑；暫定值
 walk_m_per_min = 80   # 步行速度
 detour = 1.3          # 實際走的路約是直線距離的幾倍
+ride_min_per_stop = 2    # 沒有即時資料時，公車開一站估幾分鐘
 transfer_m = 200      # 兩個站牌直線距離多近算可以走路轉乘
