@@ -2,13 +2,12 @@
 import { fetchDirect, fetchShops, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
 import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
-import { recheckTimes } from "../chat/saved.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, board as boardBus, busRows, chips, choosing, connect, demoStep, hm, joinOptions, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, retarget, rideOption, saveTrip, setFrom, setTo, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, hm, joinOptions, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetHeight, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
-const DIRECT_MAX = 40;          // 直達車最多看幾路
+const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
 const ASK_MAX = 100;            // /live 一次最多問幾條
 const STALE_MS = 150000;        // 查失敗時，上一次的即時資料最多再用多久
 const SEARCHING = ["pick", "leave", "wait", "ride"];   // 這些階段可以（改）選搭哪一班
@@ -30,7 +29,8 @@ let alerted = new Set();
 let seen = [];                          // 在上車站看到快進站的車（TDX 一進站就不列了）
 const stopInfo = new Map();             // 每一段經過的站、座標、同一段路的其他公車
 let lastFind = 0, finding = 0;                       // 上次從現在位置查路線的時間
-const opened = new Set(["preview"]);               // 展開了哪些「經幾站」
+const opened = new Set(["preview"]);    // 展開了哪些；「大概的走法」一開始就展開
+let view = null;   // 地圖要對準的點
 let map = null, layer = null, mapped = "";
 let audio = null, worker = null, drawn = "";
 
@@ -69,7 +69,6 @@ function alertUser(text) {
 /** 使用者按下開始：通知、聲音、定位都要在這一下點擊裡要求。 */
 async function start() {
   running = true;
-  opened.delete("preview");   // 開始搜尋後收合，點了才展開
   try { audio = new AudioContext(); } catch { /* 沒有聲音也能用 */ }
   if (globalThis.Notification?.permission === "default") Notification.requestPermission().then(draw, () => {});
   navigator.serviceWorker?.register("sw.js").then(() => navigator.serviceWorker.ready).then((r) => (worker = r), () => {});
@@ -101,12 +100,11 @@ async function poll() {
   const mine = !needsLive(trip, now()) ? [] : trip.legs.slice(leg).map((l, i) => [ask(l), ...(i > 1 || (i === 0 && stage === "ride") ? [] : infoOf(l).others.map((o) => ask({ ...l, ...o })))]);
   if (stage === "ride" && plate && mine.length) mine[0][0].plate = plate;
   const groups = [...mine, ...rides];
-  while (groups.flat().length > ASK_MAX) groups.reduce((a, b) => (b.length > a.length ? b : a)).pop();
+  const { asks, spread } = askOnce(groups, ASK_MAX);
   try {
-    const { buses } = await liveArrivals(groups.flat(), { baseUrl: baseUrl() });
-    let k = 0;
-    const spot = (b) => { const o = infoOf(legs[0]).others.find((x) => x.bus === b.bus); return o && { off: { lat: o.lat, lng: o.lng }, walk: o.walk }; };   // 別路車的下車站在哪、走到店幾分
-    const got = groups.map((g) => buses.slice(k, (k += g.length)).map((b) => ({ ...b, at: Date.now() })));
+    const { buses } = await liveArrivals(asks, { baseUrl: baseUrl() });
+    const spot = (b) => { const o = infoOf(legs[0]).others.find((x) => x.bus === b.bus); return o && { off: { lat: o.lat, lng: o.lng }, walk: o.walk, toward: o.toward }; };   // 別路車的下車站在哪、走到店幾分
+    const got = spread(buses.map((b) => ({ ...b, at: Date.now() })));
     if (trip?.stage === stage && trip.leg === leg && trip.plate === plate) {
       live = mine.length ? got.slice(0, mine.length).map((g, i) => (i ? g : g.map((b) => ({ ...b, ...spot(b) })))) : null;
       if (live && stage !== "ride") {
@@ -140,8 +138,7 @@ async function loadStops() {
   }
 }
 
-/** 先用知識圖譜找附近每一站的直達車（很快），再等 TDX 規劃的路線（含轉乘，比較久）。
- *  從現在的位置、現在出發，找到餐廳的路線（和「查即時交通」同一套）；即時到站之後跟著 poll 更新。
+/** 照使用者指定的順序：TDX 規劃起點到終點的路線 → 用每條路線的上車站、下車站查知識圖譜，還有哪些公車也到得了 → poll 問上車站的即時到站，篩出能搭的。
  *  在車上時，從這台車的下車站、那台車到站的時刻接著找，不當成人還站在原地。fallback：沒有定位時從哪裡找。 */
 async function findBoard(key, fallback = trip.plan.origin) {
   boardFor = key;
@@ -153,31 +150,39 @@ async function findBoard(key, fallback = trip.plan.origin) {
   try {
     const riding = trip.stage === "ride", start = riding ? outlook(trip, firsts(), now()).legs[0].off : now();
     const origin = riding ? trip.legs[trip.leg].off : startAt(trip, pos) ?? fallback;
-    const goal = trip.shopAt ?? trip.item.to ?? (await fetchShops(trip.item.name, { baseUrl: baseUrl() })).find((x) => x.id === trip.item.id && x.lat != null);
-    const rides = riding || !goal ? [] : await fetchDirect(origin, goal, trip.plan.walk, { baseUrl: baseUrl() });
+    const failed = [];
+    const { options: planned, warnings } = await recheckShop(trip.item, { ...trip.plan, origin }, recheckTimes(new Date(start)), { baseUrl: baseUrl() })
+      .catch((e) => (failed.push(e), { options: [], warnings: [] }));
+    const options = await alsoRides(planned, origin, riding);
     if (!boardFor || mine !== finding) return;
-    if (rides.length) {
-      board = { options: rides.slice(0, DIRECT_MAX).map((r) => rideOption({ ...r, shop: { lat: goal.lat, lng: goal.lng } }, now())), warnings: [], origin, start: null, live: null, error: null, loading: true, at: Date.now() };
-      polledAt = 0;
-      draw();
-    }
-    const { options, warnings } = await recheckShop(trip.item, { ...trip.plan, origin }, recheckTimes(new Date(start)), { baseUrl: baseUrl() });
-    if (!boardFor || mine !== finding) return;
-    const other = new Map(), firstRide = (o) => o.sections.find((x) => x.type === "bus");   // 同一站還有哪些直達的車
-    await Promise.all(options.filter(firstRide).map(async (o) => {
-      const ride = firstRide(o), last = o.sections.filter((x) => x.type === "bus").length === 1;
-      const { others } = await fetchStops(ride, { baseUrl: baseUrl(), shop: last ? o.sections.at(-1).to_location : null, walk: trip.plan.walk });
-      other.set(legKey(ride), others);
-    }));
-    if (!boardFor || mine !== finding) return;
-    const all = joinOptions(board?.options ? board : { options: [], live: null }, withDirect(options, (ride) => other.get(legKey(ride)) ?? []));
-    board = { ...all, warnings, origin, start: riding ? start : null, error: null, at: Date.now() };
+    if (!options.length && failed.length) throw failed[0];
+    board = { options, warnings: options.length ? [] : warnings, origin, start: riding ? start : null, live: null, error: null, at: Date.now() };
     polledAt = 0;
   } catch (e) {
     if (!boardFor || mine !== finding) return;
-    if (board?.options?.length) board = { ...board, loading: false };   // 轉乘的查不到，直達的照樣能用
-    else board = { options: [], warnings: [], error: e.message, at: Date.now() };
+    board = { options: [], warnings: [], error: e.message, at: Date.now() };
   }
+}
+
+/** TDX 給的路線，加上知識圖譜裡同一個上車站（和它旁邊的站牌）也到得了餐廳或轉乘站的公車。TDX 沒給路線：看附近每一站的直達車。 */
+async function alsoRides(planned, origin, riding) {
+  const found = async (from, to, walk, fromWalk) => (to ? fetchDirect(from, to, walk, { baseUrl: baseUrl(), fromWalk }) : []);
+  const goal = trip.shopAt ?? trip.item.to ?? planned[0]?.sections.at(-1).to_location ?? (await fetchShops(trip.item.name, { baseUrl: baseUrl() })).find((x) => x.id === trip.item.id && x.lat != null);
+  const shop = goal && { lat: goal.lat, lng: goal.lng };
+  const toShop = (rides, walk = 0) => rides.map((r) => rideOption({ ...r, walk_in: r.walk_in + walk, shop }, now()));
+  const rides = planned.map((o) => o.sections.filter((x) => x.type === "bus"));
+  if (!rides.some((x) => x.length)) return riding ? planned : [...planned, ...toShop(await found(origin, shop, trip.plan.walk))];
+  const stops = new Map(), transfers = new Map();
+  planned.forEach((o, i) => {
+    const [ride, next] = rides[i];
+    if (!ride?.from_location) return;
+    if (!stops.has(ride.from)) stops.set(ride.from, { at: ride.from_location, walk: o.sections[0].type === "walk" ? o.sections[0].minutes : 0 });
+    if (next) transfers.set(legKey(ride), ride);
+  });
+  const direct = (await Promise.all([...stops.values()].map(async ({ at, walk }) => toShop(await found(at, shop, trip.plan.walk, SAME_STOP), walk)))).flat();
+  const rideOf = (r) => [r.bus, r.from].join("|"), known = new Set(direct.map((o) => rideOf(o.sections[1])));   // 這班不用轉就到：不列成轉乘的
+  const others = new Map(await Promise.all([...transfers].map(async ([key, ride]) => [key, (await found(ride.from_location, ride.to_location, 1, SAME_STOP)).filter((r) => !known.has(rideOf(r))).map((r) => ({ ...r, ...r.to_location }))])));
+  return joinOptions(withDirect(planned, (ride) => others.get(legKey(ride)) ?? []), direct);
 }
 
 /** 現在可以改搭的公車。 */
@@ -213,31 +218,53 @@ const badge = (bus) => el("span", { class: "rt" }, bus);
 const chipRow = (list) => el("div", { class: "chips" }, list.flatMap((c, i) => [i > 0 && el("span", { class: "chip-sep" }, "›"),
   c.bus ? badge(c.bus) : el("span", { class: "chip-walk" }, `走 ${c.walk} 分`)]));
 
+/** 公車列表的一列：膠囊倒數（一小時以上寫時刻）、路線往哪裡。 */
+function whenPill(text) {
+  const [, n] = text.match(/^(\d+) 分$/) ?? [];
+  return el("span", { class: `live-when${n ? " soon" : ""}` }, n ? [n, el("small", {}, "分")] : text);
+}
+const busName = ({ bus, headsign }) => el("div", { class: "bus-name" }, bus, headsign && el("span", {}, ` 往${headsign}`));
+
+/** 列表標題，右邊放「重整」：馬上向 TDX 再問一次即時到站。 */
+function heading(text, canRefresh, detail, refresh = () => { polledAt = 0; tick(); }) {
+  const b = el("button", { type: "button", class: `refresh${polling ? " busy" : ""}`, "aria-label": polling ? "查詢中" : "重整", title: "重整", disabled: polling && "" });
+  b.onclick = refresh;
+  return el("div", { class: "list-head" }, el("div", {}, el("h2", {}, text), detail), canRefresh && b);
+}
+
+/** 收合的一塊；展開過的重畫後照樣開著。 */
+function fold(key, summary, ...children) {
+  const box = el("details", { class: "preview" }, el("summary", {}, summary), ...children);
+  box.open = opened.has(key);
+  box.ontoggle = () => (box.open ? opened.add(key) : opened.delete(key));
+  return box;
+}
+
 /** 從現在位置出發的其他路線。 */
 function boardView(s, rows) {
   if (!SEARCHING.includes(trip.stage) || (["ride", "wait"].includes(trip.stage) && !s.problem)) return [];
-  if (!boardFor) return trip.demo ? [] : [button("搜尋從現在位置出發的路線", () => { findBoard("manual").then(draw); draw(); })];
-  const again = !trip.demo && button("重新搜尋", () => { findBoard(boardFor).then(draw); draw(); });
+  const late = s.problem?.kind === "late" && button("會晚到也沒關係", () => { choose({ board: s.busAt, lateMin: 99 }); tick(); });
+  if (!boardFor) return late && !trip.demo ? [late] : [];
+  const search = () => { findBoard(boardFor).then(draw); draw(); };   // 一條路線都沒有：重整就重新查路線
   if (board === "loading") return [note(trip.stage === "ride" ? "正在搜尋下車後到餐廳的路線，最多約 1 分鐘…" : `正在查從${trip.from?.label ?? "你現在的位置"}到${trip.home ? trip.item.name : "餐廳"}的路線，已經 ${Math.floor((Date.now() - lastFind) / 5000) * 5} 秒。TDX 每分鐘只能查 5 次，額度用完要排隊，通常 1 分鐘內會好。`)];
   // 正在走的這條，和同一站只換第一班車的（已經列在上車站那裡了）
   const same = (a) => trip.stage === "leave" && a.from === trip.legs[0].from && a.legs?.slice(1).map((l) => l.bus).join() === trip.legs.slice(1).map((l) => l.bus).join();
-  rows = rows.filter((a) => a.ok && !same(a) && (trip.demo || board?.live));   // 只列到得了的
+  rows = rows.filter((a) => a.ok && !same(a) && (trip.demo || board?.live)).sort((a, b) => a.board - b.board);   // 只列到得了的，先來的排前面
+  const routes = (list) => list.map((a) => {
+    const go = el("button", { type: "button" }, "改走這條");
+    go.onclick = () => { choose(a); tick(); };
+    return el("li", {}, whenPill(a.when), el("div", { class: "live-main" }, busName(a), el("strong", {}, a.from),
+      (a.legs ?? []).slice(1).map((l) => el("div", { class: "meta" }, `轉乘 ${l.bus}：${hm(l.board)} 在${l.from}（${l.basis}）`)),
+      el("div", { class: "meta" }, `${hm(a.arrive)} 到店${a.lateMin ? `，晚 ${a.lateMin} 分` : ""}（${a.basis}）`)), go);
+  });
   const waitingLive = board && board.options.length > 0 && !board.live && !board.error;
-  return [el("h2", {}, trip.stage === "pick" ? `從${trip.from?.label ?? "現在位置"}出發的路線` : "其他路線"),
+  return [trip.stage !== "leave" && heading(trip.stage === "pick" ? `從${trip.from?.label ?? "現在位置"}出發的路線` : "其他路線", !trip.demo && Boolean(board), null, board?.options?.length ? undefined : search),
     board?.error && note(`${board.options.length ? "查不到即時到站" : "查不到路線"}：${board.error}`, "warn"),
     ...(board?.warnings ?? []).map((w) => note(w, "warn")),
-    waitingLive ? note("正在查每一班的即時到站…") : board?.loading && el("p", { class: "meta" }, "直達的查完了，要轉乘的還在查…"),
-    !board?.error && !board?.loading && !waitingLive && !rows.some((a) => a.ok) && trip.stage !== "leave" && note("現在沒有搭得到的公車。", "warn"),
-    el("ul", { class: "live" }, rows.map((a) => el("li", {},
-      el("span", { class: "live-when" }, a.when),
-      el("div", { class: "live-main" },
-        a.legs && a.option ? chipRow(chips(pick({ ...trip, stage: "pick" }, a, null, now()))) : el("div", {}, badge(a.bus)),
-        el("strong", {}, a.from),
-        (a.legs ?? []).slice(1).map((l) => el("div", { class: "meta" }, `轉乘 ${l.bus}：${hm(l.board)} 在${l.from}（${l.basis}）`)),
-        el("div", { class: "meta" }, `${hm(a.arrive)} 到店${a.lateMin ? `，晚 ${a.lateMin} 分` : ""}（${a.basis}）`)),
-      !waitingLive && (() => { const b = el("button", { type: "button" }, "改走這條"); b.onclick = () => { choose(a); tick(); }; return b; })()))),
-    s.problem?.kind === "late" && button("會晚到也沒關係", () => { choose({ board: s.busAt, lateMin: 99 }); tick(); }),
-    again].filter(Boolean);
+    waitingLive && note("正在查每一班的即時到站…"),
+    !board?.error && !waitingLive && !rows.some((a) => a.ok) && trip.stage !== "leave" && note("現在沒有搭得到的公車。", "warn"),
+    ...(trip.stage === "leave" && rows.length ? [fold("alts", `其他路線（${rows.length}）`, el("ul", { class: "live buses" }, routes(rows)))] : [el("ul", { class: "live buses" }, routes(rows))]),
+    late].filter(Boolean);
 }
 
 /** 最上面：還要多久、幾點到、怎麼走。 */
@@ -245,31 +272,28 @@ function routeView(eff, go) {
   if (["pick", "done"].includes(trip.stage)) return [];
   if (trip.stage === "walk") return [el("p", { class: "route-total" }, `走 ${trip.lastWalk} 分鐘`), el("p", { class: "meta" }, `抵達時間：${hm(trip.since + trip.lastWalk * 60000)}`)];
   const arrive = go?.arrive, left = arrive && minutesLeft(arrive, now());
-  return [el("p", { class: "route-total" }, arrive ? `${left >= 60 ? `${Math.floor(left / 60)} 小時 ` : ""}${left % 60} 分鐘` : "接不上"),
-    arrive && el("p", { class: "meta" }, `抵達時間：${hm(arrive)}${trip.dineAt && trip.dineAt > now() ? `・訂位 ${hm(trip.dineAt)}` : ""}`),
+  return [el("div", { class: "route-top" }, el("p", { class: "route-total" }, arrive ? `${left >= 60 ? `${Math.floor(left / 60)} 小時 ` : ""}${left % 60} 分鐘` : "接不上"),
+    arrive && el("p", { class: "meta" }, `抵達時間：${hm(arrive)}${trip.dineAt && trip.dineAt > now() ? `・訂位 ${hm(trip.dineAt)}` : ""}`)),
     chipRow(chips(eff))].filter(Boolean);
 }
 
-/** 可以搭的公車：點了就算上車。 */
-function busList(buses, leg) {
-  const tap = (text, r, primary) => {
-    const x = el("button", { type: "button", class: primary ? "primary" : "" }, text);
+/** 可以搭的公車：左邊幾分到站（一小時以上寫時刻），右邊路線往哪裡、在哪一站上車。按「上車了」就照那台車追。 */
+function busList(buses, leg, clock) {
+  const tap = (text, r, label) => {
+    const x = el("button", { type: "button", "aria-label": label }, text);
     x.onclick = () => { setTrip(boardBus(trip, r, now())); polledAt = 0; tick(); };
     return x;
   };
-  return el("div", { class: "bus-list" },
-    el("p", { class: "meta" }, [`從${leg.from}直達${trip.leg + 1 < trip.legs.length ? `轉乘站${leg.to}` : trip.item.name}的公車，上車後點你搭的那班：`]),
+  const rows = buses.map((r) => el("li", { class: r.ok ? "" : "off" },
+    whenPill(r.when),
+    el("div", { class: "live-main" }, busName(r), el("strong", {}, leg.from),
+      r.to !== leg.to && el("div", { class: "meta" }, `到${r.to}下車，走 ${r.walk} 分`),
+      !r.ok && el("div", { class: "meta" }, "走過去來不及"), r.basis === "班表" && el("div", { class: "meta" }, "班表")),
+    tap("上車了", r, `上了 ${r.bus} ${r.plate ?? ""}`)));
+  return [heading(trip.leg + 1 < trip.legs.length ? `可以搭到轉乘站${leg.to}的公車` : "可以搭的公車", !trip.demo, clock),
     !buses.length && el("p", { class: "meta" }, live ? "目前查不到會來的車。" : "正在查即時到站…"),
-    buses.map((r) => {
-      const off = r.bus === leg.bus && r.basis === "即時" && offBy(r.ms, leg.planAt);
-      return el("div", { class: `bus-row${r.ok ? "" : " off"}` },
-        el("span", { class: "bus-when" }, r.when),
-        el("div", { class: "live-main" }, badge(r.bus), el("span", { class: "meta" }, r.plate ?? (r.basis === "班表" ? `班表 ${hm(r.ms)}` : r.basis)),
-          r.to !== leg.to && el("div", { class: "meta" }, `到${r.to}下車，走 ${r.walk} 分`), !r.ok && el("div", { class: "meta" }, "走過去來不及"),
-          off && el("div", { class: "off-by" }, off, "・", el("s", {}, hm(leg.planAt)))),
-        tap("上了這班", r, r.ok));
-    }),
-    tap(`我搭上 ${leg.bus}，但不知道車牌`, { bus: leg.bus, plate: null }, false));
+    el("ul", { class: "live buses" }, rows),
+    !buses.some((r) => r.bus === leg.bus) && tap(`我上了 ${leg.bus}`, { bus: leg.bus, plate: null })];
 }
 
 // ---------------- 出發地 ----------------
@@ -336,30 +360,18 @@ for (const end of ENDS) {
 }
 document.addEventListener("pointerdown", (e) => { if (!$("ends").contains(e.target)) { closeLists(); drawEnds(); } });
 
-/** 還在搜尋時先給使用者看的大概走法（沒有時間、不能按）：查到的路線，或推薦時那條。 */
-function preview() {
-  if (trip.stage !== "pick") return null;
-  const best = board?.options && choices().find((a) => a.ok);
-  if (best) return pick(trip, best, board.origin, now());
-  const done = board?.options && !board.loading && (board.live || board.error);   // 查完了：推薦時的走法不用再留著
-  const at = startAt(trip, pos), near = !at || meters(at, trip.plan.origin) < 500;
-  return { ...trip, stage: "leave", leg: 0, legs: !done && near && !trip.picked && !trip.home ? trip.legs : [] };
-}
-
+/** 還沒開始追蹤：推薦時的走法（沒有時間、不能按）。按下開始後就只列 TDX 查到的。 */
 function previewView(t) {
   const row = (kind, ...main) => el("li", { class: `tl-${kind}` }, el("div", { class: "tl-row" }, el("span", {}, ...main)));
   if (!t.legs.length) return [];
-  const steps = el("details", { class: "preview" }, el("summary", {}, running ? "大概的走法（查到即時班次後會換成現在搭得到的車）" : "大概的走法"), chipRow(chips(t)),
+  return [chipRow(chips(t)), fold("preview", "大概的走法",
     el("ol", { class: "timeline" }, row("me", fromLabel()),
       t.legs.flatMap((l) => [l.walk > 0 && row("walk", `步行 ${l.walk} 分鐘`), row("bus", el("strong", {}, l.from), " ", badge(l.bus)), row("off", el("strong", {}, l.to))]).filter(Boolean),
-      row("shop", el("strong", {}, t.item.name))));
-  steps.open = opened.has("preview");   // 預設收合
-  steps.ontoggle = () => (steps.open ? opened.add("preview") : opened.delete("preview"));
-  return [steps];
+      row("shop", el("strong", {}, t.item.name))))];
 }
 
 /** 一段一段的時間軸：步行、上車站、公車、經過幾站、下車站、餐廳。 */
-function timelineView(eff, go, buses, line) {
+function timelineView(eff, go, line) {
   if (!["leave", "wait", "ride"].includes(trip.stage)) return [];
   const item = (kind, main, time, ...more) => el("li", { class: `tl-${kind}` }, el("div", { class: "tl-row" }, main, time && el("span", { class: "tl-time" }, time)), ...more);
   const items = [];
@@ -369,19 +381,18 @@ function timelineView(eff, go, buses, line) {
     const at = go?.legs[i - trip.leg], current = i === trip.leg, riding = current && trip.stage === "ride", bus = at?.bus ?? l.bus, plan = trip.legs[i];
     if (l.walk && !riding) items.push(item("walk", `步行 ${l.walk} 分鐘`));
     const { stops } = infoOf(l), key = legKey(l);
-    const through = el("details", {}, el("summary", {}, stops.length > 2 ? `經 ${stops.length - 1} 站（${l.ride} 分鐘）` : `約 ${l.ride} 分鐘`), el("ol", { class: "tl-stops" }, stops.slice(1, -1).map((n) => el("li", {}, n))));
-    through.open = opened.has(key);
-    through.ontoggle = () => (through.open ? opened.add(key) : opened.delete(key));
+    const through = fold(key, stops.length > 2 ? `經 ${stops.length - 1} 站（${l.ride} 分鐘）` : `約 ${l.ride} 分鐘`, el("ol", { class: "tl-stops" }, stops.slice(1, -1).map((n) => el("li", {}, n))));
     const off = !current && at?.basis === "即時" && bus === plan.bus && offBy(at.board, plan.planAt);
     items.push(item("bus", el("strong", {}, l.from), riding ? "" : hm(at?.board ?? l.boardAt),
-      riding ? el("div", {}, ...lineView(line)) : current ? busList(buses, plan)
-        : el("div", {}, badge(bus), el("span", { class: "meta" }, `${l.headsign && bus === l.bus ? `往${l.headsign}・` : ""}${at?.basis ?? "班表"}`), off && el("div", { class: "off-by" }, `${off}・`, el("s", {}, hm(plan.planAt)))),
+      riding ? el("div", {}, ...lineView(line)) :
+        el("div", {}, badge(bus), el("span", { class: "meta" }, `${l.headsign && bus === l.bus ? `往${l.headsign}・` : ""}${at?.basis ?? "班表"}`), off && el("div", { class: "off-by" }, `${off}・`, el("s", {}, hm(plan.planAt)))),
       !riding && through));
     if (!riding || !line) items.push(item("off", el("strong", {}, l.to), at ? hm(at.off) : ""));
   });
   if (trip.lastWalk) items.push(item("walk", `步行 ${trip.lastWalk} 分鐘`));
   items.push(item("shop", el("strong", {}, trip.item.name), go?.arrive ? hm(go.arrive) : ""));
-  return [el("ol", { class: "timeline" }, items)];
+  const steps = el("ol", { class: "timeline" }, items);
+  return [trip.stage === "ride" ? steps : fold("steps", "路線細節", steps)];
 }
 
 /** 地圖：搭乘的路段、步行（虛線）、你的位置、車的位置（TDX 只給到站，畫在下一站）。 */
@@ -396,8 +407,10 @@ function drawMap(line, trip) {
   const refit = !mapped || JSON.parse(mapped)[0] !== shape;   // 路線變了才重新對準，不然使用者拖的視角會被拉走
   mapped = state;
   if (!map) {
-    map = L.map(box, { maxZoom: 19 }).setView([24.137, 120.686], 14);
+    map = L.map(box, { maxZoom: 19, zoomControl: false }).setView([24.137, 120.686], 14);
     addBase(map);
+    for (const type of ["pointerdown", "wheel"]) box.addEventListener(type, () => { view = null; }, { passive: true });   // 使用者自己動過地圖，就不再自動對準
+    new ResizeObserver(() => { map.invalidateSize(); fitView(); }).observe(box);
   }
   layer?.remove();
   layer = L.layerGroup().addTo(map);
@@ -422,8 +435,35 @@ function drawMap(line, trip) {
   if (pos) dot(pos, { radius: 8, color: "#fff", fillColor: blue, weight: 3 }, "你的位置");
   if (busAt) L.marker(xy(busAt), { icon: L.divIcon({ className: "map-bus", html: "車", iconSize: [30, 30] }), title: "公車大概在這" }).addTo(layer);
   map.invalidateSize();
-  if (refit && all.length) map.fitBounds(all, { padding: [24, 24], maxZoom: 16 });
+  if (refit && all.length) { view = all; fitView(); }
 }
+
+/** 整條路線放進看得到的地方：上面要避開起訖點，下面要避開面板的圓角。 */
+function fitView() {
+  const top = $("ends").hidden ? 24 : $("ends").offsetTop + $("ends").offsetHeight + 24;
+  if (view) map.fitBounds(view, { paddingTopLeft: [24, top], paddingBottomRight: [24, 44], maxZoom: 16, animate: false });
+}
+
+/** 底部面板：平常最多佔 62%。拉把手改高度，點一下拉到最高／縮回；超過就疊在地圖和起訖點上面，地圖不跟著縮。 */
+function bindSheet() {
+  const sheet = $("sheet"), grip = $("grip"), page = sheet.parentElement;
+  const setHeight = (wanted) => {
+    const h = wanted && sheetHeight(wanted, page.clientHeight);
+    sheet.style.height = h ? `${h}px` : "";
+    page.classList.toggle("sized", Boolean(h));
+    page.classList.toggle("raised", h > page.clientHeight * 0.62);
+  };
+  let from = null, dragged = false;
+  grip.onpointerdown = (e) => { grip.setPointerCapture(e.pointerId); from = { y: e.clientY, h: sheet.offsetHeight }; dragged = false; };
+  grip.onpointermove = (e) => {
+    if (!from || (!dragged && Math.abs(e.clientY - from.y) < 5)) return;
+    dragged = true;
+    setHeight(from.h + from.y - e.clientY);
+  };
+  grip.onpointerup = grip.onpointercancel = () => { from = null; };
+  grip.onclick = () => { if (!dragged) setHeight(page.classList.contains("sized") ? 0 : page.clientHeight); dragged = false; };
+}
+bindSheet();
 
 function lineView(line) {
   if (!line) return [];
@@ -441,17 +481,18 @@ function draw() {
   drawEnds();
   if (!trip) {
     $("now").replaceChildren(note("還沒有要追蹤的餐廳。回到推薦，在店家卡片按「選這家，開始追蹤公車」。"));
-    for (const id of ["route", "actions", "alts", "legs", "place", "end"]) $(id).replaceChildren();
+    for (const id of ["route", "buses", "actions", "alts", "legs", "place", "end"]) $(id).replaceChildren();
     $("shop").textContent = document.title = "追蹤公車";
     return;
   }
   $("shop").textContent = `到${trip.item.name}`;
   if (!running) {
-    $("now").replaceChildren(note(trip.demo ? "這是 Demo：用模擬時間快轉，會自動走完一趟。" : "按下開始後，瀏覽器會問你要不要開「定位」和「通知」。位置會送到後端和 TDX，查從你這裡到餐廳的公車，不會存起來；不開定位就從推薦時的出發地查。"));
+    $("now").replaceChildren(note(trip.demo ? "這是 Demo：用模擬時間快轉，會自動走完一趟。" : "開始後會問你要不要開定位和通知。位置只拿來查公車（送到後端和 TDX），不會存。"));
     $("actions").replaceChildren(button("開始追蹤", start, true));
     const draft = { ...trip, stage: "leave", leg: 0, legs: trip.home ? [] : trip.legs };   // 還沒開始：先看推薦時的走法
     drawMap(null, draft);
     $("legs").replaceChildren(...previewView(draft));
+    $("place").textContent = "";
     $("end").replaceChildren(button("不追蹤了", stop));
     return;
   }
@@ -462,17 +503,19 @@ function draw() {
   const leg = trip.legs[trip.leg];
   const line = trip.stage === "ride" ? stopLine(trip, eff.lives[0], infoOf(leg).stops, now()) : null;
   const buses = busRows(trip, live?.[0] ?? null, now(), dist, seen), rows = choices();
-  const draft = preview();
-  drawMap(line, draft ?? trip);
+  const picking = trip.stage === "pick";
+  drawMap(line, picking ? { ...trip, stage: "leave", leg: 0, legs: [] } : trip);   // 還沒選好路線：地圖只有起點和終點
   const waited = board === "loading" ? Math.floor((Date.now() - lastFind) / 5000) * 5 : null;
-  const key = JSON.stringify([trip, s, line, buses, draft, waited, boardFor, board === "loading" || board?.error, board?.loading, Boolean(board?.live), rows.map((a) => [a.bus, a.when, a.ok, a.why, a.lateMin, a.legs]), go, [...stopInfo.values()].map(Boolean), hm(now()), Boolean(live), Boolean(pos), trip.from?.label, globalThis.Notification?.permission]);
+  const key = JSON.stringify([trip, s, line, buses, waited, boardFor, board === "loading" || board?.error, polling, Boolean(board?.live), rows.map((a) => [a.bus, a.when, a.ok, a.why, a.lateMin, a.legs]), go, [...stopInfo.values()].map(Boolean), hm(now()), Boolean(live), Boolean(pos), trip.from?.label, globalThis.Notification?.permission]);
   if (key === drawn) return s;   // 沒變就不重畫，按鈕才不會按到一半被換掉
   drawn = key;
   if (!s.alert) document.title = s.title;
   const step = NEXT[trip.stage];
-  if (trip.stage === "pick") $("now").replaceChildren();   // 還在選路線：上面有起點終點、下面有搜尋狀態，不用再說一次
-  else $("now").replaceChildren(el("div", { class: `track-now${s.problem ? " warn" : ""}` }, el("p", { class: "track-title" }, s.title), s.detail && el("p", { class: "meta" }, s.detail),
-    el("p", { class: "meta" }, `${trip.demo ? "模擬時間" : "現在"} ${hm(now())}${live?.[0]?.[0]?.at && !trip.demo ? `・公車位置 ${hm(live[0][0].at)} 更新，每分鐘一次` : ""}`)));
+  const waiting = ["leave", "wait"].includes(trip.stage);
+  const clock = el("p", { class: "meta" }, `${trip.demo ? "模擬時間" : "現在"} ${hm(now())}${live?.[0]?.[0]?.at && !trip.demo ? `・公車位置 ${hm(live[0][0].at)} 更新，每分鐘一次` : ""}`);
+  // 等車時看下面的公車列表就好，有狀況（趕不上、會遲到…）才跳這個框
+  $("now").replaceChildren(...(picking || (waiting && !s.problem) ? [] : [el("div", { class: `track-now${s.problem ? " warn" : ""}` }, el("p", { class: "track-title" }, s.title), s.detail && el("p", { class: "meta" }, s.detail), !waiting && clock)]));
+  $("buses").replaceChildren(...(waiting ? busList(buses, leg, clock).filter(Boolean) : []));
   $("route").replaceChildren(...routeView(eff.trip, go));
   $("actions").replaceChildren(...[
     step && !trip.demo && button(step[0], () => { setTrip(advance(trip, step[1], now())); tick(); }, true),
@@ -480,12 +523,11 @@ function draw() {
       simFrozen = true;
       setTrip({ ...retarget(trip, now() - 4 * 60000), dineAt: trip.dineAt });
     })].filter(Boolean));
-  $(draft ? "actions" : "alts").replaceChildren(...boardView(s, rows));
-  if (draft) $("alts").replaceChildren();
-  $("legs").replaceChildren(...(draft ? previewView(draft) : dead ? [] : timelineView(eff.trip, go, buses, line)));
+  $("alts").replaceChildren(...boardView(s, rows));
+  $("legs").replaceChildren(...(dead || picking ? [] : timelineView(eff.trip, go, line)));
   const blocked = globalThis.Notification?.permission !== "granted";
-  $("place").textContent = trip.demo ? "" : [pos ? "定位已開。" : located ? "沒有定位，照規劃的時間估。" : "正在定位…",
-    blocked && "沒有通知權限，只會響聲和震動。", "請讓這一頁開著、螢幕亮著，鎖屏或關掉就不會提醒。"].filter(Boolean).join(" ");
+  $("place").textContent = trip.demo ? "" : [pos ? "定位已開" : located ? "沒有定位" : "正在定位…",
+    blocked && "沒開通知", "鎖屏或關掉就不會提醒"].filter(Boolean).join("・");
   $("end").replaceChildren(button(trip.stage === "done" ? "結束" : "不追蹤了", stop));
   return s;
 }

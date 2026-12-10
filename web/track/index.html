@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>追蹤公車</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='20' fill='%232f81f7'/></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -19,7 +19,6 @@
 </head>
 <body>
 <main class="track-page">
-  <header><h1 id="shop">追蹤公車</h1><a href="../">回到推薦</a></header>
   <form id="ends" class="ends" hidden>
     <label class="from-row"><span class="from-icon">◎</span><input id="fromInput" aria-label="出發地" placeholder="輸入出發地" autocomplete="off" enterkeyhint="search"></label>
     <div id="fromList" class="from-list"></div>
@@ -28,13 +27,21 @@
     <button type="submit" hidden></button>
   </form>
   <div id="map" hidden></div>
-  <div id="route"></div>
-  <div id="now" role="status"></div>
-  <div id="actions"></div>
-  <div id="legs"></div>
-  <div id="alts" aria-live="polite"></div>
-  <p id="place" class="meta"></p>
-  <div id="end"></div>
+  <section id="sheet">
+  <button id="grip" type="button" aria-label="放大或縮回面板"></button>
+  <header><h1 id="shop">追蹤公車</h1><a href="../">回到推薦</a></header>
+  <div id="panel">
+    <div id="route"></div>
+    <div id="now" role="status"></div>
+    <div id="buses"></div>
+    <div id="alts" aria-live="polite"></div>
+    <div id="legs"></div>
+  </div>
+  <footer>
+    <p id="place" class="meta"></p>
+    <div class="buttons"><div id="end"></div><div id="actions"></div></div>
+  </footer>
+  </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>

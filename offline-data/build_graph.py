@@ -6,7 +6,7 @@
     python offline-data/build_graph.py --from 24.1213,120.6793   # 從這裡坐一班公車就到的店
 
 節點：店、評論片段、面向、情境、料理、影片、站牌、路線（同一路線的兩個方向各一個）。
-關係：店 -提及-> 片段 -面向／支持／反對-> 面向、情境；片段 -來自-> 影片；店 -出現於-> 影片；店 -料理-> 料理；
+關係：店 -提及-> 片段 -面向／支持／反對／中立-> 面向、情境；片段 -來自-> 影片；店 -出現於-> 影片；店 -料理-> 料理；
       店 -鄰近-> 站牌；站牌 -停靠-> 路線（第幾站）；站牌 -可轉乘- 站牌（只存一次，兩個方向都算）。
 圖譜只說「路網上連得到」，不代表當下有車：班次、即時到站仍要查 TDX（DESIGN §6）。
 """
@@ -22,9 +22,12 @@ ROOT = DATA.parent
 sys.path[:0] = [str(ROOT / "api"), str(ROOT / "api" / "core"), str(ROOT / "api" / "tdx")]
 from agent import evidence  # noqa: E402
 from graph import FILE as GRAPH, driver, grid_of, max_walk_m, nearby, one_ride, shop_props  # noqa: E402
+from proto import GROUPS, usable_reviews  # noqa: E402
 from settings import setting  # noqa: E402
 
+RESTAURANTS = DATA / "restaurants.json"
 NETWORK = DATA / "bus_network.json"
+SAYS = {"正面": "支持", "反面": "反對", "中立": "中立"}   # 片段的立場 → 和情境的關係
 CITY_CODE = "TXG"   # 臺中市
 
 # 語料沒有料理欄位：用關鍵字比對店名與評論，關係上記 basis（店名／評論）。ponytail: 不夠準再改用抽取流程產生
@@ -81,7 +84,7 @@ def walk_min(meters):
 
 def cuisines(shop):
     """(料理, 依據)：店名有的優先，其次支持的評論。"""
-    reviews = " ".join(shop.get("reviews", []))
+    reviews = " ".join(usable_reviews(shop))
     for name, words in CUISINES.items():
         if any(w in shop["name"].lower() for w in words):
             yield name, "店名"
@@ -115,8 +118,8 @@ def build(restaurants, network):
 
     for order, shop in enumerate(restaurants):
         rid = node("店", shop["id"], **shop_props(shop, order))
-        tidy = [*shop.get("reviews_tidy", [None] * len(shop.get("reviews", []))), *shop.get("counter_tidy", [])]
-        raw = [*shop.get("reviews", []), *shop.get("counter", [])]
+        tidy = [t for k in GROUPS.values() for t in shop.get(k + "_tidy", [None] * len(shop.get(k, [])))]
+        raw = [t for k in GROUPS.values() for t in shop.get(k, [])]
         for x in shop.get("sources", []):
             edge(rid, "出現於", node("影片", x["video"], published_at=x.get("published_at")))
         for i, frag in enumerate(evidence(shop), 1):
@@ -127,7 +130,7 @@ def build(restaurants, network):
                 edge(fid, "面向", node("面向", frag["aspect"], name=frag["aspect"]))
             for tag in frag["tags"]:
                 name = tag.removesuffix("（推論）")
-                edge(fid, "支持" if frag["stance"] == "支持" else "反對", node("情境", name, name=name), inferred=name != tag)
+                edge(fid, SAYS[frag["stance"]], node("情境", name, name=name), inferred=name != tag)
             for video in frag["sources"]:
                 edge(fid, "來自", node("影片", video))
         for name, basis in cuisines(shop):
@@ -193,7 +196,7 @@ def main():
         return
     if args.refresh or not NETWORK.exists():
         save(NETWORK, download(), lists=("routes",))
-    restaurants = json.loads((DATA / "restaurants.json").read_text(encoding="utf-8"))["restaurants"]
+    restaurants = json.loads(RESTAURANTS.read_text(encoding="utf-8"))["restaurants"]
     graph = build(restaurants, json.loads(NETWORK.read_text(encoding="utf-8")))
     save(GRAPH, graph, lists=("nodes", "edges"))
     for key, field in (("nodes", "kind"), ("edges", "rel")):

@@ -281,13 +281,15 @@ class ProtoTest(unittest.TestCase):
         from proto import direct_buses, direct_rides
         # 附近每一站都看：走得到的站上車、下車走得到店。同一路車只留走最少的；反方向不算
         town = {"stations": {str(i): {"name": n, "lat": la, "lng": 120.6} for i, (n, la) in enumerate([("遠站", 24.1), ("近站", 24.103), ("店前", 24.15), ("過頭", 24.2)])},
-                "routes": [{"name": "1", "stations": ["0", "1", "2", "3"]}, {"name": "2", "stations": ["0", "2"]}, {"name": "3", "stations": ["2", "1"]}, {"name": "4", "stations": ["1", "3"]}]}
+                "routes": [{"name": "1", "toward": "過頭", "stations": ["0", "1", "2", "3"]}, {"name": "2", "stations": ["0", "2"]}, {"name": "3", "stations": ["2", "1"]}, {"name": "4", "stations": ["1", "3"]}]}
         rides = direct_rides(town, (24.103, 120.6), (24.15, 120.6), 600)
         assert [(x["bus"], x["from"], x["to"], x["walk_in"], x["walk"]) for x in rides] == [("1", "近站", "店前", 0, 0), ("2", "遠站", "店前", 5, 0)], rides
-        assert rides[0]["minutes"] == 2 and rides[0]["from_location"] == {"lat": 24.103, "lng": 120.6} and rides[0]["to_location"]["lat"] == 24.15
-        far = {"stations": {str(i): {"name": n, "lat": 24.1 + i / 100, "lng": 120.6} for i, n in enumerate("甲乙丙丁戊己庚")}, "routes": [{"name": n, "stations": [*map(str, s)]} for n, s in
+        assert rides[0]["toward"] == "過頭" and rides[0]["minutes"] == 2 and rides[0]["from_location"] == {"lat": 24.103, "lng": 120.6} and rides[0]["to_location"]["lat"] == 24.15
+        # 上車站已經由 TDX 選好：只看它旁邊的站牌，下車照樣走得到店就好
+        assert [x["bus"] for x in direct_rides(town, (24.103, 120.6), (24.15, 120.6), 600, start_meters=100)] == ["1"]
+        far = {"stations": {str(i): {"name": n, "lat": 24.1 + i / 100, "lng": 120.6} for i, n in enumerate("甲乙丙丁戊己庚")}, "routes": [{"name": n, "toward": "終點" + n, "stations": [*map(str, s)]} for n, s in
                (("1", [0, 1, 2]), ("2", [0, 2]), ("2", [0, 1, 2]), ("3", [2, 1, 0]), ("4", [0, 3, 4, 5, 6, 1, 2]), ("5", [3, 0, 1, 2]), ("6", [0, 1]))]}
-        assert [(x["bus"], x["to"]) for x in direct_buses(far, "1", "甲", "丙")] == [("2", "丙"), ("5", "丙")]
+        assert [(x["bus"], x["to"]) for x in direct_buses(far, "1", "甲", "丙")] == [("2", "丙"), ("5", "丙")] and direct_buses(far, "1", "甲", "丙")[0]["toward"] == "終點2"
         # 知識圖譜：下車後走得到店的站也算直達（6 號只到乙站，離店 1.1 公里）
         by_shop = direct_buses(far, "1", "甲", "丙", shop=(24.11, 120.6), meters=1200)
         assert [(x["bus"], x["to"]) for x in by_shop] == [("2", "丙"), ("6", "乙"), ("5", "丙")] and by_shop[1]["walk"] == 0 and round(by_shop[1]["lat"], 4) == 24.11, by_shop

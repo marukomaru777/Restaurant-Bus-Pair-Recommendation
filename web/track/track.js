@@ -1,6 +1,5 @@
 // 追蹤公車的判斷（不碰畫面）：現在到哪個階段、要不要提醒、趕不趕得上、替代方案。
 // 階段：leave 還沒出門 → wait 去站牌等車 → ride 車上 →（轉乘回到 wait）→ walk 走到餐廳 → done。時間一律是毫秒。
-import { liveRows } from "../chat/chat.js";
 
 const MIN = 60000;
 const LEAVE_BUFFER = 3;     // 比「走到站牌剛好」早幾分鐘提醒出門
@@ -50,6 +49,9 @@ export const choosing = (trip) => trip.stage === "leave" && !trip.picked && !tri
 /** 換出發地（from：{ label, lat, lng }，null＝你的位置）：還沒開始或還沒上車都可以換，換了就重新選路線。 */
 export const setFrom = (trip, from) => ({ ...trip, from, stage: "pick", leg: 0, picked: false, next: null, note: null });
 
+/** 底部面板的高度（px）：最高留一條地圖，最矮放得下標題和按鈕。 */
+export const sheetHeight = (wanted, page) => Math.max(170, Math.min(Math.round(page * 0.98), wanted));
+
 /** 換目的地（item：店家，或自己搜尋的地點 { id, name, to }；null＝原本追蹤的餐廳）。訂位時間只有原本的餐廳有。 */
 export function setTo(trip, item) {
   const home = trip.home ?? { item: trip.item, dineAt: trip.dineAt, shopAt: trip.shopAt };
@@ -81,11 +83,11 @@ export function board(trip, { plate, ...got }, now) {
 }
 
 /** 這一段改搭別路車。to、off、walk：它停的下車站不一樣時（走得到餐廳的另一站）也跟著換。 */
-function swapBus(trip, { bus, to, off, walk }) {
+function swapBus(trip, { bus, to, off, walk, toward }) {
   const leg = trip.legs[trip.leg];
   if (bus === leg.bus) return trip;
   const moved = to && to !== leg.to;
-  const legs = trip.legs.map((l, i) => (i === trip.leg ? { ...l, bus, headsign: null, ...(moved && { to, off }) } : l));
+  const legs = trip.legs.map((l, i) => (i === trip.leg ? { ...l, bus, headsign: toward ?? null, ...(moved && { to, off }) } : l));
   return { ...trip, legs, lastWalk: moved && walk != null ? walk : trip.lastWalk };
 }
 
@@ -94,7 +96,7 @@ function swapBus(trip, { bus, to, off, walk }) {
 export function busRows(trip, cands, now, distM = null, seen = []) {
   if (!["leave", "wait"].includes(trip.stage)) return [];
   const list = [cands].flat().filter(Boolean), leg = trip.legs[trip.leg], need = Math.max(0, walkLeft(trip, now, distM) - 1) * MIN;
-  const stopOf = (bus) => { const { to, off, walk } = list.find((c) => c.bus === bus) ?? {}; return { to: to ?? leg.to, off, walk }; };
+  const stopOf = (bus) => { const { to, off, walk, toward } = list.find((c) => c.bus === bus) ?? {}; return { to: to ?? leg.to, off, walk, toward, headsign: bus === leg.bus ? leg.headsign : toward }; };
   const row = (bus, plate, ms, basis) => ({ bus, plate, ms, basis, ...stopOf(bus), when: minutesLeft(ms, now) < 60 ? inMinutes(minutesLeft(ms, now)) : hm(ms), ok: ms - now >= need });
   const rows = list.flatMap((c) => coming(c).map((a) => row(c.bus ?? leg.bus, a.plate ?? null, c.at + a.minutes * MIN, trip.demo ? "模擬" : "即時")));
   if (!rows.some((r) => r.bus === leg.bus) && !NO_BUS.includes(list[0]?.status)) {
@@ -282,12 +284,12 @@ export function status(trip, lives, now, distM = null) {
   const detail = `${leg.bus}${leg.headsign ? ` 往${leg.headsign}` : ""}，${hm(bus.ms)} 到${leg.from}（${bus.basis}）`;
   if (problem) return out(problem.kind === "late" ? "會遲到" : problem.kind === "transfer" ? "轉乘會接不到" : problem.kind === "none" ? "這路車沒有了" : "趕不上這班車", problem.text, { key: `miss${trip.leg}-${leg.boardAt}`, text: problem.text }, more);
   const mins = minutesLeft(bus.ms, now);
+  const title = mins < 1 ? `${leg.bus} 即將進站` : mins < 60 ? `${leg.bus} 再 ${mins} 分到${leg.from}` : `${leg.bus} ${hm(bus.ms)} 到${leg.from}`;
   if (trip.stage === "leave") {
     const spare = Math.floor((bus.ms - now) / MIN - walk - LEAVE_BUFFER);
-    if (spare <= 0) return out("該出門了", detail, { key: "leave", text: `該出門了，走 ${walk} 分到${leg.from}，搭 ${hm(bus.ms)} 的 ${leg.bus}` }, more);
-    return out(`再 ${spare >= 1440 ? `${Math.floor(spare / 1440)} 天` : spare >= 60 ? `${Math.floor(spare / 60)} 小時 ${spare % 60} 分` : `${spare} 分`}出門`, detail, null, more);
+    return out(title, detail, spare <= 0 ? { key: "leave", text: `${title}，走過去 ${walk} 分` } : null, more);
   }
-  return out(mins < 1 ? `${leg.bus} 即將進站` : `${leg.bus} 再 ${mins} 分到${leg.from}`, detail, bus.ms - now <= BUS_SOON * MIN ? { key: `bus${trip.leg}`, text: `${leg.bus} 快到${leg.from}了` } : null, more);
+  return out(title, detail, bus.ms - now <= BUS_SOON * MIN ? { key: `bus${trip.leg}`, text: `${leg.bus} 快到${leg.from}了` } : null, more);
 }
 
 const inMinutes = (m) => (m < 1 ? "進站" : `${m} 分`);
@@ -351,16 +353,16 @@ export function needsLive(trip, now) {
 export function rideOption(r, now) {
   const at = hm(now);
   return { direct: true, start: at, arrive: at, sections: [{ type: "walk", minutes: r.walk_in },
-    { type: "bus", bus: r.bus, headsign: null, minutes: r.minutes, start: at, end: at, from: r.from, to: r.to, from_location: r.from_location, to_location: r.to_location },
+    { type: "bus", bus: r.bus, headsign: r.toward ?? null, minutes: r.minutes, start: at, end: at, from: r.from, to: r.to, from_location: r.from_location, to_location: r.to_location },
     { type: "walk", minutes: r.walk, to_location: r.shop ?? null }] };
 }
 
 const rideKey = (o) => o.sections.filter((s) => s.type === "bus").map((s) => [s.bus, s.from]).join("|");
 
-/** 已經查到的直達車（和即時資料）加上 TDX 之後才回來的路線；同一條只留 TDX 的。 */
-export function joinOptions({ options, live }, planned) {
-  const has = new Set(planned.map(rideKey)), keep = options.map((o) => !has.has(rideKey(o)));
-  return { options: [...options.filter((_, i) => keep[i]), ...planned], live: live && live.filter((_, i) => keep[i]) };
+/** TDX 規劃的路線，加上知識圖譜查到的直達車；同一條只留 TDX 的。 */
+export function joinOptions(planned, direct) {
+  const has = new Set(planned.map(rideKey));
+  return [...planned, ...direct.filter((o) => !has.has(rideKey(o)))];
 }
 
 /** 每個搭法的第一段，加上同一站也能直達的其他公車（othersOf(段) 查知識圖譜）。多出來的標 direct：只有即時資料說有車才算數。 */
@@ -370,8 +372,8 @@ export function withDirect(options, othersOf) {
     const i = option.sections.findIndex((s) => s.type === "bus"), ride = option.sections[i];
     for (const o of ride ? othersOf(ride) : []) {
       const moved = o.to !== ride.to;
-      const sections = option.sections.map((s, k) => k === i ? { ...s, bus: o.bus, headsign: null, to: o.to, to_location: moved ? { lat: o.lat, lng: o.lng } : s.to_location }
-        : k === i + 1 && moved && s.type !== "bus" ? { ...s, minutes: o.walk } : s);
+      const sections = option.sections.map((s, k) => k === i ? { ...s, bus: o.bus, headsign: o.toward ?? null, from: o.from ?? s.from, from_location: o.from_location ?? s.from_location, to: o.to, to_location: moved ? { lat: o.lat, lng: o.lng } : s.to_location }
+        : k === i + 1 && moved && s.type !== "bus" ? { ...s, minutes: o.walk } : k === i - 1 ? { ...s, minutes: s.minutes + (o.walk_in ?? 0) } : s);
       const next = { ...option, sections, direct: true };
       if (!known.has(rideKey(next))) { known.add(rideKey(next)); out.push(next); }
     }
@@ -379,7 +381,7 @@ export function withDirect(options, othersOf) {
   return out;
 }
 
-/** 現在出發的各種搭法（和「查即時交通」同一份資料）→ 搭得到的排前面、早到店的先；搭不到的也列，ok 是 false、why 是原因。
+/** 現在出發的各種搭法→ 搭得到的排前面、早到店的先；搭不到的也列，ok 是 false、why 是原因。
  *  lives：每個搭法、每一段公車的 /live 結果（null＝還在查）；只有一段時也可以直接給那一筆。start：從哪個時刻開始（車上是下車的時刻）。 */
 export function alternatives(options, lives, now, dineAt, start = now) {
   return options.map((option, i) => {
@@ -391,9 +393,8 @@ export function alternatives(options, lives, now, dineAt, start = now) {
       if (at == null) return null;
       trip.legs[0].boardAt = at;
     }
-    const row = liveRows([option], live[0] && [live[0]], new Date(now))[0];
     const go = journey(trip.legs, trip.lastWalk, live, start, null, WAIT_MAX);
-    const base = { bus: row.bus, headsign: row.headsign, from: row.stop, detail: row.detail, walk: trip.legs[0].walk, option };
+    const [{ bus, headsign, from, walk }] = trip.legs, base = { bus, headsign, from, walk, option };
     if (go.fail) return { ...base, ok: false, why: go.fail, when: !live[0] ? "…" : live[0].minutes == null && live[0].status || "趕不上", arrive: Infinity };
     const [first] = go.legs;
     return { ...base, ok: true, why: null, when: first.basis === "即時" ? inMinutes(minutesLeft(first.board, now)) : hm(first.board), board: first.board, arrive: go.arrive, basis: go.basis,
@@ -417,4 +418,18 @@ export function demoStep(trip, now) {
   if (trip.stage === "ride" && now >= trip.since + leg.ride * MIN) return advance(trip, "alighted", now);
   if (trip.stage === "walk" && now >= trip.since + trip.lastWalk * MIN) return advance(trip, "arrived", now);
   return trip;
+}
+
+/** 要問 /live 的公車（分組）→ 不重複的清單 asks（最多 max 條），和把結果分回各組的 spread。沒問到的那組是空的。 */
+export function askOnce(groups, max) {
+  const all = groups.flat().map((x) => JSON.stringify(x)), keys = [...new Set(all)].slice(0, max);
+  return { asks: keys.map((k) => JSON.parse(k)),
+    spread: (results) => groups.map((g) => g.map((x) => results[keys.indexOf(JSON.stringify(x))]).filter((x) => x !== undefined)) };
+}
+
+/** 從現在出發查路線用的時間。取 2 分鐘後，因為 TDX 不收過去的時間；營業時間也用這個時間查。 */
+export function recheckTimes(now = new Date()) {
+  const t = new Date(now.getTime() + 2 * MIN), pad = (n) => String(n).padStart(2, "0");
+  const leave_at = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${hm(t.getTime())}`;
+  return { dine_at: leave_at, leave_at };
 }

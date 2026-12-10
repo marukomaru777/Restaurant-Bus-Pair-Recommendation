@@ -31,12 +31,8 @@
     "肥肉嫩到像在吸果凍一樣，口感超級軟嫩。",
     "綜合湯只要65元非常划算，裡面滿滿都是豬血、腸子和粉腸，料真的超多。"
    ],
-   "counter": [
-    "【服務品質】每天下午5點開，開到凌晨2點，然後就是5點到2點，這間就會爆滿…你看那個人潮…他們在排隊"
-   ],
-   "counter_tidy": [
-    "下午5點開到凌晨2點，現場總是擠滿排隊的人潮。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 3,
    "sources": [
     {
@@ -77,7 +73,13 @@
    "geo_ref": "here:pds:place:158wsmc3-a18da92f673c00144d3fb169f28355a8",
    "geo_fetched_at": "2026-12-10T04:10:42",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】每天下午5點開，開到凌晨2點，然後就是5點到2點，這間就會爆滿…你看那個人潮…他們在排隊"
+   ],
+   "neutral_tidy": [
+    "下午5點開到凌晨2點，現場總是擠滿排隊的人潮。"
+   ]
   },
   {
    "id": "ext-41784565f4",
@@ -143,7 +145,9 @@
    "geo_ref": "here:pds:place:158httek-0f29a42b1de609eb5792bd875dc052d6",
    "geo_fetched_at": "2026-12-10T04:10:42",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-84683b82d6",
@@ -247,7 +251,9 @@
    "geo_ref": "ChIJ0QIWopE9aTQRBJ0GEbLQUCs",
    "geo_fetched_at": "2026-12-10T04:10:43",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-8683d1ca5d",
@@ -313,7 +319,9 @@
    "geo_ref": "here:pds:place:158jx7ps-39d5e875957306fb3a22b43627da46d6",
    "geo_fetched_at": "2026-12-10T04:10:43",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-77861f8ae6",
@@ -384,7 +392,9 @@
    "geo_ref": "here:pds:place:158wsmc6-f0665460b702467db61eb0da249454a2",
    "geo_fetched_at": "2026-12-10T04:10:44",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-a7734415f0",
@@ -458,7 +468,9 @@
    "geo_ref": "here:pds:place:158wsmc3-cc74106553e746c3b8a76c92c478e614",
    "geo_fetched_at": "2026-12-10T04:10:44",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-1aa9d7d754",
@@ -482,12 +494,8 @@
     "招牌的雞排非常滑嫩酥脆，排骨則比較瘦且口感稍微偏乾。",
     "排骨麵衣薄且非常酥脆，搭配霧峰台梗九號白飯，米粒飽滿又香。"
    ],
-   "counter": [
-    "【服務品質】現在下午03:00來所以不用排隊，不然其實中午都要拿號碼牌排很久"
-   ],
-   "counter_tidy": [
-    "下午三點來不用排隊，中午時段通常都要拿號碼牌等很久。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 2,
    "sources": [
     {
@@ -543,7 +551,13 @@
    "geo_ref": "ChIJAQAAABM9aTQRZdROGV5yztA",
    "geo_fetched_at": "2026-12-10T04:10:45",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】現在下午03:00來所以不用排隊，不然其實中午都要拿號碼牌排很久"
+   ],
+   "neutral_tidy": [
+    "下午三點來不用排隊，中午時段通常都要拿號碼牌等很久。"
+   ]
   },
   {
    "id": "ext-9b957b157f",
@@ -609,7 +623,9 @@
    "geo_ref": "here:pds:place:158jx7ps-e062033c7b850a55dbcc4da99523b996",
    "geo_fetched_at": "2026-12-10T04:10:46",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-89d892cf99",
@@ -692,7 +708,9 @@
    "geo_ref": "here:pds:place:15839e82-85d4685dae3cc3c952e510f6f9550fef",
    "geo_fetched_at": "2026-12-10T04:10:46",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c7c8c05bd2",
@@ -787,7 +805,9 @@
    "geo_ref": "here:pds:place:158wsmc3-6b412812d00e0b8186ca2d29ad518a3d",
    "geo_fetched_at": "2026-12-10T04:10:47",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-df9f0dbb9d",
@@ -843,7 +863,9 @@
    "geo_fetched_at": "2026-12-10T04:20:37",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4a0fa3758f",
@@ -899,7 +921,9 @@
    "geo_ref": "here:pds:place:158wsmc4-8044df131b4cd443a942c11620c98171",
    "geo_fetched_at": "2026-12-10T04:10:48",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-a38ca9a25a",
@@ -959,7 +983,9 @@
    "geo_ref": "here:pds:place:1583450e-645430c66c5f1342f2f611d6229f05c4",
    "geo_fetched_at": "2026-12-10T04:10:49",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-95935a98ce",
@@ -1002,7 +1028,9 @@
    "geo_fetched_at": "2026-12-10T04:10:50",
    "geo_approx": false,
    "price_source": "google",
-   "closed": "暫停營業"
+   "closed": "暫停營業",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b6196efb20",
@@ -1077,7 +1105,9 @@
    "geo_ref": "ChIJvY9MJBw9aTQRnSXmlYidSqA",
    "geo_fetched_at": "2026-12-10T04:10:50",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b9f0ccdfa7",
@@ -1137,7 +1167,9 @@
    "geo_ref": "here:pds:place:158wsmc1-de4c9f0fcb374c3a56cb7b32f6b2aa66",
    "geo_fetched_at": "2026-12-10T04:10:51",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-442387d357",
@@ -1191,7 +1223,9 @@
    "geo_ref": "here:pds:place:158wsmc6-0be07d9ed63b44f4ef20e21d33f3a2dc",
    "geo_fetched_at": "2026-12-10T04:10:51",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-9eb4d92309",
@@ -1210,14 +1244,12 @@
    "reviews": [
     "【料理風味】它的湯汁很滿多耶…薄皮到這樣…那邊的肉，非常的多，是柔軟型的，你咬下去，那滿滿新鮮的肉，就會慢慢爆出來…整個就是非常細，非常柔軟的",
     "【料理風味】我點的是玉米濃湯，我覺得好像滿多的耶，馬鈴薯火腿玉米粒，還有放點奶油，還有洋蔥，還有南瓜耶，奶香十足",
-    "【料理風味】內餡裡面，是一小塊的那個瓜瓜，但是那個絲瓜的味道，超級甜…它的湯汁，比剛剛那個豬肉，爆炸的更多",
-    "【用餐氛圍】它的味子不多，但是呢，翻桌率超高，人都奶奶咻咻的，客人好多喔"
+    "【料理風味】內餡裡面，是一小塊的那個瓜瓜，但是那個絲瓜的味道，超級甜…它的湯汁，比剛剛那個豬肉，爆炸的更多"
    ],
    "reviews_tidy": [
     "皮薄肉多且湯汁飽滿，一口咬下能感受到新鮮肉汁慢慢爆開的細緻柔軟。",
     "玉米濃湯料多實在，吃得到馬鈴薯、火腿、玉米粒、洋蔥甚至南瓜，奶香十足。",
-    "絲瓜內餡超級清甜，湯汁比豬肉口味還要多上更多。",
-    "座位雖然不多但翻桌率超高，客人一直來生意非常好。"
+    "絲瓜內餡超級清甜，湯汁比豬肉口味還要多上更多。"
    ],
    "counter": [],
    "counter_tidy": [],
@@ -1254,7 +1286,13 @@
    "geo_ref": "here:pds:place:158jx7ps-9977676ded1f05ae7a0ea519d978ff61",
    "geo_fetched_at": "2026-12-10T04:10:52",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【用餐氛圍】它的味子不多，但是呢，翻桌率超高，人都奶奶咻咻的，客人好多喔"
+   ],
+   "neutral_tidy": [
+    "座位雖然不多但翻桌率超高，客人一直來生意非常好。"
+   ]
   },
   {
    "id": "ext-1c4d432fd9",
@@ -1308,7 +1346,9 @@
    "geo_ref": "here:pds:place:158wsmc6-fd72b14963bb4f719f0659d3b78778c9",
    "geo_fetched_at": "2026-12-10T04:10:52",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-619eb2e67c",
@@ -1324,12 +1364,8 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】這個紅豆餅可以買18塊一個，麵本身很香，裡面的紅豆真的是爆料，但也因為餡料很多，有點甜喔"
-   ],
-   "reviews_tidy": [
-    "紅豆餅一個只要18元，麵皮很香且紅豆內餡爆多，不過料多稍微偏甜。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -1371,7 +1407,13 @@
    "geo_ref": "here:pds:place:158jx7ps-608c1eee5b7a0ef7e6339e5fb5ea668e",
    "geo_fetched_at": "2026-12-10T04:10:53",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】這個紅豆餅可以買18塊一個，麵本身很香，裡面的紅豆真的是爆料，但也因為餡料很多，有點甜喔"
+   ],
+   "neutral_tidy": [
+    "紅豆餅一個只要18元，麵皮很香且紅豆內餡爆多，不過料多稍微偏甜。"
+   ]
   },
   {
    "id": "ext-269b053137",
@@ -1451,7 +1493,9 @@
    "geo_ref": "ChIJ54GJLKw9aTQRHPxHi5W9EDA",
    "geo_fetched_at": "2026-12-10T04:10:53",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-00b255c8d3",
@@ -1520,7 +1564,9 @@
    "geo_ref": "here:pds:place:158wsmc6-16b025484988a7ce5ebcb28e5708e1c3",
    "geo_fetched_at": "2026-12-10T04:10:54",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b5d74448b6",
@@ -1537,11 +1583,9 @@
    "hours": null,
    "closed_weekdays": [],
    "reviews": [
-    "【料理風味】這裡除了飯糰以外，也是有賣蛋餅，而且蛋餅選擇好多，原味、玉米、肉鬆、泡菜，生菜、蛋餅通通都有",
     "【料理風味】去骨雞腿三杯雞飯糰，裡面有菜脯、酸菜、肉鬆，花生粉、滷蛋、豆皮、油條、海苔絲，它的料也是非常的多…外面居然有藜麥耶…飯，那口感是彈的"
    ],
    "reviews_tidy": [
-    "除了飯糰也有賣蛋餅，口味選擇非常多樣。",
     "去骨雞腿三杯雞飯糰包了超多配料，外層還裹上藜麥，飯的口感很Q彈。"
    ],
    "counter": [],
@@ -1574,7 +1618,13 @@
    "geo_ref": "here:pds:place:158wsmc6-4aae71a02de67674e36f4413ff450e6e",
    "geo_fetched_at": "2026-12-10T04:10:55",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】這裡除了飯糰以外，也是有賣蛋餅，而且蛋餅選擇好多，原味、玉米、肉鬆、泡菜，生菜、蛋餅通通都有"
+   ],
+   "neutral_tidy": [
+    "除了飯糰也有賣蛋餅，口味選擇非常多樣。"
+   ]
   },
   {
    "id": "ext-d2a9030f59",
@@ -1609,7 +1659,9 @@
    "geo_fetched_at": null,
    "geo_source": "none",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-31be18b259",
@@ -1687,7 +1739,9 @@
    "geo_fetched_at": "2026-12-10T04:20:38",
    "geo_source": "google",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-dc3f15878d",
@@ -1739,7 +1793,9 @@
    "geo_ref": "here:pds:place:158wsmc6-895761becac0937351810a5dd11ea24d",
    "geo_fetched_at": "2026-12-10T04:10:57",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-415604da5b",
@@ -1757,7 +1813,6 @@
    "closed_weekdays": [],
    "reviews": [
     "【料理風味】剩一片是採用限定線切，單次以分是兩片，故意的表現讓你驚豔，出流之分不非常美麗…重點剩一片的溫度，細刀工都很厲害，另外鯛魚沒有腥味，黃金鮑魚我有嘗試，一樣是切法刀工不錯",
-    "【料理風味】這款雞蝶烤蔬菜，有櫛瓜、玉米筍、甜椒等等…外表有裹上松露醬，不過實際品嚐下來，松露味其實沒有到太明顯，線上度方面也是中等",
     "【料理風味】它的外觀相似的越是春捲，不過內餡則感謝軟殼蟹…搭配內裡的胡蘿蔔絲，以及些許果香美乃滋點綴，我覺得相當清爽，有興趣的話，推薦各位，可以食事",
     "【料理風味】雖然切片偏薄，但這裡的鴨胸，都是完全去骨呈現，重點它的調味，也不由想像中的重度醃漬感，能夠吃到鴨肉本身的肉質與香氣",
     "【料理風味】當中這個迷迭餐包，會表著細顆粒的螺麥質地，腰下有著滿滿的迷迭香氣…如果溫柔量還有空間，麵包類絕對不能錯過",
@@ -1767,7 +1822,6 @@
    ],
    "reviews_tidy": [
     "生魚片採用限定線切且細刀工表現極佳，鯛魚完全沒有腥味，黃金鮑魚切法也很好。",
-    "烤蔬菜外表裹上松露醬，但松露味道沒有到非常明顯，表現中等。",
     "內餡包了軟殼蟹、胡蘿蔔絲與果香美乃滋，整體相當清爽推薦品嚐。",
     "鴨胸完全去骨且切片偏薄，調味不會過重，吃得出鴨肉本身的肉質與香氣。",
     "迷迭餐包帶有麥質地與滿滿的迷迭香氣，喜歡麵包的人絕對不能錯過。",
@@ -1832,7 +1886,13 @@
    "geo_ref": "here:pds:place:158wsmce-094ae4da71ee4e8489cb93ce740bd4d8",
    "geo_fetched_at": "2026-12-10T04:10:57",
    "geo_approx": false,
-   "price_source": "影片"
+   "price_source": "影片",
+   "neutral": [
+    "【料理風味】這款雞蝶烤蔬菜，有櫛瓜、玉米筍、甜椒等等…外表有裹上松露醬，不過實際品嚐下來，松露味其實沒有到太明顯，線上度方面也是中等"
+   ],
+   "neutral_tidy": [
+    "烤蔬菜外表裹上松露醬，但松露味道沒有到非常明顯，表現中等。"
+   ]
   },
   {
    "id": "ext-e851d9224f",
@@ -1880,7 +1940,9 @@
    "geo_ref": "here:pds:place:158wsmc6-b9e041bd9e7241f1939439d08a3a212c",
    "geo_fetched_at": "2026-12-10T04:10:58",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4ac7d54b9f",
@@ -1903,11 +1965,9 @@
     "鵝肉煙燻香氣十足且肉質鮮嫩，麵線非常涮嘴。最猛的是燙青菜，鵝油配上現拍大蒜超級好吃，湯頭回甘好喝。"
    ],
    "counter": [
-    "【服務品質】請記得喔 12點前一定要去喔，不然保證你撲空，老闆就一個人，忙前忙後，真的是要快來快不起來",
     "【CP 值】我們就點這樣子，因為我們窮，鵝肉真的是很貴"
    ],
    "counter_tidy": [
-    "記得中午12點前一定要去，不然保證撲空。老闆一個人忙前忙後，真的快不起來。",
     "我們點的不多，因為鵝肉真的蠻貴的。"
    ],
    "source_count": 1,
@@ -1938,7 +1998,13 @@
    "geo_fetched_at": "2026-12-10T04:20:38",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】請記得喔 12點前一定要去喔，不然保證你撲空，老闆就一個人，忙前忙後，真的是要快來快不起來"
+   ],
+   "neutral_tidy": [
+    "記得中午12點前一定要去，不然保證撲空。老闆一個人忙前忙後，真的快不起來。"
+   ]
   },
   {
    "id": "ext-bfbd05801c",
@@ -2016,7 +2082,9 @@
    "geo_ref": "ChIJaX5AgBM9aTQRkogIgkNrlWE",
    "geo_fetched_at": "2026-12-10T04:11:00",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-2f3d8e073d",
@@ -2091,7 +2159,9 @@
    "geo_ref": "ChIJe7jWDmc9aTQR0E1L4DECjro",
    "geo_fetched_at": "2026-12-10T04:11:01",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-494153a258",
@@ -2109,20 +2179,14 @@
    "closed_weekdays": [],
    "reviews": [
     "【料理風味】大米雞裡面必備的，就是一定要有紅蔥頭，還有韭菜，末到超香的…大米雞就是比較容易，軟爛，然後大家帶一點Q的口感",
-    "【料理風味】愛吃辣的朋友，不要錯過他們家辣菜脯，鹹香夠味，菜脯又夠脆",
-    "【料理風味】豬頭皮，也算是薄切啦，包公不錯，他們家小菜，基本上，我覺得都比較加醬，吃魚會比較好吃"
+    "【料理風味】愛吃辣的朋友，不要錯過他們家辣菜脯，鹹香夠味，菜脯又夠脆"
    ],
    "reviews_tidy": [
     "大麵羹必備紅蔥頭與韭菜，香氣十足。麵條口感軟爛，又帶點Q度。",
-    "愛吃辣的朋友別錯過辣菜脯，鹹香夠味且口感清脆。",
-    "豬頭皮薄切口感不錯，他們家的小菜基本上加點醬料會更好吃。"
+    "愛吃辣的朋友別錯過辣菜脯，鹹香夠味且口感清脆。"
    ],
-   "counter": [
-    "【服務品質】但是好像還賣完了，所以10碗沒得包，大家晚來真的沒得吃"
-   ],
-   "counter_tidy": [
-    "好像賣完了，晚來真的沒得吃。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -2151,7 +2215,15 @@
    "geo_ref": "here:pds:place:158wsmc6-5845f7cac8984d18bf576c681332a8dd",
    "geo_fetched_at": "2026-12-10T04:11:01",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】豬頭皮，也算是薄切啦，包公不錯，他們家小菜，基本上，我覺得都比較加醬，吃魚會比較好吃",
+    "【服務品質】但是好像還賣完了，所以10碗沒得包，大家晚來真的沒得吃"
+   ],
+   "neutral_tidy": [
+    "豬頭皮薄切口感不錯，他們家的小菜基本上加點醬料會更好吃。",
+    "好像賣完了，晚來真的沒得吃。"
+   ]
   },
   {
    "id": "ext-71b5e116dc",
@@ -2205,7 +2277,9 @@
    "geo_ref": "here:pds:place:158wsmc3-f85b723b7b44451ba424c49b4b33c988",
    "geo_fetched_at": "2026-12-10T04:11:02",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-9359407e8c",
@@ -2253,7 +2327,9 @@
    "geo_ref": "here:pds:place:158wsmc6-ffbf204afc1e44879934095b29516b2d",
    "geo_fetched_at": "2026-12-10T04:11:02",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-037deb263f",
@@ -2305,7 +2381,9 @@
    "geo_ref": "here:pds:place:158wsmc6-ffbf204afc1e44879934095b29516b2d",
    "geo_fetched_at": "2026-12-10T04:11:03",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-7396eb7225",
@@ -2364,7 +2442,9 @@
    "geo_ref": "here:pds:place:158wsmc1-b6acb485a2de44008021b9549a87419a",
    "geo_fetched_at": "2026-12-10T04:11:03",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b5e9406624",
@@ -2402,7 +2482,9 @@
    "geo_ref": "here:pds:place:158wsmcd-a187d6c5e6e6132033d434a6df74618f",
    "geo_fetched_at": "2026-12-10T04:11:04",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-0d49f1ef04",
@@ -2456,7 +2538,9 @@
    "geo_ref": "here:pds:place:158jx7ps-24b498d29c8203560daee0d979cd7f3c",
    "geo_fetched_at": "2026-12-10T04:11:04",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4669796aca",
@@ -2534,7 +2618,9 @@
    "geo_ref": "ChIJV9-ek6M9aTQRC31pY4BOZ5w",
    "geo_fetched_at": "2026-12-10T04:11:05",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-3126b0504f",
@@ -2596,7 +2682,9 @@
    "geo_ref": "here:pds:place:158jx7ps-1040ebe7c1d3016f861367fd8d8fed91",
    "geo_fetched_at": "2026-12-10T04:11:06",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-6a9f7e87f4",
@@ -2654,7 +2742,9 @@
    "geo_fetched_at": "2026-12-10T04:20:39",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-987c82a6d6",
@@ -2762,7 +2852,9 @@
    "geo_ref": "ChIJO6QHmfg8aTQR-IebmeVzRnM",
    "geo_fetched_at": "2026-12-10T04:11:07",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-2130b7d1ea",
@@ -2820,7 +2912,9 @@
    "geo_fetched_at": "2026-12-10T04:11:08",
    "geo_approx": false,
    "price_source": "google",
-   "closed": "永久停業"
+   "closed": "永久停業",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-327206af5a",
@@ -2907,7 +3001,9 @@
    "geo_fetched_at": "2026-12-10T04:20:40",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-e7af1b4043",
@@ -2942,7 +3038,9 @@
    "geo_fetched_at": "2026-12-10T04:20:41",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c875858cca",
@@ -3002,7 +3100,9 @@
    "geo_ref": "here:pds:place:158jx7ps-8b42c8f479e004164adc6e44187a54d3",
    "geo_fetched_at": "2026-12-10T04:11:10",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-59dc97ed38",
@@ -3056,7 +3156,9 @@
    "geo_ref": "here:pds:place:158jx7ps-bfd0f727918509a80c6c1b2f30e0c741",
    "geo_fetched_at": "2026-12-10T04:11:10",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-5b6b44d35c",
@@ -3105,7 +3207,9 @@
    "geo_ref": "here:pds:place:1584186b-586aa7a63c7cb5534be67b6689b78571",
    "geo_fetched_at": "2026-12-10T04:11:11",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-8b6ef77063",
@@ -3121,12 +3225,8 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】外表很脆 肌肉很嫩，味道不錯，但是說要低嘛，好像也跟別的雞排沒什麼大差別"
-   ],
-   "reviews_tidy": [
-    "外表很脆、肉質鮮嫩，味道不錯，但跟一般雞排差異不大。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -3241,6 +3341,12 @@
      "geo_ref": "ChIJR2bc5Xg9aTQRput4JP45q3g",
      "geo_fetched_at": "2026-12-10T04:11:12"
     }
+   ],
+   "neutral": [
+    "【料理風味】外表很脆 肌肉很嫩，味道不錯，但是說要低嘛，好像也跟別的雞排沒什麼大差別"
+   ],
+   "neutral_tidy": [
+    "外表很脆、肉質鮮嫩，味道不錯，但跟一般雞排差異不大。"
    ]
   },
   {
@@ -3301,7 +3407,9 @@
    "geo_ref": "here:pds:place:158jx7ps-011650a4cd180a80f4319c2443ad4722",
    "geo_fetched_at": "2026-12-10T04:11:12",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-8efaf956e7",
@@ -3327,12 +3435,8 @@
     "湯包很大顆，肉餡鮮美不花俏，配上薑汁醬油非常完美。",
     "包子非常多汁，吃的時候要小心，不然很容易噴到褲子上。"
    ],
-   "counter": [
-    "【服務品質】每次來都需要小排一下"
-   ],
-   "counter_tidy": [
-    "每次來都需要排隊。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -3366,7 +3470,13 @@
    "geo_ref": "here:pds:place:158wsmc6-0b3b72e49270449eb71bb202535ab68a",
    "geo_fetched_at": "2026-12-10T04:11:12",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】每次來都需要小排一下"
+   ],
+   "neutral_tidy": [
+    "每次來都需要排隊。"
+   ]
   },
   {
    "id": "ext-493b1215cd",
@@ -3534,7 +3644,9 @@
      "geo_ref": "ChIJK80ZbEA9aTQRq87_VjhgQvk",
      "geo_fetched_at": "2026-12-10T04:14:59"
     }
-   ]
+   ],
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4cac28474d",
@@ -3547,12 +3659,8 @@
    "price": null,
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】鳳梨，跟芭樂混在一起味道…其實我覺得冰淇淋，就是中規中矩，沒有到什麼經驗的"
-   ],
-   "reviews_tidy": [
-    "鳳梨與芭樂混搭的冰淇淋，味道中規中矩，沒有特別驚豔。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -3612,7 +3720,13 @@
    "geo_ref": "here:pds:place:158jx7ps-2d0b42d47bab018c3cee6eab4e846b81",
    "geo_fetched_at": "2026-12-10T04:11:13",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [
+    "【料理風味】鳳梨，跟芭樂混在一起味道…其實我覺得冰淇淋，就是中規中矩，沒有到什麼經驗的"
+   ],
+   "neutral_tidy": [
+    "鳳梨與芭樂混搭的冰淇淋，味道中規中矩，沒有特別驚豔。"
+   ]
   },
   {
    "id": "ext-5f4c88deb2",
@@ -3666,7 +3780,9 @@
    "geo_ref": "here:pds:place:158wsmc4-1eb340efa15490752ee31947e78f3730",
    "geo_fetched_at": "2026-12-10T04:11:14",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-8e3b4b9406",
@@ -3748,7 +3864,9 @@
    "geo_ref": "ChIJ6euChRI9aTQRFWbtofrK26w",
    "geo_fetched_at": "2026-12-10T04:11:15",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-867b552d2d",
@@ -3965,7 +4083,9 @@
      "geo_ref": "here:pds:place:158jx7ps-7692bb033f7803dd5802ffefea92c542",
      "geo_fetched_at": "2026-12-10T04:11:16"
     }
-   ]
+   ],
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-17b5b0ad2e",
@@ -3981,14 +4101,8 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【服務品質】小丸子壽司，只要一開攤,人潮就爆滿",
-    "【料理風味】超多口味的花壽司，多款軍艦壽司，還有當日新鮮縣區的生魚片，有鮭魚、鮪魚、鰭魚"
-   ],
-   "reviews_tidy": [
-    "小丸子壽司一開攤人潮就爆滿。",
-    "花壽司口味多，還有軍艦壽司與當日新鮮的鮭魚、鮪魚、旗魚生魚片。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -4019,7 +4133,15 @@
    "geo_ref": "here:pds:place:158jx7ps-26a0c111225300bbd215b673763bde2e",
    "geo_fetched_at": "2026-12-10T04:11:16",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】小丸子壽司，只要一開攤,人潮就爆滿",
+    "【料理風味】超多口味的花壽司，多款軍艦壽司，還有當日新鮮縣區的生魚片，有鮭魚、鮪魚、鰭魚"
+   ],
+   "neutral_tidy": [
+    "小丸子壽司一開攤人潮就爆滿。",
+    "花壽司口味多，還有軍艦壽司與當日新鮮的鮭魚、鮪魚、旗魚生魚片。"
+   ]
   },
   {
    "id": "ext-ea77a9a43a",
@@ -4035,14 +4157,14 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
+   "reviews": [],
+   "reviews_tidy": [],
+   "counter": [
     "【料理風味】老肉飯和飯融合，好像一匹東西一樣，口感我就不太喜歡…牛肉麵的湯…濃鬱的…偏酸一點點的湯底"
    ],
-   "reviews_tidy": [
+   "counter_tidy": [
     "老肉飯口感我不太喜歡，牛肉麵湯頭濃郁，偏酸一點。"
    ],
-   "counter": [],
-   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -4071,7 +4193,9 @@
    "geo_ref": "here:pds:place:158wsmc3-af880a4f57f304833a087cfde16cfd1a",
    "geo_fetched_at": "2026-12-10T04:11:16",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-cfd793dd37",
@@ -4088,11 +4212,9 @@
    "hours": null,
    "closed_weekdays": [],
    "reviews": [
-    "【料理風味】咖哩口味的牛肉，這整個味道都很重，香味也很重…它料理有比較重鹹一點的日式咖哩，它比較沒有蔬菜的味道，然後帶一點溫溫的微辣",
     "【料理風味】烤布勒…它整體是那個牛奶糖的感覺，它很日系的口味，香氣滿特別的，口感有點水狀水狀…牛奶糖奶粉感，喔，這深得我們是，這個佈雷可以點錢"
    ],
    "reviews_tidy": [
-    "日式咖哩味道重鹹，帶點微辣，比較沒有蔬菜的味道。",
     "烤布蕾有牛奶糖的香氣，口感水潤，非常推薦點來吃。"
    ],
    "counter": [],
@@ -4136,7 +4258,13 @@
    "geo_ref": "here:pds:place:158wsmc6-9d49b66cc7fd4a14a05abbfb44b8fee0",
    "geo_fetched_at": "2026-12-10T04:11:17",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】咖哩口味的牛肉，這整個味道都很重，香味也很重…它料理有比較重鹹一點的日式咖哩，它比較沒有蔬菜的味道，然後帶一點溫溫的微辣"
+   ],
+   "neutral_tidy": [
+    "日式咖哩味道重鹹，帶點微辣，比較沒有蔬菜的味道。"
+   ]
   },
   {
    "id": "ext-8f6838c711",
@@ -4190,7 +4318,9 @@
    "geo_fetched_at": "2026-12-10T04:20:41",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b308b5e004",
@@ -4225,7 +4355,9 @@
    "geo_ref": "ChIJGwQeJgAXaTQRRfiCOmlc4HM",
    "geo_fetched_at": "2026-12-10T04:11:19",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c2277fd92b",
@@ -4277,7 +4409,9 @@
    "geo_ref": "here:pds:place:158wsmc6-3e8e512519964fb3bf278c53220beb96",
    "geo_fetched_at": "2026-12-10T04:11:19",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-537e0531ab",
@@ -4332,7 +4466,9 @@
    "geo_fetched_at": "2026-12-10T04:11:19",
    "geo_approx": false,
    "price_source": "google",
-   "closed": "永久停業"
+   "closed": "永久停業",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c643eafa69",
@@ -4392,7 +4528,9 @@
    "geo_ref": "here:pds:place:158wsmc6-3c453a57c7844aeeb4a5867e0df159ef",
    "geo_fetched_at": "2026-12-10T04:11:21",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-f0868d56ec",
@@ -4455,7 +4593,9 @@
    "geo_ref": "here:pds:place:158wsmc6-36100f692b034871ba5807d1d8a08f70",
    "geo_fetched_at": "2026-12-10T04:11:21",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-55721bd0c2",
@@ -4560,7 +4700,9 @@
    "geo_ref": "here:pds:place:158wsmc3-7aeb85f4eca486435626cada4885e579",
    "geo_fetched_at": "2026-12-10T04:11:22",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-508d326e0e",
@@ -4677,7 +4819,9 @@
    "geo_ref": "ChIJyTbQw7IiaTQReFCGAoq7abU",
    "geo_fetched_at": "2026-12-10T04:11:23",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-a5054ee67c",
@@ -4757,7 +4901,9 @@
    "geo_ref": "ChIJUx7q_hk9aTQRTAh3OjODP38",
    "geo_fetched_at": "2026-12-10T04:11:24",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-68c56de335",
@@ -4809,7 +4955,9 @@
    "geo_ref": "here:pds:place:158wsmcd-b428ef12a7db078ea26441aaa9833487",
    "geo_fetched_at": "2026-12-10T04:11:24",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-ef3d453639",
@@ -4844,7 +4992,9 @@
    "geo_fetched_at": "2026-12-10T04:22:27",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-2e013ee655",
@@ -4919,7 +5069,9 @@
    "geo_ref": "ChIJQ2XnIko9aTQRX4Ssyd8-xZM",
    "geo_fetched_at": "2026-12-10T04:11:26",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-05b035cd1a",
@@ -4954,7 +5106,9 @@
    "geo_fetched_at": "2026-12-10T04:20:43",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-68dd1bcc54",
@@ -5013,7 +5167,9 @@
    "geo_ref": "here:pds:place:15886a8b-cae640c1b53aaa267a2ef14cdb3ec134",
    "geo_fetched_at": "2026-12-10T04:11:27",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b320055a84",
@@ -5084,7 +5240,9 @@
    "geo_ref": "here:pds:place:158jx7ps-daafb2346ce003f7e8f199645ee5c3bc",
    "geo_fetched_at": "2026-12-10T04:11:28",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-eeecd32cde",
@@ -5155,7 +5313,9 @@
    "geo_ref": "here:pds:place:158jx7ps-daafb2346ce003f7e8f199645ee5c3bc",
    "geo_fetched_at": "2026-12-10T04:11:28",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-1de9d3dce8",
@@ -5172,12 +5332,8 @@
    "closed_weekdays": [],
    "reviews": [],
    "reviews_tidy": [],
-   "counter": [
-    "【服務品質】它這個外帶的那個排隊人，超多的…預估最少要等，20 30分鐘應該要"
-   ],
-   "counter_tidy": [
-    "外帶排隊人潮超多，至少要等20到30分鐘。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -5192,7 +5348,13 @@
    "geo_fetched_at": "2026-12-10T04:20:44",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [
+    "【服務品質】它這個外帶的那個排隊人，超多的…預估最少要等，20 30分鐘應該要"
+   ],
+   "neutral_tidy": [
+    "外帶排隊人潮超多，至少要等20到30分鐘。"
+   ]
   },
   {
    "id": "ext-40237ac775",
@@ -5255,7 +5417,9 @@
    "geo_ref": "here:pds:place:158wsmc6-8fbc29b1d4d74051b63b515a64924f13",
    "geo_fetched_at": "2026-12-10T04:11:29",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-f109914414",
@@ -5272,12 +5436,10 @@
    "hours": null,
    "closed_weekdays": [],
    "reviews": [
-    "【料理風味】蒜的味道會比較重一點，那酸甜滋味是平衡的…屬於低溫油泡，所以Q度也比較好，肉的香氣又贏上一家了…有吃到筍絲跟筍丁都有，是脆脆的口感",
-    "【料理風味】酸菜加豬血，它的湯頭就正常表現，淡淡的酸味，就酸菜的味道…剛好配肉圓，剛剛好，豬血的話，中規中矩"
+    "【料理風味】蒜的味道會比較重一點，那酸甜滋味是平衡的…屬於低溫油泡，所以Q度也比較好，肉的香氣又贏上一家了…有吃到筍絲跟筍丁都有，是脆脆的口感"
    ],
    "reviews_tidy": [
-    "蒜味較重，酸甜平衡，肉圓皮Q肉香，筍絲筍丁口感清脆。",
-    "旱溪肉圓的湯頭有淡淡酸菜味，配肉圓剛好，豬血則中規中矩。"
+    "蒜味較重，酸甜平衡，肉圓皮Q肉香，筍絲筍丁口感清脆。"
    ],
    "counter": [],
    "counter_tidy": [],
@@ -5309,7 +5471,13 @@
    "geo_ref": "here:pds:place:158jx7ps-6dbd0a2dfc4d015c3e69a2b89bfd6d74",
    "geo_fetched_at": "2026-12-10T04:11:30",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】酸菜加豬血，它的湯頭就正常表現，淡淡的酸味，就酸菜的味道…剛好配肉圓，剛剛好，豬血的話，中規中矩"
+   ],
+   "neutral_tidy": [
+    "旱溪肉圓的湯頭有淡淡酸菜味，配肉圓剛好，豬血則中規中矩。"
+   ]
   },
   {
    "id": "ext-2364325b69",
@@ -5325,12 +5493,8 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】107的珍奶，到底喝起來如何…跟一般外面賣的珍奶，真沒什麼差別…105的芭拉綠茶，確實 紅心芭拉味蠻甜的，最後90塊錢的米鞋，口味又是不錯的"
-   ],
-   "reviews_tidy": [
-    "春水堂珍奶跟外面差不多，紅心芭樂綠茶蠻甜的，米血口味不錯。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -5366,7 +5530,13 @@
    "geo_ref": "here:pds:place:158wsmc6-584fd7c60e2e4b12aa12b6fe35dd4966",
    "geo_fetched_at": "2026-12-10T04:11:30",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】107的珍奶，到底喝起來如何…跟一般外面賣的珍奶，真沒什麼差別…105的芭拉綠茶，確實 紅心芭拉味蠻甜的，最後90塊錢的米鞋，口味又是不錯的"
+   ],
+   "neutral_tidy": [
+    "春水堂珍奶跟外面差不多，紅心芭樂綠茶蠻甜的，米血口味不錯。"
+   ]
   },
   {
    "id": "ext-4917a85944",
@@ -5420,7 +5590,9 @@
    "geo_ref": "here:pds:place:158wsmc3-52e955edea663d34dee81474845448df",
    "geo_fetched_at": "2026-12-10T04:11:31",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-a40c1dfc8d",
@@ -5486,7 +5658,9 @@
    "geo_fetched_at": "2026-12-10T04:20:45",
    "geo_source": "google",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-3b59ce2208",
@@ -5564,7 +5738,9 @@
    "geo_ref": "ChIJqdbSypg9aTQRCXbgmNPY3Ho",
    "geo_fetched_at": "2026-12-10T04:11:32",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-0c62b084fc",
@@ -5577,12 +5753,8 @@
    "price": null,
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】消失第一,就是招牌鵝肉，另外,港式三寶也是招牌，烤鴨、叉燒、港式玫瑰油雞腿"
-   ],
-   "reviews_tidy": [
-    "朝日鵝的招牌鵝肉必點，港式三寶的烤鴨、叉燒與玫瑰油雞腿也很推薦。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -5613,7 +5785,13 @@
    "geo_ref": "here:pds:place:158wsmcd-66e8d90d17a345bee10629b24f77a83b",
    "geo_fetched_at": "2026-12-10T04:11:33",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [
+    "【料理風味】消失第一,就是招牌鵝肉，另外,港式三寶也是招牌，烤鴨、叉燒、港式玫瑰油雞腿"
+   ],
+   "neutral_tidy": [
+    "朝日鵝的招牌鵝肉必點，港式三寶的烤鴨、叉燒與玫瑰油雞腿也很推薦。"
+   ]
   },
   {
    "id": "ext-f396b2f8a8",
@@ -5665,7 +5843,9 @@
    "geo_ref": "here:pds:place:158wsmc3-242144daa9ce83add530e03a7618c092",
    "geo_fetched_at": "2026-12-10T04:11:33",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-3fd7dd3f07",
@@ -5678,12 +5858,8 @@
    "price": null,
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】它裡面有檸檬的味道 檸檬 所以會帶一點酸度…所以它做成甜的反而就有點把 可麗餅的餅皮 當成是甜筒的"
-   ],
-   "reviews_tidy": [
-    "桐生日式可麗餅帶有檸檬酸度，把餅皮當成甜筒吃，口感很特別。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -5740,7 +5916,13 @@
    "geo_ref": "here:pds:place:158wsmc6-5a0a4829c4cd48e8a197284d96c7b457",
    "geo_fetched_at": "2026-12-10T04:11:34",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [
+    "【料理風味】它裡面有檸檬的味道 檸檬 所以會帶一點酸度…所以它做成甜的反而就有點把 可麗餅的餅皮 當成是甜筒的"
+   ],
+   "neutral_tidy": [
+    "桐生日式可麗餅帶有檸檬酸度，把餅皮當成甜筒吃，口感很特別。"
+   ]
   },
   {
    "id": "ext-eec788118d",
@@ -5792,7 +5974,9 @@
    "geo_ref": "here:pds:place:158wsmc6-5acf1029d0d8b7d897ddc3fc2745dcb7",
    "geo_fetched_at": "2026-12-10T04:11:35",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-f63496c335",
@@ -5829,7 +6013,9 @@
    "geo_fetched_at": "2026-12-10T04:20:46",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-223f709e77",
@@ -5845,14 +6031,8 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】一般的麵線糊，就是大腸麵線 對不對，這邊沒有大腸，它就是肉羹，蚵仔跟這個魷魚嘴，少見了吧",
-    "【料理風味】臭豆腐坦白講…它也不是我的第一名，但是在這邊吃的就是一個，老味道"
-   ],
-   "reviews_tidy": [
-    "正老牌麵線糊沒有大腸，而是放肉羹、蚵仔跟魷魚嘴，相當少見。",
-    "正老牌臭豆腐雖然不是我心中的第一名，但吃的是一種老味道。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -5909,7 +6089,15 @@
    "geo_ref": "ChIJjeHhaRo9aTQRZHefm38fAQs",
    "geo_fetched_at": "2026-12-10T04:11:36",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】一般的麵線糊，就是大腸麵線 對不對，這邊沒有大腸，它就是肉羹，蚵仔跟這個魷魚嘴，少見了吧",
+    "【料理風味】臭豆腐坦白講…它也不是我的第一名，但是在這邊吃的就是一個，老味道"
+   ],
+   "neutral_tidy": [
+    "正老牌麵線糊沒有大腸，而是放肉羹、蚵仔跟魷魚嘴，相當少見。",
+    "正老牌臭豆腐雖然不是我心中的第一名，但吃的是一種老味道。"
+   ]
   },
   {
    "id": "ext-8b928724b6",
@@ -5965,7 +6153,9 @@
    "geo_ref": "here:pds:place:158wsmc3-0f2106f70c12c7d4ab8f360743bcec23",
    "geo_fetched_at": "2026-12-10T04:11:37",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-e1c0783bf8",
@@ -5983,12 +6173,10 @@
    "closed_weekdays": [],
    "reviews": [
     "【料理風味】無錫肉骨頭…大關厚切,也不會讓你感受到有那種塞牙的質地…雖然說色澤看是濃醇,但其實風味上,那絕對不會說過於鹹膩，甚至比較偏向一股淡淡的甘甜香氣",
-    "【料理風味】排骨蛋炒飯…炒飯整理的風味吃起來真的是比較偏向清淡型的,，不會說什麼特別濃烈的鍋氣感,，而是淡淡的雞蛋香清重的風味…炒飯，那這人就是正常發揮",
     "【料理風味】用玫瑰醬搭配上豬板油,，所以說你咬下去,絕對是充分會流湯的，然後整體的風味呢,真的就是玫瑰的花香帶一點微甜…同時又會在補上外層麵皮帶有一定厚度的Q勁"
    ],
    "reviews_tidy": [
     "沁園春的無錫肉骨頭肉質軟嫩不塞牙，風味甘甜，完全不會鹹膩。",
-    "沁園春的排骨蛋炒飯風味清淡，帶有淡淡蛋香，表現中規中矩。",
     "沁園春的玫瑰包咬下會流湯，玫瑰花香帶點微甜，麵皮很有Q勁。"
    ],
    "counter": [],
@@ -6093,6 +6281,12 @@
      "geo_ref": "here:pds:place:158wsmc6-e031ff1e78e73375df474b9752ceb85a",
      "geo_fetched_at": "2026-12-10T04:11:38"
     }
+   ],
+   "neutral": [
+    "【料理風味】排骨蛋炒飯…炒飯整理的風味吃起來真的是比較偏向清淡型的,，不會說什麼特別濃烈的鍋氣感,，而是淡淡的雞蛋香清重的風味…炒飯，那這人就是正常發揮"
+   ],
+   "neutral_tidy": [
+    "沁園春的排骨蛋炒飯風味清淡，帶有淡淡蛋香，表現中規中矩。"
    ]
   },
   {
@@ -6141,7 +6335,9 @@
    "geo_ref": "here:pds:place:158wsmc9-2a46bcdaa5b64150915aa9a3e0a8b355",
    "geo_fetched_at": "2026-12-10T04:11:38",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-1fa9233a52",
@@ -6199,7 +6395,9 @@
    "geo_ref": "here:pds:place:158wsmc3-5029039ad6864870b3a484571a89865b",
    "geo_fetched_at": "2026-12-10T04:11:39",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-3a366a7202",
@@ -6270,7 +6468,9 @@
    "geo_fetched_at": "2026-12-10T04:20:46",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-2ab8b77ecc",
@@ -6348,7 +6548,9 @@
    "geo_ref": "ChIJec6_eHc9aTQRWsXWP4mSQ7s",
    "geo_fetched_at": "2026-12-10T04:11:41",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c48704fd3a",
@@ -6400,7 +6602,9 @@
    "geo_ref": "here:pds:place:158wsmc3-26f109ea2d66406ca4290efcd5981513",
    "geo_fetched_at": "2026-12-10T04:11:41",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-9b2baf3ed2",
@@ -6475,7 +6679,9 @@
    "geo_ref": "ChIJedZW-Bo9aTQRKqiNjsGpuu8",
    "geo_fetched_at": "2026-12-10T04:11:42",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-f9fc842abf",
@@ -6536,7 +6742,9 @@
    "geo_ref": "here:pds:place:158jx7ps-5370b26917a10ace7e6e99bd8f8f1fce",
    "geo_fetched_at": "2026-12-10T04:11:42",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-691e69e116",
@@ -6616,7 +6824,9 @@
    "geo_ref": "here:pds:place:158d408k-6579cd39717805c704610f371fb243e2",
    "geo_fetched_at": "2026-12-10T04:11:43",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-a3df0864df",
@@ -6672,7 +6882,9 @@
    "geo_ref": "here:pds:place:158httek-8ccb374186090fc16dded870a4968189",
    "geo_fetched_at": "2026-12-10T04:11:43",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-870e97b0d4",
@@ -6722,7 +6934,9 @@
    "geo_ref": "here:pds:place:158wsmcd-aa31f48308974269b585dff49d51a2ee",
    "geo_fetched_at": "2026-12-10T04:11:44",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-51245cb834",
@@ -6956,7 +7170,9 @@
      "geo_ref": "ChIJ0ScEX3Y9aTQRFKq8EiG1NpY",
      "geo_fetched_at": "2026-12-10T04:20:47"
     }
-   ]
+   ],
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4bf8db5f30",
@@ -7008,7 +7224,9 @@
    "geo_ref": "here:pds:place:158wsmcd-d1f5d417ddf5b2fd9be46e596548ccae",
    "geo_fetched_at": "2026-12-10T04:11:45",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-e1226e4b94",
@@ -7079,7 +7297,9 @@
    "geo_ref": "here:pds:place:158jx7ps-7151703cca220286ef12821e24ed17f6",
    "geo_fetched_at": "2026-12-10T04:11:45",
    "geo_approx": false,
-   "price_source": "影片"
+   "price_source": "影片",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-65deca29b2",
@@ -7133,7 +7353,9 @@
    "geo_ref": "here:pds:place:158wsmc3-351ef4e91ad4475b93a4f4f2ec9f2a69",
    "geo_fetched_at": "2026-12-10T04:11:46",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-a9b5964cc2",
@@ -7168,7 +7390,9 @@
    "geo_ref": "here:pds:place:158wsmc6-99dec8f92867bdcf8caa7bf6e7efee6e",
    "geo_fetched_at": "2026-12-10T04:11:46",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-ea8325735f",
@@ -7203,7 +7427,9 @@
    "geo_fetched_at": "2026-12-10T04:20:48",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-45994a8b29",
@@ -7283,7 +7509,9 @@
    "geo_fetched_at": "2026-12-10T04:20:49",
    "geo_source": "google",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-6fc0e18f6d",
@@ -7339,7 +7567,9 @@
    "geo_ref": "here:pds:place:1588lxx5-d44ce4aaee210883d54501532f044ff1",
    "geo_fetched_at": "2026-12-10T04:11:48",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-ab5a97d478",
@@ -7411,7 +7641,9 @@
    "geo_ref": "here:pds:place:158wsmc6-9d33d715be21f8625b6c292f1a4330d1",
    "geo_fetched_at": "2026-12-10T04:11:49",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-db48b4e583",
@@ -7474,7 +7706,9 @@
    "geo_ref": "here:pds:place:158wsmc3-29572b645861aab0b942c248da181771",
    "geo_fetched_at": "2026-12-10T04:11:49",
    "geo_approx": false,
-   "price_source": "影片"
+   "price_source": "影片",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-be5bfcd48a",
@@ -7528,7 +7762,9 @@
    "geo_ref": "here:pds:place:158wsmc3-b7caa204c70a6d9f3e8028d697d96531",
    "geo_fetched_at": "2026-12-10T04:11:50",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-862b755edb",
@@ -7546,12 +7782,8 @@
    ],
    "hours": null,
    "closed_weekdays": [],
-   "reviews": [
-    "【料理風味】花生醬很黏口，配當點肉燥的香，蠻特別的…加的麻醬好吃，不過整體口味，有點重，有點鹹"
-   ],
-   "reviews_tidy": [
-    "立偉麵食的花生醬黏口，配上肉燥很特別，但整體口味偏鹹。"
-   ],
+   "reviews": [],
+   "reviews_tidy": [],
    "counter": [],
    "counter_tidy": [],
    "source_count": 1,
@@ -7582,7 +7814,13 @@
    "geo_ref": "here:pds:place:158wsmc6-5965f855aa398986c59d813b4f2c5fd9",
    "geo_fetched_at": "2026-12-10T04:11:50",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【料理風味】花生醬很黏口，配當點肉燥的香，蠻特別的…加的麻醬好吃，不過整體口味，有點重，有點鹹"
+   ],
+   "neutral_tidy": [
+    "立偉麵食的花生醬黏口，配上肉燥很特別，但整體口味偏鹹。"
+   ]
   },
   {
    "id": "ext-0527a4316e",
@@ -7665,7 +7903,9 @@
    "geo_ref": "here:pds:place:158wsmc6-611566d423824d8596f8260fefb96b26",
    "geo_fetched_at": "2026-12-10T04:11:51",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-ade950e893",
@@ -7719,7 +7959,9 @@
    "geo_ref": "here:pds:place:158wsmc7-869ba81725972f88f030ce12c90e045b",
    "geo_fetched_at": "2026-12-10T04:11:51",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b46ed8a025",
@@ -7824,7 +8066,9 @@
    "geo_ref": "ChIJ3TP-nrk9aTQRL-AxxX1dTMM",
    "geo_fetched_at": "2026-12-10T04:11:52",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b43c64b7e3",
@@ -7902,7 +8146,9 @@
    "geo_ref": "ChIJiZtI9iM9aTQRIGRHR2zXmOc",
    "geo_fetched_at": "2026-12-10T04:11:53",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-8684a67c0f",
@@ -7980,7 +8226,9 @@
    "geo_ref": "here:pds:place:158wsmc6-c309ce9efe4c6f66a30e6808f0ce9155",
    "geo_fetched_at": "2026-12-10T04:11:53",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-d1adf8cf68",
@@ -8043,7 +8291,9 @@
    "geo_fetched_at": "2026-12-10T04:20:49",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-111ede4ac5",
@@ -8067,12 +8317,8 @@
     "繡球麵店的土豆絲鮮脆酸香，紅燒蓮藕帶有麻辣刺激，非常解膩。",
     "繡球麵店氛圍輕鬆，吧台區設計精緻，是很特別的麵館體驗。"
    ],
-   "counter": [
-    "【服務品質】排隊人潮最為洶湧的一間…每週呢只有開五六日三天"
-   ],
-   "counter_tidy": [
-    "繡球麵店排隊人潮洶湧，每週只營業五、六、日三天。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -8127,7 +8373,13 @@
    "geo_ref": "ChIJ73Fo2iY9aTQRBn3Wjl_mi9U",
    "geo_fetched_at": "2026-12-10T04:11:55",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】排隊人潮最為洶湧的一間…每週呢只有開五六日三天"
+   ],
+   "neutral_tidy": [
+    "繡球麵店排隊人潮洶湧，每週只營業五、六、日三天。"
+   ]
   },
   {
    "id": "ext-11ee612885",
@@ -8184,7 +8436,9 @@
    "geo_ref": "here:pds:place:158wsmc3-845cf756f5574ae3b554d2d4d9f03222",
    "geo_fetched_at": "2026-12-10T04:11:55",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-11e2ec6e9f",
@@ -8242,7 +8496,9 @@
    "geo_fetched_at": "2026-12-10T04:11:56",
    "geo_approx": false,
    "price_source": "google",
-   "closed": "暫停營業"
+   "closed": "暫停營業",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-7ae107ae9d",
@@ -8301,7 +8557,9 @@
    "geo_ref": "here:pds:place:158wsmc3-83dea9c7c89d41749f361a0245fe74b5",
    "geo_fetched_at": "2026-12-10T04:11:56",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-6daba0a464",
@@ -8355,7 +8613,9 @@
    "geo_ref": "here:pds:place:158jx7ps-9805e60283ac081fae0b73aa144c73d1",
    "geo_fetched_at": "2026-12-10T04:11:57",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-231346f667",
@@ -8433,7 +8693,9 @@
    "geo_ref": "here:pds:place:158wsmc3-a13721d9e6a94cda9142611c27668e2e",
    "geo_fetched_at": "2026-12-10T04:11:58",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-19f8a041a1",
@@ -8485,7 +8747,9 @@
    "geo_ref": "here:pds:place:158wsmc6-c1b1bf6adc2b7800de9fe6a16bdcf0f9",
    "geo_fetched_at": "2026-12-10T04:11:58",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-031ba88012",
@@ -8523,7 +8787,9 @@
    "geo_fetched_at": "2026-12-10T04:11:58",
    "geo_approx": false,
    "price_source": null,
-   "closed": "永久停業"
+   "closed": "永久停業",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4a029ee8fc",
@@ -8547,12 +8813,8 @@
    "reviews_tidy": [
     "老陳海南雞飯的雞肉舒肥處理很嫩，打拋豬非常下飯，米飯粒粒分明。"
    ],
-   "counter": [
-    "【用餐氛圍】內用空間也是比較狹小一點，所以位置沒有到很多"
-   ],
-   "counter_tidy": [
-    "老陳海南雞飯內用空間較狹小，座位數不多。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -8586,7 +8848,13 @@
    "geo_ref": "here:pds:place:158wsmc6-9146d81fb2c320b7868dcc4127956141",
    "geo_fetched_at": "2026-12-10T04:11:59",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【用餐氛圍】內用空間也是比較狹小一點，所以位置沒有到很多"
+   ],
+   "neutral_tidy": [
+    "老陳海南雞飯內用空間較狹小，座位數不多。"
+   ]
   },
   {
    "id": "ext-20c7d2bcdd",
@@ -8646,7 +8914,9 @@
    "geo_ref": "here:pds:place:158wsmc3-0938a88aef4ce70696872905d22493b6",
    "geo_fetched_at": "2026-12-10T04:11:59",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-de8d848f7e",
@@ -8681,7 +8951,9 @@
    "geo_fetched_at": "2026-12-10T04:20:50",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c22e0d6822",
@@ -8735,7 +9007,9 @@
    "geo_ref": "here:pds:place:158jx7ps-337affef50630eecb68631f620bce1f3",
    "geo_fetched_at": "2026-12-10T04:12:01",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-d9aba1180e",
@@ -8792,7 +9066,9 @@
    "geo_ref": "here:pds:place:158wsmc3-466797d58c7d1def4a8fe9fe27f2c24e",
    "geo_fetched_at": "2026-12-10T04:12:01",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-267e457da2",
@@ -8844,7 +9120,9 @@
    "geo_ref": "here:pds:place:158jx7ps-d40567379d2603651f3e5872ee2e550b",
    "geo_fetched_at": "2026-12-10T04:12:01",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-d35c71e04a",
@@ -8892,7 +9170,9 @@
    "geo_ref": "here:pds:place:158wsmcd-00b98a90666763e427492064ca6acc62",
    "geo_fetched_at": "2026-12-10T04:12:02",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-736ebc1daf",
@@ -8950,7 +9230,9 @@
    "geo_ref": "here:pds:place:158wsmc3-86a10c7c9414465bbd560fa058ef7667",
    "geo_fetched_at": "2026-12-10T04:12:02",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-bc8a3c518d",
@@ -9145,7 +9427,9 @@
      "geo_ref": "ChIJkQR3yhI9aTQRfIFPDYBWsko",
      "geo_fetched_at": "2026-12-10T04:15:04"
     }
-   ]
+   ],
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-5d5d9565b4",
@@ -9227,7 +9511,9 @@
    "geo_ref": "here:pds:place:158ff4c8-781499742cfb52e3ebc323864516e90e",
    "geo_fetched_at": "2026-12-10T04:12:03",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-03a226baf6",
@@ -9279,7 +9565,9 @@
    "geo_ref": "here:pds:place:158wsmc6-a2a87b3193a42a3568b79ad2361c1981",
    "geo_fetched_at": "2026-12-10T04:12:04",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-321c1d4599",
@@ -9301,12 +9589,8 @@
    "reviews_tidy": [
     "烤鴨皮超脆，鴨油香氣十足，是我心目中的第一名。"
    ],
-   "counter": [
-    "【服務品質】一定要提早先訂喔，不然很容易撲孔，我已經撲孔過兩次了"
-   ],
-   "counter_tidy": [
-    "生意很好，一定要提早預訂，不然很容易撲空。"
-   ],
+   "counter": [],
+   "counter_tidy": [],
    "source_count": 1,
    "sources": [
     {
@@ -9321,7 +9605,13 @@
    "geo_fetched_at": "2026-12-10T04:22:28",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [
+    "【服務品質】一定要提早先訂喔，不然很容易撲孔，我已經撲孔過兩次了"
+   ],
+   "neutral_tidy": [
+    "生意很好，一定要提早預訂，不然很容易撲空。"
+   ]
   },
   {
    "id": "ext-0af5f06e9f",
@@ -9373,7 +9663,9 @@
    "geo_ref": "here:pds:place:158aabd1-0abb68cb34a80b467fec4675e64d9848",
    "geo_fetched_at": "2026-12-10T04:12:05",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-9ec2b17674",
@@ -9425,7 +9717,9 @@
    "geo_ref": "here:pds:place:1588lxx5-6d747d6831d509bdbd1da1e91aaf570f",
    "geo_fetched_at": "2026-12-10T04:12:05",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-ad123ef791",
@@ -9482,7 +9776,9 @@
    "geo_ref": "here:pds:place:158wsmc3-f374fa8faf25884c0299c7d34394106a",
    "geo_fetched_at": "2026-12-10T04:12:06",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-cc3fa0f23d",
@@ -9656,7 +9952,9 @@
      "geo_ref": "ChIJu21qgaoVaTQRZKNKYlD7g08",
      "geo_fetched_at": "2026-12-10T04:15:05"
     }
-   ]
+   ],
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-9664eac3b0",
@@ -9708,7 +10006,9 @@
    "geo_ref": "here:pds:place:158wsmc9-3c21c7d29740fd1fd0146c0eae4fac2d",
    "geo_fetched_at": "2026-12-10T04:12:07",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-e097b1b01e",
@@ -9788,7 +10088,9 @@
    "geo_ref": "ChIJNwtTQDo9aTQRroFkTPe34tU",
    "geo_fetched_at": "2026-12-10T04:12:08",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c5f111f36e",
@@ -9851,7 +10153,9 @@
    "geo_ref": "here:pds:place:158wsmc6-bdaa6692e99640d0852576eed417f785",
    "geo_fetched_at": "2026-12-10T04:12:08",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-e9cb21af73",
@@ -9929,7 +10233,9 @@
    "geo_ref": "ChIJZWH89UY9aTQRzM3mCFKJwtg",
    "geo_fetched_at": "2026-12-10T04:12:09",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-c5e3c4fc1c",
@@ -9983,7 +10289,9 @@
    "geo_ref": "here:pds:place:158wsmc6-4eef2e7ebac91dfb4b591e1ecc794b83",
    "geo_fetched_at": "2026-12-10T04:12:10",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-283519dfa2",
@@ -10041,7 +10349,9 @@
    "geo_ref": "here:pds:place:158wsmc6-e44b894ebd8eb746685fc72814bd18e6",
    "geo_fetched_at": "2026-12-10T04:12:11",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-34dec4b05c",
@@ -10059,23 +10369,19 @@
    "closed_weekdays": [],
    "reviews": [
     "【料理風味】炸物區…還有這個地瓜…超甜…肉燥…滷肉飯…滿喜歡的…它的特色就是，濕濕的，然後肉就肥肥的…鐵板麵還滿好吃的",
-    "【料理風味】這第一項我覺得，他就是有種像麵包口感，但上面的焗烤給的非常薄…我是覺得他的肉蠻好吃的，然後就可以嚼得出那種，牛肉的味道，不過他那條雞是真的太硬了",
-    "【料理風味】我覺得鮭魚就是，中鮭中鮭的，就是好吃的鮭魚，就是正常我們去全聯買，到自己煎的鮭魚",
-    "【CP 值】點個那個豬排，加十幾塊，你就只有一個主餐，再一個自助爸對不對，自助爸 你的那個，自助爸就要兩百八了",
     "【用餐氛圍】我們之前其實，我排過別家，貴族世家秘密，好像就覺得，他們的環境，就沒有這裡那麼棒…這間的話，是在中間，所以它看起來很豐富，然後我環境回去，覺得這裡比較好"
    ],
    "reviews_tidy": [
     "自助吧的地瓜超甜，滷肉飯濕潤肥美，鐵板麵也很好吃。",
-    "牛肉肉質不錯，但雞排口感太硬，焗烤部分給得太薄。",
-    "鮭魚表現正常，就像自己在家煎的一樣。",
-    "點豬排加自助吧的價格，自助吧本身就佔了大部分費用。",
     "這間分店環境比其他家好，餐點看起來也很豐富。"
    ],
    "counter": [
-    "【服務品質】要吃之前的外面呢，是排爆，爆到不行的那種爆…禮拜五 下午一點半，我們剛木蘭說，他等了七煮前面，然後聽說他們假日真的是，非常誇張那種"
+    "【料理風味】這第一項我覺得，他就是有種像麵包口感，但上面的焗烤給的非常薄…我是覺得他的肉蠻好吃的，然後就可以嚼得出那種，牛肉的味道，不過他那條雞是真的太硬了",
+    "【CP 值】點個那個豬排，加十幾塊，你就只有一個主餐，再一個自助爸對不對，自助爸 你的那個，自助爸就要兩百八了"
    ],
    "counter_tidy": [
-    "假日生意非常誇張，平日下午也要排隊，建議避開尖峰。"
+    "牛肉肉質不錯，但雞排口感太硬，焗烤部分給得太薄。",
+    "點豬排加自助吧的價格，自助吧本身就佔了大部分費用。"
    ],
    "source_count": 1,
    "sources": [
@@ -10131,7 +10437,15 @@
    "geo_ref": "ChIJZfGjKgAXaTQR3ePMrYKI_jE",
    "geo_fetched_at": "2026-12-10T04:12:12",
    "geo_approx": false,
-   "price_source": "影片"
+   "price_source": "影片",
+   "neutral": [
+    "【料理風味】我覺得鮭魚就是，中鮭中鮭的，就是好吃的鮭魚，就是正常我們去全聯買，到自己煎的鮭魚",
+    "【服務品質】要吃之前的外面呢，是排爆，爆到不行的那種爆…禮拜五 下午一點半，我們剛木蘭說，他等了七煮前面，然後聽說他們假日真的是，非常誇張那種"
+   ],
+   "neutral_tidy": [
+    "鮭魚表現正常，就像自己在家煎的一樣。",
+    "假日生意非常誇張，平日下午也要排隊，建議避開尖峰。"
+   ]
   },
   {
    "id": "ext-3471c52a1a",
@@ -10209,7 +10523,9 @@
    "geo_ref": "ChIJ26-6a7Y9aTQRhIBUQ3ROJ_w",
    "geo_fetched_at": "2026-12-10T04:12:13",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-9539a71327",
@@ -10283,7 +10599,9 @@
    "geo_ref": "ChIJJXIwNGY9aTQRwVqRydC3ABc",
    "geo_fetched_at": "2026-12-10T04:12:14",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-33337bbebe",
@@ -10361,7 +10679,9 @@
    "geo_ref": "ChIJ_7QT-Ug9aTQRM2fHh2TKNGc",
    "geo_fetched_at": "2026-12-10T04:12:15",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-aa13c3cc82",
@@ -10421,7 +10741,9 @@
    "geo_ref": "here:pds:place:158wsmc6-8cbd679db8113faa0e34905ee0b15b9a",
    "geo_fetched_at": "2026-12-10T04:12:16",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-5544db97e7",
@@ -10486,7 +10808,9 @@
    "geo_ref": "ChIJn6aKFE09aTQRubbAhuoIgSI",
    "geo_fetched_at": "2026-12-10T04:12:17",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-b3d8fb8cfa",
@@ -10521,7 +10845,9 @@
    "geo_fetched_at": "2026-12-10T04:20:52",
    "geo_source": "google",
    "geo_approx": true,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-bdb380d506",
@@ -10580,7 +10906,9 @@
    "geo_ref": "here:pds:place:158wsmbf-e7441d2631674cf29d6321b67ae6d0e7",
    "geo_fetched_at": "2026-12-10T04:12:19",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-6920823f09",
@@ -10640,7 +10968,9 @@
    "geo_ref": "here:pds:place:158wsmc6-d480dbff00d74e2e92e4459538ccf398",
    "geo_fetched_at": "2026-12-10T04:12:19",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-7debd45344",
@@ -10714,7 +11044,9 @@
    "geo_ref": "here:pds:place:158wsmc6-9599fc8732c34e9cb8fac96984e12871",
    "geo_fetched_at": "2026-12-10T04:12:20",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-d3db5694c1",
@@ -10772,7 +11104,9 @@
    "geo_ref": "here:pds:place:158wsmc6-0dfc97c71cd888c7dc11a0bb7f9a22b0",
    "geo_fetched_at": "2026-12-10T04:12:21",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-5c4d945578",
@@ -10829,7 +11163,9 @@
    "geo_ref": "here:pds:place:158wsmc9-567d7ba640b218ee1a1ee1328d4739ad",
    "geo_fetched_at": "2026-12-10T04:12:22",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-0a7af0fbc3",
@@ -10890,7 +11226,9 @@
    "geo_fetched_at": "2026-12-10T04:12:22",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-cb0f446f00",
@@ -11002,7 +11340,9 @@
    "geo_ref": "ChIJ283nfh49aTQRu3I2DWLb0JY",
    "geo_fetched_at": "2026-12-10T04:12:23",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-6333529ea0",
@@ -11068,7 +11408,9 @@
    "geo_ref": "ChIJ3VLbX9oXaTQRdehH1Vt1hPw",
    "geo_fetched_at": "2026-12-10T04:12:24",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-4d2c8cb2ee",
@@ -11142,7 +11484,9 @@
    "geo_ref": "ChIJcUXpGPw9aTQR7A5Y2SRwJeQ",
    "geo_fetched_at": "2026-12-10T04:12:25",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-2fdf9731d3",
@@ -11220,7 +11564,9 @@
    "geo_fetched_at": "2026-12-10T04:20:52",
    "geo_source": "google",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-edd57289ea",
@@ -11235,12 +11581,10 @@
    "closed_weekdays": [],
    "reviews": [
     "【用餐氛圍｜一個人、獨自】極少數,，一個人也可以爽吃的型別",
-    "【料理風味】玉霓鮮嫩雞骨球套餐…因為它有加入椰奶的元素…偏向鹹香還有椰奶的微甜…你要我說它有到極度下飯,，不至於",
     "【料理風味】越劍蝦仁與萊菇,，海味濃厚,，口感又很豐富…打底的會一直射著雖然說看似蛋,，但絕對是充分的融合了蒜香、，海藻風味以及雞蛋的香氣，搭配上脆嫩帶Q的大蝦仁"
    ],
    "reviews_tidy": [
     "這間店很適合一個人來用餐。",
-    "雞肉套餐帶有椰奶香氣，鹹甜適中，但沒有到非常下飯。",
     "蝦仁脆嫩，底下的蛋融合了蒜香與海藻風味，口感豐富。"
    ],
    "counter": [],
@@ -11273,7 +11617,13 @@
    "geo_ref": "here:pds:place:158wsmc3-4e16d09b5ad8f7b0df44119e481df079",
    "geo_fetched_at": "2026-12-10T04:12:26",
    "geo_approx": false,
-   "price_source": null
+   "price_source": null,
+   "neutral": [
+    "【料理風味】玉霓鮮嫩雞骨球套餐…因為它有加入椰奶的元素…偏向鹹香還有椰奶的微甜…你要我說它有到極度下飯,，不至於"
+   ],
+   "neutral_tidy": [
+    "雞肉套餐帶有椰奶香氣，鹹甜適中，但沒有到非常下飯。"
+   ]
   },
   {
    "id": "ext-9f8e52bb38",
@@ -11332,7 +11682,9 @@
    "geo_ref": "here:pds:place:158wsmc3-a20035e2341647078213dde62c8833e9",
    "geo_fetched_at": "2026-12-10T04:12:27",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-ee444e3c82",
@@ -11393,7 +11745,9 @@
    "geo_ref": "here:pds:place:158wsm9x-83c9782bc7ae439e8faf8b6f827f3caf",
    "geo_fetched_at": "2026-12-10T04:12:28",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-bbb3478ef2",
@@ -11449,7 +11803,9 @@
    "geo_ref": "here:pds:place:158wsmc6-5b28a451264fc77bf3a04b871ded5eae",
    "geo_fetched_at": "2026-12-10T04:12:28",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-49b33c53e3",
@@ -11507,7 +11863,9 @@
    "geo_ref": "here:pds:place:158wsmc6-160e97d3c803496fb97b30c09f717c70",
    "geo_fetched_at": "2026-12-10T04:12:29",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   },
   {
    "id": "ext-fa8f0d509f",
@@ -11564,7 +11922,9 @@
    "geo_fetched_at": "2026-12-10T04:20:53",
    "geo_source": "here",
    "geo_approx": false,
-   "price_source": "google"
+   "price_source": "google",
+   "neutral": [],
+   "neutral_tidy": []
   }
  ]
 }

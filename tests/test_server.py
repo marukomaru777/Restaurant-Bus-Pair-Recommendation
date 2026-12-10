@@ -116,7 +116,8 @@ class ServerTest(unittest.TestCase):
         assert "evidence_summary" in res["recommended"][0] and res["recommended"][0]["evidence_summary"] is None
         review = "【料理風味】好吃"
         x = {"r": {"id": "R1", "name": "甲", "reviews": [review], "reviews_tidy": ["整理過"], "counter": [review, "沒整理", "看不懂"], "counter_tidy": ["整理過", None, ""]}, "checks": {}, "state": "T", "rel": 1, "quote": review}
-        assert item_json(x)["evidence_summary"] == "整理過" and item_json(x)["counter_summaries"] == ["整理過", None, None]
+        assert item_json({**x, "r": {**x["r"], "neutral": ["要訂位"], "neutral_tidy": ["要先訂位"]}})["neutral_evidence"] == ["要訂位"]
+        assert item_json(x)["neutral_summaries"] == [] and item_json(x)["evidence_summary"] == "整理過" and item_json(x)["counter_summaries"] == ["整理過", None, None]
         # /recheck：儲存的推薦當天重查一家店的交通；不呼叫 Gemini
         status, re1 = post_to("/recheck", {**good, "id": res["recommended"][0]["id"], "relevance": 0.8})
         assert status == 200 and "realtime" not in re1, re1

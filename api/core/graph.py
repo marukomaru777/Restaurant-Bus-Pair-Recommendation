@@ -11,13 +11,14 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
-from proto import distance_m
+from proto import GROUPS, distance_m
 from settings import MissingKey, secret, setting
 
 FILE = Path(__file__).parents[2] / "offline-data" / "knowledge_graph.json"
 
 
 # 店的屬性只能是單純的值：巢狀的欄位存成 JSON 字串
+OLD_STANCE = {"支持": "正面", "反證": "反面"}   # 還沒重新匯入的圖譜用的是舊名稱
 NESTED = ("hours", "opening_hours", "sources", "branches")
 
 AROUND = """
@@ -69,7 +70,7 @@ def around(origin):
 
 def shop_props(shop, order):
     """店家資料 → 圖譜「店」節點的屬性；評論另存成片段節點。"""
-    plain = {k: v for k, v in shop.items() if k not in ("id", "reviews", "reviews_tidy", "counter", "counter_tidy")}
+    plain = {k: v for k, v in shop.items() if k not in ("id", *GROUPS.values(), *(k + "_tidy" for k in GROUPS.values()))}
     return {"order": order, **{k: json.dumps(v, ensure_ascii=False) if k in NESTED and v is not None else v for k, v in plain.items()}}
 
 
@@ -77,8 +78,8 @@ def read_shop(props, frags):
     """shop_props 的反向：「店」節點與它的片段 → 和 restaurants.json 相同的一筆。"""
     shop = {k: json.loads(v) if k in NESTED and isinstance(v, str) else v for k, v in props.items() if k not in ("order", "pos", "kind")}
     shop["id"] = shop["id"].removeprefix("店:")
-    for key, stance in (("reviews", "支持"), ("counter", "反證")):
-        mine = [f for f in frags if f["stance"] == stance]
+    for stance, key in GROUPS.items():
+        mine = [f for f in frags if OLD_STANCE.get(f["stance"], f["stance"]) == stance]
         shop[key] = [f["raw"] for f in mine]
         if any(f.get("tidy") for f in mine):
             shop[key + "_tidy"] = [f.get("tidy") for f in mine]

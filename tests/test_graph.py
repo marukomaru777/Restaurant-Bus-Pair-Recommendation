@@ -24,13 +24,13 @@ CITY = [line("TXG1", "1", [stop("TXG11", "1", "甲", 24.100, 1), stop("TXG12", "
 INTERCITY = [line("THB9", "9", [stop("THB91", "1", "甲", 24.100, 1), stop("THB92", "8", "彰化", 24.0, 2, "CHA"), stop("THB93", "9", "己", 24.160, 3)]),
              line("THB8", "8", [stop("THB81", "1", "甲", 24.100, 1), stop("THB82", "8", "彰化", 24.0, 2, "CHA")])]
 SHOPS = [{"id": "R1", "name": "好吃火鍋", "lat": 24.1205, "lng": 120.68, "reviews": ["【用餐氛圍｜約會、情侶（推論）】氣氛很好"],
-          "counter": ["【CP 值】有點貴"], "sources": [{"video": "v1"}]},
+          "counter": ["【CP 值】有點貴"], "neutral": ["【服務品質｜聚餐】要先訂位"], "sources": [{"video": "v1"}]},
          {"id": "R2", "name": "遠的店", "lat": 24.1405, "lng": 120.68, "reviews": ["【料理風味】臭豆腐很香"], "counter": [], "sources": [{"video": "v1"}, {"video": "v2"}]},
          {"id": "R3", "name": "沒座標", "lat": None, "lng": None, "reviews": [], "counter": [], "sources": []},
          {"id": "R4", "name": "停業的店", "lat": 24.1205, "lng": 120.68, "reviews": [], "counter": [], "sources": [], "closed": "已歇業"}]
 # 真實資料有的其他欄位：巢狀的、整理過的評論
 SHOPS[0].update(price=[100, 300], aliases=["好吃"], closed_weekdays=[0], opening_hours=[{"start": "T110000", "duration": "PT10H", "recurrence": "FREQ:DAILY"}],
-                reviews_tidy=["氣氛佳"], counter_tidy=["偏貴"])
+                reviews_tidy=["氣氛佳"], counter_tidy=["偏貴"], neutral_tidy=["要訂位"])
 
 
 class GraphTest(unittest.TestCase):
@@ -60,10 +60,11 @@ class GraphTest(unittest.TestCase):
 
     def test_restaurant_evidence(self):
         frags = {e["to"] for e in self.edges("提及", "店:R1")}
-        assert len(frags) == 2
+        assert len(frags) == 3
+        assert [e["to"] for f in frags for e in self.edges("中立", f)] == ["情境:聚餐"]
         tags = {(e["to"], e["inferred"]) for f in frags for e in self.edges("支持", f)}
         assert tags == {("情境:約會", False), ("情境:情侶", True)}   # 推論的要標出來
-        assert [e["to"] for f in frags for e in self.edges("來自", f)] == ["影片:v1"] * 2
+        assert [e["to"] for f in frags for e in self.edges("來自", f)] == ["影片:v1"] * 3
         assert not [e for f in self.edges("提及", "店:R2") for e in self.edges("來自", f["to"])]   # 兩支影片分不出是哪支，不猜
         cuisine = {(e["from"], e["to"], e["basis"]) for e in self.edges("料理")}
         assert cuisine == {("店:R1", "料理:火鍋", "店名"), ("店:R2", "料理:臭豆腐", "評論")}
@@ -94,7 +95,7 @@ class GraphTest(unittest.TestCase):
         source, shops, rides = ask(neo)
         bare = lambda xs: [{k: v for k, v in x.items() if v is not None} for x in xs]
         assert source == "Neo4j" and rides == {"R2": ["9"]}
-        assert bare(shops) == bare(SHOPS)   # 店家資料一欄不漏，停業的也在，順序相同
+        assert bare(shops) == bare([{"neutral": [], **x} for x in SHOPS])   # 店家資料一欄不漏，停業的也在，順序相同
         cypher, params = neo.return_value.execute_query.call_args
         assert params["parameters_"]["lat"] == 24.100 and "鄰近" in cypher[0] and "匯入完成" in cypher[0]
 

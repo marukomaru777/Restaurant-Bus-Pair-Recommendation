@@ -154,6 +154,7 @@ function normalizeItem(x, mealMin, dine) {
     explanation: x.explanation_source === "llm" ? x.explanation : null,
     evidence: x.evidence ? splitReview(x.evidence, x.evidence_summary) : null,
     counter_evidence: (x.counter_evidence || []).map((c, i) => splitReview(c, x.counter_summaries?.[i])),
+    neutral_evidence: (x.neutral_evidence || []).map((c, i) => splitReview(c, x.neutral_summaries?.[i])),
     price: x.price ?? null,
     hours: x.hours ?? null,
     closed_weekdays: x.closed_weekdays || [],
@@ -263,7 +264,7 @@ export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_A
   return agentView(await post(baseUrl, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000));
 }
 
-/** 儲存的推薦重查一家店：所有搭得到的公車，加上現在去不了的原因（例如公休）。不呼叫 AI。 */
+/** 從現在位置到一家店：所有搭得到的公車，加上現在去不了的原因（例如公休）。不呼叫 AI。 */
 export async function recheckShop(item, plan, { dine_at, leave_at }, { baseUrl = DEFAULT_API, offline = false } = {}) {
   const raw = await post(baseUrl, "/recheck", {
     id: item.id, ...(item.to && { to: [item.to.lat, item.to.lng], to_name: item.name }), relevance: item.relevance ?? 0, context: plan.context, budget: plan.budget, dine_at, ...(leave_at && { leave_at }),
@@ -299,10 +300,10 @@ export async function fetchShops(q, { baseUrl = DEFAULT_API } = {}) {
   }
 }
 
-/** 從 origin 走得到的站，搭一班車就到 to 的公車（知識圖譜，不用 TDX）；查不到回 []。 */
-export async function fetchDirect(origin, to, walk, { baseUrl = DEFAULT_API } = {}) {
+/** 從 origin 走得到的站，搭一班車就到 to 的公車（知識圖譜，不用 TDX）；查不到回 []。fromWalk：上車站最多走幾分，沒給同 walk。 */
+export async function fetchDirect(origin, to, walk, { baseUrl = DEFAULT_API, fromWalk } = {}) {
   try {
-    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/direct?${new URLSearchParams({ lat: origin.lat, lng: origin.lng, to_lat: to.lat, to_lng: to.lng, walk })}`, { signal: AbortSignal.timeout(20000) });
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/direct?${new URLSearchParams({ lat: origin.lat, lng: origin.lng, to_lat: to.lat, to_lng: to.lng, walk, ...(fromWalk && { from_walk: fromWalk }) })}`, { signal: AbortSignal.timeout(20000) });
     return res.ok ? (await res.json()).rides : [];
   } catch {
     return [];

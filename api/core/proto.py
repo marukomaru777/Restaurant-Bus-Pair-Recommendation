@@ -132,6 +132,14 @@ def hours_on(opening_hours, depart):
     return ([], True) if closed and not spans else (spans, False)
 
 
+GROUPS = {"正面": "reviews", "反面": "counter", "中立": "neutral"}   # 評論的立場 → 店家資料的欄位
+
+
+def usable_reviews(shop):
+    """可以當情境依據的評論：正面和中立（反面的不行）。"""
+    return [*shop.get("reviews", []), *shop.get("neutral", [])]
+
+
 def distance_m(a, b):
     from math import asin, cos, radians, sin, sqrt
     (la1, lo1), (la2, lo2) = map(lambda p: map(radians, p), (a, b))
@@ -352,29 +360,30 @@ def direct_buses(network, bus, a, b, shop=None, meters=0):
                 if end["name"] == b or (shop and m <= meters):
                     rank = (end["name"] != b, m or 0, j - i)   # 同一路線有好幾站可以下：先選原本那站，再選離店最近的
                     if r["name"] not in found or rank < found[r["name"]][0]:
-                        found[r["name"]] = (rank, j - i, {"bus": r["name"], "to": end["name"], "lat": end.get("lat"), "lng": end.get("lng"), "walk": None if m is None else minutes(m)})
+                        found[r["name"]] = (rank, j - i, {"bus": r["name"], "toward": r.get("toward"), "to": end["name"], "lat": end.get("lat"), "lng": end.get("lng"), "walk": None if m is None else minutes(m)})
     base = found[bus][1] if bus in found else min((h for _, h, _ in found.values()), default=0)
     keep = sorted((h, n, x) for n, (_, h, x) in found.items() if n != bus and h <= 2 * max(2, base))
     return [x for *_, x in keep]
 
 
-def direct_rides(network, origin, shop, meters):
+def direct_rides(network, origin, shop, meters, start_meters=None):
     """知識圖譜：從 origin 走得到的每一站，搭一班車、下車走得到 shop 的公車，走路少的排前面。每路車只留走最少的那種搭法。
+    start_meters：上車站要離 origin 多近（沒給同 meters）。
     walk_in：走到上車站幾分；walk：下車後走幾分；minutes：估的車程。"""
     minutes = lambda m: round(m * setting("graph", "detour") / setting("graph", "walk_m_per_min"))
     at = lambda s: {"lat": s["lat"], "lng": s["lng"]}
     stations, best = network["stations"], {}
-    near = lambda point: {i: d for i, s in stations.items() if (d := distance_m(point, (s["lat"], s["lng"]))) <= meters}
-    starts, ends = near(origin), near(shop)
+    near = lambda point, limit: {i: d for i, s in stations.items() if (d := distance_m(point, (s["lat"], s["lng"]))) <= limit}
+    starts, ends = near(origin, meters if start_meters is None else start_meters), near(shop, meters)
     for r in network["routes"]:
         line = r["stations"]
-        rides = [(starts[a] + ends[b], j - i, a, b) for i, a in enumerate(line) if a in starts for j, b in enumerate(line) if j > i and b in ends]
-        if rides and min(rides) < best.get(r["name"], ((float("inf"),),))[0]:
+        rides = [(starts[a] + ends[b], j - i, a, b, r.get("toward")) for i, a in enumerate(line) if a in starts for j, b in enumerate(line) if j > i and b in ends]
+        if rides and min(rides)[:4] < best.get(r["name"], ((float("inf"),),))[0][:4]:
             best[r["name"]] = (min(rides),)
     out = []
-    for name, ((_, hops, a, b),) in sorted(best.items(), key=lambda kv: kv[1]):
+    for name, ((_, hops, a, b, toward),) in sorted(best.items(), key=lambda kv: kv[1]):
         walk_in, walk, a, b = starts[a], ends[b], stations[a], stations[b]
-        out.append({"bus": name, "from": a["name"], "to": b["name"], "from_location": at(a), "to_location": at(b),
+        out.append({"bus": name, "toward": toward, "from": a["name"], "to": b["name"], "from_location": at(a), "to_location": at(b),
                     "walk_in": minutes(walk_in), "walk": minutes(walk), "minutes": hops * setting("graph", "ride_min_per_stop")})
     return out
 

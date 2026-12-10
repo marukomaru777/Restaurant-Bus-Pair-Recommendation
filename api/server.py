@@ -192,7 +192,9 @@ class Restaurant(BaseModel):
     evidence: Optional[str] = Field(None, description="支持情境的原文引文；開頭【面向｜標籤】可拆成徽章")
     evidence_summary: Optional[str] = Field(None, description="evidence 整理成通順的句子（Gemini 改寫，離線產生）；沒有就 null，顯示原文")
     counter_summaries: List[Optional[str]] = Field(default_factory=list, description="counter_evidence 各筆整理過的內容，順序相同")
-    counter_evidence: List[str] = Field(default_factory=list, description="負評（反證）")
+    counter_evidence: List[str] = Field(default_factory=list, description="反面的評論")
+    neutral_summaries: List[Optional[str]] = Field(default_factory=list, description="neutral_evidence 各筆整理過的內容，順序相同")
+    neutral_evidence: List[str] = Field(default_factory=list, description="中立的評論，例如要提早訂位")
     price: Optional[List[int]] = Field(None, description="[最低, 最高]；null 為查不到")
     hours: Optional[List[List[str]]] = Field(None, description="營業時段，可能多段；打烊早於開店表示營業到隔天")
     closed_weekdays: List[int] = Field(default_factory=list, description="公休日，0＝週一、6＝週日")
@@ -314,8 +316,8 @@ def route_json(route):
 
 
 def tidy_map(shop):
-    """評論原文 → 整理過的內容（reviews_tidy、counter_tidy 的順序和 reviews、counter 相同）；沒有就顯示原文。"""
-    return {q: t for k in ("reviews", "counter") for q, t in zip(shop.get(k, []), shop.get(k + "_tidy", []))}
+    """評論原文 → 整理過的內容（reviews_tidy、counter_tidy、neutral_tidy 的順序和原文相同）；沒有就顯示原文。"""
+    return {q: t for k in proto.GROUPS.values() for q, t in zip(shop.get(k, []), shop.get(k + "_tidy", []))}
 
 
 def item_json(x):
@@ -329,7 +331,8 @@ def item_json(x):
         "explanation": x.get("explanation"), "explanation_source": x.get("explanation_source"),
         "evidence": x["quote"], "evidence_summary": tidy.get(x["quote"]) or None,
         "counter_summaries": [tidy.get(c) or None for c in r.get("counter", [])],
-        "counter_evidence": r.get("counter", []), "price": r.get("price"), "hours": r.get("hours"),
+        "counter_evidence": r.get("counter", []),
+        "neutral_summaries": [tidy.get(c) or None for c in r.get("neutral", [])], "neutral_evidence": r.get("neutral", []), "price": r.get("price"), "hours": r.get("hours"),
         "closed_weekdays": r.get("closed_weekdays", []), "checks": checks,
         "route": route_json(x["route"]) if x.get("route") else None, "sources": r.get("sources", []),
     }
@@ -483,8 +486,10 @@ def live(req: LiveRequest):
 
 
 @app.get("/direct", summary="從這裡走得到的站，搭一班車就到目的地的公車（知識圖譜的路網，不呼叫 TDX）")
-def direct(lat: float, lng: float, to_lat: float, to_lng: float, walk: int = Query(10, ge=1, le=60)):
-    return {"rides": proto.direct_rides(bus_network(), (lat, lng), (to_lat, to_lng), walk * setting("graph", "walk_m_per_min") / setting("graph", "detour"))}
+def direct(lat: float, lng: float, to_lat: float, to_lng: float, walk: int = Query(10, ge=1, le=60),
+           from_walk: int | None = Query(None, ge=1, le=60)):
+    meters = lambda minutes: minutes and minutes * setting("graph", "walk_m_per_min") / setting("graph", "detour")
+    return {"rides": proto.direct_rides(bus_network(), (lat, lng), (to_lat, to_lng), meters(walk), meters(from_walk))}
 
 
 @app.get("/shops", summary="用店名找店（追蹤公車搜尋目的地用），最多 5 家")

@@ -30,12 +30,12 @@ TAG = re.compile(r"^【(.*?)(?:｜(.*?))?】")   # offline-data/2_餐廳抽取.i
 
 
 def evidence(shop):
-    """直接讀 restaurants.json 的一間店：reviews 是支持、counter 是反證（先不用 SQLite 圖譜，D020 暫緩）。
+    """直接讀 restaurants.json 的一間店：reviews 是正面、counter 是反面、neutral 是中立（先不用 SQLite 圖譜，D020 暫緩）。
     ponytail: restaurants.json 沒保存「片段 → 哪支影片」，只有一支來源影片時才附來源。"""
     videos = [x["video"] for x in shop.get("sources", [])]
     out = []
-    for stance, texts in (("支持", shop.get("reviews", [])), ("反證", shop.get("counter", []))):
-        for raw in texts:
+    for stance, key in proto.GROUPS.items():
+        for raw in shop.get(key, []):
             m = TAG.match(raw)
             out.append({"text": TAG.sub("", raw), "stance": stance, "aspect": m.group(1) if m else None,
                         "tags": [t for t in ((m.group(2) or "").split("、") if m else []) if t],
@@ -131,7 +131,7 @@ class Session:
             out.append({"id": shop["id"], "name": shop["name"], "price": shop.get("price"),
                         "price_fit": proto.price_fit(shop.get("price"), None if self.query.get("cap_only") else self.query["budget"]), "hours": shop.get("hours"),
                         "distance_m": round(proto.distance_m(at, (shop["lat"], shop["lng"]))),
-                        "reviews": shop.get("reviews", []), "counter": shop.get("counter", []), **self.pref_marks(shop)})
+                        "reviews": shop.get("reviews", []), "counter": shop.get("counter", []), "neutral": shop.get("neutral", []), **self.pref_marks(shop)})
         close = [c for c in out if c["price_fit"] != "偏低"]
         if all(w in NO_FOOD for w in self.query["context"].split("、")) and len(close) >= setting("agent", "per_round"):
             dropped["比預算低很多"], out = len(out) - len(close), close
@@ -160,7 +160,7 @@ class Session:
             raise GuardrailError(f"一輪最多 {safe} 家保守、{bold} 家大膽")
         for p in picks:
             said = plain(p.get("quote") or "")
-            quote = next((t for t in shops[p["id"]].get("reviews", []) if said and said in plain(t)), None)
+            quote = next((t for t in proto.usable_reviews(shops[p["id"]]) if said and said in plain(t)), None)
             self.candidates[p["id"]] = {"score": FIT[p["fit"]], "quote": quote, "style": p["style"]}
         return [p["id"] for p in picks]
 
@@ -174,7 +174,7 @@ class Session:
                 out[shop["id"]] = (proto.U, "驗證 agent 沒有判斷情境")
                 continue
             quote = v.get("quote") or ""
-            found = plain(quote) and any(plain(quote) in plain(t) for t in (shop["name"], *(TAG.sub("", r) for r in shop.get("reviews", []))))
+            found = plain(quote) and any(plain(quote) in plain(t) for t in (shop["name"], *(TAG.sub("", r) for r in proto.usable_reviews(shop))))
             if v["state"] == proto.T and not found:
                 out[shop["id"]] = (proto.U, "找不到支持這個情境的評論")
             else:
@@ -182,15 +182,15 @@ class Session:
         return out
 
     def pref_marks(self, shop):
-        """使用者的「喜歡吃／避開」碰到這家店的哪些字（店名、支持評論、反證）；沒給偏好就不標。只給模型參考，不影響判定與排序。"""
+        """使用者的「喜歡吃／避開」碰到這家店的哪些字（店名與全部評論）；沒給偏好就不標。只給模型參考，不影響判定與排序。"""
         likes, avoids = self.query.get("likes") or [], self.query.get("avoids") or []
         if not likes and not avoids:
             return {}
-        text = " ".join([shop["name"], *shop.get("reviews", []), *shop.get("counter", [])])
+        text = " ".join([shop["name"], *proto.usable_reviews(shop), *shop.get("counter", [])])
         return {"prefs": {"likes": [w for w in likes if w in text], "avoids": [w for w in avoids if w in text]}}
 
     def get_evidence(self, restaurant_id):
-        """取一間店的評論片段（支持與反證）、面向、情境標籤與來源影片。"""
+        """取一間店的評論片段（正面、反面、中立）、面向、情境標籤與來源影片。"""
         shop = next((r for r in self.restaurants if r["id"] == restaurant_id), None)
         return {"evidence": evidence(shop) if shop else []}
 
@@ -333,7 +333,8 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的提案 agent。�
    - 種類盡量多樣；條件差不多時挑近的，但 500 公尺內通常沒有公車方案，放後面。
    - direct_bus 是坐一班公車就到的路線，空的表示大概要轉車。先看情境：情境符合程度差不多時，優先挑 direct_bus 有路線的；
      情境明顯更適合的店，不要因為要轉車就放棄。它只是路網資料，不代表當下有車，要不要通過仍由程式查。
-   - 評論裡的反證（counter）明顯不利的不要挑。使用者需求若有 likes、avoids，prefs 會標出碰到哪些：相近時優先挑 likes，避開 avoids。
+   - 評論分三種：reviews 正面、counter 反面、neutral 中立。反面明顯不利的不要挑；中立（例如要提早訂位、要排隊）不加分也不扣分。
+     使用者需求若有 likes、avoids，prefs 會標出碰到哪些：相近時優先挑 likes，避開 avoids。
    真的沒有一家符合就直接 finish，不要硬挑；3 保守 2 大膽是上限，不是一定要湊滿。
 3. check_restaurants 一次挑 5 家，style 標 3 家「保守」、2 家「大膽」：
    - 保守：最穩的選擇，明確符合需求、評論有依據、大部分人都會接受。
@@ -364,9 +365,10 @@ class Verdicts(BaseModel):
 
 
 VERIFY_INSTRUCTION = """你是臺中公車餐廳推薦系統的驗證 agent。提案 agent 挑了幾家店，你獨立檢查每家是否符合使用者的用餐情境。
-只看輸入的店名、評論與反證（counter），不要用你自己對這家店的印象。每家都要回答：
+只看輸入的店名、評論（reviews 正面、counter 反面、neutral 中立），不要用你自己對這家店的印象。每家都要回答：
 - T：店名或評論有明確依據支持這個情境。quote 逐字複製那段依據。
 - F：明確不符合，例如使用者要吃火鍋但這家賣飲料、約會但評論說環境髒亂。
+  中立的評論（例如要提早訂位、要排隊）只是資訊，不能當成 F 的理由；寫到有賣什麼、有什麼座位，仍可當 T 的依據。
 - U：評論沒有足夠的依據，看不出符不符合。寧可判 U，不要猜。
 判斷方式：
 - 食物或料理：店名或評論要寫到有賣（同義詞可以）。
@@ -380,7 +382,7 @@ VERIFY_INSTRUCTION = """你是臺中公車餐廳推薦系統的驗證 agent。�
 def gemini_verify(context, shops):
     """驗證 agent：每輪呼叫 Gemini 一次，回傳 [{id, state, reason, quote}]。"""
     from parse import gemini_json
-    seen = [{"id": s["id"], "name": s["name"], "reviews": s.get("reviews", []), "counter": s.get("counter", [])} for s in shops]
+    seen = [{"id": s["id"], "name": s["name"], "reviews": s.get("reviews", []), "counter": s.get("counter", []), "neutral": s.get("neutral", [])} for s in shops]
     prompt = f"用餐情境：{context}\n餐廳：\n{json.dumps(seen, ensure_ascii=False, indent=1)}"
     return [v.model_dump() for v in gemini_json(VERIFY_INSTRUCTION, prompt, Verdicts, temperature=0).items]
 
@@ -402,7 +404,7 @@ PARAMS = {
 }
 DESCRIPTIONS = {
     "retrieve_candidates": "列出所有可選的餐廳（已排除明確不行的），附評論、價位、距離，由你自己挑。",
-    "get_evidence": "取一間餐廳的評論片段（支持與反證）、面向、情境標籤與來源影片。",
+    "get_evidence": "取一間餐廳的評論片段（正面、反面、中立）、面向、情境標籤與來源影片。",
     "check_restaurants": "把你挑的餐廳（一次 5 家：3 家保守、2 家大膽）交給驗證 agent：先由 AI 判斷情境，再由程式查公車方案並判定預算、步行、上車、轉乘、營業（T／U／F）。",
     "ask_user": "問使用者一個問題；proposal 為替代方案，使用者同意才套用到需求。",
     "finish": "結束；沒有任何一家符合時也直接用這個。由程式依式 4.4 排序已查核的餐廳並回傳推薦、暫定與不通過。",

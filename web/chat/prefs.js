@@ -19,9 +19,9 @@ export function savePrefs(storage, prefs) {
   storage.setItem(KEY, JSON.stringify(prefs));
 }
 
-/** 一間店符合哪些「喜歡」、碰到哪些「避開」：看店名、支持評論與反證。只標示，不排序。 */
+/** 一間店符合哪些「喜歡」、碰到哪些「避開」：看店名與全部評論。只標示，不排序。 */
 export function prefMarks(item, prefs) {
-  const text = [item.name, item.evidence?.text ?? item.evidence, ...(item.counter_evidence || []).map((c) => c.text ?? c)].filter(Boolean).join(" ");
+  const text = [item.name, item.evidence?.text ?? item.evidence, ...[...(item.counter_evidence || []), ...(item.neutral_evidence || [])].map((c) => c.text ?? c)].filter(Boolean).join(" ");
   return {
     likes: prefs.likes.filter((w) => w && text.includes(w)),
     avoids: prefs.avoids.filter((w) => w && text.includes(w)),

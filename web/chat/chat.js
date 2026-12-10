@@ -176,32 +176,6 @@ export const routeLine = ({ start, arrive, dine }) => (dine ? `建議 ${start} �
 /** 等待動畫旁的文字：「已等 2 分 16 秒」。 */
 export const waitText = (secs) => `已等 ${secs >= 60 ? `${Math.floor(secs / 60)} 分 ` : ""}${secs % 60} 秒`;
 
-/** 搭法的第一班公車：查即時到站用。 */
-export function firstBus(option) {
-  const { bus, from, to } = option.sections.find((s) => s.type === "bus");
-  return { bus, from, to };
-}
-
-/** 即時到站看板的每一列，快到的排前面。live 是 /live 回的 buses（同 options 順序）；null 表示還在查。 */
-export function liveRows(options, live, now = new Date()) {
-  const rows = options.map((option, i) => {
-    const at = option.sections.findIndex((s) => s.type === "bus");
-    const ride = option.sections[at];
-    const walk = option.sections.slice(0, at).reduce((sum, s) => sum + s.minutes, 0);
-    const a = live?.[i];
-    let order = Infinity;
-    if (a?.status === "即將進站") order = 0;
-    else if (a?.minutes != null) order = a.minutes;
-    else if (a?.time) {
-      const [h, m] = a.time.split(":").map(Number);
-      order = (h * 60 + m - now.getHours() * 60 - now.getMinutes() + 1440) % 1440;
-    }
-    return { order, row: { bus: ride.bus, when: !a ? "…" : a.minutes != null ? `${a.minutes} 分` : a.time || a.status,
-      headsign: ride.headsign, stop: ride.from, detail: `${walk ? `走 ${walk} 分到站，` : ""}坐 ${ride.minutes} 分到${ride.to}`, option } };
-  });
-  return rows.sort((x, y) => (x.order === y.order ? 0 : x.order - y.order)).map((x) => x.row);
-}
-
 /** 靠時間緩衝才通過的條件要提醒使用者（要早點出門、打烊前吃快點）。 */
 export const slackNotes = (checks) => checks.filter((c) => c.state === "T" && c.reason.includes("（緩衝內）"))
   .map((c) => c.reason.replace("（緩衝內）", "").replace("全程公車＋步行，", ""));

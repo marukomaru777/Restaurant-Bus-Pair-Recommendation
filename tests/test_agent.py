@@ -197,18 +197,18 @@ class AgentTest(unittest.TestCase):
             assert "已經過了" in str(e)
         s.ask_user("改明天傍晚？", proposal={"field": "dine_at", "value": "2026-11-20T18:00"})
         assert s.pending["proposal"]["value"] == "2026-11-20T18:00"
-        # 取證據直接讀 restaurants.json：【面向｜標籤】拆開，reviews 是支持、counter 是反證；只有一支來源影片時附上來源
+        # 取證據直接讀 restaurants.json：【面向｜標籤】拆開，reviews 是正面、counter 是反面、neutral 是中立；只有一支來源影片時附上來源
         shop = {"id": "R9", "name": "示意餐廳", "reviews": ["【用餐氛圍｜慶生、朋友】包廂很適合慶生", "沒有標籤的評論"],
-                "counter": ["【料理風味】口味偏鹹"], "sources": [{"video": "https://youtu.be/x", "published_at": "2025-05-28"}]}
+                "counter": ["【料理風味】口味偏鹹"], "neutral": ["【服務品質】要先訂位"], "sources": [{"video": "https://youtu.be/x", "published_at": "2025-05-28"}]}
         ev = evidence(shop)
-        assert ev[0] == {"text": "包廂很適合慶生", "stance": "支持", "aspect": "用餐氛圍", "tags": ["慶生", "朋友"],
+        assert ev[0] == {"text": "包廂很適合慶生", "stance": "正面", "aspect": "用餐氛圍", "tags": ["慶生", "朋友"],
                          "sources": ["https://youtu.be/x"]}, ev
-        assert ev[1]["aspect"] is None and ev[1]["tags"] == [] and ev[2]["stance"] == "反證"
+        assert ev[1]["aspect"] is None and ev[1]["tags"] == [] and [x["stance"] for x in ev[2:]] == ["反面", "中立"]
         assert evidence({**shop, "sources": [{"video": "a"}, {"video": "b"}]})[0]["sources"] == []
         s = Session(query, restaurants, proto.plans_offline)
         s.retrieve_candidates()
         ev = s.get_evidence("R1")["evidence"]
-        assert ev[0]["text"] == "包廂很適合慶生，店家會幫忙準備蛋糕" and ev[0]["stance"] == "支持"
+        assert ev[0]["text"] == "包廂很適合慶生，店家會幫忙準備蛋糕" and ev[0]["stance"] == "正面"
         # 護欄：沒召回就查公車、查沒召回到的店、沒查過就結束、不存在的工具 → 不執行，把錯誤回給模型
         s = Session(query, restaurants, proto.plans_offline)
         out = s.run(scripted({"tool": "check_restaurants", "args": {"ids": ["R1"]}},

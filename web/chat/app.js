@@ -1,14 +1,14 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
 import { addBase } from "../shared/map.js";
-import { agentNote, boardingNote, budgetChoices, chatTarget, exampleSentences, firstBus, homeHeader, liveRows, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
-import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchWeather, liveArrivals, parseRequest, pingServer, recheckShop, runAgent, waitForServer } from "../shared/backend.js";
+import { agentNote, boardingNote, budgetChoices, chatTarget, exampleSentences, homeHeader, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
+import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchWeather, parseRequest, pingServer, runAgent, waitForServer } from "../shared/backend.js";
 import { modeText, uiConfig } from "../shared/config.js";
 import { $, el, note, store } from "../shared/dom.js";
 import { followUp, withSuggestions } from "../shared/mock_parse.js";
 import { ORIGIN_CHOICES, PRESETS, DEFAULT_ORIGIN, matchPlace, searchPlaces } from "../shared/places.js";
 import { addHistory, addLink, addTags, linkKind, loadPrefs, removeLink, prefMarks, prefsSummary, savePrefs, toggleFavorite } from "./prefs.js";
-import { addSaved, dayLabel, loadSaved, recheckTimes, removeSaved, toPlan, toSaved } from "./saved.js";
+import { addSaved, dayLabel, loadSaved, removeSaved, toPlan, toSaved } from "./saved.js";
 import { loadTrip, makeTrip, saveTrip } from "../track/track.js";
 // 地點搜尋（OpenStreetMap）：地標、路名找得到；臺中門牌資料少，查不到門牌時退而給路段位置（標示出來）。
 
@@ -385,10 +385,6 @@ function foldedRoute(route, from) {
   return el("details", { class: "route" }, el("summary", { class: "meta" }, routeSummary(route)), stepsView(route, from));
 }
 
-function routeView(route, from) {
-  return el("div", {}, stepsView(route, from), el("p", { class: "meta" }, routeSummary(route)));
-}
-
 function routeSummary(route) {
   const leave = route.leave ? `，${route.leave} 吃完離店` : "";
   const fare = route.fare != null ? `票價 ${route.fare} 元` : "票價未知";
@@ -401,8 +397,8 @@ function stepsView(route, from) {
 }
 
 /** 推薦時刻表：一眼比較各家幾點上車、幾點到、多少錢；點哪一列，下面就換成那一間。 */
-function timetable(items, plan, saved) {
-  const cards = items.map((item, i) => el("div", {}, itemCard(item, { rank: i + 1, plan, saved })));
+function timetable(items, plan) {
+  const cards = items.map((item, i) => el("div", {}, itemCard(item, { rank: i + 1, plan })));
   const picks = [];
   const rows = timetableRows(items).map((r, i) => {
     const pick = el("button", { type: "button", class: "pick" }, r.name);
@@ -440,10 +436,9 @@ function reviewView(review, negative = false) {
 
 function evidenceView(item) {
   if (!item.evidence) return el("p", { class: "meta" }, "沒有評論依據");
-  const counter = item.counter_evidence.length > 0 && el("details", {},
-    el("summary", {}, `反證（${item.counter_evidence.length}）`),
-    item.counter_evidence.map((c) => reviewView(c, true)));
-  return el("div", {}, reviewView(item.evidence), counter);
+  const more = (label, list, negative) => list.length > 0 && el("details", {}, el("summary", {}, `${label}（${list.length}）`), list.map((c) => reviewView(c, negative)));
+  const neutral = (item.neutral_evidence ?? []).filter((c) => (c.original ?? c.text) !== (item.evidence.original ?? item.evidence.text));   // 已經拿來當依據的不重複列
+  return el("div", {}, reviewView(item.evidence), more("反面", item.counter_evidence, true), more("中立", neutral, false));
 }
 
 function sourceView(source, i) {
@@ -457,7 +452,7 @@ function sourceView(source, i) {
 /** 店名：點了在新分頁開 Google 地圖。 */
 const shopLink = (item) => el("a", { class: "shop-link", href: mapUrl(item), target: "_blank", rel: "noopener noreferrer", title: "在 Google 地圖開啟" }, item.name);
 
-function itemCard(item, { rank, plan, saved } = {}) {
+function itemCard(item, { rank, plan } = {}) {
   const rt = item.route;
   return el("article", { class: "card" },
     el("div", { class: "card-head" },
@@ -479,16 +474,12 @@ function itemCard(item, { rank, plan, saved } = {}) {
       ? item.unknowns.map((u) => note(`未知：${u}`, "warn"))
       : el("details", {}, el("summary", {}, "看原因"),
         item.checks.map((c) => el("p", {}, badge(c), ` ${c.reason}`))),
-    plan && trackButton(item, rt, plan),
-    saved && recheckView(item, plan));
+    plan && trackButton(item, rt, plan));
 }
 
-/** 選這家：存成要追蹤的行程，開追蹤頁。一次只追一個目的地，換一家要再按一次確認。base：路線時刻是哪一天（預設訂位那天）。 */
-function trackButton(item, route, plan, base) {
-  const trip = () => {
-    const made = makeTrip(item, route, plan, { demo: cfg.mock, ...(base && { base }) });
-    return made && { ...made, picked: Boolean(base) };   // 從「查即時交通」選的：已經選好車了
-  };
+/** 選這家：存成要追蹤的行程，開追蹤頁。一次只追一個目的地，換一家要再按一次確認。 */
+function trackButton(item, route, plan) {
+  const trip = () => makeTrip(item, route, plan, { demo: cfg.mock });
   if (!trip()) return null;
   const btn = el("button", { type: "button", class: "track-btn" }, "選這家，開始追蹤公車");
   btn.onclick = () => {
@@ -504,69 +495,6 @@ function trackButton(item, route, plan, base) {
     btn.textContent = "選這家，開始追蹤公車";
   };
   return btn;
-}
-
-const LIVE_EVERY_MS = 60000;
-const LIVE_TIMES = 15;    // 自動更新 15 次（約 15 分鐘）就停，省 TDX 額度
-let liveBoard = null;     // 正在更新的看板；同時只更新一個，按別家的就換成那家
-
-/** 儲存的推薦才有：「查即時交通」按鈕 → 列出所有搭得到的公車與即時到站，每分鐘更新。 */
-function recheckView(item, plan) {
-  const slot = el("div", { "aria-live": "polite" });
-  const btn = el("button", { type: "button", class: "recheck-btn" }, "查即時交通");
-  btn.onclick = async () => {
-    const when = recheckTimes();
-    const { baseUrl, offline } = settings();
-    if (cfg.mock) return slot.replaceChildren(note("mock 模式不能查即時交通（改 .env 的 MOCK=false）。", "warn"));
-    btn.disabled = true;
-    liveBoard = null;
-    slot.replaceChildren(waiting("正在找搭得到的公車"));
-    try {
-      const r = await recheckShop(item, plan, when, { baseUrl, offline });
-      const warnings = r.warnings.map((w) => note(w, "warn"));
-      if (!r.options.length) return slot.replaceChildren(...warnings);
-      const board = el("div", {});
-      slot.replaceChildren(...warnings, board);
-      await runLive(board, r.options, baseUrl, plan.originLabel, (option) => trackButton(item, option, plan, Date.now()));
-    } catch (e) {
-      slot.replaceChildren(note(`查不到：${e.message}`, "warn"));
-      if (!(e instanceof ApiError)) console.error(e);
-    } finally {
-      btn.disabled = false;
-    }
-  };
-  return el("div", { class: "recheck" }, btn, slot);
-}
-
-/** 更新看板：第一次查完就返回，之後每分鐘自動更新，到次數、換別家或畫面不見就停。 */
-async function runLive(board, options, baseUrl, from, track) {
-  liveBoard = board;
-  const draw = (live, message) => {
-    const opened = new Set([...board.querySelectorAll("details[open]")].map((d) => d.dataset.bus));
-    board.replaceChildren(el("p", { class: "meta" }, message),
-      el("ul", { class: "live" }, liveRows(options, live).map((r) => el("li", {},
-        el("span", { class: "live-when" }, r.when),
-        el("div", { class: "live-main" },
-          el("div", {}, el("span", { class: "rt" }, r.bus), r.headsign && el("span", { class: "meta" }, `往${r.headsign}`)),
-          el("strong", {}, r.stop),
-          el("div", { class: "meta" }, r.detail),
-          el("details", { "data-bus": r.bus + r.stop, open: opened.has(r.bus + r.stop) ? "" : null },
-            el("summary", {}, "現在出發的路程"), routeView(r.option, from), track(r.option)))))));
-  };
-  const update = async (n) => {
-    const { updated, buses } = await liveArrivals(options.map(firstBus), { baseUrl });
-    const more = n < LIVE_TIMES;
-    if (liveBoard !== board) return;
-    draw(buses, `現在的即時到站（${updated} 更新，${more ? "每分鐘自動更新" : "已停止，要繼續請再按一次"}）`);
-    if (more) setTimeout(() => next(n + 1), LIVE_EVERY_MS);
-  };
-  const next = (n) => {
-    if (liveBoard !== board || !board.isConnected) return;
-    if (document.hidden) return setTimeout(() => next(n), LIVE_EVERY_MS); // 分頁在背景時不查
-    update(n).catch((e) => liveBoard === board && board.prepend(note(`更新失敗：${e.message}`, "warn")));
-  };
-  draw(null, "正在查即時到站…");
-  await update(1);
 }
 
 function rejectedCard(item) {
@@ -597,7 +525,7 @@ function traceView(trace) {
     el("li", { class: l.blocked ? "blocked" : "" }, el("strong", {}, l.title), ` ${l.detail}`)));
 }
 
-/** plan：用餐計畫（追蹤公車要用）。saved：儲存的推薦，卡片多「查即時交通」，沒有 Agent 過程。 */
+/** plan：用餐計畫（追蹤公車要用）。saved：儲存的推薦，沒有 Agent 過程。 */
 function resultView(res, trace, plan, saved = false) {
   const top = [
     ...res.notes.filter((n) => n !== res.empty_reason).map((n) => note(`${n}`)),   // 找不到店的原因已經寫在上面那句
@@ -612,9 +540,9 @@ function resultView(res, trace, plan, saved = false) {
         ? note("沒有全部條件通過的餐廳，系統不會自行放寬條件。", "warn")
         : [
           personalNote(rec),
-          ...timetable(rec, plan, saved),
+          ...timetable(rec, plan),
         ]) },
-      { label: `暫定 ${unc.length}`, body: unc.length ? unc.map((item) => itemCard(item, { plan, saved })) : el("p", { class: "meta" }, "沒有") },
+      { label: `暫定 ${unc.length}`, body: unc.length ? unc.map((item) => itemCard(item, { plan })) : el("p", { class: "meta" }, "沒有") },
       { label: `排除 ${rej.length}`, body: rej.length ? rej.map(rejectedCard) : el("p", { class: "meta" }, "沒有") },
       !saved && { label: `Agent 過程 ${trace.length}`, body: traceView(trace) },
     ].filter(Boolean), !rec.length && unc.length ? 1 : 0),
@@ -791,7 +719,7 @@ function renderAgent(res, options) {
   const applied = res.trace.some((t) => t.tool === "user_answer" && t.result?.applied);
   const changed = applied &&
     note("已依你的同意修改條件後重新查詢（「條件與出發地」裡是原本輸入的；修改內容見「Agent 過程」）。");
-  const saved = saveResult(res) && el("p", { class: "meta" }, "已存到左邊「我的偏好」下方的「儲存的推薦」，用餐當天點開可以查即時交通");
+  const saved = saveResult(res) && el("p", { class: "meta" }, "已存到左邊「我的偏好」下方的「儲存的推薦」，用餐當天點開可以追蹤公車");
   show(el("p", {}, resultMessage(res.result)), saved, replayed, limit, changed, resultView(res.result, res.trace, toPlan(res.query, origin.label)));
   const top = res.result.groups?.recommended?.[0];
   if (top) updatePrefs(addHistory(prefs, { id: top.id, name: top.name, at: new Date().toLocaleDateString("zh-TW") }));
@@ -869,12 +797,12 @@ function renderSaved() {
   }) : [el("li", { class: "meta" }, "還沒有；查完推薦會自動存在這裡")]));
 }
 
-/** 點開儲存的推薦：在對話裡顯示當時的結果，每張卡片可以重查即時交通。 */
+/** 點開儲存的推薦：在對話裡顯示當時的結果，每張卡片可以追蹤公車。 */
 function openSaved(s) {
   $("scrim").click(); // 窄螢幕：收起左欄
   const bubble = say("agent result",
     el("p", {}, el("strong", {}, `儲存的推薦：${planTitle(s.plan)}`)),
-    el("p", { class: "meta" }, `${s.plan.budget ? `每人 ${s.plan.budget} 元` : "不限預算"}・從${s.plan.originLabel}出發・${new Date(s.at).toLocaleDateString("zh-TW")} 查的，交通請按卡片上的「查即時交通」更新`),
+    el("p", { class: "meta" }, `${s.plan.budget ? `每人 ${s.plan.budget} 元` : "不限預算"}・從${s.plan.originLabel}出發・${new Date(s.at).toLocaleDateString("zh-TW")} 查的，公車請按卡片上的「選這家，開始追蹤公車」`),
     ...resultView(s.result, [], s.plan, true).filter(Boolean));
   bubble.scrollIntoView({ block: "start" });
 }

@@ -41,7 +41,7 @@ def query_grams(context):
 
 
 def docs_of(r):
-    return [(text, True) for text in r["reviews"]] + [(r["name"], False)]   # (文字, 是不是評論)
+    return [(text, True) for text in [*r["reviews"], *r.get("neutral", [])]] + [(r["name"], False)]   # (文字, 是不是評論)
 
 
 # ---------- 詞彙方法 ----------

@@ -128,7 +128,8 @@ python server.py                  # http://127.0.0.1:8000
 | `explanation` | 推薦說明，只講餐廳本身（交通看 `route`），可直接顯示。**只有 `recommended` 有**，其他組是 `null`，請改顯示 `checks.*.reason` |
 | `explanation_source` | `llm`：Gemini 寫的，已由程式查核數字、時間與「」引文都出自紀錄；`template`：固定模板（離線模式、Gemini 失敗或查核沒過） |
 | `evidence` | 支持這個情境的原文引文，例如影片裡怎麼說，建議顯示成引號。開頭的 `【面向｜標籤】` 是標籤，可以拆開來顯示成標籤徽章 |
-| `counter_evidence` | 負評（反證），例如「口味稍微偏鹹」，可以收合顯示 |
+| `counter_evidence` | 反面的評論，例如「口味稍微偏鹹」，可以收合顯示 |
+| `neutral_evidence` | 中立的評論，例如「要提早訂位」；不算優點也不算缺點 |
 | `price` | `[最低, 最高]` 或 `null`（查不到） |
 | `hours` | 當天營業時段，可能有多段；打烊早於開店表示營業到隔天 |
 | `closed_weekdays` | 公休日，`0`＝週一、`6`＝週日 |
@@ -213,9 +214,9 @@ agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有
 
 `to`（`[緯度, 經度]`）與 `to_name` 選填：目的地是使用者自己搜尋的地點，不是店家，這時 `id` 隨意、不看店家資料。
 
-## `GET /direct?lat=&lng=&to_lat=&to_lng=&walk=`（直達的公車）
+## `GET /direct?lat=&lng=&to_lat=&to_lng=&walk=&from_walk=`（直達的公車）
 
-回 `{ "rides": [{ "bus", "from", "to", "from_location", "to_location", "walk_in", "walk", "minutes" }] }`：從這裡走得到的每一站，搭一班車就到目的地的公車，走路少的在前。`walk_in`、`walk` 是上車前、下車後走幾分，`minutes` 是估的車程。只看知識圖譜的路網，不呼叫 TDX，有沒有車要再問 `/live`。
+回 `{ "rides": [{ "bus", "toward", "from", "to", "from_location", "to_location", "walk_in", "walk", "minutes" }] }`：從這裡走得到的每一站，搭一班車就到目的地的公車，走路少的在前。`from_walk`（選填）：上車站最多走幾分，沒給同 `walk`。`walk_in`、`walk` 是上車前、下車後走幾分，`minutes` 是估的車程。只看知識圖譜的路網，不呼叫 TDX，有沒有車要再問 `/live`。
 
 ## `GET /shops?q=`（用店名找店）
 
@@ -227,7 +228,7 @@ agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有
 
 ## `GET /stops?bus=&from=&to=`（經過哪些站）
 
-回 `{ "stops": ["上車站", …, "下車站"], "points": [{ "lat", "lng" }, …], "others": [{ "bus", "to", "lat", "lng", "walk" }, …] }`，`points` 是各站座標（畫地圖用），`others` 是同一站上車、一班就能到的其他公車（`to` 在哪一站下車、`walk` 下車後走到店幾分，沒給店的座標是 `null`）；多給 `shop_lat`、`shop_lng`、`walk`（最多走幾分）時，下車後走得到店的車也算；讀離線路網 `offline-data/bus_network.json`，不呼叫 TDX；查不到就只有上下車兩站。
+回 `{ "stops": ["上車站", …, "下車站"], "points": [{ "lat", "lng" }, …], "others": [{ "bus", "toward", "to", "lat", "lng", "walk" }, …] }`，`points` 是各站座標（畫地圖用），`others` 是同一站上車、一班就能到的其他公車（`to` 在哪一站下車、`walk` 下車後走到店幾分，沒給店的座標是 `null`）；多給 `shop_lat`、`shop_lng`、`walk`（最多走幾分）時，下車後走得到店的車也算；讀離線路網 `offline-data/bus_network.json`，不呼叫 TDX；查不到就只有上下車兩站。
 
 ## 直接複製的範例
 
