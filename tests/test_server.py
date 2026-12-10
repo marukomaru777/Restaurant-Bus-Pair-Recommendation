@@ -115,6 +115,11 @@ class ServerTest(unittest.TestCase):
         status, re1 = post_to("/recheck", {**good, "id": res["recommended"][0]["id"], "relevance": 0.8})
         assert status == 200 and "realtime" not in re1, re1
         assert post_to("/recheck", {**good, "offline": False, "id": "nope", "dine_at": "2020-01-01T10:00", "leave_at": "2099-01-01T10:00"})[0] == 404   # 訂位時間過了也能查現在出發
+        # cap_only：預算只當上限，便宜的店排序不扣分
+        status, cap = post_to("/agent", {**good, "budget": 5000, "planner": "rule", "cap_only": True})
+        near = post_to("/agent", {**good, "budget": 5000, "planner": "rule"})[1]
+        assert status == 200 and cap["query"]["cap_only"] is True and "cap_only" not in near["query"], cap
+        assert cap["recommended"][0]["score"] > near["recommended"][0]["score"], (cap, near)
         # leave_at：現在就出發，查這個時間開的車；沒有訂位時間可比，抵達時間不算遲到
         status, go = post_to("/agent", {**good, "planner": "rule", "leave_at": "2026-11-20T18:00"})
         assert status == 200 and go["query"]["leave_at"] == "2026-11-20T18:00", go

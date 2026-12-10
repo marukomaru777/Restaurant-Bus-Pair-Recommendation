@@ -83,6 +83,7 @@ async function home() {
 
 /** 解析結果填入表單。句子沒說清楚的欄位清空，不留上一次的值，也不套預設。 */
 let leaveAt = null; // 「幫我找一間」：現在就出發，沒有訂位時間；改了日期或時間就不算
+let capOnly = false; // 「幫我找一間」：預算只當上限；自己改了預算就不算
 
 function applyParsed(req) {
   $("context").value = req.context || "";
@@ -92,6 +93,7 @@ function applyParsed(req) {
   $("day").value = day;
   $("time").value = time.slice(0, 5);
   leaveAt = req.leave_at || null;
+  capOnly = Boolean(req.cap_only);
   $("mealGiven").checked = "meal_min" in req;
   if ("meal_min" in req) $("meal").value = req.meal_min;
 }
@@ -228,6 +230,7 @@ function readQuery() {
     meal_min: $("mealGiven").checked ? num("meal", 90) : null,
     origin: { lat: origin.point[0], lng: origin.point[1] },
     ...(leaveAt && { leave_at: leaveAt }),
+    ...(capOnly && { cap_only: true }),
   };
 }
 
@@ -980,6 +983,7 @@ async function main() {
   for (const b of $("unitChips").children) {
     b.onclick = () => {
       $("unit").value = b.dataset.unit;
+      capOnly = false;
       if (b.dataset.unit === "none") $("amount").value = "";
       refresh();
     };
@@ -994,7 +998,10 @@ async function main() {
     }
   };
   $("mapBox").ontoggle = toggleMap;
-  $("amount").addEventListener("input", () => $("unit").value === "none" && ($("unit").value = "per_person"));   // 填了金額就不是不限
+  $("amount").addEventListener("input", () => {
+    capOnly = false;
+    if ($("unit").value === "none") $("unit").value = "per_person";   // 填了金額就不是不限
+  });
   for (const id of ["day", "time"]) $(id).addEventListener("input", () => (leaveAt = null));
   document.addEventListener("input", refresh);
   document.addEventListener("change", refresh);

@@ -246,14 +246,15 @@ def price_fit(price, budget):
     return "偏低" if price[1] < setting("ranking", "price_min_ratio") * budget else "接近"
 
 
-def check_budget(price, budget):
+def check_budget(price, budget, cap_only=False):
+    """cap_only：預算只當上限，便宜多少都不提醒。"""
     if budget is None:
         return T, "不限預算"
     if not price:
         return U, "查不到價格"
     lo, hi = price
     if hi <= budget:
-        cheap = "，但比預算低很多" if price_fit(price, budget) == "偏低" else ""
+        cheap = "，但比預算低很多" if not cap_only and price_fit(price, budget) == "偏低" else ""
         return T, f"{lo if lo == hi else f'{lo}–{hi}'} 元，在 {budget} 元內{cheap}"
     if lo > budget:
         return F, f"最低 {lo} 元已超過 {budget} 元"
@@ -416,11 +417,12 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     hits, notes = (hits, []) if hits is not None else retrieve(args.context, restaurants)
     relevant = sorted((r for r in restaurants if r["id"] in hits and not r.get("closed")), key=lambda r: (-hits[r["id"]]["score"], r["id"]))
     tag = lambda r: dict(r=r, rel=hits[r["id"]]["score"], quote=hits[r["id"]]["quote"])
+    cap_only = getattr(args, "cap_only", False)   # 預算只當上限：不比價格接不接近
     results, cands = [], []
     slack = setting("defaults", "time_slack_min")   # 營業時間抓大約
     # 模組 6 粗篩：預算、營業已確定不符的不查 TDX，也不佔召回名額 K
     for r in relevant:
-        budget = check_budget(r.get("price"), args.budget)
+        budget = check_budget(r.get("price"), args.budget, cap_only)
         hours = check_hours(r.get("hours"), dine, args.meal, r.get("closed_weekdays", ()), slack)
         if F in (budget[0], hours[0]):
             results.append(dict(**tag(r), state=F,
@@ -428,7 +430,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
         elif len(cands) < args.k:
             cands.append(r)
     for r in cands:
-        budget = check_budget(r.get("price"), args.budget)
+        budget = check_budget(r.get("price"), args.budget, cap_only)
         if r.get("lat") is None:
             results.append(dict(**tag(r), state=combine([budget[0], U]), checks={"預算": budget, "交通": (U, "缺座標，查不到公車")}))
             continue
@@ -449,7 +451,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
                       "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack)}
             state = combine([c[0] for c in checks.values()])
-            s = score(hits[r["id"]]["score"], r.get("price"), args.budget, transit_burden(route, meet)) if state == T else None
+            s = score(hits[r["id"]]["score"], r.get("price"), None if cap_only else args.budget, transit_burden(route, meet)) if state == T else None
             options.append((state, route["travel_time"], checks, route, s, arrive > meet))
         # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
         state, tt, checks, route, s, _ = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], o[5], -(o[4] or 0), o[1]))   # 同狀態時，不遲到的優先

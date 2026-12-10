@@ -20,6 +20,9 @@ class ProtoTest(unittest.TestCase):
         # 價格要接近預算：上限不到預算六成的標「偏低」，仍算在預算內（T），只是排後面
         assert price_fit([499, 499], 1000) == "偏低" and price_fit([1, 200], 500) == "偏低"
         assert price_fit([400, 600], 1000) == "接近" and price_fit([400, 600], 500) == "接近" and price_fit(None, 500) == "不明"
+        # 預算只當上限（cap_only）：便宜的不標「比預算低很多」，排序也不扣分；超過的照樣不行
+        assert check_budget([1, 100], 300, cap_only=True) == (T, "1–100 元，在 300 元內")
+        assert check_budget([400, 500], 300, cap_only=True)[0] == F and check_budget([200, 400], 300, cap_only=True)[0] == U
         # 不限預算（None）：多貴、多便宜、查不到價格都算通過，排序也不看價格
         assert check_budget([9000, 9000], None) == check_budget(None, None) == (T, "不限預算")
         assert price_fit([1, 200], None) == "不限"

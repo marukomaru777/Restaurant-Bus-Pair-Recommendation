@@ -134,7 +134,7 @@ export function nowQuery(now, weather, prefBudget = null) {
   };
   const leave_at = later(5), dine_at = later(35);   // 挑店要幾分鐘，所以 5 分後出發；dine_at 只用來先排除沒開的店
   const why = `${weather ? `現在 ${weather.temp}°C，` : ""}這個時間適合${context}`;
-  return { context, leave_at, dine_at, budget: prefBudget || HOME_BUDGET, why };
+  return { context, leave_at, dine_at, budget: prefBudget || HOME_BUDGET, cap_only: true, why };
 }
 
 // ---------------- 推薦時刻表（訊息風＋時刻表設計）----------------

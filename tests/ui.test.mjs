@@ -592,6 +592,17 @@ test("回答不限預算：預算是 null，不再追問，送給後端也是 nu
   assert.equal(sent.budget, null);
 });
 
+test("首頁自動推薦：預算只當上限，送給後端；一般查詢不帶", async () => {
+  const { nowQuery } = await import("../web/chat.js");
+  const { runAgent } = await import("../web/backend.js");
+  assert.equal(nowQuery(new Date(2026, 11, 10, 18, 0), null).cap_only, true);
+  const real = globalThis.fetch, sent = [];
+  globalThis.fetch = async (_, o) => { sent.push(JSON.parse(o.body)); throw new Error("stop"); };
+  try { for (const q of [{ ...query, cap_only: true }, query]) await runAgent(q, { source: "api", baseUrl: "http://x" }).catch(() => {}); } finally { globalThis.fetch = real; }
+  assert.equal(sent[0].cap_only, true);
+  assert.equal("cap_only" in sent[1], false);
+});
+
 test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
   const { nowQuery, HOME_BUDGET } = await import("../web/chat.js");
   const at = new Date(2026, 11, 10, 18, 0);

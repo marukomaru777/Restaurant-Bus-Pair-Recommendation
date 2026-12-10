@@ -124,7 +124,7 @@ class Session:
                 dropped[why] += 1
                 continue
             out.append({"id": shop["id"], "name": shop["name"], "price": shop.get("price"),
-                        "price_fit": proto.price_fit(shop.get("price"), self.query["budget"]), "hours": shop.get("hours"),
+                        "price_fit": proto.price_fit(shop.get("price"), None if self.query.get("cap_only") else self.query["budget"]), "hours": shop.get("hours"),
                         "distance_m": round(proto.distance_m(at, (shop["lat"], shop["lng"]))),
                         "reviews": shop.get("reviews", []), "counter": shop.get("counter", []), **self.pref_marks(shop)})
         close = [c for c in out if c["price_fit"] != "偏低"]
@@ -291,6 +291,7 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的規劃 agent。�
      不可以拿氣氛、評價或別種料理的店湊數，使用者寧可知道沒有。
    - 使用者希望價格和預算差不多：price_fit「接近」的優先，「偏低」的不要挑、「不明」的放後面。
      只有使用者指定了料理或食物，而有賣的店都是「偏低」，才可以挑「偏低」的。
+   - 需求裡有 cap_only 表示預算只是上限：便宜的店一樣好，不用挑接近預算的。
    - budget 是 null 表示不限預算：價格不用考慮，也不要為了價格調整預算。
    - 種類盡量多樣；條件差不多時挑近的，但 500 公尺內通常沒有公車方案，放後面。
    - direct_bus 是坐一班公車就到的路線，空的表示大概要轉車。先看情境：情境符合程度差不多時，優先挑 direct_bus 有路線的；

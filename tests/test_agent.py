@@ -98,6 +98,10 @@ class AgentTest(unittest.TestCase):
         got = listed("約會、慶生", many)
         assert "便宜" not in names(got) and got["notes"] == ["程式先排除 1 家：比預算低很多 1"]
         assert "便宜" in names(listed("牛肉麵", many)) and "便宜" in names(listed("約會", many[1:]))
+        # 預算只當上限（首頁「幫我找一間」）：便宜的留著、也不標「偏低」，超過的照樣排除
+        cap = Session({**query, "context": "晚餐", "budget": 1000, "cap_only": True}, [*many, place("很貴", price=[5000, 9000])], proto.plans_offline, selection="llm")
+        got = cap.retrieve_candidates()
+        assert names(got) == {c["id"] for c in many} and {c["price_fit"] for c in got["candidates"]} == {"不限"}, got
         # 不限預算：貴的、便宜的都列
         free = Session({**query, "context": "約會", "budget": None}, [*many, place("很貴", price=[5000, 9000])], proto.plans_offline, selection="llm")
         assert names(free.retrieve_candidates()) == {*(c["id"] for c in many), "很貴"}

@@ -80,6 +80,7 @@ PrefWord = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1,
 class AgentRequest(RecommendRequest):
     likes: List[PrefWord] = Field(default_factory=list, max_length=30, description="使用者偏好「喜歡吃」，給 agent 挑候選時參考；不影響判定與排序", examples=[["火鍋"]])
     avoids: List[PrefWord] = Field(default_factory=list, max_length=30, description="使用者偏好「避開」，給 agent 挑候選時參考；不影響判定與排序", examples=[["辣"]])
+    cap_only: StrictBool = Field(False, description="true：預算只當上限，不偏好價格接近預算的店（首頁「幫我找一間」用）")
     planner: Literal["llm", "rule"] = Field("llm", description="llm：Gemini 決定下一步（D019）；rule：固定策略（召回 → 查前 recall_k 家 → 結束），不需要 Gemini")
 
 
@@ -491,6 +492,8 @@ def agent_start(req: AgentRequest):
     query = {k: getattr(args, k) for k in ("context", "budget", "dine_at", "origin", "walk", "meal")}
     if args.leave_at:
         query["leave_at"] = args.leave_at
+    if req.cap_only:
+        query["cap_only"] = True
     if req.likes or req.avoids:
         query.update(likes=req.likes, avoids=req.avoids)
     restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]

@@ -247,6 +247,7 @@ export async function runAgent(query, opts = {}) {
   };
   if (query.meal_min) body.meal_min = query.meal_min;
   if (query.leave_at) body.leave_at = query.leave_at;   // 現在就出發
+  if (query.cap_only) body.cap_only = true;            // 預算只當上限
   // 使用者偏好（喜歡吃／避開）給 agent 挑候選時參考；沒設定就不帶（錄音的請求內容不變）
   if (prefs?.likes?.length || prefs?.avoids?.length) Object.assign(body, { likes: prefs.likes, avoids: prefs.avoids });
   if (opts.source === "api") return agentView(await post(opts.baseUrl || DEFAULT_API, "/agent", body, 600000), query.meal_min);
