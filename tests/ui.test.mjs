@@ -421,7 +421,7 @@ test("Agent 過程：查交通前查店家資料（HERE）補了什麼要寫出�
       result: { lookup: [{ id: "R2", filled: ["營業時間", "座標"] }], results: [{ id: "R1", state: "T" }, { id: "R2", state: "U" }] } },
   ]);
   assert.equal(lines[1].title, "驗證情境、店家資料與交通");
-  assert.equal(lines[1].detail, "HERE 補上：乙 營業時間、座標｜甲 通過、乙 不確定");
+  assert.equal(lines[1].detail, "補上：乙 營業時間、座標｜甲 通過、乙 不確定");
 });
 
 test("推薦時刻表：每列是名次、餐廳、路線號、上車站與時間、抵達、每人價位", async () => {

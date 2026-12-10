@@ -39,7 +39,7 @@ flowchart TD
     S3 --> S4["5. 提案 agent（AI）<br/>讀評論挑 5 家：3 家保守、2 家大膽，附評論引文"]
     S4 --> V1
     subgraph VERIFY["6. 驗證 agent（AI＋程式工具）"]
-        V1["AI 判斷情境符不符合<br/>看店名和評論，附引文"] --> S5["程式查營業時間和公車<br/>從訂位時間回推要幾點出發"]
+        V1["AI 判斷情境符不符合<br/>看店名和評論，附引文"] --> S5["程式查公車、比對營業時間<br/>從訂位時間回推要幾點出發"]
         S5 --> S6["程式逐項判定 T／F／U"]
     end
     S6 --> S7["7. 用式 4.4 排序<br/>只排全部通過的店，最多 5 家"]
@@ -48,7 +48,8 @@ flowchart TD
     S1 --> X1["奇怪的需求：擋下來，請使用者改寫"]
     X2[("Neo4j 知識圖譜<br/>171 家店、評論、站牌、公車路線")] --> S0
     X3["JSON 備援檔"] -. 連不上 Neo4j 才用 .-> S0
-    X4["HERE 補營業時間<br/>TDX 查公車路線"] --> S5
+    X4["TDX 查公車路線"] --> S5
+    X6["離線先收集好<br/>YouTube 評論、HERE 和 Google Places 的店家資料、TDX 路網"] -. 事先匯入 .-> X2
     S6 -- 查完還是沒有通過 --> X5["AI 提替代方案，同意才改"]
 
     classDef ai fill:#dbeafe,stroke:#2563eb,color:#111827
@@ -56,7 +57,7 @@ flowchart TD
     classDef side fill:#e5e7eb,stroke:#6b7280,color:#111827
     class S1,S4,V1,S8 ai
     class S0,S2,S3,S5,S6,S7 program
-    class X1,X2,X3,X4,X5 side
+    class X1,X2,X3,X4,X5,X6 side
 ```
 
 - **查 Neo4j**：從出發地找走得到的站牌、經過的公車，再到公車能到的餐廳，標出直達的店。要轉車的店也會讀出來，只是標明沒有直達。
@@ -73,7 +74,7 @@ flowchart TD
     CI --> DW
     subgraph REAL["真實版"]
         RW["畫面：Vercel<br/>restaurant-bus.vercel.app"] --> RA["後端：Render<br/>跑 agent、判定和排序"]
-        RA --> RD["Gemini、TDX、HERE、Neo4j"]
+        RA --> RD["Gemini、TDX、Neo4j"]
     end
     subgraph DEMO["Demo 版"]
         DW["畫面：Vercel<br/>demo-restaurant-bus.vercel.app"] --> DA["後端：Render<br/>只重播，不用金鑰"]

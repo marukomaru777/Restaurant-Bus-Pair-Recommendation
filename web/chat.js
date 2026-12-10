@@ -28,7 +28,7 @@ export function traceLines(trace) {
         const [, state, reason] = /^(\S+) ([\s\S]*)$/.exec(x.checks["情境"]);
         return `${names[x.id] || x.id} ${STATES[state]}（${reason}）`;
       });
-      detail = (judged.length ? `驗證 agent 看情境：${judged.join("、")}｜` : "") + (filled ? `HERE 補上：${filled}｜` : "") +
+      detail = (judged.length ? `驗證 agent 看情境：${judged.join("、")}｜` : "") + (filled ? `補上：${filled}｜` : "") +
         (r.results || []).map((x) => `${names[x.id] || x.id} ${STATES[x.state] || x.state}`).join("、");
     } else if (t.tool === "ask_user") {
       const p = t.args.proposal;
