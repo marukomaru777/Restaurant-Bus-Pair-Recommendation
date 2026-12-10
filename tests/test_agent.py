@@ -98,6 +98,9 @@ class AgentTest(unittest.TestCase):
         got = listed("約會、慶生", many)
         assert "便宜" not in names(got) and got["notes"] == ["程式先排除 1 家：比預算低很多 1"]
         assert "便宜" in names(listed("牛肉麵", many)) and "便宜" in names(listed("約會", many[1:]))
+        # 不限預算：貴的、便宜的都列
+        free = Session({**query, "context": "約會", "budget": None}, [*many, place("很貴", price=[5000, 9000])], proto.plans_offline, selection="llm")
+        assert names(free.retrieve_candidates()) == {*(c["id"] for c in many), "很貴"}
         # 知識圖譜：標出坐一班公車就到的店給模型參考；沒接圖譜就不標，挑店不受影響
         assert all("direct_bus" not in c for c in out["candidates"])
         asked = []

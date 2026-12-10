@@ -238,13 +238,17 @@ def live_bus(bus, etas, now):
 
 # ---------- 3. 查核 ----------
 def price_fit(price, budget):
-    """價格和預算差多少：上限不到預算的 price_min_ratio 算「偏低」。只影響挑店與排序，不影響預算通不通過。"""
+    """價格和預算差多少（budget 是 None＝不限預算）：上限不到預算的 price_min_ratio 算「偏低」。只影響挑店與排序，不影響預算通不通過。"""
+    if budget is None:
+        return "不限"
     if not price:
         return "不明"
     return "偏低" if price[1] < setting("ranking", "price_min_ratio") * budget else "接近"
 
 
 def check_budget(price, budget):
+    if budget is None:
+        return T, "不限預算"
     if not price:
         return U, "查不到價格"
     lo, hi = price
@@ -375,7 +379,7 @@ def score(rel, price, budget, burden):
     ponytail: 式 4.4 的 s_ctx（情境標籤支持）與 u_evid（證據品質）還沒有資料可算，暫不納入。"""
     w = lambda k: setting("ranking", k)
     unit = lambda v, scale: min(v / scale, 1.0)
-    c_food = unit(max(0, budget - price[1]), budget)   # 比預算便宜多少；依使用者要求，和 Proposal（越便宜越好）相反
+    c_food = 0 if budget is None else unit(max(0, budget - price[1]), budget)   # 比預算便宜多少；依使用者要求，和 Proposal（越便宜越好）相反
     u_rt = 0.5 * unit(burden["ride"], w("ride_scale_min")) + 0.5 * unit(burden["transfers"], w("transfer_scale"))
     return (w("w_sem") * rel - w("w_food") * c_food - w("w_walk") * unit(burden["walk"], w("walk_scale_min"))
             - w("w_wait") * unit(burden["wait"], w("wait_scale_min")) - w("w_ride_transfer") * u_rt)

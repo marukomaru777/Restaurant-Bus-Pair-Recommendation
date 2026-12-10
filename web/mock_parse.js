@@ -11,6 +11,8 @@ const CONTEXTS = ["朋友聚餐", "家庭聚餐", "約會", "慶生", "聚餐", 
 const MEALS = ["早午餐", "早餐", "午餐", "晚餐", "宵夜", "消夜"]; // 沒有特定場合時，用用餐時段當情境
 const COMPANIONS = [[/女友|男友|女朋友|男朋友|老婆|老公|情侶/, "約會"], [/(?<![女男])朋友|同學/, "朋友聚餐"], [/家人|爸|媽|家庭/, "家庭聚餐"]]; // 同行對象 → 場合
 const CASUAL = /吃飯|吃個飯|隨便吃|簡單吃|解決.{0,2}一餐|填飽肚子/;
+// 說了不限預算（和 api/core/parse.py 同一條）
+const NO_BUDGET = /不限預算|無預算|沒有?預算|預算(不限|無限|沒有?限|無上限|隨便)|不[管看考慮]+預算/;
 const PLACES = ["臺中車站", "台中車站", "勤美", "審計新村", "一中街", "逢甲"];
 const WEEK = "一二三四五六日";
 const DIGITS = { 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
@@ -103,7 +105,7 @@ export function mockParse(text, now = new Date()) {
   let people = m ? toNumber(m[1]) : null;
   if (people === null && /女友|男友|女朋友|男朋友|老婆|老公/.test(text)) people = 2;
 
-  m = last(`(?:預算|每人|一人|人均|總共)[^\\d一二兩三四五六七八九十百千]{0,4}(${NUM})|(${NUM})\\s*(?:元|塊|以內|以下|左右)`, text);
+  m = last(`(?:預算|每人|一人|人均|總共)[^\\d\\n一二兩三四五六七八九十百千]{0,4}(${NUM})(?![\\d一二三四五六七八九十百千:：點時])|(${NUM})\\s*(?:元|塊|以內|以下|左右)`, text);
   let amount = m ? toNumber(m[1] || m[2]) : null;
   if (amount === null) { // 回答補問時常只打數字
     m = last("^\\s*(\\d{2,6})\\s*$", text, "m");
@@ -111,7 +113,8 @@ export function mockParse(text, now = new Date()) {
   }
   const per = /每人|一人|人均|每個人|一個人(?!.*總共)/.test(text);
   const group = /總共|一共|合計|[兩二三四五六七八九十\d]+\s*(?:個人|人)(?:的)?預算/.test(text);
-  if (!amount) ask("budget", "每人預算大概多少元？");
+  if (!amount && NO_BUDGET.test(text)) request.budget = null;   // 有說不限，不是沒說
+  else if (!amount) ask("budget", "每人預算大概多少元？");
   else if (per) request.budget = amount;
   else if (people === null) {
     request.budget = amount;

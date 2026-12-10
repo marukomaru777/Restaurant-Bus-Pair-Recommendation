@@ -113,16 +113,13 @@ export function homeHeader(now, weather) {
   return `${time}｜${weather ? `臺中 ${weather.temp}°C ${weather.text}` : "氣溫讀不到"}`;
 }
 
-export const HOME_BUDGET = 300; // 系統預設的每人預算：話裡沒寫、「我的偏好」也沒設時用；畫面上會標明，可在「條件與出發地」改
+export const HOME_BUDGET = 300; // 首頁「幫我找一間」的每人預算：「我的偏好」沒設時用
 
-/** 預算用哪個：話裡寫的 → 我的偏好 → 系統預設。回傳 { budget, note }；寫了但不清楚（每人還總共、幾個人）就留空繼續問。 */
-export function fillBudget({ request, questions }, prefs) {
-  if (request.budget) return { budget: request.budget, note: null };
-  const unclear = questions.some((q) => q.field === "people" || (q.field === "budget" && q.question.includes("總共")));
-  if (unclear) return { budget: null, note: null };
-  return prefs.budget
-    ? { budget: prefs.budget, note: `你沒說預算，用「我的偏好」的每人 ${prefs.budget} 元` }
-    : { budget: HOME_BUDGET, note: `你沒說預算，用系統預設的每人 ${HOME_BUDGET} 元` };
+/** 沒說預算時的三個選項 [按鈕文字, 送出的回答]（null＝自己輸入）；建議金額以「我的偏好」優先。其他問題回 null，照一般方式問。 */
+export function budgetChoices(question, prefs) {
+  if (question.field !== "budget" || question.question.includes("總共")) return null;
+  const guess = prefs.budget ? `每人${prefs.budget}元` : question.suggestion || suggestAnswer(question);
+  return [["不限預算", "不限預算"], [`用${guess.replace(/\s*(\d+)\s*/, " $1 ")}`, guess], ["其他", null]];
 }
 
 const mealOf = (h) => (h < 5 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "下午茶" : h < 21 ? "晚餐" : "宵夜");

@@ -44,7 +44,7 @@ def data_path():
 # ---------- 請求 ----------
 class RecommendRequest(BaseModel):
     context: str = Field(min_length=1, description="用餐情境，例如 慶生、約會、朋友聚餐", examples=["慶生"])
-    budget: StrictInt = Field(gt=0, description="每人預算（元）", examples=[600])
+    budget: Optional[Annotated[StrictInt, Field(gt=0)]] = Field(description="每人預算（元）；null 表示不限預算，一定要給", examples=[600])
     dine_at: datetime = Field(description="訂位（用餐）時間 YYYY-MM-DDTHH:MM（台灣時間），出發時間由程式回推；非離線模式須晚於現在", examples=["2026-11-20T19:00"])
     origin: List[float] = Field(min_length=2, max_length=2, description="出發地 [緯度, 經度]，緯度在前", examples=[[24.1372, 120.6869]])
     offline: StrictBool = Field(False, examples=[True], description="true：不查 TDX、馬上回傳，交通是同一份樣本（開發畫面用）")
@@ -101,7 +101,7 @@ class ParseRequest(BaseModel):
 # 驗證失敗時給使用者看的中文訊息（依欄位）；400 + {"error": ...}，前端可直接顯示
 HINTS = {
     "context": "context（用餐情境）必填，例如 \"慶生\"",
-    "budget": "budget（每人預算，元）要是正整數",
+    "budget": "budget（每人預算，元）要是正整數，不限預算給 null",
     "dine_at": "dine_at（訂位時間）格式要像 \"2026-11-20T19:00\"",
     "origin": "origin（出發地）要是 [緯度, 經度]，例如 [24.1372, 120.6869]",
     "offline": "offline 要是 true 或 false",

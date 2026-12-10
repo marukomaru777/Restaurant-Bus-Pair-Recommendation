@@ -32,6 +32,13 @@ class ParseTest(unittest.TestCase):
         assert "「火星料理」" in b["blocked"] and not b["ready"] and "context" not in b["request"] and b["questions"] == [], b
         assert finish(mars.model_copy(update={"odd_quote": "月球料理"}), "想吃火星料理，每人500元", now)["blocked"] is None
 
+        # 話裡說不限預算：預算是 None（有給，不再追問）；沒說才問
+        none = Parsed(context="約會", context_quote="約會")
+        for said in ("約會，不限預算", "約會 預算不限", "約會，沒有預算限制"):
+            r = finish(none, said, now)
+            assert r["request"]["budget"] is None and [q["field"] for q in r["questions"]] == ["dine_at"], r
+        assert "budget" not in finish(none, "約會", now)["request"]
+
         # 引文不在原句 → 欄位丟掉、改成補問（模型編造的不採用）
         r = finish(full.model_copy(update={"depart_quote": "後天中午"}), text, now)
         assert "dine_at" not in r["request"] and r["questions"][0]["field"] == "dine_at"

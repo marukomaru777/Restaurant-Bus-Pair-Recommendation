@@ -1,6 +1,6 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
-import { agentNote, chatTarget, exampleSentences, fillBudget, firstBus, homeHeader, liveRows, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
+import { agentNote, budgetChoices, chatTarget, exampleSentences, firstBus, homeHeader, liveRows, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
 import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchWeather, liveArrivals, parseRequest, pingServer, recheckShop, runAgent, waitForServer } from "./backend.js";
 import { modeText, uiConfig } from "./config.js";
 import { followUp, withSuggestions } from "./mock_parse.js";
@@ -87,7 +87,7 @@ let leaveAt = null; // 「幫我找一間」：現在就出發，沒有訂位時
 function applyParsed(req) {
   $("context").value = req.context || "";
   $("amount").value = req.budget ?? "";
-  $("unit").value = "per_person"; // 後端已換算成每人
+  $("unit").value = req.budget === null ? "none" : "per_person"; // null＝不限預算；金額後端已換算成每人
   const [day, time] = (req.dine_at || "T").split("T");
   $("day").value = day;
   $("time").value = time.slice(0, 5);
@@ -110,7 +110,7 @@ function useMentionedOrigin(text) {
 function pendingQuestion() {
   const filled = {
     context: $("context").value.trim(),
-    budget: $("amount").value,
+    budget: $("amount").value || $("unit").value === "none",
     people: $("amount").value,
     dine_at: $("day").value && $("time").value,
   };
@@ -128,9 +128,7 @@ async function runParse() {
       : followUp(firstParse, sentText(), firstParse.recorded_at ? new Date(firstParse.recorded_at) : new Date()); // 重播：「明天」從錄音那天算
     if (parsed.blocked) return askAnother(thinking);
     if (ask) firstParse = parsed;
-    // 重播時不套用偏好，否則請求和錄音對不上
-    const money = fillBudget(parsed, cfg.mock ? {} : prefs);
-    applyParsed({ ...parsed.request, budget: money.budget });
+    applyParsed(parsed.request);
     if (ask && parsed.replayed && !parsed.origin_text) {   // 重播：沒說出發地的，用錄音時的出發地才對得到
       setOrigin(PRESETS[DEFAULT_ORIGIN], DEFAULT_ORIGIN);
     }
@@ -142,7 +140,6 @@ async function runParse() {
       $("formBox").open = true;
       searchAddress();
     }
-    if (money.note) notes.push(money.note);
     if (ask && parsed.replayed) notes.unshift("這是錄下的 AI 解析（重播）");
     const who = parsed.tags?.companions?.length ? `｜和${parsed.tags.companions.join("、")}` : "";
     thinking.replaceChildren(...[`我理解的是：${summaryText(readQuery())}${who}`,
@@ -176,6 +173,10 @@ function askNext() {
   const q = pendingQuestion();
   if (q) {
     // 預測答案在第一次 AI 解析時一起給（缺的由程式補）；之後由程式逐一確認，按「是」才採用（D007）
+    const budget = budgetChoices(q, cfg.mock ? {} : prefs);   // 重播時不套用偏好，否則請求和錄音對不上
+    if (budget) {
+      return say("agent", `你沒說預算，要怎麼抓？`, choices(budget.map(([label]) => label), (_, i) => (budget[i][1] ? sendText(budget[i][1]) : askOwnAnswer())));
+    }
     const guess = q.suggestion;
     if (!guess) return say("agent", `${q.question}`);
     say("agent", `${q.question}`, el("div", { class: "suggest" }, `我先建議：「${guess}」，可以嗎？`),
@@ -231,11 +232,11 @@ function readQuery() {
 }
 
 function missingFields(q) {
-  return [!q.context && "用餐情境", !(q.budget.amount > 0) && "預算", !q.dine_at && "訂位時間"].filter(Boolean);
+  return [!q.context && "用餐情境", q.budget.unit !== "none" && !(q.budget.amount > 0) && "預算", !q.dine_at && "訂位時間"].filter(Boolean);
 }
 
 function summaryText(q) {
-  const budget = q.budget.amount ? `${q.budget.unit === "group" ? "整團" : "每人"} ${q.budget.amount} 元` : "預算未填";
+  const budget = q.budget.unit === "none" ? "不限預算" : q.budget.amount ? `${q.budget.unit === "group" ? "整團" : "每人"} ${q.budget.amount} 元` : "預算未填";
   const at = q.leave_at || q.dine_at;
   const when = at ? `${at.slice(5, 10).replace("-", "/")} ${at.slice(11)} ${q.leave_at ? "出發" : "用餐"}` : "訂位時間未填";
   const meal = q.meal_min ? `｜用餐 ${q.meal_min} 分` : "";
@@ -856,7 +857,7 @@ function openSaved(s) {
   $("scrim").click(); // 窄螢幕：收起左欄
   const bubble = say("agent result",
     el("p", {}, el("strong", {}, `儲存的推薦：${planTitle(s.plan)}`)),
-    el("p", { class: "meta" }, `每人 ${s.plan.budget} 元・從${s.plan.originLabel}出發・${new Date(s.at).toLocaleDateString("zh-TW")} 查的，交通請按卡片上的「查即時交通」更新`),
+    el("p", { class: "meta" }, `${s.plan.budget ? `每人 ${s.plan.budget} 元` : "不限預算"}・從${s.plan.originLabel}出發・${new Date(s.at).toLocaleDateString("zh-TW")} 查的，交通請按卡片上的「查即時交通」更新`),
     ...resultView(s.result, [], s.plan).filter(Boolean));
   bubble.scrollIntoView({ block: "start" });
 }
@@ -979,6 +980,7 @@ async function main() {
   for (const b of $("unitChips").children) {
     b.onclick = () => {
       $("unit").value = b.dataset.unit;
+      if (b.dataset.unit === "none") $("amount").value = "";
       refresh();
     };
   }
@@ -992,6 +994,7 @@ async function main() {
     }
   };
   $("mapBox").ontoggle = toggleMap;
+  $("amount").addEventListener("input", () => $("unit").value === "none" && ($("unit").value = "per_person"));   // 填了金額就不是不限
   for (const id of ["day", "time"]) $(id).addEventListener("input", () => (leaveAt = null));
   document.addEventListener("input", refresh);
   document.addEventListener("change", refresh);

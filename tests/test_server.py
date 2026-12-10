@@ -64,6 +64,9 @@ class ServerTest(unittest.TestCase):
             assert "from" in x["route"]["sections"][1] and x["route"]["sections"][1]["bus"]   # 欄位名是 from，不是 from_
         assert res["request"]["origin"] == [24.1372, 120.6869] and res["request"]["meal_min"] == 90
         assert "假設 90 分鐘" in " ".join(res["notes"])
+        status, free = post({**good, "budget": None})   # 不限預算：缺價格、跨預算的店不再因為價格變成不確定
+        assert status == 200 and all(x["checks"]["budget"] == {"state": "T", "reason": "不限預算"} for g in ("recommended", "uncertain") for x in free[g]), free
+        assert post({k: v for k, v in good.items() if k != "budget"}) == (400, {"error": HINTS["budget"]})   # 沒給和不限是兩回事
         assert post({**good, "budget": "600"}) == (400, {"error": HINTS["budget"]})
         assert post({**good, "origin": [120.68, 24.13]}) == (400, {"error": HINTS["origin"]})   # 經緯度寫反
         assert "晚於現在" in post({**good, "offline": False, "dine_at": "2020-01-01T10:00"})[1]["error"]

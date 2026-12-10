@@ -20,6 +20,9 @@ class ProtoTest(unittest.TestCase):
         # 價格要接近預算：上限不到預算六成的標「偏低」，仍算在預算內（T），只是排後面
         assert price_fit([499, 499], 1000) == "偏低" and price_fit([1, 200], 500) == "偏低"
         assert price_fit([400, 600], 1000) == "接近" and price_fit([400, 600], 500) == "接近" and price_fit(None, 500) == "不明"
+        # 不限預算（None）：多貴、多便宜、查不到價格都算通過，排序也不看價格
+        assert check_budget([9000, 9000], None) == check_budget(None, None) == (T, "不限預算")
+        assert price_fit([1, 200], None) == "不限"
         assert check_budget([499, 499], 1000) == (T, "499 元，在 1000 元內，但比預算低很多")
         assert check_budget([400, 600], 1000) == (T, "400–600 元，在 1000 元內")
         arrive = datetime(2026, 11, 20, 18, 50)
@@ -75,6 +78,7 @@ class ProtoTest(unittest.TestCase):
         assert abs(score(1.0, [200, 400], 600, zero) - base) < 1e-9 and score(1.0, [300, 600], 600, zero) == 0.5
         assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 30}) - base + 0.15) < 1e-9
         assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 99}) - base + 0.15) < 1e-9   # 超過尺度上限夾到 1
+        assert score(1.0, [1, 200], None, zero) == score(1.0, None, None, zero) == 0.5   # 不限預算：餐費不扣分
         assert abs(score(0.0, [600, 600], 600, {"walk": 0, "wait": 15, "ride": 60, "transfers": 1}) + 0.05 + 0.1125) < 1e-9
         # 式 4.2 轉乘：前段抵達 + 轉乘步行 + 緩衝 ≤ 後段發車；次數 ≤ N_max（緩衝與上限在 config.toml [defaults]，暫定，O008）
         assert check_transfers(trip, buffer_min=3, max_transfers=2)[0] == T          # 19:31 走到，+3 = 19:34 ≤ 19:37

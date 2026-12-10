@@ -180,7 +180,7 @@ export function normalize(raw, extraNotes = []) {
 }
 
 /** API 只收每人預算（整數）；整團時換算（無條件捨去，不超過原預算）。 */
-const perPersonBudget = (b) => (b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount));
+const perPersonBudget = (b) => (b.unit === "none" ? null : b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount));
 
 // ---------------- 對外介面 ----------------
 /** 一句話 → /recommend 欄位與補問。mock 用簡單規則；api 會呼叫 Gemini，免費方案一天只有 20 次。 */

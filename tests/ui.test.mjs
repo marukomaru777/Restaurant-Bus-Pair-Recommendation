@@ -562,16 +562,34 @@ test("搭公車那一步寫出往哪個方向", async () => {
   assert.equal(routeSteps(route)[0].label, "往僑光科技大學，坐到 公益忠明路口・17 分");
 });
 
-test("預算：話裡有寫照寫的，沒寫用偏好，偏好也沒設用系統預設", async () => {
-  const { fillBudget, HOME_BUDGET } = await import("../web/chat.js");
-  const asked = (question, field = "budget") => ({ request: {}, questions: [{ field, question }] });
-  const none = asked("每人預算大概多少元？");
-  assert.deepEqual(fillBudget({ request: { budget: 500 }, questions: [] }, { budget: 250 }), { budget: 500, note: null });
-  assert.deepEqual(fillBudget(none, { budget: 250 }), { budget: 250, note: "你沒說預算，用「我的偏好」的每人 250 元" });
-  assert.deepEqual(fillBudget(none, { budget: null }), { budget: HOME_BUDGET, note: `你沒說預算，用系統預設的每人 ${HOME_BUDGET} 元` });
-  // 有寫預算但還不清楚是每人還是總共、幾個人：照樣問，不拿預設蓋掉
-  assert.deepEqual(fillBudget(asked("預算 800 元是每人還是總共？"), { budget: 250 }), { budget: null, note: null });
-  assert.deepEqual(fillBudget(asked("預算 800 元是總共的話，一共幾個人？", "people"), { budget: 250 }), { budget: null, note: null });
+test("沒說預算：問的時候可以選不限預算、用建議的金額、或自己輸入；建議金額以「我的偏好」優先", async () => {
+  const { budgetChoices } = await import("../web/chat.js");
+  const ask = { field: "budget", question: "每人預算大概多少元？", suggestion: "每人150元" };
+  assert.deepEqual(budgetChoices(ask, { budget: null }), [["不限預算", "不限預算"], ["用每人 150 元", "每人150元"], ["其他", null]]);
+  assert.deepEqual(budgetChoices(ask, { budget: 250 })[1], ["用每人 250 元", "每人250元"]);
+  // 有寫金額但不清楚是每人還是總共、幾個人：照原本的方式問
+  assert.equal(budgetChoices({ field: "budget", question: "預算 800 元是每人還是總共？", suggestion: "總共" }, {}), null);
+  assert.equal(budgetChoices({ field: "people", question: "預算 800 元是總共的話，一共幾個人？" }, {}), null);
+});
+
+test("回答不限預算：預算是 null，不再追問，送給後端也是 null", async () => {
+  const { followUp, mockParse } = await import("../web/mock_parse.js");
+  const { runAgent } = await import("../web/backend.js");
+  const { toPlan } = await import("../web/saved.js");
+  const ai = { request: { context: "約會", dine_at: "2026-12-24T19:00" }, questions: [{ field: "budget", question: "每人預算大概多少元？" }], notes: [] };
+  const r = followUp(ai, "明天晚上七點約會\n不限預算", new Date(2026, 11, 23, 12));
+  assert.deepEqual([r.request.budget, r.ready], [null, true]);
+  assert.equal(mockParse("約會，預算不限", new Date(2026, 11, 23)).request.budget, null);
+  for (const t of ["不限預算\n12:00", "預算不限 中午12點", "不限預算，十二點"]) assert.equal(mockParse(`明天吃小吃\n${t}`, new Date(2026, 11, 23)).request.budget, null, t);   // 時間不是金額
+  assert.equal(mockParse("約會 不限預算\n每人500元", new Date(2026, 11, 23)).request.budget, 500);   // 改口以金額為準
+  const q = { ...query, budget: { amount: null, unit: "none" } };
+  assert.equal(toPlan({ ...q, dine_at: "2026-12-24T19:00" }, "勤美").budget, null);
+  assert.equal(toPlan({ ...q, budget: null, dine_at: "2026-12-24T19:00" }, "勤美").budget, null);
+  const real = globalThis.fetch;
+  let sent;
+  globalThis.fetch = async (_, o) => { sent = JSON.parse(o.body); throw new Error("stop"); };
+  try { await runAgent(q, { source: "api", baseUrl: "http://x" }).catch(() => {}); } finally { globalThis.fetch = real; }
+  assert.equal(sent.budget, null);
 });
 
 test("首頁自動推薦：偏好有設預算就用偏好的", async () => {

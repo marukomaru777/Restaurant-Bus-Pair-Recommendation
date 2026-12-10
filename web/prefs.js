@@ -1,5 +1,5 @@
 // 個人化（我的偏好）：只存在這台瀏覽器（localStorage），沒有帳號、不送到後端。
-// 「每人預算」：話裡沒寫預算時代入（chat.js 的 fillBudget）。「喜歡吃」「避開」：推薦時送給 agent 挑候選參考，並在結果上標示；不改程式判定與排序（式 4.4，D008）。
+// 「每人預算」：話裡沒寫預算時的建議金額（chat.js 的 budgetChoices）。「喜歡吃」「避開」：推薦時送給 agent 挑候選參考，並在結果上標示；不改程式判定與排序（式 4.4，D008）。
 
 const KEY = "prefs";
 export const DEFAULT_PREFS = { likes: [], avoids: [], budget: null, favorites: [], history: [], links: [] };

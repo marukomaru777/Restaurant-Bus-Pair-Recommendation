@@ -80,6 +80,10 @@ def squash(s):
 CLOCK = re.compile(r"\d{1,2}\s*[:：點点時]|[一二兩三四五六七八九十]{1,3}\s*[點点時]")
 
 
+# 句子裡說了不限預算（和 web/mock_parse.js 同一條）
+NO_BUDGET = re.compile(r"不限預算|無預算|沒有?預算|預算(不限|無限|沒有?限|無上限|隨便)|不[管看考慮]+預算")
+
+
 def finish(p: Parsed, text, now):
     """程式後處理：查引文、換算預算、檢查時間，產生 request（已確定的欄位）與 questions（補問）。"""
     src = squash(text)
@@ -120,6 +124,8 @@ def finish(p: Parsed, text, now):
             ask("people", f"預算 {amount} 元是總共的話，一共幾個人？")
         else:
             ask("budget", f"預算 {amount} 元是每人還是總共？")
+    elif NO_BUDGET.search(src):
+        req["budget"] = None   # 有說不限，不是沒說
     else:
         ask("budget", "每人預算大概多少元？")
 

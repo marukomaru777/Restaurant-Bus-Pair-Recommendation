@@ -35,7 +35,7 @@ export function toPlan(query, originLabel) {
   const [lat, lng] = typeof query.origin === "string" ? query.origin.split(",").map(Number) : [query.origin.lat, query.origin.lng];
   return {
     context: query.context,
-    budget: typeof b === "number" ? b : b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount),
+    budget: b === null || b.unit === "none" ? null : typeof b === "number" ? b : b.unit === "group" ? Math.max(1, Math.floor(b.amount / b.party_size)) : Math.trunc(b.amount),
     dine_at: query.dine_at.slice(0, 16),
     origin: { lat, lng }, originLabel,
     walk: query.walk ?? query.walk_max_min,
