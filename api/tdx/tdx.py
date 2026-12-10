@@ -9,12 +9,14 @@ API 網址與呼叫間隔在 config.toml [tdx]。
     python tdx.py collect 300 [路線...]     # 每分鐘抓一次到站預估，存到 data/eta_YYYYMMDD.jsonl
 """
 import json
+import math
 import sys
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -24,23 +26,22 @@ from settings import secret, setting  # noqa: E402
 
 TOKEN_URL = setting("tdx", "token_url")
 API = setting("tdx", "api_url")
-INTERVAL = setting("tdx", "request_interval_sec")
 _token = None
 
 
-def pace(interval, now=time.monotonic, sleep=time.sleep):
-    """回傳 wait()：每次呼叫都排在上一次之後至少 interval 秒。多個使用者同時查也共用同一條隊伍。"""
-    lock, free_at = threading.Lock(), [0.0]
+def pace(calls, window, now=time.monotonic, sleep=time.sleep):
+    """回傳 wait()：任何 window 秒內最多 calls 次，沒用完就不用等。多個使用者同時查也共用同一條隊伍。"""
+    lock, starts = threading.Lock(), deque([-math.inf] * calls, maxlen=calls)   # 最近 calls 次的開始時刻
 
     def wait():
         with lock:
-            start = max(now(), free_at[0])
-            free_at[0] = start + interval
+            start = max(now(), starts[0] + window)
+            starts.append(start)
         sleep(max(0, start - now()))
     return wait
 
 
-_wait_turn = pace(INTERVAL)   # 免費方案每分鐘 5 次
+_wait_turn = pace(setting("tdx", "max_calls"), setting("tdx", "window_sec"))
 
 
 def get_token():
@@ -53,8 +54,8 @@ def get_token():
         with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, body)) as r:
             _token = json.load(r)["access_token"]
     except urllib.error.HTTPError as e:
-        sys.exit(f"取得 token 失敗 HTTP {e.code}: {e.read().decode(errors='replace')}\n"
-                 f"Client ID 長度 {len(cid)}，開頭 {cid[:4]!r}、結尾 {cid[-4:]!r}；Secret 長度 {len(sec)}")
+        raise RuntimeError(f"取得 token 失敗 HTTP {e.code}: {e.read().decode(errors='replace')}\n"
+                           f"Client ID 長度 {len(cid)}，開頭 {cid[:4]!r}、結尾 {cid[-4:]!r}；Secret 長度 {len(sec)}")
 
 
 def call(path, **params):

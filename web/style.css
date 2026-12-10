@@ -24,6 +24,7 @@ h3 { font-size: 1rem; margin: 12px 0 4px; }
 fieldset { border: 0; padding: 0; margin: 12px 0; }
 legend, summary { font-weight: 600; }
 summary { cursor: pointer; }
+.route > summary { font-weight: 400; margin: 8px 0; }
 label { display: block; margin: 6px 0; }
 label.inline { display: flex; gap: 6px; align-items: center; }
 input, select, textarea, button { font: inherit; color: inherit; border-radius: 8px; }
@@ -396,3 +397,9 @@ summary.review-tags { cursor: pointer; list-style: none; align-items: center; }
 summary.review-tags::-webkit-details-marker { display: none; }
 summary.review-tags::after { content: "收起"; color: var(--muted); font-size: 12px; font-weight: 400; }
 details.review:not([open]) > summary.review-tags::after { content: "看心得"; }
+
+/* 喚醒伺服器：鎖住整個畫面 */
+#wake { border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); padding: 24px 28px; max-width: min(420px, 90vw); text-align: center; }
+#wake::backdrop { background: rgb(10 20 30 / 60%); backdrop-filter: blur(4px); }
+#wake h2 { margin-top: 0; }
+#wake:focus { outline: none; }

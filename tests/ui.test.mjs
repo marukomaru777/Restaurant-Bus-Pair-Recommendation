@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ApiError, getRecommendations, parseRequest } from "./backend.js";
-import { queryVariants, searchPlaces } from "./places.js";
-import { mockParse } from "./mock_parse.js";
+import { ApiError, getRecommendations, parseRequest } from "../web/backend.js";
+import { queryVariants, searchPlaces } from "../web/places.js";
+import { mockParse } from "../web/mock_parse.js";
 
 const mock = JSON.parse(readFileSync(new URL("./mock_result.json", import.meta.url), "utf-8"));
 const query = { context: "慶生", dine_at: "2026-12-10T19:00", origin: { lat: 24.1372, lng: 120.6869 },
@@ -74,28 +74,67 @@ test("門牌查不到時退而查路段，並標示是近似位置", async () =>
   assert.equal(asked.length, 3); // 查過的不重打
 });
 
-test("只有一個開關 mock：true 用規則解析＋假資料；false 用 Gemini 與即時 TDX；沒設當 true", async () => {
-  const { uiConfig } = await import("./config.js");
-  const base = { mockScenario: "all_kinds", apiBase: "http://127.0.0.1:8000", planner: "llm" };
-  assert.deepEqual(uiConfig({}), { mock: true, record: false, parseSource: "mock", dataSource: "mock", offline: true, ...base });
+test("只有一個開關 mock：true 由後端重播錄音；false 用 Gemini 與即時 TDX；沒設當 true", async () => {
+  const { uiConfig } = await import("../web/config.js");
+  const base = { apiBase: "http://127.0.0.1:8000", planner: "llm" };
+  assert.deepEqual(uiConfig({}), { mock: true, record: false, ...base });
   assert.equal(uiConfig({ MOCK: "false", RECORD: "true" }).record, true);   // 錄音開關（.env 的 RECORD），預設關
   assert.equal(uiConfig({ MOCK: "true", RECORD: "true" }).record, false);   // mock 沒有 AI 回應可錄
   assert.deepEqual(uiConfig({ MOCK: "true" }), uiConfig({}));
-  assert.deepEqual(uiConfig({ MOCK: "false" }), { mock: false, record: false, parseSource: "api", dataSource: "api", offline: false, ...base });
+  assert.deepEqual(uiConfig({ MOCK: "false" }), { mock: false, record: false, ...base });
   assert.equal(uiConfig({ MOCK: "false", PLANNER: "rule" }).planner, "rule");
   assert.ok(!JSON.stringify(uiConfig({ MOCK: "false", TDX_CLIENT_ID: "secret" })).includes("secret"), "機密不能送到瀏覽器");
 });
 
+test("Vercel 打包：只放畫面的檔案，設定由環境變數寫進 config.json；沒設後端網址就失敗", async () => {
+  const { build } = await import("../web/build.js");
+  const { mkdtemp, readdir, readFile, rm } = await import("node:fs/promises");
+  const out = await mkdtemp(new URL("_tmp_dist_", import.meta.url).pathname);
+  try {
+    await build(out, { API_BASE: "https://bus.onrender.com", MOCK: "false" });
+    const files = await readdir(out);
+    for (const f of ["index.html", "app.js", "style.css", "config.js", "config.json"]) assert.ok(files.includes(f), f);
+    for (const f of ["serve.js", "build.js", "package.json"]) assert.ok(!files.includes(f), f);
+    const cfg = JSON.parse(await readFile(`${out}/config.json`, "utf-8"));
+    assert.deepEqual([cfg.apiBase, cfg.mock], ["https://bus.onrender.com", false]);
+    await assert.rejects(build(out, { MOCK: "false" }), /API_BASE/);
+    await assert.rejects(build(out, { API_BASE: "https://bus.onrender.com" }), /MOCK/);
+  } finally {
+    await rm(out, { recursive: true });
+  }
+});
+
+test("後端休眠時等它醒來：馬上有回應就不打擾，太慢或沒回應才鎖畫面，等太久就放棄", async () => {
+  const { waitForServer } = await import("../web/backend.js");
+  const never = () => new Promise(() => {});
+  const run = async (answers, extra = {}) => {
+    let slow = 0, at = 0;
+    const ok = await waitForServer({ ping: async () => answers.shift() ?? false, onSlow: () => slow++, sleep: async (ms) => { at += ms; },
+      now: () => at, slowTimer: never, ...extra });
+    return [ok, slow > 0];
+  };
+  assert.deepEqual(await run([true]), [true, false]);
+  assert.deepEqual(await run([false, false, true]), [true, true]);
+  assert.deepEqual(await run([]), [false, true]);
+  assert.deepEqual(await run([true], { slowTimer: async () => {}, ping: () => new Promise((r) => setTimeout(() => r(true), 5)) }), [true, true]);   // 有回應但很慢
+});
+
+test("/demo 一律重播錄音，不管 MOCK 設定", async () => {
+  const { demoConfig, uiConfig } = await import("../web/config.js");
+  const c = demoConfig(uiConfig({ MOCK: "false", RECORD: "true", API_BASE: "http://x:1/" }));
+  assert.deepEqual([c.mock, c.record, c.apiBase], [true, false, "http://x:1/demo"]);
+});
+
 test("畫面上的唯讀模式字樣", async () => {
-  const { modeText, uiConfig } = await import("./config.js");
-  assert.equal(modeText(uiConfig({})), "模式：Mock（規則解析＋假資料，不呼叫任何服務）");
+  const { modeText, uiConfig } = await import("../web/config.js");
+  assert.equal(modeText(uiConfig({})), "模式：Demo（重播錄好的查詢，不呼叫 Gemini 與 TDX）");
   assert.equal(modeText(uiConfig({ MOCK: "false" })), "模式：真實（Gemini 解析與 agent＋即時查 TDX）");
   assert.equal(modeText(uiConfig({ MOCK: "false", RECORD: "true" })), "模式：真實（Gemini 解析與 agent＋即時查 TDX）・錄音中");
-  assert.equal(modeText(uiConfig({})), "模式：Mock（規則解析＋假資料，不呼叫任何服務）"); // 有錄音的請求會重播，畫面另外標示
+  assert.equal(modeText(uiConfig({})), "模式：Demo（重播錄好的查詢，不呼叫 Gemini 與 TDX）"); // 有錄音的請求會重播，畫面另外標示
 });
 
 test("系統設定（mock、mock_scenario、api_base）讀 .env；呼叫 API 的參數（agent 規劃器）讀 config.toml [agent]", async () => {
-  const { parseDotenv, tomlSection, screenConfig } = await import("./config.js");
+  const { parseDotenv, tomlSection, screenConfig } = await import("../web/config.js");
   assert.deepEqual(parseDotenv('\uFEFF# 註解\nMOCK = "false"\n\nTDX_CLIENT_SECRET=a=b\n'), { MOCK: "false", TDX_CLIENT_SECRET: "a=b" });
   const toml = '[api]\nport = 8000\n\n[agent]   # 註解\nplanner = "rule"   # 行尾註解\n[x]\nplanner = "llm"\n';
   assert.deepEqual(tomlSection(toml, "agent"), { PLANNER: "rule" });
@@ -106,7 +145,7 @@ test("系統設定（mock、mock_scenario、api_base）讀 .env；呼叫 API 的
 });
 
 test("agent（mock 資料）：一次完成，Agent 過程列出召回、查核、結束", async () => {
-  const { runAgent } = await import("./backend.js");
+  const { runAgent } = await import("../web/backend.js");
   const res = await runAgent(query, { mock, scenario: "rich" });
   assert.equal(res.status, "done");
   assert.deepEqual(res.trace.map((t) => t.tool), ["retrieve_candidates", "check_restaurants", "finish"]);
@@ -114,7 +153,7 @@ test("agent（mock 資料）：一次完成，Agent 過程列出召回、查核�
 });
 
 test("agent（API）：先問問題，回答後完成；回答時帶 accept", async () => {
-  const { runAgent, answerAgent } = await import("./backend.js");
+  const { runAgent, answerAgent } = await import("../web/backend.js");
   const sent = [];
   const replies = [
     { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"],
@@ -144,7 +183,7 @@ test("agent（API）：先問問題，回答後完成；回答時帶 accept", as
 });
 
 test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來", async () => {
-  const { traceLines } = await import("./chat.js");
+  const { traceLines } = await import("../web/chat.js");
   const lines = traceLines([
     { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A" }, { id: "R2", name: "B" }] } },
     { tool: "check_restaurants", args: { ids: ["R1"] }, error: "要先召回" },
@@ -164,7 +203,7 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
 });
 
 test("agent 的提問：有提議時附上要改哪一項、改成什麼", async () => {
-  const { agentNote } = await import("./chat.js");
+  const { agentNote } = await import("../web/chat.js");
   assert.equal(agentNote({ question: "從哪裡出發？", proposal: null }), "從哪裡出發？");
   assert.equal(agentNote({ question: "都要走太遠，放寬一點？", proposal: { field: "walk", value: 15 } }),
     "都要走太遠，放寬一點？（提議：單段步行上限 → 15 分）");
@@ -178,7 +217,7 @@ test("「一個人500元」的一個人是預算人數，不是用餐場合", ()
 });
 
 test("聊天框：agent 查完後的回覆說明各組家數與第一名", async () => {
-  const { resultMessage } = await import("./chat.js");
+  const { resultMessage } = await import("../web/chat.js");
   const groups = (r, u, x) => ({ recommended: Array(r).fill({ name: "示意餐廳 B" }), uncertain: Array(u).fill({}), rejected: Array(x).fill({}) });
   assert.equal(resultMessage({ status: "ok", groups: groups(2, 1, 1) }),
     "查好了：推薦 2 家、暫定 1 家、排除 1 家。第一名是「示意餐廳 B」，詳細路線在下面。");
@@ -197,23 +236,23 @@ test("聊天框：agent 查完後的回覆說明各組家數與第一名", async
 });
 
 test("聊天框只有一個輸入框：agent 在問就回 agent，解析在追問就當回答，否則是新需求", async () => {
-  const { chatTarget } = await import("./chat.js");
+  const { chatTarget } = await import("../web/chat.js");
   assert.equal(chatTarget({ agentAsking: true, pendingQuestion: true }), "agent");
   assert.equal(chatTarget({ agentAsking: false, pendingQuestion: true }), "answer");
   assert.equal(chatTarget({ agentAsking: false, pendingQuestion: false }), "new");
 });
 
 test("右側範例：從 demo_sentences.json 取句子，照編號排", async () => {
-  const { exampleSentences } = await import("./chat.js");
-  const json = JSON.parse(readFileSync(new URL("./demo_sentences.json", import.meta.url), "utf-8"));
+  const { exampleSentences } = await import("../web/chat.js");
+  const json = JSON.parse(readFileSync(new URL("../offline-data/demo_sentences.json", import.meta.url), "utf-8"));
   const list = exampleSentences(json);
   assert.equal(list.length, json.sentences.length);
   assert.deepEqual(list[0], { id: "01", text: "明天晚上七點跟女友慶生，兩個人預算一千五" });
-  assert.deepEqual(exampleSentences({ sentences: [{ id: "02", text: "b" }, { id: "01", text: "a" }] }).map((s) => s.text), ["a", "b"]);
+  assert.deepEqual(exampleSentences({ sentences: [{ id: "18", text: "b" }, { id: "02", text: "a" }] }), [{ id: "01", text: "a" }, { id: "02", text: "b" }]); // 重新編號
 });
 
 test("訊息裡提到的出發地對到常用地點：簡稱、台／臺都認得，認不得回 null", async () => {
-  const { matchPlace } = await import("./places.js");
+  const { matchPlace } = await import("../web/places.js");
   assert.equal(matchPlace("逢甲"), "逢甲夜市");
   assert.equal(matchPlace("勤美"), "勤美誠品");
   assert.equal(matchPlace("台中車站"), "臺中車站");
@@ -226,7 +265,7 @@ test("訊息裡提到的出發地對到常用地點：簡稱、台／臺都認�
 });
 
 test("出發地選項：現在位置、中興大學、台中火車站、勤美誠品；訊息提到中興也認得", async () => {
-  const { ORIGIN_CHOICES, PRESETS, matchPlace } = await import("./places.js");
+  const { ORIGIN_CHOICES, PRESETS, matchPlace } = await import("../web/places.js");
   assert.deepEqual(ORIGIN_CHOICES.map((c) => c.label), ["現在位置", "中興大學（國光路）", "台中火車站", "勤美誠品"]);
   assert.deepEqual(PRESETS["中興大學（國光路）"], [24.1213, 120.6793]); // TDX 站牌「中興大學(國光路)」兩個方向的中點
   assert.equal(ORIGIN_CHOICES[0].place, null); // 現在位置用瀏覽器定位
@@ -236,7 +275,7 @@ test("出發地選項：現在位置、中興大學、台中火車站、勤美�
 });
 
 test("追問時 AI 先給建議答案，而且接回原句後解析得出來", async () => {
-  const { suggestAnswer } = await import("./chat.js");
+  const { suggestAnswer } = await import("../web/chat.js");
   const s = (field, question, sentence = "") => suggestAnswer({ field, question }, sentence);
   assert.equal(s("budget", "每人預算大概多少元？"), "每人500元");
   assert.equal(s("budget", "預算 1500 元是每人還是總共？"), "總共");
@@ -261,56 +300,26 @@ test("補問的建議答案跟著解析結果回來（API 由 Gemini 給，mock 
   assert.deepEqual(r.questions.map((q) => [q.field, q.suggestion]), [["budget", "每人500元"], ["dine_at", "明天晚上七點"]]);
 });
 
-test("錄音：AI 模式的回應存下來，mock 用同樣的請求就重播；offline 不算在請求裡", async () => {
-  const { makeTape } = await import("./backend.js");
-  const saved = [];
-  const tape = makeTape([], (e) => saved.push(e));
-  tape.record("/agent", { context: "慶生", offline: false, dine_at: "2026-12-10T19:00" }, { status: "done" });
-  assert.deepEqual(tape.lookup("/agent", { dine_at: "2026-12-10T19:00", context: "慶生", offline: true }), { status: "done" });
-  assert.equal(tape.lookup("/agent", { context: "約會", dine_at: "2026-12-10T19:00" }), null);
-  assert.deepEqual(saved.map((e) => [e.path, e.body.context, e.response.status]), [["/agent", "慶生", "done"]]);
-  assert.equal(makeTape(saved).size(), 1); // 從存檔載回來
+test("重播的追問：「明天」從錄音那天算，哪天打開都組得出同一個查詢", async () => {
+  const { followUp } = await import("../web/mock_parse.js");
+  const r = { request: { context: "朋友聚餐", budget: 300 }, notes: [], recorded_at: "2026-12-10T06:30:00.000Z",
+    questions: [{ field: "dine_at", question: "哪一天幾點用餐？", suggestion: "明天晚上七點" }] };
+  assert.equal(followUp(r, "朋友聚餐\n明天晚上七點", new Date(r.recorded_at)).request.dine_at, "2026-12-11T19:00");
 });
 
-test("mock 解析：有錄音就重播 AI 的解析（含建議答案），沒有才用規則", async () => {
-  const { makeTape } = await import("./backend.js");
-  const recorded = { request: { context: "拉麵" }, questions: [{ field: "budget", question: "預算？", suggestion: "每人300元" }], ready: false, notes: [] };
-  const tape = makeTape([{ path: "/parse", body: { text: "想吃拉麵" }, response: recorded }]);
-  const r = await parseRequest("想吃拉麵", { source: "mock", tape });
-  assert.equal(r.replayed, true);
-  assert.equal(r.questions[0].suggestion, "每人300元");
-  assert.notEqual((await parseRequest("朋友聚餐", { source: "mock", tape })).replayed, true);
-});
-
-test("mock agent：有錄音就重播（含追問與回答），回答沒錄到就明說，不亂編", async () => {
-  const { makeTape } = await import("./backend.js");
-  const { runAgent, answerAgent } = await import("./backend.js");
-  const query = { context: "慶生", dine_at: "2026-12-10T19:00", origin: { lat: 24.15, lng: 120.66 },
-    budget: { amount: 600, unit: "per_person" }, walk_max_min: 10, meal_min: null };
-  const body = { context: "慶生", budget: 600, dine_at: "2026-12-10T19:00", origin: [24.15, 120.66], walk_min: 10, planner: "llm" };
-  const asking = { session_id: "s1", status: "asking", question: "改 19:15？", options: ["同意", "不要"], proposal: { field: "dine_at" }, query: body, trace: [] };
-  const done = { session_id: "s1", status: "done", query: body, trace: [], recommended: [], uncertain: [], rejected: [], notes: [] };
-  const tape = makeTape([{ path: "/agent", body, response: asking },
-    { path: "/agent/s1/answer", body: { text: "同意", accept: true }, response: done }]);
-  const opts = { source: "mock", tape, planner: "llm" };
-  const a = await runAgent(query, opts);
-  assert.equal(a.status, "asking");
-  assert.equal(a.replayed, true);
-  assert.equal((await answerAgent("s1", "同意", true, opts)).status, "done");
-  await assert.rejects(answerAgent("s1", "不要", false, opts), /沒有錄到/);
-});
-
-test("serve.js 的錄音存檔：同一個請求只留最新一筆，其他照舊", async () => {
-  const { addRecording } = await import("./backend.js");
-  const a = { path: "/parse", body: { text: "a" }, response: { v: 1 } };
-  const b = { path: "/parse", body: { text: "b" }, response: { v: 1 } };
-  const a2 = { path: "/parse", body: { text: "a" }, response: { v: 2 } };
-  assert.deepEqual(addRecording({ entries: [a, b] }, a2), { entries: [b, a2] });
-  assert.deepEqual(addRecording(null, a), { entries: [a] });
+test("後端重播的回應，畫面標示「重播」", async () => {
+  const { runAgent } = await import("../web/backend.js");
+  const old = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ replayed: true, status: "asking", trace: [] }) });
+  try {
+    assert.equal((await runAgent(query, { source: "api", baseUrl: "http://x" })).replayed, true);
+  } finally {
+    globalThis.fetch = old;
+  }
 });
 
 test("追問的回答由程式解析：AI 第一次解析的欄位保留，只補缺的；不再呼叫 AI", async () => {
-  const { followUp } = await import("./mock_parse.js");
+  const { followUp } = await import("../web/mock_parse.js");
   const now = new Date(2026, 11, 9, 23, 0);
   const ai = { request: { context: "咖啡廳" }, tags: { occasions: [], companions: ["朋友"], aspects: [] }, people: null, origin_text: null,
     questions: [{ field: "budget", question: "每人預算大概多少元？", suggestion: "每人300元" },
@@ -326,13 +335,13 @@ test("追問的回答由程式解析：AI 第一次解析的欄位保留，只�
 });
 
 test("程式的建議時間依句子裡的時段：下午 → 下午三點、早上 → 早上九點", async () => {
-  const { suggestAnswer } = await import("./chat.js");
+  const { suggestAnswer } = await import("../web/chat.js");
   assert.equal(suggestAnswer({ field: "dine_at", question: "12/10（週四）幾點用餐？" }, "明天下午要和朋友去咖啡廳"), "下午三點");
   assert.equal(suggestAnswer({ field: "dine_at", question: "12/10（週四）幾點用餐？" }, "明天早上吃早餐"), "早上九點");
 });
 
 test("第一次 AI 解析就給每個缺的欄位預測答案；AI 沒給的由程式補；之後逐一確認沿用 AI 的預測", async () => {
-  const { followUp, withSuggestions } = await import("./mock_parse.js");
+  const { followUp, withSuggestions } = await import("../web/mock_parse.js");
   const now = new Date(2026, 11, 9, 23, 0);
   const sentence = "明天下午要和朋友去咖啡廳";
   const ai = { request: { context: "咖啡廳" }, tags: { occasions: [], companions: ["朋友"], aspects: [] }, people: null, origin_text: null,
@@ -348,8 +357,18 @@ test("第一次 AI 解析就給每個缺的欄位預測答案；AI 沒給的由�
   assert.equal(done.ready, true);
 });
 
+test("AI 的建議答案程式看不懂時改用程式的建議，按「是」才不會一直問同一題", async () => {
+  const { followUp, withSuggestions } = await import("../web/mock_parse.js");
+  const sentence = "朋友聚餐，每人500元", recorded_at = "2026-12-23T04:00:00.000Z";
+  const ai = { request: { context: "朋友聚餐", budget: 500 }, recorded_at, notes: [],
+    questions: [{ field: "dine_at", question: "哪一天幾點用餐？", suggestion: "晚餐七點" }] };   // 沒說哪一天
+  const first = withSuggestions(ai, sentence);
+  assert.equal(first.questions[0].suggestion, "明天晚上七點");
+  assert.equal(followUp(first, `${sentence}\n明天晚上七點`, new Date(recorded_at)).request.dine_at, "2026-12-24T19:00");
+});
+
 test("首頁：目前時間與氣溫；天氣讀不到也照樣顯示時間", async () => {
-  const { homeHeader, readWeather } = await import("./chat.js");
+  const { homeHeader, readWeather } = await import("../web/chat.js");
   const w = readWeather({ current: { temperature_2m: 22.5, weather_code: 53 } });
   assert.deepEqual(w, { temp: 22.5, text: "毛毛雨" });
   const at = new Date(2026, 11, 10, 18, 7);
@@ -357,12 +376,13 @@ test("首頁：目前時間與氣溫；天氣讀不到也照樣顯示時間", as
   assert.equal(homeHeader(at, null), "12/10（週四）18:07｜氣溫讀不到");
 });
 
-test("首頁：依時段與氣溫產生當下的查詢；用餐是 1 小時後、預算是標明的假設", async () => {
-  const { nowQuery } = await import("./chat.js");
+test("首頁：依時段與氣溫產生當下的查詢；從現在（5 分鐘後）出發、預算是標明的假設", async () => {
+  const { nowQuery } = await import("../web/chat.js");
   const at = new Date(2026, 11, 10, 18, 7);
   const q = nowQuery(at, { temp: 24 });
   assert.equal(q.context, "晚餐");
-  assert.equal(q.dine_at, "2026-12-10T19:10");     // 1 小時後，進位到 5 分
+  assert.equal(q.leave_at, "2026-12-10T18:12");    // 現在就出發：挑店要幾分鐘，所以留 5 分
+  assert.equal(q.dine_at, "2026-12-10T18:42");     // 估半小時後到，只用來先排除沒開的店
   assert.equal(q.budget, 300);                    // 首頁只推 300 元以下
   assert.match(q.why, /24°C.*晚餐/);
   assert.equal(nowQuery(at, { temp: 15 }).context, "火鍋");          // 冷天正餐 → 火鍋
@@ -375,7 +395,7 @@ test("首頁：依時段與氣溫產生當下的查詢；用餐是 1 小時後�
 });
 
 test("首頁天氣：向 Open-Meteo 查出發地附近（座標只到小數 2 位）；失敗回 null 不擋畫面", async () => {
-  const { fetchWeather } = await import("./backend.js");
+  const { fetchWeather } = await import("../web/backend.js");
   let url = "";
   const ok = async (u) => { url = u; return { ok: true, json: async () => ({ current: { temperature_2m: 19, weather_code: 0 } }) }; };
   assert.deepEqual(await fetchWeather([24.13721, 120.68694], ok), { temp: 19, text: "晴" });
@@ -386,15 +406,15 @@ test("首頁天氣：向 Open-Meteo 查出發地附近（座標只到小數 2 �
 
 test("畫面上不用 emoji（使用者要求）：介面程式、HTML、範例句都不含 emoji", () => {
   const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{23E9}-\u{23FA}\u{2328}\u{231A}\u{231B}\u{26F6}]/u;
-  for (const f of ["app.js", "chat.js", "config.js", "backend.js", "mock_parse.js", "places.js", "prefs.js", "saved.js", "index.html", "demo_sentences.json"]) {
-    const lines = readFileSync(new URL(`./${f}`, import.meta.url), "utf-8").split("\n");
+  for (const f of ["app.js", "chat.js", "config.js", "backend.js", "mock_parse.js", "places.js", "prefs.js", "saved.js", "index.html", "../offline-data/demo_sentences.json"]) {
+    const lines = readFileSync(new URL(`../web/${f}`, import.meta.url), "utf-8").split("\n");
     const bad = lines.map((l, i) => [i + 1, l]).filter(([, l]) => EMOJI.test(l));
     assert.deepEqual(bad, [], `${f} 還有 emoji`);
   }
 });
 
 test("Agent 過程：查交通前查店家資料（HERE）補了什麼要寫出來", async () => {
-  const { traceLines } = await import("./chat.js");
+  const { traceLines } = await import("../web/chat.js");
   const lines = traceLines([
     { tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "甲" }, { id: "R2", name: "乙" }] } },
     { tool: "check_restaurants", args: { ids: ["R1", "R2"] },
@@ -405,7 +425,7 @@ test("Agent 過程：查交通前查店家資料（HERE）補了什麼要寫出�
 });
 
 test("推薦時刻表：每列是名次、餐廳、路線號、上車站與時間、抵達、每人價位", async () => {
-  const { timetableRows } = await import("./chat.js");
+  const { timetableRows } = await import("../web/chat.js");
   const walk = (start, end, minutes, from, to) => ({ type: "walk", start, end, minutes, from, to, bus: null });
   const bus = (start, end, minutes, from, to, b) => ({ type: "bus", start, end, minutes, from, to, bus: b });
   const items = [
@@ -421,11 +441,12 @@ test("推薦時刻表：每列是名次、餐廳、路線號、上車站與時�
 });
 
 test("第一名的路線步驟：步行、搭車（站名與時間）、抵達", async () => {
-  const { routeSteps } = await import("./chat.js");
+  const { routeSteps } = await import("../web/chat.js");
   const route = { arrive: "18:51", sections: [
     { type: "walk", start: "18:25", minutes: 3, from: "出發地", to: "國光路口" },
     { type: "bus", start: "18:28", minutes: 17, from: "國光路口", to: "公益忠明路口", bus: "35" },
     { type: "walk", start: "18:45", minutes: 4, from: "公益忠明路口", to: "森川燒肉" }] };
+  assert.equal(routeSteps(route, "中興大學（國光路）")[0].time, "18:25 中興大學（國光路）出發");
   assert.deepEqual(routeSteps(route), [
     { time: "18:25", label: "步行 3 分" },
     { time: "18:28 國光路口", bus: "35", label: "坐到 公益忠明路口・17 分" },
@@ -435,7 +456,7 @@ test("第一名的路線步驟：步行、搭車（站名與時間）、抵達",
 });
 
 test("個人化：偏好存在瀏覽器（localStorage），讀不到或格式壞了就用預設", async () => {
-  const { loadPrefs, savePrefs, DEFAULT_PREFS } = await import("./prefs.js");
+  const { loadPrefs, savePrefs, DEFAULT_PREFS } = await import("../web/prefs.js");
   const mem = (init = {}) => { const d = { ...init }; return { getItem: (k) => d[k] ?? null, setItem: (k, v) => { d[k] = v; }, d }; };
   assert.deepEqual(loadPrefs(mem()), DEFAULT_PREFS);
   assert.deepEqual(loadPrefs(mem({ prefs: "{壞掉" })), DEFAULT_PREFS);
@@ -446,14 +467,14 @@ test("個人化：偏好存在瀏覽器（localStorage），讀不到或格式�
 });
 
 test("個人化：喜歡／避開只標示在結果上，不改程式排序（式 4.4）", async () => {
-  const { prefMarks } = await import("./prefs.js");
+  const { prefMarks } = await import("../web/prefs.js");
   const item = { name: "好日子鍋物", evidence: "湯頭很濃，適合慶生", counter_evidence: ["有點辣"] };
   assert.deepEqual(prefMarks(item, { likes: ["鍋", "拉麵"], avoids: ["辣"] }), { likes: ["鍋"], avoids: ["辣"] });
   assert.deepEqual(prefMarks(item, { likes: [], avoids: [] }), { likes: [], avoids: [] });
 });
 
 test("個人化：收藏可切換；最近推薦記最新 20 筆、同一家只留最新", async () => {
-  const { toggleFavorite, addHistory } = await import("./prefs.js");
+  const { toggleFavorite, addHistory } = await import("../web/prefs.js");
   let p = { favorites: [], history: [] };
   p = toggleFavorite(p, { id: "R1", name: "甲" });
   assert.deepEqual(p.favorites, [{ id: "R1", name: "甲" }]);
@@ -466,13 +487,13 @@ test("個人化：收藏可切換；最近推薦記最新 20 筆、同一家只�
 });
 
 test("個人化：偏好的摘要（給條件與結果上方顯示）", async () => {
-  const { prefsSummary } = await import("./prefs.js");
+  const { prefsSummary } = await import("../web/prefs.js");
   assert.equal(prefsSummary({ likes: ["火鍋", "拉麵"], avoids: ["辣"] }), "喜歡 火鍋、拉麵・避開 辣");
   assert.equal(prefsSummary({ likes: [], avoids: [] }), "");
 });
 
 test("個人化：收藏的影片／文章網址只收 http(s)，同網址不重複，可刪除；標出來源類型", async () => {
-  const { addLink, removeLink, linkKind } = await import("./prefs.js");
+  const { addLink, removeLink, linkKind } = await import("../web/prefs.js");
   let p = { links: [] };
   let r = addLink(p, { url: "javascript:alert(1)", note: "" }, "2026-12-10");
   assert.equal(r.error, "請貼 http 或 https 開頭的網址");
@@ -490,13 +511,13 @@ test("個人化：收藏的影片／文章網址只收 http(s)，同網址不重
 });
 
 test("個人化：喜歡吃／避開用標籤新增，可一次貼多個（頓號、逗號、空白分開），重複的不再加", async () => {
-  const { addTags } = await import("./prefs.js");
+  const { addTags } = await import("../web/prefs.js");
   assert.deepEqual(addTags(["火鍋"], " 拉麵、火鍋, 燒肉  壽司 "), ["火鍋", "拉麵", "燒肉", "壽司"]);
   assert.deepEqual(addTags(["火鍋"], "   "), ["火鍋"]);
 });
 
 test("個人化：喜歡吃／避開一起送給 agent（/agent 的 likes、avoids）；沒設定就不帶", async () => {
-  const { runAgent } = await import("./backend.js");
+  const { runAgent } = await import("../web/backend.js");
   const sent = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
@@ -517,21 +538,32 @@ test("個人化：喜歡吃／避開一起送給 agent（/agent 的 likes、avoi
 });
 
 test("評論開頭的【面向｜標籤】拆成標籤，不混在心得文字裡；沒有標籤、反證也一樣", async () => {
-  const { splitReview } = await import("./backend.js");
+  const { splitReview } = await import("../web/backend.js");
   assert.deepEqual(splitReview("【用餐氛圍｜約會、情侶（推論）】環境優美"), { aspect: "用餐氛圍", tags: ["約會", "情侶（推論）"], text: "環境優美" });
   assert.deepEqual(splitReview("【料理風味】湯很好喝"), { aspect: "料理風味", tags: [], text: "湯很好喝" });
   assert.deepEqual(splitReview("【料理風味】那個湯…很好喝齁", "湯頭很好喝。"), { aspect: "料理風味", tags: [], text: "湯頭很好喝。", original: "那個湯…很好喝齁" });
   assert.deepEqual(splitReview("沒有標籤"), { aspect: null, tags: [], text: "沒有標籤" });
 });
 
+test("路線步驟：要等車時在上車前多一步「候車 N 分」，不用等就不寫", async () => {
+  const { routeSteps } = await import("../web/chat.js");
+  const route = { arrive: "18:56", sections: [
+    { type: "walk", start: "18:22", end: "18:25", minutes: 3, wait_min: 0, from: "出發地", to: "國光路口" },
+    { type: "bus", start: "18:28", end: "18:45", minutes: 17, wait_min: 3, from: "國光路口", to: "公益路口", bus: "35" },
+    { type: "bus", start: "18:45", end: "18:56", minutes: 11, wait_min: 0, from: "公益路口", to: "勤美", bus: "81" }] };
+  assert.deepEqual(routeSteps(route).map((s) => `${s.time}｜${s.label}`), [
+    "18:22｜步行 3 分", "18:25 國光路口｜候車 3 分", "18:28 國光路口｜坐到 公益路口・17 分",
+    "18:45 公益路口｜坐到 勤美・11 分", "18:56｜抵達餐廳"]);
+});
+
 test("搭公車那一步寫出往哪個方向", async () => {
-  const { routeSteps } = await import("./chat.js");
+  const { routeSteps } = await import("../web/chat.js");
   const route = { arrive: "18:51", sections: [{ type: "bus", start: "18:28", minutes: 17, from: "國光路口", to: "公益忠明路口", bus: "35", headsign: "僑光科技大學" }] };
   assert.equal(routeSteps(route)[0].label, "往僑光科技大學，坐到 公益忠明路口・17 分");
 });
 
 test("預算：話裡有寫照寫的，沒寫用偏好，偏好也沒設用系統預設", async () => {
-  const { fillBudget, HOME_BUDGET } = await import("./chat.js");
+  const { fillBudget, HOME_BUDGET } = await import("../web/chat.js");
   const asked = (question, field = "budget") => ({ request: {}, questions: [{ field, question }] });
   const none = asked("每人預算大概多少元？");
   assert.deepEqual(fillBudget({ request: { budget: 500 }, questions: [] }, { budget: 250 }), { budget: 500, note: null });
@@ -543,7 +575,7 @@ test("預算：話裡有寫照寫的，沒寫用偏好，偏好也沒設用系�
 });
 
 test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
-  const { nowQuery, HOME_BUDGET } = await import("./chat.js");
+  const { nowQuery, HOME_BUDGET } = await import("../web/chat.js");
   const at = new Date(2026, 11, 10, 18, 0);
   assert.equal(nowQuery(at, null, 250).budget, 250);
   assert.equal(nowQuery(at, null).budget, HOME_BUDGET);
@@ -552,7 +584,7 @@ test("首頁自動推薦：偏好有設預算就用偏好的", async () => {
 const memStore = (d = {}) => ({ getItem: (k) => d[k] ?? null, setItem: (k, v) => { d[k] = v; }, d });
 
 test("儲存推薦：agent 與固定流程的查詢都整理成同一種用餐計畫", async () => {
-  const { toPlan } = await import("./saved.js");
+  const { toPlan } = await import("../web/saved.js");
   const plan = { context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: { lat: 24.15, lng: 120.66 }, originLabel: "勤美", walk: 10, meal: 90 };
   assert.deepEqual(toPlan({ context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: "24.15,120.66", walk: 10, meal: 90 }, "勤美"), plan);
   assert.deepEqual(toPlan({ context: "約會", budget: { amount: 1000, unit: "group", party_size: 2 }, dine_at: "2026-12-11T18:00",
@@ -560,7 +592,7 @@ test("儲存推薦：agent 與固定流程的查詢都整理成同一種用餐�
 });
 
 test("儲存推薦：新的放前面、最多 20 筆、可刪除；壞掉或存不下不影響推薦", async () => {
-  const { addSaved, loadSaved, removeSaved } = await import("./saved.js");
+  const { addSaved, loadSaved, removeSaved } = await import("../web/saved.js");
   const s = memStore();
   for (let i = 0; i < 25; i++) addSaved(s, { id: `s${i}` });
   assert.equal(loadSaved(s).length, 20);
@@ -573,7 +605,7 @@ test("儲存推薦：新的放前面、最多 20 筆、可刪除；壞掉或存�
 });
 
 test("儲存推薦：只存有推薦或暫定店家的結果，不存很大的 Agent 過程", async () => {
-  const { toSaved } = await import("./saved.js");
+  const { toSaved } = await import("../web/saved.js");
   const at = new Date(2026, 11, 10, 5, 0);
   const query = { context: "約會", budget: 500, dine_at: "2026-12-11T18:00", origin: "24.15,120.66", walk: 10, meal: 90 };
   const res = (groups) => ({ query, trace: [{ tool: "x" }], result: { notes: [], groups: { recommended: [], uncertain: [], rejected: [], ...groups } } });
@@ -585,23 +617,21 @@ test("儲存推薦：只存有推薦或暫定店家的結果，不存很大的 A
   assert.ok(!("trace" in s));
 });
 
-test("儲存推薦：標今天、明天；任何一天點開都查那天同一個訂位時間，快到或過了就改查現在出發", async () => {
-  const { dayLabel, loadSaved, recheckTimes } = await import("./saved.js");
+test("儲存推薦：標今天、明天；查即時交通一律從現在出發", async () => {
+  const { dayLabel, loadSaved, recheckTimes } = await import("../web/saved.js");
   const plan = { dine_at: "2026-12-11T18:00" };
   assert.equal(dayLabel(plan, new Date(2026, 11, 11, 8, 0)), "今天");
   assert.equal(dayLabel(plan, new Date(2026, 11, 10, 8, 0)), "明天");
   assert.equal(dayLabel(plan, new Date(2026, 11, 12, 8, 0)), "已過");
   assert.equal(dayLabel(plan, new Date(2026, 11, 1, 8, 0)), "");
-  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 11, 8, 0)), { dine_at: "2026-12-11T18:00", leave_at: null });
-  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 11, 17, 10, 30)), { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" });
-  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 20, 8, 0)), { dine_at: "2026-12-20T18:00", leave_at: null });
-  assert.deepEqual(recheckTimes(plan, new Date(2026, 11, 20, 18, 20)), { dine_at: "2026-12-20T18:00", leave_at: "2026-12-20T18:22" });
+  // 2 分鐘後：TDX 不收過去的時間，查詢本身也要幾秒
+  assert.deepEqual(recheckTimes(new Date(2026, 11, 10, 14, 50, 30)), { dine_at: "2026-12-10T14:52", leave_at: "2026-12-10T14:52" });
   // 改名前存的（depart）照樣讀得到
   assert.equal(loadSaved(memStore({ saved: '[{"id":"a","plan":{"depart":"2026-12-11T19:00"}}]' }))[0].plan.dine_at, "2026-12-11T19:00");
 });
 
 test("查即時交通：先問有哪些搭法；店家條件不符（例如沒開）才提醒", async () => {
-  const { recheckShop } = await import("./backend.js");
+  const { recheckShop } = await import("../web/backend.js");
   const raw = mock.scenarios.all_kinds.recommended[0];
   const item = { id: raw.id, name: raw.name, relevance: 0.8 };
   const plan = { context: "約會", budget: 500, origin: { lat: 24.15, lng: 120.66 }, walk: 10, meal: 60 };
@@ -618,14 +648,30 @@ test("查即時交通：先問有哪些搭法；店家條件不符（例如沒�
     assert.deepEqual(r.warnings, []);
     checks = { hours: { state: "F", reason: "週五公休" } };
     r = await recheckShop(item, plan, { dine_at: "2026-12-11T18:00", leave_at: "2026-12-11T17:12" }, { baseUrl: "http://x" });
-    assert.deepEqual(r.warnings, ["週五公休"]);
+    assert.deepEqual(r.warnings, ["現在出發的話：週五公休"]);
+  } finally {
+    globalThis.fetch = old;
+  }
+});
+
+test("現在出發的查詢：leave_at 送給後端，結果不寫訂位時間", async () => {
+  const { runAgent } = await import("../web/backend.js");
+  const route = mock.scenarios.all_kinds.recommended[0];
+  const old = globalThis.fetch;
+  let sent;
+  globalThis.fetch = async (url, o) => { sent = JSON.parse(o.body); return { ok: true, status: 200, json: async () => ({ session_id: "s", status: "done", trace: [],
+    query: { meal: 90, dine_at: "2026-12-10T18:42", leave_at: "2026-12-10T18:12" }, recommended: [route], uncertain: [], rejected: [], notes: [] }) }; };
+  try {
+    const r = await runAgent({ ...query, dine_at: "2026-12-10T18:42", leave_at: "2026-12-10T18:12" }, { source: "api", baseUrl: "http://x" });
+    assert.equal(sent.leave_at, "2026-12-10T18:12");
+    assert.equal(r.result.groups.recommended[0].route.dine, null);
   } finally {
     globalThis.fetch = old;
   }
 });
 
 test("即時到站看板：快到的排前面，顯示幾分、下一班時刻或狀況", async () => {
-  const { firstBus, liveRows } = await import("./chat.js");
+  const { firstBus, liveRows } = await import("../web/chat.js");
   const opt = (bus, from) => ({ sections: [{ type: "walk", minutes: 4, from: "出發地", to: from }, { type: "bus", bus, headsign: "某地", from, to: "郵局", minutes: 8 }] });
   const options = [opt("89", "復興路"), opt("50", "成功路口"), opt("73", "成功路口"), opt("33", "臺灣大道")];
   assert.deepEqual(firstBus(options[0]), { bus: "89", from: "復興路", to: "郵局" });
@@ -638,13 +684,13 @@ test("即時到站看板：快到的排前面，顯示幾分、下一班時刻�
 });
 
 test("卡片只標出緩衝內的提醒，其他通過的條件不顯示", async () => {
-  const { slackNotes } = await import("./chat.js");
+  const { slackNotes } = await import("../web/chat.js");
   assert.deepEqual(slackNotes([{ state: "T", reason: "400 元，在 500 元內" }, { state: "T", reason: "會比訂位晚 4 分到（緩衝內）" },
     { state: "T", reason: "轉乘 0 次，每次至少留 3 分緩衝" }]), ["會比訂位晚 4 分到"]);
 });
 
 test("等待時間用幾分幾秒顯示，不到一分鐘只寫秒", async () => {
-  const { waitText } = await import("./chat.js");
+  const { waitText } = await import("../web/chat.js");
   assert.equal(waitText(45), "已等 45 秒");
   assert.equal(waitText(60), "已等 1 分 0 秒");
   assert.equal(waitText(136), "已等 2 分 16 秒");
@@ -660,7 +706,7 @@ test("mock 解析：情境可以有好幾個，同行對象帶出對應的場合
 });
 
 test("店名連到 Google 地圖：用店名＋地址找", async () => {
-  const { mapUrl } = await import("./chat.js");
+  const { mapUrl } = await import("../web/chat.js");
   const url = new URL(mapUrl({ name: "台灣陳沙茶火鍋", address: "400臺中市中區綠川里台灣大道一段81巷23號" }));
   assert.equal(url.origin + url.pathname, "https://www.google.com/maps/search/");
   assert.equal(url.searchParams.get("query"), "台灣陳沙茶火鍋 400臺中市中區綠川里台灣大道一段81巷23號");
@@ -668,7 +714,7 @@ test("店名連到 Google 地圖：用店名＋地址找", async () => {
 });
 
 test("路線寫出建議幾點出發、訂位幾點；早到的話從訂位時間開始算吃完", async () => {
-  const { routeLine } = await import("./chat.js");
+  const { routeLine } = await import("../web/chat.js");
   const res = await getRecommendations(query, { mock, scenario: "rich" });
   const route = res.groups.recommended[0].route;
   assert.equal(route.dine, res.request.dine_at.slice(11, 16));

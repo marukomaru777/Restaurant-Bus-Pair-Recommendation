@@ -78,10 +78,10 @@ node web/serve.js                   # 畫面 http://localhost:5173
 
 | `MOCK` | 需要後端 | 需要的金鑰 | 說明 |
 |---|---|---|---|
-| `true`（預設） | 不用 | 無 | 規則解析＋`web/mock_result.json` 假資料 |
-| `false` | 要 | Gemini、TDX | Gemini 解析、agent 決定下一步、真的查 TDX（每家約 13 秒、每分鐘 5 次，出發時間要晚於現在） |
+| `true`（預設） | 要 | 無 | 後端重播 `offline-data/recordings.json` 錄好的回應，不連 Gemini 與 TDX；範例欄只列有錄音的句子 |
+| `false` | 要 | Gemini、TDX | Gemini 解析、agent 決定下一步、真的查 TDX（每分鐘 5 次，前 5 次不用等，出發時間要晚於現在） |
 
-**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會存進 `web/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「重播」）；句子或條件不同時才退回固定規則。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
+**錄音重播**：`.env` 設 `MOCK=false`、`RECORD=true` 時，AI 的回應（Gemini 解析與建議答案、agent 每一步、TDX 查核、推薦理由）會由後端存進 `offline-data/recordings.json`。之後切回 `MOCK=true`，送出同樣的句子、照同樣的方式回答，就會重播錄到的結果（畫面標示「重播」）；句子或條件不同時會說沒有錄到。錄音裡有你輸入的句子和出發地座標（含「現在位置」），要不要進 git 請自行決定。
 
 Gemini 免費方案一天約 20 次；一次 agent 查詢約用 4–8 次。沒有 Gemini 金鑰又想走後端，可把 `config.toml [agent]` 的 `planner` 改成 `"rule"`（固定策略）。
 
@@ -95,25 +95,45 @@ python agent.py --context 慶生 --budget 400 --depart 2026-11-20T19:00 --origin
 
 ### 7. 測試
 
-每次修改後跑全部測試（都不呼叫 TDX 與 Gemini）：
+每次修改後跑全部測試（都不呼叫 TDX 與 Gemini）。測試都在 `tests/`，一個模組一個檔，正式程式裡沒有測試碼：
 
 ```bash
-cd api/core && for m in proto retrieve parse explain agent; do python $m.py selftest; done; cd ../..
-cd api && python server.py selftest; cd ..
-cd web && node --test; cd ..
+python -m unittest discover -s tests   # 後端
+node --test tests/ui.test.mjs          # 畫面
 ```
 
 開發流程依 `CLAUDE.md`：TDD（先寫失敗的測試）與 Tidy First（結構與行為的修改分開 commit）。
 
-### 8. 程式在哪裡
+### 8. CI/CD
+
+推到 `main`（或開 PR）→ GitHub Actions 跑全部測試（`.github/workflows/ci.yml`）→ 通過後自動部署。後端（只有 API）在 Render，畫面在 Vercel，各分兩個環境：
+
+| 環境 | 後端（Render，`render.yaml`） | 畫面（Vercel 專案，`web/vercel.json`） |
+|---|---|---|
+| Production | 真實模式：Gemini＋即時 TDX＋Neo4j，會用到額度 | `API_BASE`＝Production 後端網址、`MOCK=false` |
+| Demo | 只重播 `offline-data/recordings.json`，不用金鑰 | `API_BASE`＝Demo 後端網址、`MOCK=true` |
+
+第一次設定：
+
+1. **Render**：登入 [Render](https://dashboard.render.com) → New → Blueprint → 選這個 repo，兩個服務會一起建好。填 Production 的金鑰（`GEMINI_API_KEY`、`TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`、`HERE_API_KEY`、`NEO4J_URI`、`NEO4J_USERNAME`、`NEO4J_PASSWORD`）；`WEB_ORIGINS` 先填 `https://localhost`，第 3 步再改。記下兩個後端網址。
+2. **Vercel**：登入 [Vercel](https://vercel.com/new) → 匯入這個 repo **兩次**，各建一個專案。Root Directory 選 `web`，環境變數填上表的 `API_BASE`、`MOCK`。
+3. **回 Render**：把兩個服務的 `WEB_ORIGINS` 改成對應的 Vercel 網址，例如 `https://專案名.vercel.app,https://專案名-*.vercel.app`（後面那個是 PR 的預覽網址）。
+4. **CI 通過才上線**：Render 已設定好；Vercel 到專案的 Settings → Deployment Checks → Add Checks → GitHub，選 `test`。
+
+金鑰不進 git。Render 兩個免費服務共用每月 750 小時；15 分鐘沒人用會休眠，下次打開約等一分鐘，畫面會鎖住並顯示「正在喚醒伺服器」，醒了自動解鎖。
+
+本機照舊：`node web/serve.js` 的 `/` 照 `.env` 的 `MOCK`，`/demo/` 一律重播。
+
+### 9. 程式在哪裡
 
 | 路徑 | 內容 |
 |---|---|
 | `api/` | FastAPI：`/recommend`（固定流程，對照組）、`/agent`（選餐 agent，D019）、`/parse`（一句話解析）；格式見 `docs/API.md` |
 | `api/core/` | `proto.py` 召回 → 公車 → 時間線 → T／F／U → 式 4.4 排序；`agent.py` agent 工具與護欄；`retrieve.py` 召回；`parse.py`、`explain.py` Gemini 解析與說明 |
 | `web/` | 畫面：左 2/3 和 AI 的對話窗（推薦結果也在對話裡）、右 1/3 範例句（D021）；說明見 `docs/開發說明.md` |
-| `offline-data/` | YouTube 影片 → 餐廳語料（notebook） |
+| `offline-data/` | YouTube 影片 → 餐廳語料（notebook）；`build_graph.py` 餐廳＋公車路網 → 知識圖譜 |
 | `api/tdx/` | TDX 呼叫程式與回應樣本 |
+| `tests/` | 測試：後端 `test_*.py`、畫面 `ui.test.mjs` |
 | `docs/` | 文件：`DESIGN.md` 設計與決策、`API.md` API 格式、`開發說明.md` 各模組細節（語料、原型、畫面）、`TDX實測紀錄.md` |
 
 ## 論文連結

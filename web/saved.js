@@ -57,12 +57,10 @@ export function dayLabel(plan, now = new Date()) {
   return day < localDay(now) ? "已過" : day === localDay(now) ? "今天" : day === localDay(tomorrow) ? "明天" : "";
 }
 
-/** 重查用的時間：查那天（過了就今天）同一個訂位時間，由後端回推出發；
- *  離訂位不到一小時或已過，就改查 2 分鐘後出發（leave_at），因為回推的班次多半已經開走。 */
-export function recheckTimes(plan, now = new Date()) {
-  const day = plan.dine_at.slice(0, 10);
-  const dine_at = `${day < localDay(now) ? localDay(now) : day}T${plan.dine_at.slice(11)}`;
-  if (new Date(dine_at) - now > 3600000) return { dine_at, leave_at: null };
+/** 查即時交通用的時間：一律從現在出發（使用者要求），不看原本的訂位時間。
+ *  取 2 分鐘後，因為 TDX 不收過去的時間；營業時間也用這個時間查。 */
+export function recheckTimes(now = new Date()) {
   const t = new Date(now.getTime() + 2 * 60000);
-  return { dine_at, leave_at: `${localDay(t)}T${pad(t.getHours())}:${pad(t.getMinutes())}` };
+  const leave_at = `${localDay(t)}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  return { dine_at: leave_at, leave_at };
 }

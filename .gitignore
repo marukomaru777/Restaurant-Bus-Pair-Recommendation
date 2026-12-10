@@ -16,3 +16,5 @@ api/tdx/.tdx_secret
 # 執行時產生的資料
 audio/
 api/tdx/data/
+web/dist/
+web/.vercel/

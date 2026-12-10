@@ -11,8 +11,8 @@ python server.py                  # http://127.0.0.1:8000
 - 需要 Python 3.11 以上。
 - 不是離線模式時要查 TDX，所以 repo 根目錄 `.env` 要有 TDX 金鑰（範本 `.env.example`）。`/parse` 另外要 `GEMINI_API_KEY`。
 - **http://127.0.0.1:8000/docs**：Swagger 文件，每個欄位都有說明。按「Try it out」就能直接送請求看回傳，**建議先從這裡開始**。
-- http://127.0.0.1:8000 是**示範頁**（`api/demo.html`），正式畫面照它改。
-- 已開放跨來源（CORS），前端開發伺服器在別的 port（例如 Vite 的 5173）也能直接呼叫。
+- **Demo 模式**：API 在 `/demo/parse`、`/demo/agent` 等，一律重播錄好的回應。
+- 跨來源（CORS）：本機任何 port 都能呼叫；部署時只開放 `WEB_ORIGINS` 列的網站。
 
 ## 開發畫面時請用離線模式
 
@@ -21,7 +21,7 @@ python server.py                  # http://127.0.0.1:8000
 - **不查 TDX，馬上回傳**。
 - 所有店都套用同一條公車路線樣本，所以交通結果不是真的，但格式和真的一模一樣。
 
-真的查 TDX 時，**每家候選店約要 13 秒**（免費方案每分鐘 5 次），5 家就要 1 分多鐘。畫面一定要有「查詢中」的狀態。
+真的查 TDX 時，**免費方案每分鐘 5 次**，前 5 家幾秒就好，超過要等滿一分鐘。畫面一定要有「查詢中」的狀態。
 
 ## `GET /health`
 
@@ -132,7 +132,7 @@ python server.py                  # http://127.0.0.1:8000
 | `price` | `[最低, 最高]` 或 `null`（查不到） |
 | `hours` | 當天營業時段，可能有多段；打烊早於開店表示營業到隔天 |
 | `closed_weekdays` | 公休日，`0`＝週一、`6`＝週日 |
-| `score` | 式 4.4 排序分數：情境加分，減去餐費、步行、候車、乘車與轉乘負擔；**只有全部通過的店有**，其他是 `null`。權重在 `config.toml [ranking]`，是暫定值（O006） |
+| `score` | 式 4.4 排序分數：情境加分，減去比預算便宜的程度、步行、候車、乘車與轉乘負擔；**只有全部通過的店有**，其他是 `null`。權重在 `config.toml [ranking]`，是暫定值（O006） |
 | `checks` | `budget` 預算、`transit` 步行與路線、`boarding` 上車（式 4.1：趕得上且候車不超過上限，出發時間在即時範圍內用 N1 即時到站，否則用表定發車）、`transfer` 轉乘（式 4.2：次數上限與轉乘緩衝）、`hours` 營業 |
 | `checks.*.reason` | 給使用者看的判定理由，請照原文顯示 |
 | `route` | 公車方案；查不到時是 `null`（看 `checks.transit.reason`）。預算或營業已確定不符的店**不會去查公車**（省時間），`route` 是 `null`、`checks.transit.reason` 是「未查（其他條件已不符）」 |
@@ -172,7 +172,7 @@ python server.py                  # http://127.0.0.1:8000
 ```
 
 - `request` 只放**確定的**欄位，可以拿來預填表單。`origin` 不會出現，出發地一樣要用定位。
-- `questions` 不是空的，就依序顯示給使用者回答（`question` 可直接顯示）。使用者回答後，**把回答接在原句後面再送一次**，例如 `"原句\n每人"`。後端不記狀態。寫法照 `api/demo.html` 的 `parseText()`。
+- `questions` 不是空的，就依序顯示給使用者回答（`question` 可直接顯示）。使用者回答後，**把回答接在原句後面再送一次**，例如 `"原句\n每人"`。後端不記狀態。寫法見 `web/app.js` 的 `runParse()`。
 - `ready` 是 `true` 時，`request` 加上 `origin` 就能送 `/recommend`。
 - 預算說「總共」又沒說幾個人、或沒講每人還是總共，會補問，不會亂猜。
 - 每次約 5–15 秒（呼叫 Gemini），畫面要有「解析中」。
@@ -235,6 +235,6 @@ console.log(data.recommended.map(r => `${r.name}：${r.route?.summary}`));
 
 ## 目前限制
 
-- **出發地只吃經緯度，不要讓使用者自己打**。用瀏覽器的 `navigator.geolocation` 取得目前位置；使用者拒絕定位時，改讓他從常用地點選。寫法照 `api/demo.html` 的 `myLocation()`。定位只在 **https 或 localhost** 能用。需要輸入地址的話跟後端說。
+- **出發地只吃經緯度，不要讓使用者自己打**。用瀏覽器的 `navigator.geolocation` 取得目前位置；使用者拒絕定位時，改讓他從常用地點選。寫法見 `web/app.js`。定位只在 **https 或 localhost** 能用。需要輸入地址的話跟後端說。
 - **情境預設是字面比對（BM25）**：`context` 用語料裡的說法比較容易對到，例如 `慶生`、`約會`、`聚餐`、`水餃`。後端可改成語意檢索（`config.toml` `[retrieval] method = "hybrid"`），查「甜點」這種評論沒寫到的詞也找得到，每次多約 1.5–4 秒（呼叫 Gemini）。召回有退回字面比對時，`notes` 會說明。
 - 伺服器一次只處理一個請求，因為 TDX 免費額度的限制，所以不適合多人同時測。

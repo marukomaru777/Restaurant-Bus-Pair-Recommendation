@@ -89,9 +89,10 @@ export function suggestAnswer(question, sentence = "") {
   }
 }
 
-/** 右側範例清單：demo_sentences.json 的句子，照編號排。 */
+/** 右側範例清單：後端給的句子照編號排，再從 01 重新編號（Mock 模式後端只給有錄音的）。 */
 export function exampleSentences(json) {
-  return [...json.sentences].sort((a, b) => a.id.localeCompare(b.id)).map(({ id, text }) => ({ id, text }));
+  return [...json.sentences].sort((a, b) => a.id.localeCompare(b.id))
+    .map(({ text }, i) => ({ id: pad(i + 1), text }));
 }
 
 // ---------------- 首頁：目前時間、氣溫，自動推薦當下的一間 ----------------
@@ -126,15 +127,17 @@ export function fillBudget({ request, questions }, prefs) {
 
 const mealOf = (h) => (h < 5 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "下午茶" : h < 21 ? "晚餐" : "宵夜");
 
-/** 首頁自動推薦：時段＋氣溫 → 當下的查詢（情境、1 小時後用餐、假設預算）與一句說明。 */
+/** 首頁自動推薦：時段＋氣溫 → 當下的查詢（情境、現在出發、假設預算）與一句說明。 */
 export function nowQuery(now, weather, prefBudget = null) {
   const meal = mealOf(now.getHours());
   const context = weather && weather.temp < 18 && ["午餐", "晚餐", "宵夜"].includes(meal) ? "火鍋" : meal;
-  const t = new Date(now.getTime() + 60 * 60000);
-  t.setMinutes(Math.ceil(t.getMinutes() / 5) * 5, 0, 0);
-  const dine_at = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  const later = (min) => {
+    const t = new Date(now.getTime() + min * 60000);
+    return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  };
+  const leave_at = later(5), dine_at = later(35);   // 挑店要幾分鐘，所以 5 分後出發；dine_at 只用來先排除沒開的店
   const why = `${weather ? `現在 ${weather.temp}°C，` : ""}這個時間適合${context}`;
-  return { context, dine_at, budget: prefBudget || HOME_BUDGET, why };
+  return { context, leave_at, dine_at, budget: prefBudget || HOME_BUDGET, why };
 }
 
 // ---------------- 推薦時刻表（訊息風＋時刻表設計）----------------
@@ -154,11 +157,14 @@ export function timetableRows(items) {
   });
 }
 
-/** 一條路線 → 步驟（步行／搭車／抵達），給第一名的路線圖。 */
-export function routeSteps(route) {
-  const steps = route.sections.map((s) => (s.type === "bus"
+/** 一條路線 → 步驟（步行／候車／搭車／抵達），給路線圖；不用等車就沒有候車那一步。origin 有給時，第一步寫出從哪裡出發。 */
+export function routeSteps(route, origin) {
+  const ride = (s) => (s.type === "bus"
     ? { time: `${s.start} ${s.from}`, bus: s.bus || "公車", label: `${s.headsign ? `往${s.headsign}，` : ""}坐到 ${s.to}・${s.minutes} 分` }
-    : { time: s.from === "出發地" ? s.start : `${s.start} ${s.from}`, label: `步行 ${s.minutes} 分` }));
+    : { time: s.from === "出發地" ? [s.start, origin && `${origin}出發`].filter(Boolean).join(" ") : `${s.start} ${s.from}`, label: `步行 ${s.minutes} 分` });
+  const steps = route.sections.flatMap((s, i) => (s.wait_min > 0
+    ? [{ time: `${route.sections[i - 1].end} ${s.from}`, label: `候車 ${s.wait_min} 分` }, ride(s)]
+    : [ride(s)]));
   return [...steps, { time: route.arrive, label: "抵達餐廳", end: true }];
 }
 

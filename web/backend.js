@@ -1,10 +1,8 @@
 // UI 與後端之間唯一的接點。
 //
-// 兩種資料來源：
-//   - mock：讀 mock_result.json（/recommend 回應格式，含實測與推導樣本）
-//   - api ：呼叫 api/server.py（POST /recommend、POST /parse）
+// 畫面一律呼叫 api/server.py；.env 的 MOCK=true 時由後端重播錄好的回應（加上 replayed: true）。
+// source "mock" 只剩測試在用：讀 tests/mock_result.json（/recommend 回應格式，含實測與推導樣本）。
 // 另外首頁的目前氣溫查 Open-Meteo（fetchWeather）。
-// 錄音（下方 makeTape）：api 時可把回應錄下；mock 時同樣的請求有錄音就重播，回應加上 replayed: true
 // 不論哪一種，都先經 normalize() 轉成 UI 用的結構，app.js 只看轉換後的結果。
 // API 格式見 docs/API.md；轉換規則與 relevance 分級見 docs/開發說明.md「畫面」。
 import { readWeather } from "./chat.js";
@@ -27,6 +25,23 @@ export class ApiError extends Error {
   }
 }
 
+/** 後端醒著嗎（Render 免費方案沒人用會休眠，醒來約一分鐘；期間可能卡住或直接失敗）。 */
+export const pingServer = (baseUrl) => fetch(`${baseUrl.replace(/\/+$/, "")}/health`, { signal: AbortSignal.timeout(90000) }).then((r) => r.ok, () => false);
+
+/** 等後端醒來 → true；等超過 giveUpMs → false。1.5 秒內沒回應就呼叫 onSlow（鎖畫面）。 */
+export async function waitForServer({ ping, onSlow, giveUpMs = 240000, retryMs = 3000, now = Date.now,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), slowTimer = () => sleep(1500) }) {
+  const start = now();
+  let done = false;
+  slowTimer().then(() => done || onSlow());
+  while (!(await ping())) {
+    onSlow();
+    if (now() - start > giveUpMs) return !(done = true);
+    await sleep(retryMs);
+  }
+  return (done = true);
+}
+
 async function post(baseUrl, path, body, timeoutMs) {
   let res, data;
   try {
@@ -45,48 +60,6 @@ async function post(baseUrl, path, body, timeoutMs) {
     throw new ApiError(res.status, `後端回應 HTTP ${res.status}`);
   }
   if (!res.ok) throw new ApiError(res.status, data.error || `後端回應 HTTP ${res.status}`);
-  return data;
-}
-
-// ---------------- AI 回應錄音 ----------------
-// AI 回應錄音（D021）：.env 的 RECORD=true 且 MOCK=false 時，把 /parse、/agent、/agent/{id}/answer 的回應存進
-// web/recordings.json；MOCK=true 時同樣的請求就重播錄到的回應（含 Gemini 解析、建議答案、agent 步驟、TDX 查核、推薦理由），
-// 沒錄到才退回固定規則。offline 只是模式差異，不算在請求裡。
-
-/** 同一個請求 → 同一把鑰匙（欄位順序不影響）。 */
-export function tapeKey(path, body) {
-  const { offline, ...rest } = body || {};
-  const sorted = Object.fromEntries(Object.keys(rest).sort().map((k) => [k, rest[k]]));
-  return `${path} ${JSON.stringify(sorted)}`;
-}
-
-/** entries：之前存的 [{path, body, response}]；save：每錄一筆就呼叫（寫檔）。後錄的蓋過先錄的。 */
-export function makeTape(entries = [], save = () => {}) {
-  const map = new Map(entries.map((e) => [tapeKey(e.path, e.body), e.response]));
-  return {
-    size: () => map.size,
-    lookup: (path, body) => map.get(tapeKey(path, body)) ?? null,
-    record(path, body, response) {
-      map.set(tapeKey(path, body), response);
-      save({ path, body, response, at: new Date().toISOString() });
-    },
-  };
-}
-
-/** serve.js 用：把一筆錄音加進 recordings.json 的內容；同一個請求只留最新一筆。 */
-export function addRecording(file, entry) {
-  const key = tapeKey(entry.path, entry.body);
-  return { entries: [...(file?.entries || []).filter((e) => tapeKey(e.path, e.body) !== key), entry] };
-}
-
-/** api：呼叫後端並錄下（有 tape 時）；mock：回傳錄音，沒有就 null。 */
-async function callOrReplay({ source, baseUrl = DEFAULT_API, tape }, path, body, timeoutMs) {
-  if (source !== "api") {
-    const hit = tape?.lookup(path, body);
-    return hit && { ...hit, replayed: true };
-  }
-  const data = await post(baseUrl, path, body, timeoutMs);
-  tape?.record(path, body, data);
   return data;
 }
 
@@ -211,9 +184,9 @@ const perPersonBudget = (b) => (b.unit === "group" ? Math.max(1, Math.floor(b.am
 
 // ---------------- 對外介面 ----------------
 /** 一句話 → /recommend 欄位與補問。mock 用簡單規則；api 會呼叫 Gemini，免費方案一天只有 20 次。 */
-export async function parseRequest(text, { source = "mock", baseUrl = DEFAULT_API, tape } = {}) {
+export async function parseRequest(text, { source = "api", baseUrl = DEFAULT_API } = {}) {
   // 後端忙線時會重試，所以等久一點
-  return (await callOrReplay({ source, baseUrl, tape }, "/parse", { text }, 150000)) || mockParse(text);
+  return source === "api" ? post(baseUrl, "/parse", { text }, 150000) : mockParse(text);
 }
 
 /** query 欄位：context、dine_at、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?。 */
@@ -235,7 +208,7 @@ export async function getRecommendations(query, { source = "mock", mock, scenari
       walk_min: query.walk_max_min,
     };
     if (query.meal_min) body.meal_min = query.meal_min; // 不帶才會由後端標示「用餐時長為假設」
-    raw = await post(baseUrl, "/recommend", body, 300000); // 真的查 TDX 時每家店約 13 秒
+    raw = await post(baseUrl, "/recommend", body, 300000); // 真的查 TDX 時每分鐘 5 次
   }
   return normalize(raw, extra);
 }
@@ -258,12 +231,12 @@ function agentView(raw, mealMin) {
     sessionId: raw.session_id, status: raw.status,
     question: raw.question, options: raw.options || [], proposal: raw.proposal || null,
     query: raw.query, trace: raw.trace || [],
-    result: done ? normalize({ request: { meal_min: raw.query?.meal ?? mealMin, dine_at: raw.query?.dine_at }, ...raw }) : null,
+    result: done ? normalize({ request: { meal_min: raw.query?.meal ?? mealMin, dine_at: raw.query?.leave_at ? null : raw.query?.dine_at }, ...raw }) : null,
     replayed: Boolean(raw.replayed),
   };
 }
 
-/** 開始一次 agent 查詢。api：POST /agent（可能先回 asking）；mock：有錄音就重播，否則固定流程一次完成。 */
+/** 開始一次 agent 查詢。api：POST /agent（可能先回 asking）；mock（測試用的假資料）：固定流程一次完成。 */
 export async function runAgent(query, opts = {}) {
   const { offline = true, planner = "llm", prefs } = opts;
   const body = {
@@ -273,22 +246,19 @@ export async function runAgent(query, opts = {}) {
     offline: Boolean(offline), walk_min: query.walk_max_min, planner,
   };
   if (query.meal_min) body.meal_min = query.meal_min;
+  if (query.leave_at) body.leave_at = query.leave_at;   // 現在就出發
   // 使用者偏好（喜歡吃／避開）給 agent 挑候選時參考；沒設定就不帶（錄音的請求內容不變）
   if (prefs?.likes?.length || prefs?.avoids?.length) Object.assign(body, { likes: prefs.likes, avoids: prefs.avoids });
-  const raw = await callOrReplay(opts, "/agent", body, 600000);
-  if (raw) return agentView(raw, query.meal_min);
+  if (opts.source === "api") return agentView(await post(opts.baseUrl || DEFAULT_API, "/agent", body, 600000), query.meal_min);
   const result = await getRecommendations(query, opts);
   return { sessionId: null, status: "done", question: null, options: [], proposal: null,
     query, trace: fixedTrace(result), result, replayed: false };
 }
 
-/** 回答 agent 的問題。accept 只在有 proposal 時給（true 同意、false 不要）。mock 只能重播錄到的回答。 */
-export async function answerAgent(sessionId, text, accept, opts = {}) {
+/** 回答 agent 的問題。accept 只在有 proposal 時給（true 同意、false 不要）。 */
+export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_API } = {}) {
   const body = accept === undefined || accept === null ? { text } : { text, accept };
-  // 只有 API 或重播錄音會走到追問，所以沒指定來源時當成 API
-  const raw = await callOrReplay({ source: "api", ...opts }, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000);
-  if (!raw) throw new ApiError(null, "mock 沒有錄到這個回答：請照錄音時的回答，或改用 AI 模式（.env 的 MOCK=false）");
-  return agentView(raw);
+  return agentView(await post(baseUrl, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000));
 }
 
 /** 儲存的推薦重查一家店：所有搭得到的公車，加上現在去不了的原因（例如公休）。不呼叫 AI。 */
@@ -299,7 +269,19 @@ export async function recheckShop(item, plan, { dine_at, leave_at }, { baseUrl =
   }, 120000);
   const { hours, transit } = raw.item.checks;
   const failed = [hours, !raw.options.length && transit].filter((c) => c && (c.state === "F" || c === transit));
-  return { options: raw.options.map((r) => normalizeRoute(r, item, plan.meal, leave_at ? null : dine_at)), warnings: failed.map((c) => c.reason) };
+  return { options: raw.options.map((r) => normalizeRoute(r, item, plan.meal, leave_at ? null : dine_at)), warnings: failed.map((c) => `${leave_at ? "現在出發的話：" : ""}${c.reason}`) };
+}
+
+/** 範例句：後端給；MOCK=true 時只有錄好回應的。 */
+export async function fetchExamples(baseUrl = DEFAULT_API) {
+  let res;
+  try {
+    res = await fetch(`${baseUrl.replace(/\/+$/, "")}/examples`);
+  } catch {
+    throw new ApiError(null, `連不上後端（${baseUrl}），請確認 api/server.py 已啟動`);
+  }
+  if (!res.ok) throw new ApiError(res.status, "後端還是舊版，請重開 api/server.py");
+  return res.json();
 }
 
 /** 每條公車的即時到站：[{bus, from, to}] → { updated, buses }，順序相同。 */

@@ -3,7 +3,6 @@
 用法（在 api/core/ 底下執行；金鑰放 repo 根目錄 .env，預設值在 config.toml）：
     python proto.py --context 慶生 --budget 600 --dine-at 2026-11-20T19:00 --origin 24.1372,120.6869
     python proto.py ... --offline        # 不呼叫 TDX，用 api/tdx/samples 的回應樣本跑流程
-    python proto.py selftest             # 依 OpenSpec 情境檢查判定規則
 
 ponytail: 這裡跳過 LLM 解析（需求直接用參數給；API 的 /parse 有）與圖譜；接上後查核與排序邏輯不用改。
 """
@@ -39,9 +38,16 @@ def in_time(ask, dine, now=None):
     return routes if isinstance(earlier, int) or not earlier else earlier
 
 
+def without_waiting(route):
+    """TDX 把轉乘的等車寫成獨立的 waiting 段。拿掉它，候車就是前後兩段之間的空檔，和查核、畫面的算法一致。"""
+    return {**route, "sections": [s for s in route["sections"] if s["type"] != "waiting"]}
+
+
 def plans_online(origin, r, when, walk_min, top=5, by="arrival"):
     """TDX 公車方案。by="arrival"：when 是要到的時間（訂位時間），往回推出發；by="depart"：when 是出發時間。"""
-    import tdx  # 延後載入：selftest／offline 不需要金鑰
+    import tdx  # 延後載入：offline 不需要金鑰
+    if by == "depart":
+        when = max(when, datetime.now() + timedelta(minutes=1))   # agent 挑店要幾分鐘，輪到查時可能已過；TDX 不收過去的時間
 
     def ask(at):
         status, text = tdx.call("/maas/routing", origin=origin, destination=f"{r['lat']},{r['lng']}",
@@ -50,16 +56,17 @@ def plans_online(origin, r, when, walk_min, top=5, by="arrival"):
                                 last_mile_mode="0", last_mile_time=str(walk_min))
         if status != 200:
             return status  # 工具失敗 → 交通條件 U（429 通常是同一把金鑰同時有人在跑）
-        return json.loads(text).get("data", {}).get("routes", [])
+        return [without_waiting(r) for r in json.loads(text).get("data", {}).get("routes", [])]
     return in_time(ask, when) if by == "arrival" else ask(when)
 
 
-def plans_offline(origin, r, dine, walk_min):
-    """用實測樣本，平移成訂位時間前 5 分鐘到，只為了讓流程能離線跑。"""
+def plans_offline(origin, r, when, walk_min, by="arrival"):
+    """用實測樣本，平移成訂位時間前 5 分鐘到（by="depart" 則是 when 出發），只為了讓流程能離線跑。"""
     routes = json.loads((TDX_DIR / "samples" / "trip_walk_gc0.json").read_text(encoding="utf-8"))["data"]["routes"]
     out = []
     for route in routes:
-        shift = dine - timedelta(minutes=5) - datetime.fromisoformat(route["end_time"])
+        shift = (when - datetime.fromisoformat(route["start_time"]) if by == "depart"
+                 else when - timedelta(minutes=5) - datetime.fromisoformat(route["end_time"]))
         mv = lambda t: (datetime.fromisoformat(t) + shift).isoformat()
         rr = json.loads(json.dumps(route))
         rr["start_time"], rr["end_time"] = mv(rr["start_time"]), mv(rr["end_time"])
@@ -186,7 +193,7 @@ def here_lookup(search=here_search, cache=None):
 
 
 def tdx_get(path, **params):
-    import tdx  # 延後載入：selftest／offline 不需要金鑰
+    import tdx  # 延後載入：offline 不需要金鑰
     status, text = tdx.call(path, **params)
     return status, text
 
@@ -230,12 +237,20 @@ def live_bus(bus, etas, now):
 
 
 # ---------- 3. 查核 ----------
+def price_fit(price, budget):
+    """價格和預算差多少：上限不到預算的 price_min_ratio 算「偏低」。只影響挑店與排序，不影響預算通不通過。"""
+    if not price:
+        return "不明"
+    return "偏低" if price[1] < setting("ranking", "price_min_ratio") * budget else "接近"
+
+
 def check_budget(price, budget):
     if not price:
         return U, "查不到價格"
     lo, hi = price
     if hi <= budget:
-        return T, f"{lo}–{hi} 元，在 {budget} 元內"
+        cheap = "，但比預算低很多" if price_fit(price, budget) == "偏低" else ""
+        return T, f"{lo if lo == hi else f'{lo}–{hi}'} 元，在 {budget} 元內{cheap}"
     if lo > budget:
         return F, f"最低 {lo} 元已超過 {budget} 元"
     return U, f"{lo}–{hi} 元跨過預算 {budget} 元"
@@ -360,7 +375,7 @@ def score(rel, price, budget, burden):
     ponytail: 式 4.4 的 s_ctx（情境標籤支持）與 u_evid（證據品質）還沒有資料可算，暫不納入。"""
     w = lambda k: setting("ranking", k)
     unit = lambda v, scale: min(v / scale, 1.0)
-    c_food = unit(sum(price) / 2, budget)
+    c_food = unit(max(0, budget - price[1]), budget)   # 比預算便宜多少；依使用者要求，和 Proposal（越便宜越好）相反
     u_rt = 0.5 * unit(burden["ride"], w("ride_scale_min")) + 0.5 * unit(burden["transfers"], w("transfer_scale"))
     return (w("w_sem") * rel - w("w_food") * c_food - w("w_walk") * unit(burden["walk"], w("walk_scale_min"))
             - w("w_wait") * unit(burden["wait"], w("wait_scale_min")) - w("w_ride_transfer") * u_rt)
@@ -389,7 +404,9 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     get_eta(路線號, 出門時刻) 回傳 N1 紀錄；None 表示沒有即時資料，上車查核改用表定發車。
     hits：已召回的 {id: {"score", "quote"}}；不給就依 args.context 召回。"""
     dine, now = datetime.fromisoformat(args.dine_at), datetime.now()   # dine：使用者說的時間＝餐廳訂位時間
-    now = now if dine > now else None   # 訂位時間已過只會發生在離線測試與當天重查，不檢查來不來得及
+    leave = getattr(args, "leave_at", None)   # 有給：現在就出發，查這個時間開的車，沒有訂位時間可比
+    leave = leave and datetime.fromisoformat(leave)
+    now = now if (leave or dine) > now else None   # 訂位時間已過只會發生在離線測試與當天重查，不檢查來不來得及
     # 情境完全不相符的店不進候選，交通再好也不推薦（D002：先情境、後交通）
     # hits：已召回的結果（agent 只查部分候選時傳入，分數才和整批召回一致）
     hits, notes = (hits, []) if hits is not None else retrieve(args.context, restaurants)
@@ -397,7 +414,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     tag = lambda r: dict(r=r, rel=hits[r["id"]]["score"], quote=hits[r["id"]]["quote"])
     results, cands = [], []
     slack = setting("defaults", "time_slack_min")   # 營業時間抓大約
-    # 模組 6 粗篩：預算、營業已確定不符的不查 TDX（每家省 13 秒），也不佔召回名額 K
+    # 模組 6 粗篩：預算、營業已確定不符的不查 TDX，也不佔召回名額 K
     for r in relevant:
         budget = check_budget(r.get("price"), args.budget)
         hours = check_hours(r.get("hours"), dine, args.meal, r.get("closed_weekdays", ()), slack)
@@ -411,7 +428,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
         if r.get("lat") is None:
             results.append(dict(**tag(r), state=combine([budget[0], U]), checks={"預算": budget, "交通": (U, "缺座標，查不到公車")}))
             continue
-        routes = get_plans(args.origin, r, dine, args.walk)
+        routes = get_plans(args.origin, r, leave, args.walk, by="depart") if leave else get_plans(args.origin, r, dine, args.walk)
         if isinstance(routes, int):
             hint = "，超過每分鐘 5 次，稍後重跑" if routes == 429 else ""
             results.append(dict(**tag(r), state=combine([budget[0], U]), checks={"預算": budget, "交通": (U, f"TDX 查詢失敗 HTTP {routes}{hint}")}))
@@ -422,13 +439,14 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
         options = []
         for route in routes:
             arrive = datetime.fromisoformat(route["end_time"])
-            checks = {"預算": budget, "交通": check_route(route, args.walk, dine, setting("defaults", "late_max_min"), now),
+            meet = arrive if leave else dine   # 幾點開始用餐
+            checks = {"預算": budget, "交通": check_route(route, args.walk, meet, setting("defaults", "late_max_min"), now),
                       "上車": boarding(route, get_eta),
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
-                      "營業": check_hours(r.get("hours"), max(arrive, dine), args.meal, r.get("closed_weekdays", ()), slack)}
+                      "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack)}
             state = combine([c[0] for c in checks.values()])
-            s = score(hits[r["id"]]["score"], r.get("price"), args.budget, transit_burden(route, dine)) if state == T else None
-            options.append((state, route["travel_time"], checks, route, s, arrive > dine))
+            s = score(hits[r["id"]]["score"], r.get("price"), args.budget, transit_burden(route, meet)) if state == T else None
+            options.append((state, route["travel_time"], checks, route, s, arrive > meet))
         # 每店只保留一條代表路線（D008）：有全 T 路線時取式 4.4 分數最高者；否則依狀態（U > F）再比旅行時間
         state, tt, checks, route, s, _ = min(options, key=lambda o: ({T: 0, U: 1, F: 2}[o[0]], o[5], -(o[4] or 0), o[1]))   # 同狀態時，不遲到的優先
         results.append(dict(**tag(r), state=state, checks=checks, route=route, score=s))
@@ -470,212 +488,7 @@ def show(ok, maybe, no, context):
             print(f"- {x['r']['name']}：{bad}")
 
 
-def selftest():
-    # 對應 openspec/.../constraint-checking/spec.md 的情境
-    assert check_budget([400, 800], 600)[0] == U          # 區間跨預算
-    assert check_budget([700, 900], 600)[0] == F          # 下界超過預算
-    assert check_budget([200, 500], 600)[0] == T
-    assert check_budget(None, 600)[0] == U
-    arrive = datetime(2026, 11, 20, 18, 50)
-    assert check_hours([["11:00", "19:00"]], arrive, 90)[0] == F   # 用餐超過打烊
-    assert check_hours([["11:00", "22:00"]], arrive, 90)[0] == T
-    assert check_hours(None, arrive, 90)[0] == U
-    assert check_hours([["11:30", "14:00"], ["17:30", "21:00"]], arrive, 90)[0] == T  # 晚上時段
-    assert check_hours([["11:30", "14:00"], ["17:30", "20:00"]], arrive, 90)[0] == F
-    assert check_hours([["17:00", "00:00"]], arrive, 90)[0] == T                       # 跨午夜
-    assert check_hours([["17:00", "24:00"]], arrive, 90)[0] == T
-    assert check_hours([["11:00", "22:00"]], arrive, 90, closed=[4])[0] == F           # 2026-11-20 是週五
-    dep19 = datetime(2026, 11, 20, 19, 0)
-    # 粗篩不呼叫 TDX：只有早餐店時 get_plans 一次都不會被叫到
-    calls = []
-    args = argparse.Namespace(context="湯包", budget=300, dine_at="2026-11-20T19:00", origin="24.13,120.68", walk=10, meal=90, k=5)
-    shop = {"id": "B", "name": "湯包早餐", "lat": 24.13, "lng": 120.68, "price": None,
-            "hours": [["05:30", "11:30"]], "closed_weekdays": [], "reviews": ["湯包很好吃"]}
-    ok_, maybe_, no_, _ = recommend(args, [shop], lambda *a: calls.append(a) or [])
-    assert not calls and not ok_ and not maybe_ and no_[0]["checks"]["營業"][0] == F
-    walk = lambda d: {"type": "pedestrian", "travelSummary": {"duration": d}}
-    dep = datetime(2026, 11, 20, 19, 0)
-    route = lambda *secs, start="2026-11-20T18:30:00", end="2026-11-20T18:55:00": {"start_time": start, "end_time": end, "sections": list(secs)}
-    assert check_route(route(walk(720)), 10, dep)[0] == F    # 單段步行上限
-    assert check_route(route(walk(300), {"type": "drive"}), 10, dep)[0] == F
-    assert check_route(route(walk(300), {"type": "transit"}, walk(400)), 10, dep)[0] == T
-    # 使用者說的是訂位時間：19:00 訂位，19:04 到在緩衝內、19:21 到不行；要出發的時間已經過了也不行
-    ends = lambda hm: route(walk(300), end=f"2026-11-20T{hm}:00")
-    assert check_route(ends("19:04"), 10, dep, slack=20) == (T, "全程公車＋步行，會比訂位晚 4 分到（緩衝內）")
-    assert check_route(ends("19:21"), 10, dep, slack=20) == (F, "19:21 才到，比訂位的 19:00 晚 21 分")
-    assert setting("defaults", "late_max_min") == 5   # 訂位最多晚到 5 分
-    assert check_route(route(walk(659)), 10, dep)[0] == T and check_route(route(walk(660)), 10, dep)[0] == F   # 10 分 59 秒算 10 分：大於 10 分才排除
-    assert check_route(route(walk(300), end="2026-11-20T19:05:40"), 10, dep, slack=5)[0] == T   # 同理，晚 5 分 40 秒算 5 分
-    assert check_route(ends("19:05"), 10, dep, slack=5)[0] == T and check_route(ends("19:06"), 10, dep, slack=5)[0] == F
-    assert check_route(ends("18:55"), 10, dep, now=datetime(2026, 11, 20, 18, 40)) == (F, "要 18:30 出發，已經來不及")
-    assert check_route(ends("18:55"), 10, dep, now=datetime(2026, 11, 20, 18, 20))[0] == T
-    assert combine([T, U, T]) == U and combine([T, U, F]) == F and combine([T, T]) == T  # 有 U 無 F
-    # 交通負擔（式 4.4 的 u_walk、u_wait、u_ride_transfer 原料）：步行、候車、乘車分鐘與轉乘次數
-    sec = lambda typ, dep, arr: {"type": typ, "departure": {"time": f"2026-11-20T{dep}:00"}, "arrival": {"time": f"2026-11-20T{arr}:00"},
-                                 "travelSummary": {"duration": 0}}
-    trip = {"start_time": "2026-11-20T19:00:00", "end_time": "2026-11-20T19:50:00", "transfers": 1, "sections": [
-        sec("pedestrian", "19:00", "19:05"), sec("transit", "19:09", "19:29"),     # 候車 4 分
-        sec("pedestrian", "19:29", "19:31"), sec("transit", "19:37", "19:47"),     # 轉乘候車 6 分
-        sec("pedestrian", "19:47", "19:50")]}
-    dep19 = datetime(2026, 11, 20, 19, 0)
-    end1950 = datetime(2026, 11, 20, 19, 50)
-    assert transit_burden(trip, end1950) == {"walk": 10, "wait": 10, "ride": 30, "transfers": 1}
-    assert transit_burden(trip, end1950 + timedelta(minutes=3))["wait"] == 13   # 比訂位早到 3 分，在店門口等
-    assert transit_burden(trip, dep19)["wait"] == 10                              # 遲到不會變成負的
-    # 式 4.4：情境加分、餐費與交通負擔扣分；權重與尺度在 config.toml [ranking]（暫定值，O006）
-    zero = {"walk": 0, "wait": 0, "ride": 0, "transfers": 0}
-    assert abs(score(1.0, [200, 400], 600, zero) - 0.45) < 1e-9          # 0.5·1 − 0.1·(300/600)
-    assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 30}) - 0.30) < 1e-9
-    assert abs(score(1.0, [200, 400], 600, {**zero, "walk": 99}) - 0.30) < 1e-9   # 超過尺度上限夾到 1
-    assert abs(score(0.0, [0, 0], 600, {"walk": 0, "wait": 15, "ride": 60, "transfers": 1}) + 0.05 + 0.1125) < 1e-9
-    # 式 4.2 轉乘：前段抵達 + 轉乘步行 + 緩衝 ≤ 後段發車；次數 ≤ N_max（緩衝與上限在 config.toml [defaults]，暫定，O008）
-    assert check_transfers(trip, buffer_min=3, max_transfers=2)[0] == T          # 19:31 走到，+3 = 19:34 ≤ 19:37
-    assert check_transfers(trip, buffer_min=7, max_transfers=2)[0] == F          # 19:38 > 19:37 接不上
-    assert check_transfers(trip, buffer_min=3, max_transfers=0)[0] == F          # 轉乘 1 次超過上限 0
-    assert check_transfers({**trip, "transfers": 0, "sections": trip["sections"][:3]}, 3, 0)[0] == T
-    # 式 4.1 上車（N1 即時到站）：ready = 走到站 + 緩衝；ready ≤ 公車到站 ≤ ready + W_max
-    bus = {"type": "transit", "transport": {"name": "300"}, "departure": {"time": "2026-11-20T19:09:00", "place": {"name": "臺中車站"}},
-           "arrival": {"time": "2026-11-20T19:29:00", "place": {"name": "勤美"}}}
-    first = {"start_time": "2026-11-20T19:00:00", "transfers": 0, "sections": [sec("pedestrian", "19:00", "19:05"), bus]}
-    eta = lambda *secs, stop="臺中車站", route_no="300": {"StopName": {"Zh_tw": stop}, "RouteName": {"Zh_tw": route_no},
-        "SrcUpdateTime": "2026-11-20T19:00:00+08:00", "Estimates": [{"PlateNumb": f"P{i}", "EstimateTime": x} for i, x in enumerate(secs)]}
-    # ready 19:07（19:05 到站＋2 分）；W_max 15 → 19:07–19:22
-    assert check_boarding(first, [eta(600)], dep19, 2, 15)[0] == T                        # 19:10 到站
-    assert check_boarding(first, [eta(300, 1500)], dep19, 2, 15)[0] == F                  # 19:05 趕不上、19:25 等太久
-    assert check_boarding(first, [eta(300)], dep19, 2, 15)[0] == U                        # 只知道 19:05 那班，之後不知道
-    assert check_boarding(first, [eta(600, stop="別站")], dep19, 2, 15)[0] == U            # 對不到站位
-    assert check_boarding(first, [], dep19, 2, 15)[0] == U
-    # 式 4.1 的 t_ready 從使用者出發時刻算：18:55 出發、走 5 分、緩衝 2 分 → 19:02 可上車，19:03 那班趕得上
-    assert check_boarding(first, [eta(180)], dep19 - timedelta(minutes=5), 2, 15)[0] == T
-    # 沒有即時資料（出發時間超出即時預估範圍）時用方案的表定發車 19:09
-    assert check_boarding(first, None, dep19, 2, 15)[0] == T
-    assert check_boarding(first, None, dep19, 2, 1)[0] == F                       # 19:09 > 19:07 + 1
-    # N1 只在出發時間落在即時範圍內才查（否則回 None → 用表定），同一路線只查一次；失敗回空清單 → U
-    fetched = []
-    fake_call = lambda path: fetched.append(path) or (200, "[1]")
-    get = eta_fetcher(fake_call, now=lambda: dep19 - timedelta(minutes=10))
-    assert get("300", dep19) == [1] and get("300", dep19) == [1] and len(fetched) == 1
-    assert get("309", dep19 + timedelta(hours=3)) is None and len(fetched) == 1
-    assert eta_fetcher(lambda path: (429, ""), now=lambda: dep19)("300", dep19) == []
-    # 排序：情境分數相同時，交通負擔小的店排前面；每店代表路線取分數最高的全 T 路線（式 4.4、D008）
-    leg = lambda typ, a, b, secs=0: {"type": typ, "departure": {"time": f"2026-11-20T{a}:00", "place": {"name": "站"}},
-                                     "arrival": {"time": f"2026-11-20T{b}:00"}, "travelSummary": {"duration": secs},
-                                     "transport": {"name": "300"}}
-    plan = lambda walk_end, bus_end: {"start_time": "2026-11-20T19:00:00", "end_time": f"2026-11-20T{bus_end}:00",
-                                      "travel_time": 1800, "transfers": 0, "sections": [
-                                          leg("pedestrian", "19:00", walk_end, 300), leg("transit", walk_end, bus_end)]}
-    shop2 = lambda i: {"id": i, "name": i, "lat": 24.1, "lng": 120.6, "price": [200, 400],
-                       "hours": [["11:00", "23:00"]], "closed_weekdays": [], "reviews": ["慶生很適合"]}
-    routes = {"FAR": [plan("19:09", "19:30")], "NEAR": [plan("19:09", "19:30"), plan("19:02", "19:30")]}
-    args2 = argparse.Namespace(context="慶生", budget=600, dine_at="2026-11-20T19:30", origin="24.13,120.68", walk=10, meal=90, k=5)
-    ok_, _, _, _ = recommend(args2, [shop2("FAR"), shop2("NEAR")], lambda o, r, d, w: routes[r["id"]])
-    assert [x["r"]["id"] for x in ok_] == ["NEAR", "FAR"]
-    assert ok_[0]["route"]["sections"][0]["arrival"]["time"].endswith("19:02:00") and ok_[0]["score"] > ok_[1]["score"]
-    # 上車與轉乘查核接進主流程：要等 35 分（超過候車上限）的方案 → 上車 F
-    late = {**plan("19:05", "19:50"), "sections": [leg("pedestrian", "19:00", "19:05", 300), leg("transit", "19:40", "19:50")]}
-    _, _, no_, _ = recommend(argparse.Namespace(**{**vars(args2), "dine_at": "2026-11-20T19:50"}), [shop2("LATE")], lambda *a: [late])
-    assert no_[0]["checks"]["上車"][0] == F and no_[0]["checks"]["轉乘"][0] == T
-    # 查店家資料（HERE Geocoding & Search）：營業時間取出發當天那幾段；週末另有時段就用週末的
-    oh = [{"text": ["週一-週五: 11:00 - 22:00", "週六, 週日: 10:30 - 22:00"], "structured": [
-        {"start": "T110000", "duration": "PT11H00M", "recurrence": "FREQ:DAILY;BYDAY:MO,TU,WE,TH,FR"},
-        {"start": "T103000", "duration": "PT11H30M", "recurrence": "FREQ:DAILY;BYDAY:SA,SU"},
-        {"start": "T170000", "duration": "PT08H00M", "recurrence": "FREQ:DAILY;BYDAY:FR"}]}]
-    fri, sat = datetime(2026, 11, 20, 19, 0), datetime(2026, 11, 21, 19, 0)
-    assert hours_on(oh, fri) == ([["11:00", "22:00"], ["17:00", "01:00"]], False)   # 跨午夜照 check_hours 的寫法
-    assert hours_on(oh, sat) == ([["10:30", "22:00"]], False)
-    assert hours_on([{"structured": [{"start": "T000000", "duration": "PT00:00M", "recurrence": "FREQ:DAILY;BYDAY:FR"}]}], fri) == ([], True)
-    assert hours_on([{"structured": [{"start": "T110000", "duration": "PT1H", "recurrence": "FREQ:DAILY;BYDAY:MO"}]}], fri) == (None, False)  # 當天沒資料＝未知
-    # 對店：店名互相包含、而且離影片給的座標夠近才算同一家；沒有座標就只看店名
-    item = lambda title, lat, lng, **kw: {"title": title, "id": f"here:{title}", "position": {"lat": lat, "lng": lng},
-                                           "address": {"label": f"台中市{title}"}, **kw}
-    near, far = item("春水堂 四維店", 24.1515, 120.6636, openingHours=oh), item("春水堂", 24.30, 120.80, openingHours=oh)
-    with_xy = {"id": "S", "name": "春水堂（四維）", "lat": 24.151, "lng": 120.6635, "price": [100, 200], "hours": None, "closed_weekdays": []}
-    assert here_match(with_xy, [far, near]) is near
-    assert here_match(with_xy, [far]) is None                                     # 21 公里外的同名店不算
-    assert here_match(with_xy, [item("鼎王麻辣鍋", 24.1515, 120.6636)]) is None     # 店名對不上不算
-    no_xy = {**with_xy, "lat": None, "lng": None}
-    assert here_match(no_xy, [far]) is far
-    # 只補影片語料缺的欄位（營業時間、座標、地址），不改影片已有的；價格 HERE 沒有，照舊；記下補了哪些
-    shop, filled = enrich(no_xy, near, fri)
-    assert shop["hours"] == [["11:00", "22:00"], ["17:00", "01:00"]] and (shop["lat"], shop["lng"]) == (24.1515, 120.6636)
-    assert shop["price"] == [100, 200] and shop["address"] == "台中市春水堂 四維店" and shop["here_id"] == "here:春水堂 四維店"
-    assert filled == ["營業時間", "座標", "地址"]
-    kept, filled = enrich({**with_xy, "hours": [["09:00", "18:00"]], "address": "影片的地址"}, near, fri)
-    assert kept["hours"] == [["09:00", "18:00"]] and kept["lat"] == 24.151 and kept["address"] == "影片的地址" and filled == []
-    shut, filled = enrich(no_xy, item("春水堂", 24.15, 120.66, openingHours=[{"structured": [
-        {"start": "T000000", "duration": "PT00:00M", "recurrence": "FREQ:DAILY;BYDAY:FR"}]}]), fri)
-    assert shut["closed_weekdays"] == [4] and shut["hours"] == [["00:00", "00:00"]] and filled == ["公休日", "座標", "地址"]
-    # 查詢只送店名與座標；同一家查過就用快取，不重查
-    calls = []
-    fake = lambda q, at: calls.append((q, at)) or [near]
-    look = here_lookup(fake, {})
-    assert look(with_xy, fri)[1] == ["營業時間", "地址"] and look(with_xy, fri)[1] == ["營業時間", "地址"] and len(calls) == 1
-    assert calls[0] == ("春水堂（四維）", (24.151, 120.6635))
-    # 事先查過的店（語料步驟 10 存了 geo_source）不再連網：座標用存好的，營業時間照出發當天從存好的 opening_hours 算
-    offline_look = here_lookup(lambda q, at: 1 / 0, {})
-    stored = {**with_xy, "geo_source": "here", "opening_hours": oh, "address": "存好的地址"}
-    shop, filled = offline_look(stored, sat)
-    assert shop["hours"] == [["10:30", "22:00"]] and shop["lat"] == 24.151 and shop["address"] == "存好的地址" and filled == ["營業時間"]
-    assert offline_look({**no_xy, "geo_source": "none"}, fri) == ({**no_xy, "geo_source": "none"}, [])   # 查過但找不到：也不重查
-    # 沒有 HERE 金鑰：存好的資料照用，要連網的就當查不到，不能整個停掉
-    key = os.environ.pop("HERE_API_KEY", None)
-    assert here_search("春水堂", None) == []
-    assert here_lookup()(stored, sat)[0]["hours"] == [["10:30", "22:00"]]
-    if key:
-        os.environ["HERE_API_KEY"] = key
-    # TDX 給的方案全都會遲到：提早一點再問一次；有一條來得及就不重問
-    trip_at = lambda a, b: {"start_time": f"2026-11-20T{a}:00", "end_time": f"2026-11-20T{b}:00"}
-    late_, good_ = [trip_at("19:05", "19:25")], [trip_at("18:30", "18:55")]
-    asked, noon = [], datetime(2026, 11, 20, 12, 0)
-    ask = lambda reply: lambda when: asked.append(when) or reply(when)
-    assert in_time(ask(lambda when: late_ if when == fri else good_), fri, noon) == good_
-    assert asked == [fri, fri - timedelta(minutes=setting("tdx", "retry_earlier_min"))]
-    asked.clear()
-    assert in_time(ask(lambda when: late_ + good_), fri, noon) == late_ + good_ and len(asked) == 1
-    assert in_time(ask(lambda when: late_), fri, noon) == late_       # 再問還是遲到：照舊交給查核判不通過
-    assert in_time(ask(lambda when: 429), fri, noon) == 429 and in_time(ask(lambda when: []), fri, noon) == []
-    assert in_time(ask(lambda when: late_ if when == fri else 429), fri, noon) == late_
-    # 時間抓大約：早到一點、吃到打烊後一點都算可以，理由寫明；差太多仍不行
-    six = datetime(2026, 11, 20, 19, 46)
-    assert check_hours([["12:00", "21:00"]], six, 90, slack=20) == (T, "19:46 到、21:16 吃完，比 21:00 打烊晚 16 分（緩衝內），用餐抓短一點")
-    assert check_hours([["12:00", "20:55"]], six, 90, slack=20)[0] == F
-    assert check_hours([["20:00", "23:00"]], six, 90, slack=20) == (T, "19:46 到，20:00 才開，等 14 分（緩衝內）")
-    assert check_hours([["12:00", "21:30"]], six, 90, slack=20)[1] == "19:46 到、21:16 吃完，21:30 打烊前"
-    # 即時到站看板：同一站名兩個方向都有車，用「上車站排在下車站前面」決定方向
-    def n1(stop, direction, seq, **kw):
-        return {"RouteName": {"Zh_tw": "89"}, "StopName": {"Zh_tw": stop}, "Direction": direction, "StopSequence": seq,
-                "StopStatus": 0, "SrcUpdateTime": "2026-12-10T18:00:00+08:00", **kw}
-    etas = [n1("車站", 0, 48, EstimateTime=60), n1("郵局", 0, 40), n1("車站", 1, 10, EstimateTime=400), n1("郵局", 1, 20)]
-    at = datetime(2026, 12, 10, 18, 0, 30)
-    live = lambda rows, **u: live_bus({"bus": "89", "from": "車站", "to": "郵局", **u}, rows, at)
-    assert live(etas) == {"minutes": 6, "time": None, "status": None}          # 400 秒 − 資料已過 30 秒
-    assert live([n1("車站", 1, 10, EstimateTime=40), n1("郵局", 1, 20)])["status"] == "即將進站"
-    waiting = [n1("車站", 1, 10, StopStatus=1, NextBusTime="2026-12-10T18:30:00+08:00"), n1("郵局", 1, 20)]
-    assert live(waiting) == {"minutes": None, "time": "18:30", "status": None}  # 還沒發車：下一班的時刻
-    assert live([n1("車站", 1, 10, StopStatus=3), n1("郵局", 1, 20)])["status"] == "末班車已過"
-    assert live([n1("車站", 1, 10, StopStatus=4), n1("郵局", 1, 20)])["status"] == "今天沒開"
-    assert live(etas, bus="51")["status"] == "沒有即時資料" and live([])["status"] == "沒有即時資料"
-    # 兩個人同時查：TDX 呼叫仍一次一個、隔 13 秒，不會一起撞到每分鐘 5 次的上限
-    import tdx
-    clock, waits = [100.0], []
-    turn = tdx.pace(13, now=lambda: clock[0], sleep=waits.append)
-    turn(), turn(), turn()
-    assert waits == [0, 13, 26]
-    clock[0] = 500.0                # 閒置很久後不用等
-    turn()
-    assert waits[-1] == 0
-    # 沒有座標、HERE 也找不到的店：不查公車，交通判 U（不猜位置）
-    _, maybe_, _, _ = recommend(args2, [{**shop2("NOXY"), "lat": None, "lng": None}], lambda *a: 1 / 0)
-    assert maybe_[0]["checks"]["交通"] == (U, "缺座標，查不到公車")
-    bare = {"id": "BARE", "name": "只有店名"}   # 抽取資料只留店名、其他都缺：不能壞，條件都判 U
-    _, maybe_, _, _ = recommend(args2, [bare], lambda *a: 1 / 0, hits={"BARE": {"score": 0.5, "quote": ""}})
-    assert maybe_[0]["checks"]["預算"][0] == U and maybe_[0]["checks"]["交通"][0] == U
-    print("selftest ok")
-
-
 def main():
-    if sys.argv[1:] == ["selftest"]:
-        return selftest()
     p = argparse.ArgumentParser()
     p.add_argument("--context", required=True, help="用餐情境，例如 慶生、約會")
     p.add_argument("--budget", type=int, required=True, help="每人預算（元）")

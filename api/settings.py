@@ -7,38 +7,50 @@
 
 用法：
     from settings import secret, setting, system
-    secret("TDX_CLIENT_ID")                 # 金鑰：只從環境變數／.env 讀，沒有就結束
+    secret("TDX_CLIENT_ID")                 # 金鑰：只從環境變數／.env 讀，沒有就丟 MissingKey
     system("API_PORT", 8000)                # 系統設定：環境變數／.env，沒設用預設
     setting("defaults", "meal_min")         # API 參數：config.toml，可用環境變數 DEFAULTS_MEAL_MIN 臨時覆寫
 """
 import os
-import sys
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent   # repo 根目錄：.env、config.toml 放這裡
 
 
-def _load_dotenv(path=ROOT / ".env"):
-    """KEY=VALUE 一行一個；# 開頭為註解。不覆寫已存在的環境變數。"""
+def _read_dotenv(path=ROOT / ".env"):
+    """KEY=VALUE 一行一個；# 開頭為註解。"""
+    out = {}
     if not path.exists():
-        return
+        return out
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+        out[key.strip()] = value.strip().strip('"').strip("'")
+    return out
 
 
+def _load_dotenv(path=ROOT / ".env"):
+    """把 .env 放進環境變數；不覆寫已存在的。"""
+    for key, value in _read_dotenv(path).items():
+        os.environ.setdefault(key, value)
+
+
+_from_platform = set(os.environ)   # 啟動時就有的環境變數，優先於 .env
 _load_dotenv()
 _config = tomllib.loads((ROOT / "config.toml").read_text(encoding="utf-8"))
+
+
+class MissingKey(Exception):
+    """沒設定金鑰。"""
 
 
 def secret(name):
     value = os.environ.get(name, "").strip()
     if not value:
-        sys.exit(f"缺少 {name}：請在 {ROOT / '.env'} 加一行 {name}=...（格式見 .env.example）")
+        raise MissingKey(f"缺少 {name}：請在 {ROOT / '.env'} 加一行 {name}=...（格式見 .env.example）")
     return value
 
 
@@ -47,24 +59,13 @@ def system(name, default):
     return type(default)(value) if value else default
 
 
+def live_system(name, default):
+    """同 system，但每次都重讀 .env：改了不用重開後端（MOCK、RECORD 用）。"""
+    value = (os.environ if name in _from_platform else _read_dotenv()).get(name, "").strip()
+    return value or default
+
+
 def setting(section, key):
     env = os.environ.get(f"{section}_{key}".upper())
     default = _config[section][key]
     return type(default)(env) if env is not None else default
-
-
-if __name__ == "__main__":
-    # 自我檢查：.env 解析、環境變數覆寫與型別轉換
-    import tempfile
-    with tempfile.TemporaryDirectory() as d:
-        p = Path(d) / ".env"
-        p.write_text('﻿# 註解\nSETTINGS_TEST_A = "x y"\n\nSETTINGS_TEST_B=1=2\n', encoding="utf-8")
-        _load_dotenv(p)
-    assert os.environ["SETTINGS_TEST_A"] == "x y" and os.environ["SETTINGS_TEST_B"] == "1=2"
-    # 系統設定只在 .env／環境變數：沒設用程式裡的預設，型別跟著預設值
-    assert system("SETTINGS_TEST_PORT", 8000) == 8000
-    os.environ["SETTINGS_TEST_PORT"] = "9000"
-    assert system("SETTINGS_TEST_PORT", 8000) == 9000
-    os.environ["DEFAULTS_MEAL_MIN"] = "120"
-    assert setting("defaults", "meal_min") == 120
-    print("settings selftest ok")

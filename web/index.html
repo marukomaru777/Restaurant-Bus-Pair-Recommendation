@@ -137,7 +137,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6.5 18-3-7.5L3 11.5z"/><path d="M11.5 13.5L21 3"/></svg>
       </button>
     </div>
-    <p id="parseHint" class="meta foot">目前是 mock 解析（簡單規則，不呼叫 Gemini），只認得常見說法。</p>
+    <p id="parseHint" class="meta foot">目前是 Demo 模式：只能重播右邊範例錄好的結果。</p>
   </div>
 </main>
 <aside id="examples" aria-label="範例">
@@ -146,6 +146,10 @@
   <div id="exampleList"></div>
 </aside>
 </div>
+<dialog id="wake" closedby="none" aria-labelledby="wakeTitle">
+  <h2 id="wakeTitle">正在喚醒伺服器</h2>
+  <div id="wakeBody" role="status"></div>
+</dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="app.js"></script>
 </body>

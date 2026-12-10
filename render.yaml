@@ -1,0 +1,68 @@
+# CD：Render 部署設定（Blueprint）。只放後端 API（畫面在 Vercel，見 web/vercel.json）；main 的 CI 通過後，兩個環境都自動部署。
+# WEB_ORIGINS：可以呼叫這個 API 的網站，逗號分隔，* 代表會變的一段，例如 https://xxx.vercel.app,https://xxx-*-帳號.vercel.app
+#   Production：真實模式（Gemini＋即時 TDX＋Neo4j）。金鑰在 Render 後台填（sync: false），不要寫在這裡。
+#   Demo：只重播 offline-data/recordings.json，不連任何服務、不用金鑰。
+projects:
+  - name: taichung-restaurant-bus
+    environments:
+      - name: Production
+        services:
+          - type: web
+            name: taichung-restaurant-bus
+            runtime: python
+            plan: free
+            region: singapore
+            branch: main
+            autoDeployTrigger: checksPass
+            buildCommand: pip install -r api/requirements.txt
+            startCommand: API_PORT=$PORT python api/server.py
+            healthCheckPath: /health
+            envVars:
+              - key: PYTHON_VERSION
+                value: "3.12.8"
+              - key: TZ   # 程式用臺灣時間判斷「已經過了」
+                value: Asia/Taipei
+              - key: API_HOST
+                value: 0.0.0.0
+              - key: MOCK
+                value: "false"
+              - key: WEB_ORIGINS
+                sync: false
+              - key: GEMINI_API_KEY
+                sync: false
+              - key: TDX_CLIENT_ID
+                sync: false
+              - key: TDX_CLIENT_SECRET
+                sync: false
+              - key: HERE_API_KEY
+                sync: false
+              # 知識圖譜（Neo4j AuraDB Free，和本機連同一個）；連不上會改讀 offline-data/knowledge_graph.json
+              - key: NEO4J_URI
+                sync: false
+              - key: NEO4J_USERNAME
+                sync: false
+              - key: NEO4J_PASSWORD
+                sync: false
+      - name: Demo
+        services:
+          - type: web
+            name: taichung-restaurant-bus-demo
+            runtime: python
+            plan: free
+            region: singapore
+            branch: main
+            autoDeployTrigger: checksPass
+            buildCommand: pip install -r api/requirements.txt
+            startCommand: API_PORT=$PORT python api/server.py
+            healthCheckPath: /health
+            envVars:
+              - key: PYTHON_VERSION
+                value: "3.12.8"
+              - key: TZ
+                value: Asia/Taipei
+              - key: API_HOST
+                value: 0.0.0.0
+              - key: MOCK
+                value: "true"
+              - key: WEB_ORIGINS
+                sync: false

@@ -1,0 +1,31 @@
+# CI：每次推到 main 或開 PR 就跑全部測試。不需要任何金鑰：測試不呼叫 Gemini 與 TDX。
+# 全部通過後，Render 才會自動部署（render.yaml 的 autoDeployTrigger: checksPass）。
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Taipei
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: pip install -r api/requirements.txt
+      - name: 後端測試
+        run: python -m unittest discover -s tests
+      - name: 畫面測試
+        run: node --test tests/ui.test.mjs

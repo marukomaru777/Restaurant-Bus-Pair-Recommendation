@@ -157,8 +157,11 @@ export function followUp(ai, text, now = new Date()) {
   return { ...ai, request, questions, ready: questions.length === 0, notes: ai.notes };
 }
 
-/** 第一次解析後，每個補問都要有預測答案：AI 沒給（或給的是問句被濾掉）就由程式依原句補上。 */
+/** 第一次解析後，每個補問都要有預測答案：AI 沒給（或給的是問句被濾掉）就由程式依原句補上。
+ *  AI 給的程式看不懂（例如「晚餐七點」沒說哪天）也換成程式的：追問的回答是程式解析的，看不懂會一直問同一題。 */
 export function withSuggestions(parsed, sentence) {
-  const questions = parsed.questions.map((q) => (q.suggestion ? q : { ...q, suggestion: suggestAnswer(q, sentence) || undefined }));
+  const now = parsed.recorded_at ? new Date(parsed.recorded_at) : new Date();
+  const understood = (q) => !followUp(parsed, `${sentence}\n${q.suggestion}`, now).questions.some((x) => x.field === q.field);
+  const questions = parsed.questions.map((q) => (q.suggestion && understood(q) ? q : { ...q, suggestion: suggestAnswer(q, sentence) || undefined }));
   return { ...parsed, questions };
 }

@@ -1,10 +1,10 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
 import { agentNote, chatTarget, exampleSentences, fillBudget, firstBus, homeHeader, liveRows, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
-import { ApiError, DEFAULT_API, answerAgent, fetchWeather, liveArrivals, makeTape, parseRequest, recheckShop, runAgent } from "./backend.js";
+import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchWeather, liveArrivals, parseRequest, pingServer, recheckShop, runAgent, waitForServer } from "./backend.js";
 import { modeText, uiConfig } from "./config.js";
 import { followUp, withSuggestions } from "./mock_parse.js";
-import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "./places.js";
+import { ORIGIN_CHOICES, PRESETS, DEFAULT_ORIGIN, matchPlace, searchPlaces } from "./places.js";
 import { addHistory, addLink, addTags, linkKind, loadPrefs, removeLink, prefMarks, prefsSummary, savePrefs, toggleFavorite } from "./prefs.js";
 import { addSaved, dayLabel, loadSaved, recheckTimes, removeSaved, toSaved } from "./saved.js";
 // 地點搜尋（OpenStreetMap）：地標、路名找得到；臺中門牌資料少，查不到門牌時退而給路段位置（標示出來）。
@@ -62,17 +62,18 @@ function greet() {
   say("agent", "嗨！告訴我幾點吃（訂位時間）、跟誰吃、預算多少，我幫你找搭公車到得了的餐廳。");
 }
 
-/** 首頁：一打開就顯示目前時間與氣溫；按「幫我找一間」才用「1 小時後吃」的條件查（省 Gemini／TDX 額度，假設都標明）。 */
+/** 首頁：一打開就顯示目前時間與氣溫；按「幫我找一間」才用「現在出發」的條件查（省 Gemini／TDX 額度，假設都標明）。 */
 async function home() {
   const now = new Date();
   const head = say("agent", el("strong", {}, homeHeader(now, null)));
   const weather = await fetchWeather(origin.point);
+  if (cfg.mock) return head.replaceChildren(el("strong", {}, homeHeader(now, weather)), el("div", {}, "這是 Demo 模式，點右邊的範例就能看推薦結果。"));
   const q = nowQuery(new Date(), weather, prefs.budget);
   head.replaceChildren(el("strong", {}, homeHeader(now, weather)),
     el("div", {}, `${q.why}，要我找一間等等就能去吃的嗎？`),
-    el("div", { class: "meta" }, `只推每人 ${q.budget} 元以下；大約 1 小時後用餐，從目前選的出發地出發；也可以直接告訴我你想吃什麼。`),
+    el("div", { class: "meta" }, `只推每人 ${q.budget} 元以下；現在就從「${origin.label}」出發；也可以直接告訴我你想吃什麼。`),
     choices(["幫我找一間"], () => {
-      const fresh = nowQuery(new Date(), weather, prefs.budget);   // 按下時才算用餐時間
+      const fresh = nowQuery(new Date(), weather, prefs.budget);   // 按下時才算出發時間
       say("me", "幫我找一間");
       applyParsed(fresh);
       refresh();
@@ -81,6 +82,8 @@ async function home() {
 }
 
 /** 解析結果填入表單。句子沒說清楚的欄位清空，不留上一次的值，也不套預設。 */
+let leaveAt = null; // 「幫我找一間」：現在就出發，沒有訂位時間；改了日期或時間就不算
+
 function applyParsed(req) {
   $("context").value = req.context || "";
   $("amount").value = req.budget ?? "";
@@ -88,6 +91,7 @@ function applyParsed(req) {
   const [day, time] = (req.dine_at || "T").split("T");
   $("day").value = day;
   $("time").value = time.slice(0, 5);
+  leaveAt = req.leave_at || null;
   $("mealGiven").checked = "meal_min" in req;
   if ("meal_min" in req) $("meal").value = req.meal_min;
 }
@@ -98,7 +102,6 @@ const sentText = () => [request, ...answers].join("\n");
 function useMentionedOrigin(text) {
   const name = matchPlace(text);
   if (!name) return { matched: false };
-  origin.touched = true; // 避免自動定位蓋掉
   setOrigin(PRESETS[name], name);
   return { matched: true, name };
 }
@@ -114,18 +117,23 @@ function pendingQuestion() {
   return parsed?.questions.find((q) => !filled[q.field]) || null;
 }
 
-/** 原句交給 AI（或 mock 規則）解析一次；追問的回答由程式解析，保留 AI 已解析的欄位（D021）。 */
+/** 原句交給 AI 解析一次；追問的回答由程式解析，保留 AI 已解析的欄位（D021）。 */
 async function runParse() {
-  const source = cfg.parseSource;
+  await ensureAwake();
   const ask = !(firstParse && answers.length);
   setBusy(true);
   const thinking = say("agent", waiting("正在理解你的需求"));
   try {
-    parsed = ask ? withSuggestions(await parseRequest(sentText(), { source, baseUrl: cfg.apiBase, tape }), request)
-      : followUp(firstParse, sentText());
+    parsed = ask ? withSuggestions(await parseRequest(sentText(), { baseUrl: cfg.apiBase }), request)
+      : followUp(firstParse, sentText(), firstParse.recorded_at ? new Date(firstParse.recorded_at) : new Date()); // 重播：「明天」從錄音那天算
+    if (parsed.blocked) return askAnother(thinking);
     if (ask) firstParse = parsed;
-    const money = fillBudget(parsed, prefs);
+    // 重播時不套用偏好，否則請求和錄音對不上
+    const money = fillBudget(parsed, cfg.mock ? {} : prefs);
     applyParsed({ ...parsed.request, budget: money.budget });
+    if (ask && parsed.replayed && !parsed.origin_text) {   // 重播：沒說出發地的，用錄音時的出發地才對得到
+      setOrigin(PRESETS[DEFAULT_ORIGIN], DEFAULT_ORIGIN);
+    }
     const place = useMentionedOrigin(parsed.origin_text);
     const notes = parsed.notes.filter((x) => !x.startsWith("你提到從"));
     if (parsed.origin_text && !place.matched) {
@@ -150,6 +158,17 @@ async function runParse() {
     setBusy(false);
     refresh();
   }
+}
+
+/** 需求太奇怪：理解時就擋下，不往下推薦；原句放回輸入框讓使用者改，下一則當成新需求。 */
+function askAnother(bubble) {
+  applyParsed(parsed.request);
+  bubble.replaceChildren(parsed.blocked,
+    el("div", { class: "meta" }, "我把原句放回輸入框了，改好再送出。"),
+    ...(parsed.replayed ? [el("div", { class: "meta" }, "這是錄下的 AI 解析（重播）")] : []));
+  parsed = firstParse = null;
+  $("sentence").value = request;
+  $("sentence").focus();
 }
 
 /** 解析後：還缺就追問，齊了就問要不要開始推薦。 */
@@ -207,6 +226,7 @@ function readQuery() {
     walk_max_min: num("walk", 10),
     meal_min: $("mealGiven").checked ? num("meal", 90) : null,
     origin: { lat: origin.point[0], lng: origin.point[1] },
+    ...(leaveAt && { leave_at: leaveAt }),
   };
 }
 
@@ -216,16 +236,16 @@ function missingFields(q) {
 
 function summaryText(q) {
   const budget = q.budget.amount ? `${q.budget.unit === "group" ? "整團" : "每人"} ${q.budget.amount} 元` : "預算未填";
-  const when = q.dine_at ? `${q.dine_at.slice(5, 10).replace("-", "/")} ${q.dine_at.slice(11)} 用餐` : "訂位時間未填";
+  const at = q.leave_at || q.dine_at;
+  const when = at ? `${at.slice(5, 10).replace("-", "/")} ${at.slice(11)} ${q.leave_at ? "出發" : "用餐"}` : "訂位時間未填";
   const meal = q.meal_min ? `｜用餐 ${q.meal_min} 分` : "";
   return `${q.context || "情境未填"}｜${budget}｜${when}${meal}`;
 }
 
 const settings = () => ({
-  source: cfg.dataSource,
-  scenario: cfg.mockScenario,
+  source: "api",
   baseUrl: cfg.apiBase || DEFAULT_API,
-  offline: cfg.offline,
+  offline: false,
 });
 
 let shownInputs = null; // 目前畫面上的結果是用哪組輸入查的
@@ -237,12 +257,12 @@ function refresh() {
   for (const b of $("unitChips").children) b.setAttribute("aria-pressed", String(b.dataset.unit === $("unit").value));
   $("partyRow").hidden = $("partyHint").hidden = !group;
   $("meal").disabled = !$("mealGiven").checked;
-  $("parseHint").hidden = cfg.parseSource !== "mock";
+  $("parseHint").hidden = !cfg.mock;
   $("summary").textContent = summaryText(readQuery());
 }
 
 // ---------------- 出發地 ----------------
-const origin = { point: PRESETS["臺中車站"], label: "臺中車站（預設）", touched: false };
+const origin = { point: PRESETS[DEFAULT_ORIGIN], label: DEFAULT_ORIGIN };
 let map = null;
 let marker = null;
 
@@ -265,27 +285,22 @@ function renderOriginChips() {
     const btn = el("button", { type: "button", class: "chip", "aria-pressed": String(current) },
       place ? label : `${label}`);
     btn.onclick = () => {
-      if (!place) return locate(true);
-      origin.touched = true;
+      if (!place) return locate();
       setOrigin(PRESETS[place], place);
     };
     return btn;
   }));
 }
 
-/** 瀏覽器定位（同 api/demo.html 的 myLocation()）。只在 https 或 localhost 能用。 */
-function locate(manual) {
-  const fail = (why) => ($("locateMsg").textContent = manual ? `${why}，請改選其他地點` : "");
+/** 瀏覽器定位。只在 https 或 localhost 能用。 */
+function locate() {
+  const fail = (why) => ($("locateMsg").textContent = `${why}，請改選其他地點`);
   if (!navigator.geolocation) return fail("這個瀏覽器不支援定位");
-  if (manual) $("locateMsg").textContent = "定位中…";
+  $("locateMsg").textContent = "定位中…";
   navigator.geolocation.getCurrentPosition(
     (p) => {
       $("locateMsg").textContent = "";
-      // 載入時的自動定位不覆蓋使用者已經自己選的地點
-      if (manual || !origin.touched) {
-        origin.touched = true;
-        setOrigin([p.coords.latitude, p.coords.longitude], "目前位置");
-      }
+      setOrigin([p.coords.latitude, p.coords.longitude], "目前位置");
     },
     (e) => fail(e.code === e.PERMISSION_DENIED ? "你拒絕了定位權限" : "抓不到位置"),
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
@@ -311,7 +326,6 @@ async function searchAddress() {
         const button = el("button", { type: "button", class: "place" },
           el("strong", {}, p.name), " ", el("span", { class: "meta" }, p.detail));
         button.onclick = () => {
-          origin.touched = true; // 之後晚到的自動定位不蓋掉
           setOrigin([p.lat, p.lng], approximate ? `${p.name}（路段位置）` : p.name);
           out.replaceChildren();
         };
@@ -338,7 +352,6 @@ function createMap() {
   L.control.scale().addTo(map);
   marker = L.marker(origin.point, { title: "出發地" }).addTo(map);
   map.on("click", (e) => {
-    origin.touched = true;
     setOrigin([e.latlng.lat, e.latlng.lng], "地圖選取", { recenter: false }); // 保留使用者的視角
   });
 
@@ -373,14 +386,25 @@ function badge(check) {
   return el("span", { class: `badge ${cls}` }, check.skipped ? `${check.label} 未查` : check.label);
 }
 
-function routeView(route) {
+/** 推薦卡的路程：預設收起來只留一行摘要，點了才展開時間軸。 */
+function foldedRoute(route, from) {
   if (!route) return el("p", { class: "meta" }, "未取得公車方案");
+  return el("details", { class: "route" }, el("summary", { class: "meta" }, routeSummary(route)), stepsView(route, from));
+}
+
+function routeView(route, from) {
+  return el("div", {}, stepsView(route, from), el("p", { class: "meta" }, routeSummary(route)));
+}
+
+function routeSummary(route) {
   const leave = route.leave ? `，${route.leave} 吃完離店` : "";
   const fare = route.fare != null ? `票價 ${route.fare} 元` : "票價未知";
-  return el("div", {},
-    el("ol", { class: "steps" }, routeSteps(route).map((st) => el("li", { class: st.end ? "end" : st.bus ? "ride" : "" },
-      el("div", { class: "meta" }, st.time), st.bus && el("span", { class: "rt" }, st.bus), st.bus ? ` ${st.label}` : st.label))),
-    el("p", { class: "meta" }, `${routeLine(route)}${leave}・${route.transfers} 次轉乘・${fare}・全程 ${route.travel_min} 分`));
+  return `${routeLine(route)}${leave}・${route.transfers} 次轉乘・${fare}・全程 ${route.travel_min} 分`;
+}
+
+function stepsView(route, from) {
+  return el("ol", { class: "steps" }, routeSteps(route, from?.replace("（預設）", "")).map((st) => el("li", { class: st.end ? "end" : st.bus ? "ride" : "" },
+      el("div", { class: "meta" }, st.time), st.bus && el("span", { class: "rt" }, st.bus), st.bus ? ` ${st.label}` : st.label)));
 }
 
 /** 推薦時刻表：一眼比較各家幾點上車、幾點到、多少錢；點哪一列，下面就換成那一間。 */
@@ -453,7 +477,7 @@ function itemCard(item, { rank, plan } = {}) {
     marksView(item),
     item.explanation && el("p", {}, item.explanation),
     evidenceView(item),
-    routeView(rt),
+    foldedRoute(rt, plan?.originLabel ?? origin.label),
     slackNotes(item.checks).map((n) => note(n)),
     item.sources.map(sourceView),
     // 有未知項時，警示框已經把原因講完；再放「看原因」會重複同一件事
@@ -473,9 +497,9 @@ function recheckView(item, plan) {
   const slot = el("div", { "aria-live": "polite" });
   const btn = el("button", { type: "button", class: "recheck-btn" }, "查即時交通");
   btn.onclick = async () => {
-    const when = recheckTimes(plan);
-    const { source, baseUrl, offline } = settings();
-    if (source !== "api") return slot.replaceChildren(note("mock 模式不能查即時交通（改 .env 的 MOCK=false）。", "warn"));
+    const when = recheckTimes();
+    const { baseUrl, offline } = settings();
+    if (cfg.mock) return slot.replaceChildren(note("mock 模式不能查即時交通（改 .env 的 MOCK=false）。", "warn"));
     btn.disabled = true;
     liveBoard = null;
     slot.replaceChildren(waiting("正在找搭得到的公車"));
@@ -485,7 +509,7 @@ function recheckView(item, plan) {
       if (!r.options.length) return slot.replaceChildren(...warnings);
       const board = el("div", {});
       slot.replaceChildren(...warnings, board);
-      await runLive(board, r.options, when, baseUrl);
+      await runLive(board, r.options, baseUrl, plan.originLabel);
     } catch (e) {
       slot.replaceChildren(note(`查不到：${e.message}`, "warn"));
       if (!(e instanceof ApiError)) console.error(e);
@@ -497,10 +521,8 @@ function recheckView(item, plan) {
 }
 
 /** 更新看板：第一次查完就返回，之後每分鐘自動更新，到次數、換別家或畫面不見就停。 */
-async function runLive(board, options, when, baseUrl) {
+async function runLive(board, options, baseUrl, from) {
   liveBoard = board;
-  const [planned, what] = when.leave_at ? [when.leave_at, "出發的路程"] : [when.dine_at, "訂位的路程"];
-  const heading = `${Number(planned.slice(5, 7))}/${Number(planned.slice(8, 10))} ${planned.slice(11)} ${what}`;
   const draw = (live, message) => {
     const opened = new Set([...board.querySelectorAll("details[open]")].map((d) => d.dataset.bus));
     board.replaceChildren(el("p", { class: "meta" }, message),
@@ -511,7 +533,7 @@ async function runLive(board, options, when, baseUrl) {
           el("strong", {}, r.stop),
           el("div", { class: "meta" }, r.detail),
           el("details", { "data-bus": r.bus + r.stop, open: opened.has(r.bus + r.stop) ? "" : null },
-            el("summary", {}, heading), routeView(r.option)))))));
+            el("summary", {}, "現在出發的路程"), routeView(r.option, from)))))));
   };
   const update = async (n) => {
     const { updated, buses } = await liveArrivals(options.map(firstBus), { baseUrl });
@@ -560,11 +582,11 @@ function traceView(trace) {
 /** plan 有給＝儲存的推薦：卡片多「查即時交通」，沒有 Agent 過程。 */
 function resultView(res, trace, plan = null) {
   const top = [
-    ...res.notes.map((n) => note(`${n}`)),
+    ...res.notes.filter((n) => n !== res.empty_reason).map((n) => note(`${n}`)),   // 找不到店的原因已經寫在上面那句
     res.derived && el("p", { class: "meta" }, `（開發提醒：此為推導樣本，非實測。${res.derived}）`),
   ];
   const { recommended: rec, uncertain: unc, rejected: rej } = res.groups;
-  const empty = res.status === "no_candidates" && note(res.empty_reason || "沒有情境相符的餐廳。", "warn");
+  const empty = res.status === "no_candidates" && el("p", { class: "meta" }, "沒有");
   return [
     ...top,
     tabs([
@@ -589,18 +611,6 @@ function show(...nodes) {
   $("chat").scrollTop = $("chat").scrollHeight;
 }
 
-let mock = null;
-// AI 回應錄音（backend.js 的 makeTape）：mock 時用來重播；.env 的 RECORD=true（且 MOCK=false）才把新的回應存回 recordings.json
-let tape = makeTape();
-
-async function loadTape() {
-  const res = await fetch("recordings.json").catch(() => null);
-  const entries = res?.ok ? (await res.json()).entries || [] : [];
-  const save = (entry) => cfg.record &&
-    fetch("record", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) })
-      .catch((e) => console.error("錄音存檔失敗", e));
-  tape = makeTape(entries, save);
-}
 // 畫面設定：.env 的 MOCK 等（serve.js 的 /config.json，D021）；畫面只顯示
 let cfg = uiConfig({});
 /** 右側範例：點了填進輸入框（不直接送出，可以先改）。 */
@@ -617,7 +627,7 @@ function renderExamples(list) {
 
 async function loadExamples() {
   try {
-    renderExamples(exampleSentences(await (await fetch("demo_sentences.json")).json()));
+    renderExamples(exampleSentences(await fetchExamples(cfg.apiBase)));
   } catch (e) {
     $("exampleList").replaceChildren(el("p", { class: "meta" }, `讀不到範例：${e.message}`));
   }
@@ -632,7 +642,7 @@ async function submit() {
     errors.push(`還缺：${missing.join("、")}。請補在「修改條件」或回答追問。`);
     $("formBox").open = true;
   }
-  if (options.source === "api" && !options.offline && query.dine_at && new Date(query.dine_at) <= new Date()) {
+  if (!cfg.mock && query.dine_at && new Date(query.dine_at) <= new Date()) {
     errors.push("訂位時間要晚於現在（TDX 不收過去的時間）");
   }
   if (errors.length) {
@@ -640,6 +650,7 @@ async function submit() {
     say("agent", `還不能開始：${errors.join("；")}`);
     return;
   }
+  await ensureAwake();
   const inputs = signature();
   shownInputs = null;
   $("submitBtn").disabled = true;
@@ -648,9 +659,9 @@ async function submit() {
   $("formBox").open = false;
   say("agent", `好，我開始找：${summaryText(query)}。先找情境相符的店，再查公車和營業時間。`);
   resultBubble = null;
-  show(waiting(options.source === "api" ? "正在挑店、查公車，大約要 2–4 分鐘" : "正在挑店、查公車"));
+  show(waiting(cfg.mock ? "正在挑店、查公車" : "正在挑店、查公車，大約要 2–4 分鐘"));
   try {
-    renderAgent(await runAgent(query, { ...options, mock, tape, planner: cfg.planner, prefs }), options);
+    renderAgent(await runAgent(query, { ...options, planner: cfg.planner, prefs: cfg.mock ? null : prefs }), options);
   } catch (e) {
     showError(e);
   } finally {
@@ -680,17 +691,61 @@ function showError(e) {
   if (!(e instanceof ApiError)) console.error(e);
 }
 
+// ---------------- 喚醒伺服器 ----------------
+const AWAKE_MS = 10 * 60000;   // Render 15 分鐘沒人用才休眠：10 分鐘內連過就不再確認
+let awakeAt = 0;
+let waking = null;             // 正在等：同時好幾個動作要用後端，只等一次
+
+/** 後端沒醒就鎖住整個畫面，等它回應才解鎖。 */
+function ensureAwake() {
+  if (Date.now() - awakeAt < AWAKE_MS) return Promise.resolve();
+  waking ||= wake().finally(() => (waking = null));
+  return waking;
+}
+
+async function wake() {
+  const dialog = $("wake");
+  const keepOpen = (e) => e.preventDefault();          // 按 Esc 不能關
+  const reopen = () => dialog.open || dialog.showModal();             // 瀏覽器硬關（連按 Esc）就再打開
+  let shown = false;
+  const lock = () => {
+    if (shown) return;
+    shown = true;
+    $("wakeTitle").textContent = "正在喚醒伺服器";
+    $("wakeBody").replaceChildren(waiting("請稍候，準備好會自動解鎖"),
+      el("p", { class: "meta" }, "免費主機一陣子沒人用會休眠，醒來大約要一分鐘。"));
+    reopen();
+  };
+  dialog.addEventListener("cancel", keepOpen);
+  dialog.addEventListener("close", reopen);
+  while (!(await waitForServer({ ping: () => pingServer(cfg.apiBase), onSlow: lock }))) {
+    await new Promise((again) => {
+      const btn = el("button", { type: "button" }, "再試一次");
+      btn.onclick = again;
+      $("wakeTitle").textContent = "伺服器沒有回應";
+      $("wakeBody").replaceChildren(el("p", {}, `連不上 ${cfg.apiBase}。`), btn);
+    });
+    shown = false;
+    lock();
+  }
+  dialog.removeEventListener("cancel", keepOpen);
+  dialog.removeEventListener("close", reopen);
+  if (dialog.open) dialog.close();
+  awakeAt = Date.now();
+}
+
 let agentOptions = null; // 這次查詢的資料來源設定，回答 agent 時沿用
 
 /** 回答 agent 的提問；accept 是按「同意」「不要」時的明確表態，自己打字時為 null。 */
 async function replyAgent(text, accept) {
+  await ensureAwake();
   const res = agentAsking;
   agentAsking = null;
   setBusy(true);
   resultBubble = null;
   show(waiting("繼續查詢"));
   try {
-    renderAgent(await answerAgent(res.sessionId, text, accept, { ...agentOptions, tape }), agentOptions);
+    renderAgent(await answerAgent(res.sessionId, text, accept, agentOptions), agentOptions);
   } catch (e) {
     showError(e);
   } finally {
@@ -724,13 +779,15 @@ function renderAgent(res, options) {
 }
 
 // ---------------- 個人化（我的偏好、收藏、最近推薦；只存在這台瀏覽器） ----------------
-let prefs = loadPrefs(localStorage);
+// /demo 是展示用：偏好與儲存的推薦只留到分頁關閉，不和真實模式混在一起
+const store = location.pathname.startsWith("/demo/") ? sessionStorage : localStorage;
+let prefs = loadPrefs(store);
 // 收藏店家、最近推薦、收藏網址先隱藏（使用者要求）；程式保留，改成 true 就會出現
 const SHOW_SAVED = false;
 
 function updatePrefs(next) {
   prefs = next;
-  savePrefs(localStorage, prefs);
+  savePrefs(store, prefs);
   renderSideLists();
   renderTags();
   document.querySelectorAll("button.fav").forEach((b) => markFav(b, b.dataset.id));
@@ -772,7 +829,7 @@ function personalNote(rec) {
 // ---------------- 儲存的推薦 ----------------
 function saveResult(res) {
   const entry = toSaved(res, origin.label);
-  const ok = Boolean(entry) && addSaved(localStorage, entry);
+  const ok = Boolean(entry) && addSaved(store, entry);
   renderSaved();
   return ok;
 }
@@ -780,7 +837,7 @@ function saveResult(res) {
 const planTitle = (p) => `${Number(p.dine_at.slice(5, 7))}/${Number(p.dine_at.slice(8, 10))} ${p.dine_at.slice(11)} ${p.context}`;
 
 function renderSaved() {
-  const list = loadSaved(localStorage);
+  const list = loadSaved(store);
   $("savedList").replaceChildren(...(list.length ? list.map((s) => {
     const { recommended: rec, uncertain: unc } = s.result.groups;
     const day = dayLabel(s.plan);
@@ -789,7 +846,7 @@ function renderSaved() {
       el("span", { class: "meta" }, rec.length ? `${rec[0].name}${rec.length > 1 ? ` 等 ${rec.length} 家` : ""}` : `暫定 ${unc.length} 家`));
     open.onclick = () => openSaved(s);
     const rm = el("button", { type: "button", class: "link", "aria-label": `刪除 ${planTitle(s.plan)}` }, "刪除");
-    rm.onclick = () => { removeSaved(localStorage, s.id); renderSaved(); };
+    rm.onclick = () => { removeSaved(store, s.id); renderSaved(); };
     return el("li", {}, open, rm);
   }) : [el("li", { class: "meta" }, "還沒有；查完推薦會自動存在這裡")]));
 }
@@ -935,29 +992,22 @@ async function main() {
     }
   };
   $("mapBox").ontoggle = toggleMap;
+  for (const id of ["day", "time"]) $(id).addEventListener("input", () => (leaveAt = null));
   document.addEventListener("input", refresh);
   document.addEventListener("change", refresh);
 
   try {
     cfg = await (await fetch("config.json")).json();
   } catch (e) {
-    say("agent", `讀不到開發設定 /config.json（請用 node web/serve.js 開啟），改用預設：${e.message}`);
+    say("agent", `讀不到畫面設定 config.json（本機請用 node web/serve.js 開啟），改用預設：${e.message}`);
   }
   $("mode").textContent = modeText(cfg);
-  await loadTape();
   greet();
   setOrigin(origin.point, origin.label);
   setupPrefs();
   setupLinks();
   document.querySelectorAll(".saved-area").forEach((sec) => (sec.hidden = !SHOW_SAVED));
-  locate(false);
-  try {
-    const res = await fetch("mock_result.json");
-    mock = await res.json();
-    refresh();
-  } catch (e) {
-    say("agent", `讀不到 mock_result.json：${e.message}`);
-  }
+  await ensureAwake();
   loadExamples();
   home();
 }

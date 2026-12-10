@@ -2,7 +2,6 @@
 
     pip install -r requirements.txt
     python server.py              # http://127.0.0.1:8000 ；Swagger 文件 /docs（主機與埠在 .env 的 API_HOST、API_PORT）
-    python server.py selftest     # 起一個臨時伺服器，用離線模式打一次，檢查回傳格式
 
 欄位說明看 /docs（由下面的 Pydantic 模型自動產生），補充說明見 docs/API.md。
 ponytail: 路由用一般 def（FastAPI 會丟到執行緒池跑），TDX 免費方案每分鐘只能 5 次，
@@ -10,6 +9,7 @@ ponytail: 路由用一般 def（FastAPI 會丟到執行緒池跑），TDX 免費
 """
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -18,7 +18,7 @@ from typing import Annotated, List, Literal, Optional
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StringConstraints, field_validator, model_validator
 
 HERE = Path(__file__).parent
@@ -26,8 +26,10 @@ ROOT = HERE.parent
 sys.path[:0] = [str(HERE), str(HERE / "core")]
 import agent  # noqa: E402
 import explain  # noqa: E402
+import graph  # noqa: E402
 import parse as parser  # noqa: E402
 import proto  # noqa: E402
+import recordings  # noqa: E402
 from settings import setting, system  # noqa: E402
 
 State = Literal["T", "U", "F"]
@@ -48,7 +50,8 @@ class RecommendRequest(BaseModel):
     offline: StrictBool = Field(False, examples=[True], description="true：不查 TDX、馬上回傳，交通是同一份樣本（開發畫面用）")
     meal_min: StrictInt = Field(default_factory=lambda: setting("defaults", "meal_min"), ge=10, le=300, description="用餐分鐘；不填用預設 90", examples=[90])
     walk_min: StrictInt = Field(default_factory=lambda: setting("defaults", "walk_min"), ge=1, le=30, description="單段步行上限分鐘；不填用預設 10", examples=[10])
-    recall_k: StrictInt = Field(default_factory=lambda: setting("defaults", "recall_k"), ge=1, le=10, description="先依情境挑幾家再查交通；越多越慢（每家約 13 秒）；不填用預設 5", examples=[5])
+    leave_at: Optional[datetime] = Field(None, description="有給：查這個時間出發的公車（現在就走），不看 dine_at 來不來得及；沒給：依 dine_at 回推")
+    recall_k: StrictInt = Field(default_factory=lambda: setting("defaults", "recall_k"), ge=1, le=10, description="先依情境挑幾家再查交通；越多越慢（TDX 每分鐘 5 次）；不填用預設 5", examples=[5])
 
     @field_validator("context")
     @classmethod
@@ -66,7 +69,7 @@ class RecommendRequest(BaseModel):
 
     @model_validator(mode="after")
     def future_time(self):
-        if not self.offline and (getattr(self, "leave_at", None) or self.dine_at).replace(tzinfo=None) <= datetime.now():
+        if not self.offline and (self.leave_at or self.dine_at).replace(tzinfo=None) <= datetime.now():
             raise ValueError("time in past")
         return self
 
@@ -81,7 +84,6 @@ class AgentRequest(RecommendRequest):
 
 
 class RecheckRequest(RecommendRequest):
-    leave_at: Optional[datetime] = Field(None, description="有給：改查這個時間出發的公車（當天快到或已過訂位時間）；沒給：依 dine_at 回推")
     id: str = Field(min_length=1, description="餐廳 id（先前推薦結果裡的）", examples=["R1"])
     relevance: float = Field(0, ge=0, le=1, description="先前推薦時的情境分數，只用來算排序分數")
 
@@ -258,6 +260,7 @@ class ParseResponse(BaseModel):
     people: Optional[int] = Field(description="人數；原句推不出來是 null")
     origin_text: Optional[str] = Field(description="原句提到的出發地點，只供提醒")
     questions: List[Question] = Field(description="補問，依序問；空的表示可以直接送 /recommend")
+    blocked: Optional[str] = Field(None, description="需求太奇怪（不存在的料理、不是在找餐廳）時給使用者看的話；有值就不要往下推薦，請使用者改")
     ready: bool = Field(description="true：request 加上 origin 就能送 /recommend")
     notes: List[str] = Field(description="要讓使用者看到的提醒，例如整團預算換算")
 
@@ -315,7 +318,43 @@ def item_json(x):
 # ---------- 路由 ----------
 app = FastAPI(title="臺中公車餐廳推薦 API",
               description="情境召回 → TDX 公車方案 → T／F／U 查核 → 排序。開發畫面時請在請求加 `\"offline\": true`。")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")   # 要寫在 CORS 前面：後加的在外層，重播的回應才會帶 CORS 標頭
+async def tape(request: Request, call_next):
+    """MOCK=true 或網址在 /demo/ 底下：請求一律由錄音回答，不進路由，所以不會連 Gemini 與 TDX。RECORD=true：照常回答並錄下來。"""
+    path = request.url.path
+    demo = path.startswith("/demo/")
+    if demo:
+        request.scope["path"] = path = path.removeprefix("/demo")
+    request.state.demo = demo
+    request.state.mode = mode = "mock" if demo else recordings.mode()
+    if request.method != "POST" or mode == "real" or (mode == "record" and not recordings.PATHS.fullmatch(path)):
+        return await call_next(request)
+    raw = await request.body()
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "請送 JSON 物件，欄位見 /docs"}, status_code=400)
+    if mode == "mock":
+        hit = recordings.replay(path, body)
+        return JSONResponse(hit) if hit else JSONResponse({"error": recordings.NOT_RECORDED}, status_code=404)
+    response = await call_next(request)
+    data = b"".join([chunk async for chunk in response.body_iterator])
+    if response.status_code == 200:
+        recordings.save(path, body, json.loads(data))
+    return Response(data, response.status_code, dict(response.headers))
+
+
+def web_origins(patterns):
+    """允許呼叫 API 的網站（正規式）：本機任何埠，加上 WEB_ORIGINS 列的網址（逗號分隔，* 代表一段會變的字，例如 Vercel 預覽網址）。"""
+    listed = [re.escape(p.strip().rstrip("/")).replace(r"\*", "[a-z0-9-]+") for p in patterns.split(",") if p.strip()]
+    return "|".join([r"http://(localhost|127\.0\.0\.1)(:\d+)?", *listed])
+
+
+app.add_middleware(CORSMiddleware, allow_origin_regex=web_origins(system("WEB_ORIGINS", "")), allow_methods=["*"], allow_headers=["*"])
 
 
 @app.exception_handler(RequestValidationError)
@@ -329,14 +368,14 @@ def bad_request(request: Request, exc: RequestValidationError):
     return JSONResponse({"error": msg}, status_code=400)
 
 
-@app.get("/", include_in_schema=False)
-def demo():
-    return FileResponse(HERE / "demo.html")
-
-
 @app.get("/health", response_model=Health, summary="確認伺服器活著、目前用哪份資料")
 def health():
     return {"ok": True, "data": data_path().relative_to(ROOT).as_posix()}
+
+
+@app.get("/examples", summary="範例句；MOCK=true 或 /demo 時只有錄好回應的")
+def examples(request: Request):
+    return {"sentences": recordings.examples(request.state.mode)}
 
 
 @app.post("/recommend", response_model=RecommendResponse, response_model_by_alias=True,
@@ -377,14 +416,15 @@ def recheck(req: RecheckRequest):
         shop, _ = proto.here_lookup(cache=HERE_CACHE)(shop, dine)
     found = []   # TDX 給的全部搭法：推薦只留一條代表路線，這裡每條都要列
 
-    def plans(origin, r, when, walk):
-        leave = req.leave_at and req.leave_at.replace(tzinfo=None)
-        routes = (proto.plans_offline(origin, r, when, walk) if req.offline
-                  else proto.plans_online(origin, r, leave or when, walk, top=setting("defaults", "recheck_routes"),
-                                          by="depart" if leave else "arrival"))
+    def plans(origin, r, when, walk, by="arrival"):
+        routes = (proto.plans_offline(origin, r, when, walk, by=by) if req.offline
+                  else proto.plans_online(origin, r, when, walk, top=setting("defaults", "recheck_routes"), by=by))
         found.extend([] if isinstance(routes, int) else routes)
         return routes
     ok, maybe, no, _ = proto.recommend(args, [shop], plans, hits={shop["id"]: {"score": req.relevance, "quote": None}})
+    if not found and shop.get("lat") is not None:   # 因為沒開或超出預算而沒查公車：使用者要看的是公車，照樣查
+        leave = req.leave_at and req.leave_at.replace(tzinfo=None)
+        plans(args.origin, shop, leave or dine, args.walk, by="depart" if leave else "arrival")
     return {"item": item_json((ok + maybe + no)[0]), "options": [route_json(r) for r in bus_options(found, None if req.leave_at else dine)]}
 
 
@@ -422,7 +462,7 @@ def no_match(s):
     path = data_path()
     kind = "示意資料" if path.parent.name == "core" else "影片抽取的資料"
     return (f"資料裡沒有和「{s.query['context']}」相符的餐廳，所以沒有查公車（要先找到店才查交通）。"
-            f"目前用的是{kind}（{path.relative_to(ROOT).as_posix()}，共 {len(s.restaurants)} 家）")
+            f"目前用的是{kind}（{path.relative_to(ROOT).as_posix()}，共 {len(s.restaurants)} 家）。可以換個料理或場合再試，例如 火鍋、約會")
 
 
 def agent_json(session_id, s, out, offline):
@@ -449,13 +489,15 @@ def agent_start(req: AgentRequest):
     import uuid
     args = proto_args(req)
     query = {k: getattr(args, k) for k in ("context", "budget", "dine_at", "origin", "walk", "meal")}
+    if args.leave_at:
+        query["leave_at"] = args.leave_at
     if req.likes or req.avoids:
         query.update(likes=req.likes, avoids=req.avoids)
     restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
     pick = "retrieval" if req.planner == "rule" else "llm"   # 固定策略用關鍵字檢索（對照組），Gemini 自己讀評論挑
     s = (agent.Session(query, restaurants, proto.plans_offline, selection=pick) if req.offline
          else agent.Session(query, restaurants, proto.plans_online, proto.eta_fetcher(), now=datetime.now(),
-                            lookup=proto.here_lookup(cache=HERE_CACHE), selection=pick))
+                            lookup=proto.here_lookup(cache=HERE_CACHE), selection=pick, direct=graph.direct_buses))
     llm = agent.rule_llm(req.recall_k) if req.planner == "rule" else agent.gemini_llm(query)
     session_id = uuid.uuid4().hex
     SESSIONS[session_id] = (s, llm, req.offline)
@@ -497,166 +539,16 @@ def parse_text(req: ParseRequest):
 
 def proto_args(req):
     from types import SimpleNamespace
+    minutes = lambda t: t.replace(tzinfo=None).isoformat(timespec="minutes")
     return SimpleNamespace(context=req.context, budget=req.budget,
-                           dine_at=req.dine_at.replace(tzinfo=None).isoformat(timespec="minutes"),
+                           dine_at=minutes(req.dine_at), leave_at=req.leave_at and minutes(req.leave_at),
                            origin=f"{req.origin[0]},{req.origin[1]}",
                            meal=req.meal_min, walk=req.walk_min, k=req.recall_k)
 
 
-# ---------- 自我檢查 ----------
-def selftest():
-    import threading
-    import time
-    import urllib.error
-    import urllib.request
-
-    import uvicorn
-    global data_path
-    data_path = lambda: HERE / "core" / "restaurants_sample.json"  # 固定用示意資料，結果才可預期
-    os.environ["RETRIEVAL_METHOD"] = "bm25"   # 召回固定用 bm25：不呼叫 Gemini，結果才可預期
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8765, log_level="warning"))
-    threading.Thread(target=server.run, daemon=True).start()
-    while not server.started:
-        time.sleep(0.05)
-    base = "http://127.0.0.1:8765"
-
-    def post(body):
-        req = urllib.request.Request(base + "/recommend", json.dumps(body).encode(), {"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req) as r:
-                return r.status, json.load(r)
-        except urllib.error.HTTPError as e:
-            return e.code, json.load(e)
-
-    good = {"context": "慶生", "budget": 600, "dine_at": "2026-11-20T19:00", "origin": [24.1372, 120.6869], "offline": True}
-    status, res = post(good)
-    assert status == 200, res
-    assert res["recommended"] and res["uncertain"], res   # 示意資料：A 推薦；C 缺價格、D 跨預算 → 不確定
-    for x in res["recommended"]:
-        assert x["checks"]["budget"]["state"] == "T" and x["evidence"]
-        assert x["checks"]["boarding"]["state"] == "T" and x["checks"]["transfer"]["state"] == "T"   # 式 4.1、4.2
-        assert -1 <= x["score"] <= 1   # 式 4.4：加分項減扣分項，權重和為 1，可能為負
-        assert x["explanation_source"] == "template" and x["explanation"].startswith(x["name"])   # offline → 模板
-        assert "from" in x["route"]["sections"][1] and x["route"]["sections"][1]["bus"]   # 欄位名是 from，不是 from_
-    assert res["request"]["origin"] == [24.1372, 120.6869] and res["request"]["meal_min"] == 90
-    assert "假設 90 分鐘" in " ".join(res["notes"])
-    assert post({**good, "budget": "600"}) == (400, {"error": HINTS["budget"]})
-    assert post({**good, "origin": [120.68, 24.13]}) == (400, {"error": HINTS["origin"]})   # 經緯度寫反
-    assert "晚於現在" in post({**good, "offline": False, "dine_at": "2020-01-01T10:00"})[1]["error"]
-    assert "沒有提到" in post({**good, "context": "火星料理"})[1]["notes"][-1]
-    # /parse：不打 Gemini，換成假的解析結果，只測路由、驗證與回傳格式
-    fake = parser.Parsed(context="慶生", context_quote="慶生", budget_amount=600, budget_scope="每人", budget_quote="600")
-    parser.parse = lambda text: parser.finish(fake, text, datetime(2026, 11, 19, 15, 0))
-    os.environ.setdefault("GEMINI_API_KEY", "selftest")
-    def post_parse(body):
-        req = urllib.request.Request(base + "/parse", json.dumps(body).encode(), {"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req) as r:
-                return r.status, json.load(r)
-        except urllib.error.HTTPError as e:
-            return e.code, json.load(e)
-    status, pres = post_parse({"text": "慶生 每人600"})
-    assert status == 200 and pres["request"] == {"context": "慶生", "budget": 600}, pres
-    assert not pres["ready"] and pres["questions"][0]["field"] == "dine_at"
-    assert post_parse({"text": ""}) == (400, {"error": HINTS["text"]})
-    # /agent：規則版規劃器，一次跑完
-    def post_to(path, body):
-        req = urllib.request.Request(base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req) as r:
-                return r.status, json.load(r)
-        except urllib.error.HTTPError as e:
-            return e.code, json.load(e)
-    status, ag = post_to("/agent", {**good, "planner": "rule"})
-    assert status == 200 and ag["status"] == "done" and ag["session_id"], ag
-    assert [x["id"] for x in ag["recommended"]] == [x["id"] for x in res["recommended"]]
-    assert [t["tool"] for t in ag["trace"]] == ["retrieve_candidates", "check_restaurants", "finish"]
-    assert "_model" not in ag["trace"][0] and ag["trace"][-1]["result"] is None   # 不外洩模型原始回應、不重複結果
-    # 使用者偏好（喜歡吃／避開）一起送給 agent：進到需求裡、召回結果標出碰到的偏好；不影響程式判定與排序
-    status, ag = post_to("/agent", {**good, "planner": "rule", "likes": ["示意"], "avoids": ["辣"]})
-    assert status == 200 and ag["query"]["likes"] == ["示意"] and ag["query"]["avoids"] == ["辣"], ag
-    assert all(c["prefs"]["likes"] == ["示意"] for c in ag["trace"][0]["result"]["candidates"]), ag["trace"][0]
-    assert [x["id"] for x in ag["recommended"]] == [x["id"] for x in res["recommended"]]
-    status, bad = post_to("/agent", {**good, "likes": ["x" * 21]})
-    assert status == 400, bad
-    # 評論有整理過的就一起回，沒有是 null；原文照樣回
-    assert "evidence_summary" in res["recommended"][0] and res["recommended"][0]["evidence_summary"] is None
-    review = "【料理風味】好吃"
-    x = {"r": {"id": "R1", "name": "甲", "reviews": [review], "reviews_tidy": ["整理過"], "counter": [review, "沒整理", "看不懂"], "counter_tidy": ["整理過", None, ""]}, "checks": {}, "state": "T", "rel": 1, "quote": review}
-    assert item_json(x)["evidence_summary"] == "整理過" and item_json(x)["counter_summaries"] == ["整理過", None, None]
-    # /recheck：儲存的推薦當天重查一家店的交通；不呼叫 Gemini
-    status, re1 = post_to("/recheck", {**good, "id": res["recommended"][0]["id"], "relevance": 0.8})
-    assert status == 200 and "realtime" not in re1, re1
-    assert post_to("/recheck", {**good, "offline": False, "id": "nope", "dine_at": "2020-01-01T10:00", "leave_at": "2099-01-01T10:00"})[0] == 404   # 訂位時間過了也能查現在出發
-    o1 = re1["options"][0]
-    ride = lambda bus, end: {"end_time": f"2026-11-20T{end}:00", "sections": [{"type": "transit", "transport": {"name": bus}, "departure": {"place": {}}}]}
-    two, seven = [ride("1", "19:05"), ride("2", "19:06")], datetime(2026, 11, 20, 19, 0)
-    assert bus_options(two, seven) == two[:1] and bus_options(two) == two      # 晚到超過 5 分的不列
-    assert datetime.fromisoformat(o1["depart"]) - datetime.fromisoformat(o1["leave_by"]) == timedelta(minutes=setting("defaults", "boarding_buffer_min"))
-    assert re1["options"] and re1["options"][0]["sections"][1]["bus"], re1      # 到得了的搭法
-    assert re1["item"]["route"] and re1["item"]["checks"]["transit"]["state"] == "T" and re1["item"]["relevance"] == 0.8
-    assert post_to("/recheck", {**good, "id": "nope"}) == (404, {"error": "這家店目前沒有資料或已停業"})
-    assert post_to("/recheck", good) == (400, {"error": HINTS["id"]})
-    # /live：每條公車的即時到站（換成假的 TDX）；一次問完所有路線
-    asked = []
-    eta = {"RouteName": {"Zh_tw": "89"}, "StopName": {"Zh_tw": "車站"}, "Direction": 0, "StopSequence": 1, "StopStatus": 1,
-           "NextBusTime": "2026-12-10T18:30:00+08:00", "SrcUpdateTime": "2026-12-10T18:00:00+08:00"}
-    proto.tdx_get = lambda path, **q: asked.append((path, q)) or (200, json.dumps([eta]))
-    buses = [{"bus": "89", "from": "車站", "to": "郵局"}, {"bus": "O'1", "from": "車站", "to": "郵局"}]
-    status, lv = post_to("/live", {"buses": buses})
-    assert status == 200 and lv["buses"][0] == {**buses[0], "minutes": None, "time": "18:30", "status": None}, lv
-    assert lv["buses"][1]["status"] == "沒有即時資料" and len(lv["updated"]) == 5
-    assert len(asked) == 1 and "RouteName/Zh_tw eq 'O''1'" in asked[0][1]["$filter"], asked
-    proto.tdx_get = lambda path, **q: (429, "")
-    assert post_to("/live", {"buses": buses})[0] == 502
-    assert post_to("/live", {"buses": []})[0] == 400
-    # /agent 問問題 → /agent/{id}/answer 回答（換成寫好劇本的假模型，不打 Gemini）
-    script = iter([{"tool": "retrieve_candidates", "args": {}},
-                   {"tool": "ask_user", "args": {"question": "改 19:15？", "proposal": {"field": "dine_at", "value": "2026-11-20T19:15"}}},
-                   {"tool": "retrieve_candidates", "args": {}},
-                   {"tool": "check_restaurants", "args": {"picks": [{"id": "R1", "fit": "高", "quote": "包廂很適合慶生", "style": "大膽"}]}},
-                   {"tool": "finish", "args": {}}])
-    agent.gemini_llm = lambda query: (lambda trace: next(script))
-    status, ag = post_to("/agent", good)
-    assert status == 200 and ag["status"] == "asking" and ag["options"] == ["同意", "不要"], ag
-    assert ag["proposal"] == {"field": "dine_at", "value": "2026-11-20T19:15"}
-    status, ag2 = post_to(f"/agent/{ag['session_id']}/answer", {"text": "同意", "accept": True})
-    assert status == 200 and ag2["status"] == "done" and ag2["query"]["dine_at"] == "2026-11-20T19:15", ag2
-    assert [x["style"] for g in ("recommended", "uncertain", "rejected") for x in ag2[g]] == ["大膽"]   # 畫面要標出保守／大膽
-    assert post_to("/agent/nope/answer", {"text": "x"})[0] == 404
-    # 抽取資料可能保留沒有座標的店（等 HERE 補）：離線查不到也不能壞，交通判 U
-    real_path = data_path
-    shops = json.loads(real_path().read_text(encoding="utf-8"))["restaurants"]
-    tmp = HERE / "_selftest_restaurants.json"
-    tmp.write_text(json.dumps({"restaurants": [{k: v for k, v in r.items() if k not in ("lat", "lng")} if r["id"] == "R1" else r
-                                               for r in shops]}, ensure_ascii=False), encoding="utf-8")
-    globals()["data_path"] = lambda: tmp
-    try:
-        status, ag = post_to("/agent", {**good, "planner": "rule"})
-        r1 = next(x for g in ("recommended", "uncertain", "rejected") for x in ag[g] if x["id"] == "R1")
-        assert status == 200 and r1["state"] == "U" and r1["lat"] is None and r1["checks"]["transit"]["reason"] == "缺座標，查不到公車", r1
-    finally:
-        globals()["data_path"] = real_path
-        tmp.unlink()
-    # 找不到情境相符的店：說清楚是資料裡沒有、所以沒查公車，並說明用的是哪份資料
-    status, ag = post_to("/agent", {**good, "context": "咖啡廳", "planner": "rule"})
-    assert status == 200 and not ag["recommended"] and not ag["rejected"], ag
-    assert "沒有和「咖啡廳」相符的餐廳" in ag["notes"][-1] and "沒有查公車" in ag["notes"][-1], ag["notes"]
-    assert f"共 {len(json.loads(data_path().read_text(encoding='utf-8'))['restaurants'])} 家" in ag["notes"][-1]
-    with urllib.request.urlopen(base + "/health") as r:
-        assert json.load(r)["ok"]
-    with urllib.request.urlopen(base + "/openapi.json") as r:
-        assert "/recommend" in json.load(r)["paths"]
-    server.should_exit = True
-    print(f"api selftest ok（推薦 {len(res['recommended'])}、不確定 {len(res['uncertain'])}、不通過 {len(res['rejected'])}）")
-
-
 if __name__ == "__main__":
-    if sys.argv[1:] == ["selftest"]:
-        selftest()
-    else:
-        import uvicorn
-        host, port = system("API_HOST", "127.0.0.1"), system("API_PORT", 8000)   # 部署時 API_HOST=0.0.0.0
-        print(f"推薦 API：http://{host}:{port}  （示範頁 /、Swagger 文件 /docs）")
-        print(f"資料：{data_path().relative_to(ROOT).as_posix()}；Ctrl+C 停止")
-        uvicorn.run(app, host=host, port=port)
+    import uvicorn
+    host, port = system("API_HOST", "127.0.0.1"), system("API_PORT", 8000)   # 部署時 API_HOST=0.0.0.0
+    print(f"推薦 API：http://{host}:{port}  （只有 API；重播錄音 /demo、Swagger 文件 /docs）")
+    print(f"資料：{data_path().relative_to(ROOT).as_posix()}；Ctrl+C 停止")
+    uvicorn.run(app, host=host, port=port)

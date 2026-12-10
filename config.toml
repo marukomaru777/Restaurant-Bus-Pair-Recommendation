@@ -5,7 +5,8 @@
 [tdx]
 token_url = "https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token"
 api_url = "https://tdx.transportdata.tw/api"
-request_interval_sec = 13   # 免費方案每分鐘 5 次
+max_calls = 5               # 免費方案每分鐘 5 次：一段時間內最多呼叫幾次
+window_sec = 61             # 那段時間多長（秒）；比一分鐘多 1 秒以防誤差
 retry_earlier_min = 10      # TDX 回的班次全都趕不上訂位時間時，提早幾分鐘再問一次
 
 [defaults]
@@ -34,7 +35,8 @@ min_cos = 0.70               # vector 進候選的餘弦門檻；embedding-001 �
 
 [ranking]   # 式 4.4 排序（api/core/proto.py score）；全部是暫定值，正式測試前凍結（O006）
 w_sem = 0.5            # 情境相關性（召回分數 0–1）加分
-w_food = 0.1           # 餐費：價格區間中點 ÷ 每人預算
+w_food = 0.2           # 餐費：比每人預算便宜多少（預算 − 價格上限）÷ 預算；差越多扣越多
+price_min_ratio = 0.6  # 價格上限不到預算的幾成算「偏低」，AI 挑店時避開
 w_walk = 0.15          # 步行總分鐘 ÷ walk_scale_min
 w_wait = 0.1           # 候車總分鐘 ÷ wait_scale_min
 w_ride_transfer = 0.15 # 0.5·(乘車分鐘 ÷ ride_scale_min) + 0.5·(轉乘次數 ÷ transfer_scale)
@@ -45,7 +47,7 @@ transfer_scale = 2
 
 [agent]   # 選餐 agent（api/core/agent.py，D019）；暫定值
 max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
-per_round = 5      # 每輪 agent 挑幾家候選查公車（每家約 13 秒）
+per_round = 5      # 每輪 agent 挑幾家候選查公車（TDX 每分鐘 5 次）
 bold_per_round = 2 # 其中幾家是大膽的選擇，其餘保守（只用在 LLM 自己挑店時）
 max_checks = 15    # 一次查詢最多查幾家公車（3 輪 × 5 家；TDX 免費方案每分鐘 5 次）
 max_rounds = 3     # 查核最多幾輪：一輪沒有店通過才從候選換下一批；使用者同意改需求後重算
@@ -58,3 +60,8 @@ limit = 5
 near_radius_m = 1000                    # 影片語料有座標時，在附近多大範圍找
 city_circle = "24.15,120.67;r=30000"    # 沒有座標時的搜尋範圍（臺中市）
 match_max_m = 500                       # 和影片座標相距多遠以內才算同一家
+
+[graph]   # 知識圖譜（offline-data/build_graph.py）：步行時間由直線距離估，不是實際路徑；暫定值
+walk_m_per_min = 80   # 步行速度
+detour = 1.3          # 實際走的路約是直線距離的幾倍
+transfer_m = 200      # 兩個站牌直線距離多近算可以走路轉乘
