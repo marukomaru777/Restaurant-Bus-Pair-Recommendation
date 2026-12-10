@@ -4,7 +4,7 @@
 // source "mock" 只剩測試在用：讀 tests/mock_result.json（/recommend 回應格式，含實測與推導樣本）。
 // 另外首頁的目前氣溫查 Open-Meteo（fetchWeather）。
 // 不論哪一種，都先經 normalize() 轉成 UI 用的結構，app.js 只看轉換後的結果。
-// API 格式見 docs/API.md；轉換規則與 relevance 分級見 docs/開發說明.md「畫面」。
+// API 格式見 docs/開發說明.md「API」；relevance 分級見「前端」。
 import { readWeather } from "../chat/chat.js";
 import { mockParse } from "./mock_parse.js";
 
@@ -295,6 +295,16 @@ export async function fetchShops(q, { baseUrl = DEFAULT_API } = {}) {
   try {
     const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/shops?${new URLSearchParams({ q })}`, { signal: AbortSignal.timeout(8000) });
     return res.ok ? (await res.json()).shops : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 用站名找公車站牌（公車路網，不用 TDX）；查不到回 []。 */
+export async function fetchStations(q, { baseUrl = DEFAULT_API } = {}) {
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/stations?${new URLSearchParams({ q })}`, { signal: AbortSignal.timeout(8000) });
+    return res.ok ? (await res.json()).stations : [];
   } catch {
     return [];
   }

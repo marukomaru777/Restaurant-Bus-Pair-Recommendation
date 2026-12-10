@@ -150,6 +150,10 @@ class ServerTest(unittest.TestCase):
         with urllib.request.urlopen(base + "/direct?lat=24.1793&lng=120.6235&to_lat=24.1559&to_lng=120.6565&walk=10") as r:
             rides = json.loads(r.read())["rides"]
         assert any(x["bus"] == "302" for x in rides) and all(x["walk"] <= 10 and x["walk_in"] <= 10 for x in rides), rides
+        # /stations：用站名找站牌，不呼叫 TDX
+        with urllib.request.urlopen(base + "/stations?q=" + urllib.parse.quote("福安(專用道)")) as r:
+            poles = json.loads(r.read())["stations"]
+        assert poles[0]["name"] == "福安(專用道)" and "300" in poles[0]["buses"] and 24 < poles[0]["lat"] < 25, poles
         # /shops：用店名找目的地
         name = res["recommended"][0]["name"]
         with urllib.request.urlopen(base + "/shops?q=" + urllib.parse.quote(name[:3])) as r:

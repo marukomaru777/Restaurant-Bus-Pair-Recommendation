@@ -1233,3 +1233,16 @@ test("追蹤：早到或晚到幾分（和班表比）", async () => {
   const { offBy } = await import("../web/track/track.js");
   assert.deepEqual([offBy(clock("22:47"), clock("22:53")), offBy(clock("22:55"), clock("22:53")), offBy(clock("22:53"), clock("22:53")), offBy(clock("23:30"), clock("22:53"))], ["早到 6 分", "晚到 2 分", null, null]);
 });
+
+test("沒選餐廳也能追蹤公車：自己輸入目的地", async () => {
+  const { freeTrip, loadTrip, pick, saveTrip, setFrom, setTo, status } = await import("../web/track/track.js");
+  const box = {}, storage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => (box[k] = v), removeItem: (k) => delete box[k] };
+  const blank = freeTrip();
+  assert.deepEqual([blank.item.name, blank.legs, blank.stage, blank.plan.origin], ["", [], "pick", null]);
+  const going = setTo(setFrom(blank, { label: "家", lat: 24.1, lng: 120.6 }), { id: "place", name: "甲地", to: { lat: 24.2, lng: 120.7 } });
+  assert.equal(status(going, [null], 0).title, "搜尋家到甲地的路線");
+  saveTrip(storage, going);
+  assert.equal(loadTrip(storage).item.name, "甲地");   // 還沒選到車就重新整理，目的地還在
+  const on = pick(going, { option: trackRoute, board: new Date(2026, 11, 10, 18, 0).getTime(), lateMin: 0 }, going.from, new Date(2026, 11, 10, 17, 50).getTime());
+  assert.deepEqual([on.stage, on.free, on.item.name, on.dineAt], ["leave", true, "甲地", null]);
+});

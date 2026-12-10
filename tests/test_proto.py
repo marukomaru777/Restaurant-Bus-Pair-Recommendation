@@ -287,6 +287,12 @@ class ProtoTest(unittest.TestCase):
         assert rides[0]["toward"] == "過頭" and rides[0]["minutes"] == 2 and rides[0]["from_location"] == {"lat": 24.103, "lng": 120.6} and rides[0]["to_location"]["lat"] == 24.15
         # 上車站已經由 TDX 選好：只看它旁邊的站牌，下車照樣走得到店就好
         assert [x["bus"] for x in direct_rides(town, (24.103, 120.6), (24.15, 120.6), 600, start_meters=100)] == ["1"]
+        # 用站名找站牌：臺／台都認得，完全同名的排前面；對面的站牌（同名、很近）併成一個，同名但在別處的分開列
+        from proto import find_stations
+        poles = {"stations": {str(i): {"name": n, "lat": la, "lng": 120.6} for i, (n, la) in enumerate([("臺中公園口", 24.2), ("臺中公園", 24.1), ("臺中公園", 24.101), ("臺中公園", 24.15), ("沒車站", 24.1)])},
+                 "routes": [{"name": "1", "stations": ["0", "1"]}, {"name": "2", "stations": ["2", "0"]}, {"name": "1", "stations": ["2"]}, {"name": "3", "stations": ["3"]}]}
+        assert [(x["name"], x["buses"], round(x["lat"], 4)) for x in find_stations(poles, " 台中公園")] == [("臺中公園", ["1", "2"], 24.1005), ("臺中公園", ["3"], 24.15), ("臺中公園口", ["1", "2"], 24.2)]
+        assert find_stations(poles, "沒車站") == [] and len(find_stations(poles, "公園", limit=1)) == 1
         far = {"stations": {str(i): {"name": n, "lat": 24.1 + i / 100, "lng": 120.6} for i, n in enumerate("甲乙丙丁戊己庚")}, "routes": [{"name": n, "toward": "終點" + n, "stations": [*map(str, s)]} for n, s in
                (("1", [0, 1, 2]), ("2", [0, 2]), ("2", [0, 1, 2]), ("3", [2, 1, 0]), ("4", [0, 3, 4, 5, 6, 1, 2]), ("5", [3, 0, 1, 2]), ("6", [0, 1]))]}
         assert [(x["bus"], x["to"]) for x in direct_buses(far, "1", "甲", "丙")] == [("2", "丙"), ("5", "丙")] and direct_buses(far, "1", "甲", "丙")[0]["toward"] == "終點2"

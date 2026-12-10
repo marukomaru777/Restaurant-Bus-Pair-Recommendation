@@ -43,6 +43,9 @@ export function makeTrip(item, route, plan, { base = new Date(plan.dine_at).getT
   return { item: { id, name, address, relevance, ...(to && { to }) }, plan, legs, lastWalk: walk, shopAt: route.sections.at(-1).to_location ?? null, arriveAt: near(route.arrive, base), dineAt, demo, stage: "leave", leg: 0, since: null };
 }
 
+/** 沒有選餐廳：一趟空的行程，目的地由使用者自己輸入（setTo）。 */
+export const freeTrip = () => ({ item: { name: "" }, plan: { context: "聚餐", budget: null, origin: null, walk: 10, meal: 90 }, legs: [], lastWalk: 0, dineAt: null, stage: "pick", leg: 0, free: true });
+
 /** 開始追蹤：還沒選車的（不是 Demo）先進入 pick，從現在的位置搜尋後讓使用者選。 */
 export const choosing = (trip) => trip.stage === "leave" && !trip.picked && !trip.demo ? { ...trip, stage: "pick" } : trip;
 
@@ -68,7 +71,7 @@ export function pick(trip, { option, board, lateMin, legs }, origin, now) {
   const next = retarget(option ? makeTrip(trip.item, option, { ...trip.plan, origin }, { base: now }) : trip, board);
   const waitMax = Math.max(TRANSFER_WAIT, ...(legs ?? []).map((l) => Math.ceil((l.wait ?? 0) / MIN) + 5));   // 使用者自己選了要等比較久的
   if (option && trip.stage === "ride") return { ...trip, legs: [...trip.legs.slice(0, trip.leg + 1), ...next.legs], lastWalk: next.lastWalk, shopAt: next.shopAt, arriveAt: next.arriveAt, dineAt, waitMax, next: null, note: null };
-  return { ...next, ...(trip.from && { from: trip.from }), ...(trip.home && { home: trip.home }), stage: trip.stage === "pick" ? "leave" : trip.stage, leg: option ? 0 : trip.leg, since: now, plate: null, picked: true, demo: trip.demo, dineAt, waitMax, next: null, note: null };
+  return { ...next, ...(trip.from && { from: trip.from }), ...(trip.home && { home: trip.home }), ...(trip.free && { free: true }), stage: trip.stage === "pick" ? "leave" : trip.stage, leg: option ? 0 : trip.leg, since: now, plate: null, picked: true, demo: trip.demo, dineAt, waitMax, next: null, note: null };
 }
 
 /** 使用者按了「我出門了」「上車了」「下車了」「到了」。 */
@@ -235,6 +238,7 @@ function problemOf(trip, lives, now, bus, distM) {
 /** 同一段路有好幾路車：等車時看最先來、走得到的那班；還沒出門時原本那班趕不上才換。回傳換好的 trip，和每一段只留那一路的 lives。 */
 export function soonest(trip, lives, now, distM = null) {
   const cands = Array.isArray(lives) ? [lives[0]].flat() : [lives], rest = Array.isArray(lives) ? lives.slice(1) : [];
+  if (trip.stage === "pick") return { trip, lives: [cands[0], ...rest] };   // 還沒選路線，沒有要搭的車
   const leg = trip.legs[trip.leg], ready = now + Math.max(0, walkLeft(trip, now, distM) - 1) * MIN;
   const open = trip.stage === "wait" || (trip.stage === "leave" && cands.length > 1 && !catchBus(leg, cands[0], ready, true));
   const got = open ? catchAny(leg, cands, ready, true) : null;
@@ -330,7 +334,7 @@ export const target = (trip) => trip.stage === "ride" ? trip.legs[trip.leg].off 
 export function loadTrip(storage) {
   try {
     const trip = JSON.parse(storage.getItem("trip"));
-    return trip?.legs?.length ? trip : null;
+    return trip?.legs?.length || trip?.free ? trip : null;
   } catch {
     return null;
   }

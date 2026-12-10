@@ -366,6 +366,24 @@ def direct_buses(network, bus, a, b, shop=None, meters=0):
     return [x for *_, x in keep]
 
 
+def find_stations(network, text, limit=5, same_m=300):
+    """用站名找站牌 [{name, lat, lng, buses}]。同名又很近的（馬路兩邊）併成一個，座標取中間；名稱越像、路線越多的排前面。沒有車停的不列。"""
+    norm = lambda name: name.replace("台", "臺").replace(" ", "").lower()
+    want, buses, groups = norm(text), {}, []
+    for r in network["routes"]:
+        for i in r["stations"]:
+            buses.setdefault(i, set()).add(r["name"])
+    for i, s in network["stations"].items():
+        if i not in buses or not want or want not in norm(s["name"]):
+            continue
+        near = next((g for g in groups if g[0]["name"] == s["name"] and distance_m((g[0]["lat"], g[0]["lng"]), (s["lat"], s["lng"])) <= same_m), None)
+        groups.append([s | {"buses": buses[i]}]) if near is None else near.append(s | {"buses": buses[i]})
+    mean = lambda values: sum(values) / len(values)
+    found = [{"name": g[0]["name"], "lat": mean([s["lat"] for s in g]), "lng": mean([s["lng"] for s in g]), "buses": sorted(set().union(*(s["buses"] for s in g)))} for g in groups]
+    likeness = lambda name: (name != want, name.split("(")[0] != want, not name.startswith(want))
+    return sorted(found, key=lambda x: (likeness(norm(x["name"])), -len(x["buses"]), x["name"]))[:limit]
+
+
 def direct_rides(network, origin, shop, meters, start_meters=None):
     """知識圖譜：從 origin 走得到的每一站，搭一班車、下車走得到 shop 的公車，走路少的排前面。每路車只留走最少的那種搭法。
     start_meters：上車站要離 origin 多近（沒給同 meters）。

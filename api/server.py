@@ -3,7 +3,7 @@
     pip install -r requirements.txt
     python server.py              # http://127.0.0.1:8000 ；Swagger 文件 /docs（主機與埠在 .env 的 API_HOST、API_PORT）
 
-欄位說明看 /docs（由下面的 Pydantic 模型自動產生），補充說明見 docs/API.md。
+欄位說明看 /docs（由下面的 Pydantic 模型自動產生），補充說明見 docs/開發說明.md。
 ponytail: 路由用一般 def（FastAPI 會丟到執行緒池跑），TDX 免費方案每分鐘只能 5 次，
 多人同時查會被擋（429）；要多人用時先換付費 TDX 方案或加佇列。
 """
@@ -497,6 +497,11 @@ def find_shops(q: str = Query(min_length=1, max_length=50)):
     shops = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
     found = [r for r in shops if q.strip().lower() in r["name"].lower() and not r.get("closed")]
     return {"shops": [{"id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r.get("lat"), "lng": r.get("lng")} for r in found[:5]]}
+
+
+@app.get("/stations", summary="用站名找公車站牌（追蹤公車搜尋起訖點用），最多 5 個（離線路網，不呼叫 TDX）")
+def stations(q: str = Query(min_length=1, max_length=50)):
+    return {"stations": proto.find_stations(bus_network(), q)}
 
 
 @app.get("/stops", summary="這路車從上車站到下車站經過哪些站（stops），和同一段路也能搭的其他公車（others）（離線路網，不呼叫 TDX）")

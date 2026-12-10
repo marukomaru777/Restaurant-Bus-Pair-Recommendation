@@ -1,10 +1,10 @@
 // 追蹤頁：每秒更新畫面、每分鐘問一次 TDX 即時到站，該提醒就跳通知、響聲、震動。判斷都在 track.js。
-import { fetchDirect, fetchShops, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
+import { fetchDirect, fetchShops, fetchStations, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
 import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, hm, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetHeight, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetHeight, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
 const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
@@ -17,7 +17,7 @@ const SIM_SPEED = 40;           // Demo：1 秒當 40 秒
 const NEXT = { ride: ["我下車了", "alighted"], walk: ["我到了", "arrived"] };
 
 const store = localStorage;   // 行程一律放這裡，開著的追蹤頁才收得到換目的地的通知
-let trip = loadTrip(store);
+let trip = loadTrip(store) ?? freeTrip();
 let cfg = uiConfig({});
 let running = false;
 let live = null;                       // 從現在這一段開始，每一段能搭的每一路車的 /live 結果；null＝沒有
@@ -146,10 +146,11 @@ async function findBoard(key, fallback = trip.plan.origin) {
   lastFind = Date.now();
   const mine = ++finding;   // 途中又換了出發地：這次的結果就不要了
   board = "loading";
-  for (let i = 0; i < 16 && !located && !trip.from; i++) await new Promise((r) => setTimeout(r, 500));   // 等定位，最多 8 秒
+  for (let i = 0; i < (fallback ? 16 : 120) && !located && !trip.from; i++) await new Promise((r) => setTimeout(r, 500));   // 等定位，最多 8 秒；沒有別的出發地可用就等 1 分鐘（使用者還在回答要不要開定位）
   try {
     const riding = trip.stage === "ride", start = riding ? outlook(trip, firsts(), now()).legs[0].off : now();
     const origin = riding ? trip.legs[trip.leg].off : startAt(trip, pos) ?? fallback;
+    if (!origin) throw new Error("沒有定位，請在上面輸入出發地");
     const failed = [];
     const { options: planned, warnings } = await recheckShop(trip.item, { ...trip.plan, origin }, recheckTimes(new Date(start)), { baseUrl: baseUrl() })
       .catch((e) => (failed.push(e), { options: [], warnings: [] }));
@@ -301,7 +302,8 @@ function change(end, value) {
   stopInfo.clear();
   setTrip(end === "from" ? setFrom(trip, value) : setTo(trip, value));
   live = board = boardFor = null;
-  if (running) tick();
+  if (!trip.item.name) draw();   // 還沒輸入目的地
+  else if (running) tick();
   else start();
 }
 
@@ -316,29 +318,48 @@ const inputOf = (end) => $(`${end}Input`), listOf = (end) => $(`${end}List`);
 const ENDS = ["from", "to"];
 
 function closeLists() {
+  clearTimeout(typing);
+  typing = null;
   for (const end of ENDS) { listOf(end).replaceChildren(); inputOf(end).blur(); }
+}
+
+/** 站牌的清單：站名和停哪幾路車。 */
+const stationItems = (end, found) => found.map((s) => placeItem(end, end === "to" ? "" : "●", s.name, `公車站牌・${s.buses.slice(0, 4).join("、")}${s.buses.length > 4 ? ` 等 ${s.buses.length} 路` : ""}`, spotOf(end, s.name, s.lat, s.lng)));
+
+/** 打字時就列出站牌（查自己的路網，不受「地標按 Enter 才查」限制）。停一下才查；查的途中又打了字、按了 Enter 或選了就不要。 */
+let typing = null;
+function suggestStations(end) {
+  clearTimeout(typing);
+  const text = inputOf(end).value.trim();
+  if (!text) return;
+  const mine = typing = setTimeout(async () => {
+    const found = await fetchStations(text, { baseUrl: baseUrl() });
+    if (mine === typing && document.activeElement === inputOf(end) && inputOf(end).value.trim() === text) listOf(end).prepend(...stationItems(end, found));
+  }, 250);
 }
 
 /** 輸入框下面的清單：預設的（你的位置／原本的餐廳）、常用地點，打字時多列認得的地點。 */
 function suggest(end) {
   const text = inputOf(end).value.trim(), hit = text && matchPlace(text), home = trip.home?.item ?? trip.item;
   const names = [...new Set([hit, ...ORIGIN_CHOICES.map((c) => c.place)].filter(Boolean))];
-  listOf(end).replaceChildren(end === "from" ? placeItem(end, "◎", "你的位置", "用定位", null) : placeItem(end, "", home.name, "追蹤的餐廳", null),
+  listOf(end).replaceChildren(...[end === "from" ? placeItem(end, "◎", "你的位置", "用定位", null) : home.name && placeItem(end, "", home.name, "追蹤的餐廳", null),
     ...names.map((n) => placeItem(end, end === "to" ? "" : "●", n, null, spotOf(end, n, ...PRESETS[n]))),
-    el("p", { class: "meta" }, `其他${end === "to" ? "餐廳、" : ""}地標或路名：打完按 Enter（地標用 OpenStreetMap 查）`));
+    el("p", { class: "meta" }, `可以打公車站牌名稱。${end === "to" ? "餐廳、" : ""}地標或路名打完按 Enter（地標用 OpenStreetMap 查）`)].filter(Boolean));
 }
 
-/** 查店名、地標、路名：按下 Enter 才查（服務規範不可邊打邊查）。 */
+/** 查店名、站牌、地標、路名：按下 Enter 才查（服務規範不可邊打邊查）。 */
 async function searchPlace(end) {
   const text = inputOf(end).value.trim(), list = listOf(end);
   if (!text) return suggest(end);
+  clearTimeout(typing);
+  typing = null;
   list.replaceChildren(note("搜尋中…"));
-  const [shops, spots] = await Promise.all([end === "to" ? fetchShops(text, { baseUrl: baseUrl() }) : [], searchPlaces(text).catch((e) => ({ places: [], error: e.message }))]);
+  const [shops, stations, spots] = await Promise.all([end === "to" ? fetchShops(text, { baseUrl: baseUrl() }) : [], fetchStations(text, { baseUrl: baseUrl() }), searchPlaces(text).catch((e) => ({ places: [], error: e.message }))]);
   if (inputOf(end).value.trim() !== text) return;
   const { places, approximate, used, error } = spots;
-  list.replaceChildren(...[...shops.map((x) => placeItem(end, end === "to" ? "" : "●", x.name, "餐廳", x)),
-    approximate && note(`找不到完整地址，以下是「${used}」的位置。`, "warn"),
-    !shops.length && !places.length && note(error ? `地點查詢失敗：${error}` : "找不到這個地點，請改打地標或路名。", "warn"),
+  list.replaceChildren(...[...shops.map((x) => placeItem(end, end === "to" ? "" : "●", x.name, "餐廳", x)), ...stationItems(end, stations),
+    !stations.length && approximate && note(`找不到完整地址，以下是「${used}」的位置。`, "warn"),
+    !shops.length && !stations.length && !places.length && note(error ? `地點查詢失敗：${error}` : "找不到這個地點，請改打站牌、地標或路名。", "warn"),
     ...places.map((p) => placeItem(end, end === "to" ? "" : "●", p.name, p.detail, spotOf(end, approximate ? `${p.name}（路段位置）` : p.name, p.lat, p.lng)))].filter(Boolean));
 }
 
@@ -352,7 +373,7 @@ function drawEnds() {
 $("ends").onsubmit = (e) => { e.preventDefault(); if (ENDS.some((end) => document.activeElement === inputOf(end))) searchPlace(document.activeElement === inputOf("to") ? "to" : "from"); };
 for (const end of ENDS) {
   inputOf(end).onfocus = () => { listOf(end === "to" ? "from" : "to").replaceChildren(); inputOf(end).select(); suggest(end); };
-  inputOf(end).oninput = () => suggest(end);
+  inputOf(end).oninput = () => { suggest(end); suggestStations(end); };
 }
 document.addEventListener("pointerdown", (e) => { if (!$("ends").contains(e.target)) { closeLists(); drawEnds(); } });
 
@@ -475,10 +496,11 @@ function lineView(line) {
 
 function draw() {
   drawEnds();
-  if (!trip) {
-    $("now").replaceChildren(note("還沒有要追蹤的餐廳。回到推薦，在店家卡片按「選這家，開始追蹤公車」。"));
+  if (!trip.item.name) {
+    $("now").replaceChildren(note(cfg.mock ? "Demo 版只能追蹤推薦的餐廳：回到推薦，在店家卡片按「選這家，開始追蹤公車」。自己輸入目的地請用正式版。" : "在上面輸入目的地，就會查現在怎麼搭公車過去。會問你要不要開定位和通知，不開定位就自己輸入出發地。"));
     for (const id of ["route", "buses", "actions", "alts", "legs", "place", "end"]) $(id).replaceChildren();
     $("shop").textContent = document.title = "追蹤公車";
+    drawMap(null, { ...trip, stage: "leave" });
     return;
   }
   $("shop").textContent = `到${trip.item.name}`;
@@ -581,4 +603,4 @@ try {
   cfg = await (await fetch("../config.json")).json();
 } catch { /* 用預設 */ }
 draw();
-if (trip) loadStops().then(() => running || draw());   // 地圖上的路線照站牌畫
+if (trip.item.name) loadStops().then(() => running || draw());   // 地圖上的路線照站牌畫
