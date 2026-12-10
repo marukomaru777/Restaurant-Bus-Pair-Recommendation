@@ -1,4 +1,6 @@
-"""查詢知識圖譜（由 offline-data/build_graph.py 建）：先查 Neo4j，連不到或還沒匯入才讀 offline-data/knowledge_graph.json。
+"""查詢知識圖譜（由 offline-data/build_graph.py 建）：先查 Neo4j，連不到或還沒匯入才讀 offline-data 的 JSON。
+
+店家資料（評論、價格、營業時間、座標）與公車路網都在圖譜裡，以出發地為起點一次取回。
 
 Neo4j 用雲端的 AuraDB Free，本機與線上連同一個；連線資訊在 .env 的 NEO4J_URI、NEO4J_USERNAME、NEO4J_PASSWORD。
 圖譜只說路網上連得到，不代表當下有車：班次、即時到站仍要查 TDX（DESIGN §6）。
@@ -15,14 +17,24 @@ from settings import MissingKey, secret, setting
 FILE = Path(__file__).parents[2] / "offline-data" / "knowledge_graph.json"
 
 
-DIRECT_BUS = """
-MATCH (s:`站`) WHERE point.distance(s.pos, point({latitude: $lat, longitude: $lng})) <= $meters
-MATCH (s)-[up:`停靠`]->(r:`路線`)<-[down:`停靠`]-(:`站`)<-[:`鄰近`]-(shop:`店`)
+# 店的屬性只能是單純的值：巢狀的欄位存成 JSON 字串
+NESTED = ("hours", "opening_hours", "sources", "branches")
+
+AROUND = """
+MATCH (:`匯入完成`)
+OPTIONAL MATCH (s:`站`) WHERE point.distance(s.pos, point({latitude: $lat, longitude: $lng})) <= $meters
+OPTIONAL MATCH (s)-[up:`停靠`]->(r:`路線`)<-[down:`停靠`]-(:`站`)<-[:`鄰近`]-(near:`店`)
 WHERE up.seq < down.seq
-WITH shop.id AS shop, r.name AS route, min(down.seq - up.seq) AS stops
+WITH near.id AS shop, r.name AS route, min(down.seq - up.seq) AS stops
 ORDER BY stops
-RETURN shop, collect(route) AS routes
-"""   # 走得到的站上車 → 同一條路線往後坐 → 下車走得到的店
+WITH collect({shop: shop, route: route}) AS rides
+MATCH (shop:`店`)
+OPTIONAL MATCH (shop)-[:`提及`]->(f:`片段`)
+WITH rides, shop, f ORDER BY shop.order, f.order
+WITH rides, shop, collect(f {.stance, .raw, .tidy}) AS frags
+RETURN shop {.*} AS shop, frags, [x IN rides WHERE x.shop = shop.id | x.route] AS routes
+ORDER BY shop.order
+"""   # 出發地走得到的站 → 搭公車 → 下車走得到的店；再取回全部的店與評論（直達的附上路線，要轉車的路線是空的）
 
 
 @functools.lru_cache(maxsize=1)
@@ -39,21 +51,45 @@ def load():
     return json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else None
 
 
-def direct_buses(origin):
-    """從 origin 坐一班公車就到的店 → (資料來源, {店家編號: [路線, ...]})，坐最少站的在前。"""
-    source, rides = "Neo4j", {}
+def around(origin):
+    """以出發地為起點查 Neo4j → ("Neo4j", 店家清單, {店家編號: [直達路線, ...]})，坐最少站的在前。
+    沒設定、連不到或還沒匯入完都回 None，由呼叫的人改讀 JSON。"""
     try:
-        rows = driver().execute_query(DIRECT_BUS, parameters_={"lat": origin[0], "lng": origin[1], "meters": max_walk_m()}).records
-        rides = {row["shop"]: row["routes"] for row in rows}
-    except MissingKey:
-        pass   # 沒設定 Neo4j（CI、離線）
-    except Exception as e:   # Aura 閒置暫停、斷網、帳密錯：挑店只是參考資訊，不能因此整個推薦失敗
+        rows = driver().execute_query(AROUND, parameters_={"lat": origin[0], "lng": origin[1], "meters": max_walk_m()}).records
+    except MissingKey:   # 沒設定 Neo4j（CI、離線）
+        return None
+    except Exception as e:   # Aura 閒置暫停、斷網、帳密錯：不能因此整個推薦失敗
         print(f"Neo4j 查不到，改用 JSON：{type(e).__name__}")
-    if not rides:
-        source, graph = "JSON 備援", load()
-        found = one_ride(graph, origin) if graph else {}
-        rides = {shop: [x["route"] for x in xs] for shop, xs in found.items()}
-    return source, {shop.removeprefix("店:"): routes for shop, routes in rides.items()}
+        return None
+    if not rows:
+        return None
+    shops = [read_shop(row["shop"], row["frags"]) for row in rows]
+    return "Neo4j", shops, {shop["id"]: row["routes"] for shop, row in zip(shops, rows) if row["routes"]}
+
+
+def shop_props(shop, order):
+    """店家資料 → 圖譜「店」節點的屬性；評論另存成片段節點。"""
+    plain = {k: v for k, v in shop.items() if k not in ("id", "reviews", "reviews_tidy", "counter", "counter_tidy")}
+    return {"order": order, **{k: json.dumps(v, ensure_ascii=False) if k in NESTED and v is not None else v for k, v in plain.items()}}
+
+
+def read_shop(props, frags):
+    """shop_props 的反向：「店」節點與它的片段 → 和 restaurants.json 相同的一筆。"""
+    shop = {k: json.loads(v) if k in NESTED and isinstance(v, str) else v for k, v in props.items() if k not in ("order", "pos", "kind")}
+    shop["id"] = shop["id"].removeprefix("店:")
+    for key, stance in (("reviews", "支持"), ("counter", "反證")):
+        mine = [f for f in frags if f["stance"] == stance]
+        shop[key] = [f["raw"] for f in mine]
+        if any(f.get("tidy") for f in mine):
+            shop[key + "_tidy"] = [f.get("tidy") for f in mine]
+    return shop
+
+
+def rides_backup(origin):
+    """Neo4j 用不了時，從 knowledge_graph.json 算坐一班公車就到的店。"""
+    graph = load()
+    found = one_ride(graph, origin) if graph else {}
+    return {shop.removeprefix("店:"): [x["route"] for x in xs] for shop, xs in found.items()}
 
 
 def nearby(point, grid, limit_m):

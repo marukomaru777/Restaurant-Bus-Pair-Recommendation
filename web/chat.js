@@ -1,7 +1,7 @@
 // 對話內容：Agent 過程（D019）把 /agent 回傳的 trace 轉成給人看的步驟、AI 的回覆文字、右側範例句。每一步都是程式紀錄，判定由程式產生。
 
 const TITLES = {
-  retrieve_candidates: "召回候選", get_evidence: "查評論證據", check_restaurants: "查店家資料與交通",
+  retrieve_candidates: "召回候選", get_evidence: "查評論證據", check_restaurants: "驗證情境、店家資料與交通",
   ask_user: "問你", user_answer: "你的回答", finish: "排序並結束",
 };
 const FIELDS = { context: "用餐情境", budget: "每人預算", dine_at: "訂位時間", walk: "單段步行上限", meal: "用餐時長" };
@@ -23,7 +23,12 @@ export function traceLines(trace) {
       detail = `${names[t.args.restaurant_id] || t.args.restaurant_id}：${(r.evidence || []).length} 則片段`;
     } else if (t.tool === "check_restaurants") {
       const filled = (r.lookup || []).map((x) => `${names[x.id] || x.id} ${x.filled.join("、")}`).join("；");
-      detail = (filled ? `HERE 補上：${filled}｜` : "") +
+      // 情境由驗證 agent（AI）判斷，其他條件由程式判定
+      const judged = (r.results || []).filter((x) => x.checks?.["情境"]).map((x) => {
+        const [, state, reason] = /^(\S+) ([\s\S]*)$/.exec(x.checks["情境"]);
+        return `${names[x.id] || x.id} ${STATES[state]}（${reason}）`;
+      });
+      detail = (judged.length ? `驗證 agent 看情境：${judged.join("、")}｜` : "") + (filled ? `HERE 補上：${filled}｜` : "") +
         (r.results || []).map((x) => `${names[x.id] || x.id} ${STATES[x.state] || x.state}`).join("、");
     } else if (t.tool === "ask_user") {
       const p = t.args.proposal;

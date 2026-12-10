@@ -9,7 +9,7 @@ import { readWeather } from "./chat.js";
 import { mockParse } from "./mock_parse.js";
 
 export const DEFAULT_API = "http://127.0.0.1:8000";
-export const CHECK_LABELS = { budget: "預算", transit: "交通", boarding: "上車", transfer: "轉乘", hours: "營業" };
+export const CHECK_LABELS = { context: "情境", budget: "預算", transit: "交通", boarding: "上車", transfer: "轉乘", hours: "營業" };
 const GROUPS = ["recommended", "uncertain", "rejected"];
 
 // relevance 分級（暫定，待與組員討論）。relevance 是 BM25 除以理論上限、夾在 0–1，
@@ -84,7 +84,7 @@ const pad = (n) => String(n).padStart(2, "0");
 // checks 物件 → 陣列，並標出「未查」：
 // 被判 F 的店，其餘 U 多半只是沒必要再查（例如「未查（其他條件已不符）」），不是真的不確定。
 function checkList(item) {
-  return Object.entries(item.checks).map(([key, c]) => ({
+  return Object.entries(item.checks).filter(([, c]) => c).map(([key, c]) => ({
     key,
     label: CHECK_LABELS[key] || key,
     state: c.state,

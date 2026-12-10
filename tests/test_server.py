@@ -36,6 +36,9 @@ class ServerTest(unittest.TestCase):
         environ.start()
         self.addCleanup(environ.stop)
         api.data_path = lambda: CORE / "restaurants_sample.json"  # 固定用示意資料，結果才可預期
+        no_db = mock.patch.object(api.graph, "around", lambda origin: None)   # 測試不連 Neo4j
+        no_db.start()
+        self.addCleanup(no_db.stop)
         recordings.mode = lambda: "real"   # 不受 .env 的 MOCK 影響
         os.environ["RETRIEVAL_METHOD"] = "bm25"   # 召回固定用 bm25：不呼叫 Gemini，結果才可預期
         server = uvicorn.Server(uvicorn.Config(api.app, host="127.0.0.1", port=8765, log_level="warning"))
@@ -59,6 +62,7 @@ class ServerTest(unittest.TestCase):
         for x in res["recommended"]:
             assert x["checks"]["budget"]["state"] == "T" and x["evidence"]
             assert x["checks"]["boarding"]["state"] == "T" and x["checks"]["transfer"]["state"] == "T"   # 式 4.1、4.2
+            assert x["checks"].get("context") is None   # 驗證 agent 只在 AI 挑店時用
             assert x["boarding_basis"] == "timetable"   # 離線不查即時到站
             assert -1 <= x["score"] <= 1   # 式 4.4：加分項減扣分項，權重和為 1，可能為負
             assert x["explanation_source"] == "template" and x["explanation"].startswith(x["name"])   # offline → 模板
@@ -187,7 +191,7 @@ class ServerTest(unittest.TestCase):
                        {"tool": "ask_user", "args": {"question": "改 19:15？", "proposal": {"field": "dine_at", "value": "2026-11-20T19:15"}}},
                        {"tool": "retrieve_candidates", "args": {}},
                        {"tool": "check_restaurants", "args": {"picks": [{"id": "R1", "fit": "高", "quote": "包廂很適合慶生", "style": "大膽"}]}},
-                       {"tool": "finish", "args": {}}])
+                       *[{"tool": "finish", "args": {}}] * 2])   # 通過的不到召回數量，第一次結束會被擋
         agent.gemini_llm = lambda query: (lambda trace: next(script))
         status, ag = post_to("/agent", good)
         assert status == 200 and ag["status"] == "asking" and ag["options"] == ["同意", "不要"], ag

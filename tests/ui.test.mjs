@@ -192,7 +192,7 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
     { tool: "user_answer", args: { text: "同意", accept: true }, result: { applied: true } },
     { tool: "finish", args: {}, result: null },
   ]);
-  assert.deepEqual(lines.map((l) => l.title), ["召回候選", "查店家資料與交通", "查店家資料與交通", "問你", "你的回答", "排序並結束"]);
+  assert.deepEqual(lines.map((l) => l.title), ["召回候選", "驗證情境、店家資料與交通", "驗證情境、店家資料與交通", "問你", "你的回答", "排序並結束"]);
   assert.equal(lines[0].detail, "找到 2 家：A、B");
   const read = traceLines([{ tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A", reviews: [] }], notes: ["程式先排除 3 家：停業 3"] } }]);
   assert.equal(read[0].detail, "讀了 1 家的評論，由 AI 挑選｜程式先排除 3 家：停業 3");   // AI 自己挑時不把上百家店名列出來
@@ -420,7 +420,7 @@ test("Agent 過程：查交通前查店家資料（HERE）補了什麼要寫出�
     { tool: "check_restaurants", args: { ids: ["R1", "R2"] },
       result: { lookup: [{ id: "R2", filled: ["營業時間", "座標"] }], results: [{ id: "R1", state: "T" }, { id: "R2", state: "U" }] } },
   ]);
-  assert.equal(lines[1].title, "查店家資料與交通");
+  assert.equal(lines[1].title, "驗證情境、店家資料與交通");
   assert.equal(lines[1].detail, "HERE 補上：乙 營業時間、座標｜甲 通過、乙 不確定");
 });
 
@@ -722,6 +722,19 @@ test("公車時間只有班表依據時，卡片標明尚未確認即時到站",
     .entries.find((e) => e.response.recommended?.length);
   const raw = { ...response, request: { meal_min: 90, dine_at: "2026-12-23T19:00" } };
   assert.equal(normalize(raw).groups.recommended[0].boarding_basis, "timetable");
+});
+
+test("驗證 agent 的情境判斷：徽章叫「情境」，沒有這項的舊資料照樣顯示", async () => {
+  const { normalize } = await import("../web/backend.js");
+  const { traceLines } = await import("../web/chat.js");
+  const item = (checks) => ({ id: "R1", name: "甲", state: "U", relevance: 0.8, route: null, checks: { ...checks, budget: { state: "T", reason: "在預算內" } } });
+  const show = (checks) => normalize({ request: { meal_min: 90 }, recommended: [], rejected: [], uncertain: [item(checks)] }).groups.uncertain[0];
+  const seen = show({ context: { state: "U", reason: "評論沒提到約會" } });
+  assert.deepEqual(seen.checks.map((c) => c.label), ["情境", "預算"]);
+  assert.deepEqual(seen.unknowns, ["評論沒提到約會"]);
+  assert.deepEqual(show({ context: null }).checks.map((c) => c.label), ["預算"]);
+  const lines = traceLines([{ tool: "check_restaurants", args: {}, result: { results: [{ id: "R1", state: "F", checks: { 情境: "F 只賣飲料" } }] } }]);
+  assert.equal(lines[0].detail, "驗證 agent 看情境：R1 不通過（只賣飲料）｜R1 不通過");
 });
 
 test("卡片只標出緩衝內的提醒，其他通過的條件不顯示", async () => {

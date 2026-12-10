@@ -192,15 +192,15 @@ def gemini_error(e):
     return type(e).__name__
 
 
-def gemini_json(system, prompt, schema):
+def gemini_json(system, prompt, schema, temperature=None):
     """呼叫 Gemini 並照 schema（Pydantic 模型）回傳 JSON；重試與換備援模型見 call_with_fallback。
-    parse.py 與 explain.py 共用。"""
+    parse.py、explain.py 與 agent.py（驗證）共用；temperature 不給就用模型預設。"""
     import time
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=secret("GEMINI_API_KEY"), http_options=types.HttpOptions(timeout=30_000))
     config = types.GenerateContentConfig(
-        system_instruction=system,
+        system_instruction=system, temperature=temperature,
         thinking_config=types.ThinkingConfig(thinking_budget=512),
         response_mime_type="application/json",
         response_schema=schema,

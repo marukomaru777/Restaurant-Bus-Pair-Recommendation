@@ -46,11 +46,11 @@ ride_scale_min = 60
 transfer_scale = 2
 
 [agent]   # 選餐 agent（api/core/agent.py，D019）；暫定值
-max_steps = 12     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
+max_steps = 20     # 一次查詢最多幾次工具呼叫，超過就停下來回傳目前已查證的結果
 per_round = 5      # 每輪 agent 挑幾家候選查公車（TDX 每分鐘 5 次）
 bold_per_round = 2 # 其中幾家是大膽的選擇，其餘保守（只用在 LLM 自己挑店時）
 max_checks = 15    # 一次查詢最多查幾家公車（3 輪 × 5 家；TDX 免費方案每分鐘 5 次）
-max_rounds = 3     # 查核最多幾輪：一輪沒有店通過才從候選換下一批；使用者同意改需求後重算
+max_rounds = 3     # 查核最多幾輪：通過的不到 [defaults] recall_k 家就從沒挑過的候選再挑一批；使用者同意改需求後重算
 planner = "llm"    # 畫面呼叫 /agent 時傳的規劃器：llm（Gemini 決定下一步）／rule（固定策略，不用 Gemini）
 
 [here]   # 查店家資料（HERE Geocoding & Search）：補影片語料缺的營業時間、座標、地址；金鑰 HERE_API_KEY 在 .env

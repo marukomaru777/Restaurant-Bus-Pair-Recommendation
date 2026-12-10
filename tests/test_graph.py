@@ -26,7 +26,11 @@ INTERCITY = [line("THB9", "9", [stop("THB91", "1", "甲", 24.100, 1), stop("THB9
 SHOPS = [{"id": "R1", "name": "好吃火鍋", "lat": 24.1205, "lng": 120.68, "reviews": ["【用餐氛圍｜約會、情侶（推論）】氣氛很好"],
           "counter": ["【CP 值】有點貴"], "sources": [{"video": "v1"}]},
          {"id": "R2", "name": "遠的店", "lat": 24.1405, "lng": 120.68, "reviews": ["【料理風味】臭豆腐很香"], "counter": [], "sources": [{"video": "v1"}, {"video": "v2"}]},
-         {"id": "R3", "name": "沒座標", "lat": None, "lng": None, "reviews": [], "counter": [], "sources": []}]
+         {"id": "R3", "name": "沒座標", "lat": None, "lng": None, "reviews": [], "counter": [], "sources": []},
+         {"id": "R4", "name": "停業的店", "lat": 24.1205, "lng": 120.68, "reviews": [], "counter": [], "sources": [], "closed": "已歇業"}]
+# 真實資料有的其他欄位：巢狀的、整理過的評論
+SHOPS[0].update(price=[100, 300], aliases=["好吃"], closed_weekdays=[0], opening_hours=[{"start": "T110000", "duration": "PT10H", "recurrence": "FREQ:DAILY"}],
+                reviews_tidy=["氣氛佳"], counter_tidy=["偏貴"])
 
 
 class GraphTest(unittest.TestCase):
@@ -67,33 +71,45 @@ class GraphTest(unittest.TestCase):
     def test_restaurant_near_station(self):
         near = {e["to"]: e for e in self.edges("鄰近", "店:R1")}
         assert set(near) == {"站:TXG:3", "站:TXG:4"} and near["站:TXG:3"]["walk_min"] == 1   # 56 公尺
-        assert not self.edges("鄰近", "店:R3")
+        assert not self.edges("鄰近", "店:R3") and not self.edges("鄰近", "店:R4")   # 沒座標、停業
 
     def test_transfer_between_nearby_stations(self):
         pairs = {frozenset((e["from"], e["to"])) for e in self.edges("可轉乘")}
         assert pairs == {frozenset(("站:TXG:3", "站:TXG:4")), frozenset(("站:TXG:1", "站:THB:1"))}
 
-    def test_direct_buses(self):
+    def test_around_reads_shops_from_neo4j(self):
+        import graph
+        from unittest import mock
+
+        def ask(driver):
+            with mock.patch.object(graph, "driver", driver):
+                return graph.around((24.100, 120.68))
+        # Neo4j 回傳的樣子：屬性沒有 null，片段照順序；pos 是空間型別，用不到
+        frags = {n["id"]: n for n in self.graph["nodes"] if n["kind"] == "片段"}
+        rows = [{"shop": {**{k: v for k, v in n.items() if v is not None and k != "kind"}, "pos": object()},
+                 "frags": [frags[e["to"]] for e in self.edges("提及", n["id"])], "routes": ["9"] if n["id"] == "店:R2" else []}
+                for n in self.graph["nodes"] if n["kind"] == "店"]
+        neo = mock.Mock()
+        neo.return_value.execute_query.return_value.records = rows
+        source, shops, rides = ask(neo)
+        bare = lambda xs: [{k: v for k, v in x.items() if v is not None} for x in xs]
+        assert source == "Neo4j" and rides == {"R2": ["9"]}
+        assert bare(shops) == bare(SHOPS)   # 店家資料一欄不漏，停業的也在，順序相同
+        cypher, params = neo.return_value.execute_query.call_args
+        assert params["parameters_"]["lat"] == 24.100 and "鄰近" in cypher[0] and "匯入完成" in cypher[0]
+
+        neo.return_value.execute_query.return_value.records = []
+        assert ask(neo) is None                                              # 還沒匯入，或正在匯入
+        assert ask(mock.Mock(side_effect=graph.MissingKey("沒設定"))) is None   # 沒填連線資訊（CI、離線）
+        assert ask(mock.Mock(side_effect=OSError("暫停中"))) is None            # Aura 閒置暫停
+
+    def test_rides_backup(self):
         import graph
         from unittest import mock
         with mock.patch.object(graph, "load", lambda: self.graph):
-            def ask(driver):
-                with mock.patch.object(graph, "driver", driver):
-                    return graph.direct_buses((24.100, 120.68))
-
-            rows = [{"shop": "店:R2", "routes": ["9"]}]
-            neo = mock.Mock()
-            neo.return_value.execute_query.return_value.records = rows
-            assert ask(neo) == ("Neo4j", {"R2": ["9"]})
-            cypher, params = neo.return_value.execute_query.call_args
-            assert params["parameters_"]["lat"] == 24.100 and "鄰近" in cypher[0]
-            backup = ("JSON 備援", {"R1": ["1"]})
-            neo.return_value.execute_query.return_value.records = []
-            assert ask(neo) == backup                                              # 還沒匯入
-            assert ask(mock.Mock(side_effect=graph.MissingKey("沒設定"))) == backup   # 沒填連線資訊（CI、離線）
-            assert ask(mock.Mock(side_effect=OSError("暫停中"))) == backup            # Aura 閒置暫停
-            with mock.patch.object(graph, "load", lambda: None):                   # 連備援都沒有：當作不知道，照常推薦
-                assert ask(mock.Mock(side_effect=OSError())) == ("JSON 備援", {})
+            assert graph.rides_backup((24.100, 120.68)) == {"R1": ["1"]}
+        with mock.patch.object(graph, "load", lambda: None):   # 連備援都沒有：當作不知道，照常推薦
+            assert graph.rides_backup((24.100, 120.68)) == {}
 
     def test_upload_to_neo4j(self):
         import build_graph
@@ -108,6 +124,8 @@ class GraphTest(unittest.TestCase):
         made = [(c, p) for c, p in sent if "CREATE (" in c]
         assert sum(len(p["rows"]) for _, p in made) == len(self.graph["nodes"]) + len(self.graph["edges"])   # 一筆不漏
         assert [c for c, _ in sent].index(made[0][0]) > next(i for i, (c, _) in enumerate(sent) if "DELETE" in c)   # 先清掉舊的
+        marks = [i for i, (c, _) in enumerate(sent) if "匯入完成" in c]
+        assert "DELETE" in sent[marks[0]][0] and marks[0] == 0 and marks[-1] == len(sent) - 1   # 匯入中讀到一半的資料不能用
         rides = next(p["rows"] for c, p in made if "`停靠`" in c)
         assert {"from": "站:TXG:1", "to": "路線:TXG1:0", "props": {"seq": 1}} in rides
 

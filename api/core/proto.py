@@ -408,10 +408,11 @@ def boarding(route, get_eta):
     return (*check, "timetable" if etas is None else "live")
 
 
-def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: None, hits=None):
+def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: None, hits=None, verdicts=None):
     """回傳 (推薦, 不確定, 不通過, notes)；每筆有 r（餐廳）、rel（情境分數）、quote（支持評論）、state、checks。
     get_eta(路線號, 出門時刻) 回傳 N1 紀錄；None 表示沒有即時資料，上車查核改用表定發車。
-    hits：已召回的 {id: {"score", "quote"}}；不給就依 args.context 召回。"""
+    hits：已召回的 {id: {"score", "quote"}}；不給就依 args.context 召回。
+    verdicts：驗證 agent 判的情境 {id: (狀態, 理由)}，多一項「情境」查核；不給就沒有這項。"""
     dine, now = datetime.fromisoformat(args.dine_at), datetime.now()   # dine：使用者說的時間＝餐廳訂位時間
     leave = getattr(args, "leave_at", None)   # 有給：現在就出發，查這個時間開的車，沒有訂位時間可比
     leave = leave and datetime.fromisoformat(leave)
@@ -421,6 +422,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     hits, notes = (hits, []) if hits is not None else retrieve(args.context, restaurants)
     relevant = sorted((r for r in restaurants if r["id"] in hits and not r.get("closed")), key=lambda r: (-hits[r["id"]]["score"], r["id"]))
     tag = lambda r: dict(r=r, rel=hits[r["id"]]["score"], quote=hits[r["id"]]["quote"])
+    fit = lambda r: {"情境": verdicts[r["id"]]} if verdicts is not None else {}
     cap_only = getattr(args, "cap_only", False)   # 預算只當上限：不比價格接不接近
     results, cands = [], []
     slack = setting("defaults", "time_slack_min")   # 營業時間抓大約
@@ -428,30 +430,30 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     for r in relevant:
         budget = check_budget(r.get("price"), args.budget, cap_only)
         hours = check_hours(r.get("hours"), dine, args.meal, r.get("closed_weekdays", ()), slack)
-        if F in (budget[0], hours[0]):
+        if F in (budget[0], hours[0], *(c[0] for c in fit(r).values())):
             results.append(dict(**tag(r), state=F,
-                                checks={"預算": budget, "交通": (U, "未查（其他條件已不符）"), "營業": hours}))
+                                checks={**fit(r), "預算": budget, "交通": (U, "未查（其他條件已不符）"), "營業": hours}))
         elif len(cands) < args.k:
             cands.append(r)
     for r in cands:
         budget = check_budget(r.get("price"), args.budget, cap_only)
         if r.get("lat") is None:
-            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={"預算": budget, "交通": (U, "缺座標，查不到公車")}))
+            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={**fit(r), "預算": budget, "交通": (U, "缺座標，查不到公車")}))
             continue
         routes = get_plans(args.origin, r, leave, args.walk, by="depart") if leave else get_plans(args.origin, r, dine, args.walk)
         if isinstance(routes, int):
             hint = "，超過每分鐘 5 次，稍後重跑" if routes == 429 else ""
-            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={"預算": budget, "交通": (U, f"TDX 查詢失敗 HTTP {routes}{hint}")}))
+            results.append(dict(**tag(r), state=combine([budget[0], U]), checks={**fit(r), "預算": budget, "交通": (U, f"TDX 查詢失敗 HTTP {routes}{hint}")}))
             continue
         if not routes:
-            results.append(dict(**tag(r), state=F, checks={"預算": budget, "交通": (F, "找不到公車方案")}))
+            results.append(dict(**tag(r), state=F, checks={**fit(r), "預算": budget, "交通": (F, "找不到公車方案")}))
             continue
         options = []
         for route in routes:
             arrive = datetime.fromisoformat(route["end_time"])
             meet = arrive if leave else dine   # 幾點開始用餐
             *aboard, basis = boarding(route, get_eta)
-            checks = {"預算": budget, "交通": check_route(route, args.walk, meet, setting("defaults", "late_max_min"), now),
+            checks = {**fit(r), "預算": budget, "交通": check_route(route, args.walk, meet, setting("defaults", "late_max_min"), now),
                       "上車": tuple(aboard),
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
                       "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack)}

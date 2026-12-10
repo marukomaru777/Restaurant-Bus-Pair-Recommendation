@@ -41,6 +41,16 @@ def data_path():
     return real if real.exists() else HERE / "core" / "restaurants_sample.json"
 
 
+def load_shops(origin, offline=False):
+    """這次查詢用的店 → (資料來源, 店家清單, {店家編號: 直達公車})。先讀 Neo4j，連不上才讀 JSON；離線模式只讀 JSON。"""
+    at = tuple(float(x) for x in origin.split(","))
+    if not offline and (found := graph.around(at)):
+        return found
+    path = data_path()
+    shops = json.loads(path.read_text(encoding="utf-8"))["restaurants"]
+    return path.relative_to(ROOT).as_posix(), shops, {} if offline else graph.rides_backup(at)
+
+
 # ---------- 請求 ----------
 class RecommendRequest(BaseModel):
     context: str = Field(min_length=1, description="用餐情境，例如 慶生、約會、朋友聚餐", examples=["慶生"])
@@ -155,6 +165,7 @@ class Route(BaseModel):
 
 
 class Checks(BaseModel):
+    context: Optional[Check] = Field(None, description="驗證 agent（AI）判斷情境是否符合；固定流程與離線模式沒有，為 null")
     budget: Check
     transit: Check = Field(description="步行上限、不含開車、趕得上訂位時間")
     boarding: Check = Field(description="式 4.1：趕得上第一班公車且候車不超過上限（有即時資料用 N1，否則用表定）")
@@ -303,8 +314,8 @@ def tidy_map(shop):
 def item_json(x):
     r = x["r"]
     tidy = tidy_map(r)
-    keys = {"budget": "預算", "transit": "交通", "boarding": "上車", "transfer": "轉乘", "hours": "營業"}
-    checks = {key: dict(zip(("state", "reason"), x["checks"].get(k, (proto.U, "未查核")))) for key, k in keys.items()}
+    keys = {"context": "情境", "budget": "預算", "transit": "交通", "boarding": "上車", "transfer": "轉乘", "hours": "營業"}
+    checks = {key: dict(zip(("state", "reason"), x["checks"].get(k, (proto.U, "未查核")))) for key, k in keys.items() if k != "情境" or k in x["checks"]}
     return {
         "id": r["id"], "name": r["name"], "address": r.get("address"), "lat": r.get("lat"), "lng": r.get("lng"),
         "state": x["state"], "relevance": x["rel"], "style": x.get("style"), "score": x.get("score"), "boarding_basis": x.get("basis"),
@@ -386,7 +397,7 @@ def examples(request: Request):
           summary="依情境、預算、訂位時間與出發地推薦餐廳")
 def recommend(req: RecommendRequest):
     args = proto_args(req)
-    restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
+    source, restaurants, _ = load_shops(args.origin, req.offline)
     ok, maybe, no, found = (proto.recommend(args, restaurants, proto.plans_offline) if req.offline
                             else proto.recommend(args, restaurants, proto.plans_online, proto.eta_fetcher()))
     found += explain.explain(ok, req.context, use_llm=not req.offline)   # offline 不呼叫 Gemini，用固定模板
@@ -399,7 +410,7 @@ def recommend(req: RecommendRequest):
         "uncertain": [item_json(x) for x in maybe],
         "rejected": [item_json(x) for x in no],
         "notes": notes,
-        "data": data_path().relative_to(ROOT).as_posix(),
+        "data": source,
     }
 
 
@@ -409,7 +420,7 @@ def recommend(req: RecommendRequest):
 def recheck(req: RecheckRequest):
     args = proto_args(req)
     dine = datetime.fromisoformat(args.dine_at)
-    shops = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
+    _, shops, _ = load_shops(args.origin, req.offline)
     shop = next((r for r in shops if r["id"] == req.id and not r.get("closed")), None)
     if shop is None:
         return JSONResponse({"error": "這家店目前沒有資料或已停業"}, status_code=404)
@@ -461,10 +472,9 @@ SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就�
 
 def no_match(s):
     """三組都空 = 召回不到情境相符的店；說清楚是資料裡沒有、所以沒查公車（D002：先找店才查交通）。"""
-    path = data_path()
-    kind = "示意資料" if path.parent.name == "core" else "影片抽取的資料"
+    kind = "示意資料" if s.source.startswith("api/core/") else "影片抽取的資料"
     return (f"資料裡沒有和「{s.query['context']}」相符的餐廳，所以沒有查公車（要先找到店才查交通）。"
-            f"目前用的是{kind}（{path.relative_to(ROOT).as_posix()}，共 {len(s.restaurants)} 家）。可以換個料理或場合再試，例如 火鍋、約會")
+            f"目前用的是{kind}（{s.source}，共 {len(s.restaurants)} 家）。可以換個料理或場合再試，例如 火鍋、約會")
 
 
 def agent_json(session_id, s, out, offline):
@@ -497,11 +507,13 @@ def agent_start(req: AgentRequest):
         query["cap_only"] = True
     if req.likes or req.avoids:
         query.update(likes=req.likes, avoids=req.avoids)
-    restaurants = json.loads(data_path().read_text(encoding="utf-8"))["restaurants"]
+    source, restaurants, rides = load_shops(args.origin, req.offline)
     pick = "retrieval" if req.planner == "rule" else "llm"   # 固定策略用關鍵字檢索（對照組），Gemini 自己讀評論挑
     s = (agent.Session(query, restaurants, proto.plans_offline, selection=pick) if req.offline
          else agent.Session(query, restaurants, proto.plans_online, proto.eta_fetcher(), now=datetime.now(),
-                            lookup=proto.here_lookup(cache=HERE_CACHE), selection=pick, direct=graph.direct_buses))
+                            lookup=proto.here_lookup(cache=HERE_CACHE), selection=pick,
+                            verify=agent.gemini_verify if pick == "llm" else None, direct=lambda at: (source if source == "Neo4j" else "JSON 備援", rides)))
+    s.source = source
     llm = agent.rule_llm(req.recall_k) if req.planner == "rule" else agent.gemini_llm(query)
     session_id = uuid.uuid4().hex
     SESSIONS[session_id] = (s, llm, req.offline)

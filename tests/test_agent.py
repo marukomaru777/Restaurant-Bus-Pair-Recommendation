@@ -118,6 +118,40 @@ class AgentTest(unittest.TestCase):
         assert s.checked["近"]["rel"] == 0.8 and s.checked["近"]["quote"] == "【料理風味】近的湯很好喝"
         assert s.checked["遠"]["rel"] == 0.2 and s.checked["遠"]["quote"] is None
         assert s.checked["近"]["style"] == "保守" and s.checked["遠"]["style"] == "大膽"
+        # 驗證 agent：AI 判斷情境（T／F／U），成為多出來的一項查核；F 不查公車，U 進暫定，T 要有對得上的引文
+        calls, asked_bus = [], []
+
+        def judge(context, picked):
+            calls.append((context, [p["id"] for p in picked]))
+            return [{"id": "近", "state": "T", "reason": "評論說湯好喝", "quote": "湯很好喝"},
+                    {"id": "遠", "state": "F", "reason": "不是晚餐", "quote": ""},
+                    {"id": "價格不明", "state": "T", "reason": "編的", "quote": "評論裡沒有這句"}]
+
+        def plans(origin, r, *a, **kw):
+            asked_bus.append(r["id"])
+            return proto.plans_offline(origin, r, *a, **kw)
+        checked_by_ai = Session({**query, "context": "晚餐", "budget": 200}, [*shops, place("漏掉", price=[100, 150])], plans, selection="llm", verify=judge)
+        checked_by_ai.retrieve_candidates()
+        out = checked_by_ai.check_restaurants(picks=[{"id": i, "fit": "高", "quote": "", "style": st} for i, st in
+                                                     (("近", "保守"), ("遠", "保守"), ("價格不明", "大膽"), ("漏掉", "大膽"))])
+        assert [(c, sorted(ids)) for c, ids in calls] == [("晚餐", sorted(["近", "遠", "價格不明", "漏掉"]))]
+        said = {x["id"]: (x["state"], x["checks"]["情境"]) for x in out["results"]}
+        assert said["近"] == ("T", "T 評論說湯好喝「湯很好喝」"), said
+        assert said["遠"] == ("F", "F 不是晚餐") and "遠" not in asked_bus          # 情境不符就不浪費 TDX
+        assert said["價格不明"][1].startswith("U ") and said["價格不明"][0] == "U"   # 引文對不上：不能當成通過
+        assert said["漏掉"][0] == "U" and "沒有判斷" in said["漏掉"][1]             # AI 漏答也不能當成通過
+        # 已經有店通過就不能再問替代方案：推薦會被問題蓋掉
+        try:
+            checked_by_ai.ask_user("要提高預算嗎？", proposal={"field": "budget", "value": 300})
+            raise AssertionError("有店通過時應該直接 finish")
+        except GuardrailError as e:
+            assert "finish" in str(e)
+        # AI 說 T 也推翻不了程式的判定：超出步行上限照樣不通過
+        strict = Session({**query, "context": "晚餐", "budget": 200, "walk": 1}, shops, proto.plans_offline, selection="llm", verify=judge)
+        strict.retrieve_candidates()
+        got = strict.check_restaurants(picks=[{"id": "近", "fit": "高", "quote": "", "style": "保守"}])["results"][0]
+        assert got["checks"]["情境"].startswith("T") and got["state"] == "F", got
+        assert all("情境" not in x["checks"] for x in s.checked.values())            # 沒給驗證 agent（對照組、離線）就沒有這項
         ok_pick = {"id": "價格不明", "fit": "高", "quote": "", "style": "保守"}
         for bad in ([{**ok_pick, "id": "停業"}], [{**ok_pick, "fit": "超高"}], [{"fit": "高"}], [], [{**ok_pick, "style": "普通"}]):
             try:
@@ -244,6 +278,30 @@ class AgentTest(unittest.TestCase):
         s.answer("同意", accept=True)                      # 使用者同意改需求 → 重新召回，輪數重算
         s.retrieve_candidates()
         assert s.check_restaurants(["R1"])["round"] == 1
+        # 通過的不到召回數量（recall_k）就不能停：留下通過的，再從沒挑過的店挑；每輪擋一次，模型確認沒有合適的才放行
+        more = [{**restaurants[0], "id": f"M{i}", "lat": 24.1462, "lng": 120.6869, "price": [100, 150], "hours": None, "closed": None} for i in range(7)]
+        pick = lambda *ids: [{"id": f"M{i}", "fit": "高", "quote": "", "style": "保守"} for i in ids]
+        s = Session({**query, "context": "晚餐", "budget": 200}, more, proto.plans_offline, selection="llm")
+        s.retrieve_candidates()
+        s.check_restaurants(picks=pick(0, 1))
+        for i, x in enumerate(s.checked.values()):
+            x["state"], x["score"] = "TU"[i], 0.5
+        for early in (s.finish, lambda: s.ask_user("要提高預算嗎？")):
+            s.urged = 0
+            try:
+                early()
+                raise AssertionError("通過的店不夠，應該要再挑")
+            except GuardrailError as e:
+                assert "還差 4 家" in str(e) and "5 家沒挑過" in str(e), e
+        assert [x["r"]["id"] for x in s.finish()["recommended"]] == ["M0"]    # 同一輪再說一次要結束：放行，通過的留著
+        s.check_restaurants(picks=pick(2))
+        assert "M0" in s.checked                                             # 通過的保留
+        for x in s.checked.values():
+            x["state"], x["score"] = "T", 0.5
+        s.checked.update({f"補{i}": {"state": "T", "score": 0.4, "r": {"id": f"補{i}"}} for i in range(2)})
+        assert len(s.finish()["recommended"]) == 5                           # 滿了就結束
+        s.checked, s.rounds, s.urged = {"M0": {"state": "F", "r": {"id": "M0"}}}, setting("agent", "max_rounds"), 0
+        s.finish()                                                           # 輪數用完就停，不會無限找
         # 規則版規劃器（沒有 Gemini 或離線 demo 時用；也是做法 A 的對照）：召回 → 每輪查 k 家，沒通過就查下一批 → 結束
         s = Session(query, restaurants, proto.plans_offline)
         out = s.run(rule_llm(k=2))

@@ -21,7 +21,7 @@ DATA = Path(__file__).parent
 ROOT = DATA.parent
 sys.path[:0] = [str(ROOT / "api"), str(ROOT / "api" / "core"), str(ROOT / "api" / "tdx")]
 from agent import evidence  # noqa: E402
-from graph import FILE as GRAPH, driver, grid_of, max_walk_m, nearby, one_ride  # noqa: E402
+from graph import FILE as GRAPH, driver, grid_of, max_walk_m, nearby, one_ride, shop_props  # noqa: E402
 from settings import setting  # noqa: E402
 
 NETWORK = DATA / "bus_network.json"
@@ -113,15 +113,15 @@ def build(restaurants, network):
             if a < b and serving[a] - serving[b] and serving[b] - serving[a]:   # 兩邊要各有對方沒有的路線，轉過去才有意義
                 edge(a, "可轉乘", b, meters=meters, walk_min=walk_min(meters))
 
-    for shop in restaurants:
-        if shop.get("closed"):
-            continue
-        rid = node("店", shop["id"], name=shop["name"], lat=shop.get("lat"), lng=shop.get("lng"),
-                   price=shop.get("price"), address=shop.get("address"))
+    for order, shop in enumerate(restaurants):
+        rid = node("店", shop["id"], **shop_props(shop, order))
+        tidy = [*shop.get("reviews_tidy", [None] * len(shop.get("reviews", []))), *shop.get("counter_tidy", [])]
+        raw = [*shop.get("reviews", []), *shop.get("counter", [])]
         for x in shop.get("sources", []):
             edge(rid, "出現於", node("影片", x["video"], published_at=x.get("published_at")))
         for i, frag in enumerate(evidence(shop), 1):
-            fid = node("片段", f"{shop['id']}#{i}", text=frag["text"], stance=frag["stance"])
+            fid = node("片段", f"{shop['id']}#{i}", text=frag["text"], stance=frag["stance"],
+                       raw=raw[i - 1], tidy=tidy[i - 1] if i <= len(tidy) else None, order=i)
             edge(rid, "提及", fid)
             if frag["aspect"]:
                 edge(fid, "面向", node("面向", frag["aspect"], name=frag["aspect"]))
@@ -132,7 +132,7 @@ def build(restaurants, network):
                 edge(fid, "來自", node("影片", video))
         for name, basis in cuisines(shop):
             edge(rid, "料理", node("料理", name, name=name), basis=basis)
-        if shop.get("lat") is not None:
+        if shop.get("lat") is not None and not shop.get("closed"):   # 停業的店留在圖譜，但坐公車到不了
             for sid, meters in nearby((shop["lat"], shop["lng"]), grid, max_walk_m()):
                 edge(rid, "鄰近", sid, meters=meters, walk_min=walk_min(meters))
     return {"bus_updated": network["updated"], "nodes": list(nodes.values()), "edges": edges}
@@ -149,6 +149,7 @@ def upload(graph, db, batch=1000):
         edges[kind_of[e["from"]], e["rel"], kind_of[e["to"]]].append(
             {"from": e["from"], "to": e["to"], "props": {k: v for k, v in e.items() if k not in ("from", "rel", "to")}})
 
+    db.execute_query("MATCH (n:`匯入完成`) DELETE n")   # 匯入途中讀到的不完整，後端看到沒有這個標記就改讀 JSON
     wipe = "MATCH (n) WHERE any(x IN labels(n) WHERE x IN $kinds) WITH n LIMIT 1000 DETACH DELETE n RETURN count(*) AS n"
     while db.execute_query(wipe, parameters_={"kinds": list(nodes)}).records[0]["n"]:
         pass
@@ -164,6 +165,7 @@ def upload(graph, db, batch=1000):
              "n.pos = CASE WHEN row.lat IS NULL THEN null ELSE point({latitude: row.lat, longitude: row.lng}) END", rows)
     for (a, rel, b), rows in edges.items():
         send(f"MATCH (a:`{a}` {{id: row.from}}) MATCH (b:`{b}` {{id: row.to}}) CREATE (a)-[r:`{rel}`]->(b) SET r = row.props", rows)
+    db.execute_query("MERGE (:`匯入完成` {id: 1})")
 
 
 def save(path, data, lists=()):

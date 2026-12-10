@@ -183,7 +183,7 @@ python server.py                  # http://127.0.0.1:8000
 
 請求欄位同 `/recommend`，多一個 `planner`：`llm`（預設，Gemini 決定下一步）或 `rule`（固定策略：關鍵字召回 → 查前 `recall_k` 家 → 結束，不需要 Gemini）。
 
-agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有可選的店與評論，由 Gemini 挑；`rule`：關鍵字召回）、`get_evidence`（證據圖譜）、`check_restaurants`（查公車並判定 T／U／F）、`ask_user`（補問或提替代方案）、`finish`（程式依式 4.4 排序）。判定與排序都由程式產生；agent 不能自己放寬條件，要改需求只能用 `ask_user` 提議，使用者同意才套用。
+agent 每一步呼叫一個工具：`retrieve_candidates`（`llm`：列出所有可選的店與評論，由 Gemini 挑；`rule`：關鍵字召回）、`get_evidence`（證據圖譜）、`check_restaurants`（驗證 agent 判斷情境，程式查公車並判定 T／U／F；情境在 `checks.context`，固定流程、`rule` 與離線模式為 `null`）、`ask_user`（補問或提替代方案）、`finish`（程式依式 4.4 排序）。判定與排序都由程式產生；agent 不能自己放寬條件，要改需求只能用 `ask_user` 提議，使用者同意才套用。
 
 回應：
 
