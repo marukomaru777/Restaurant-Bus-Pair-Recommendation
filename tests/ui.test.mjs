@@ -1276,3 +1276,12 @@ test("沒選餐廳也能追蹤公車：自己輸入目的地", async () => {
   const on = pick(going, { option: trackRoute, board: new Date(2026, 11, 10, 18, 0).getTime(), lateMin: 0 }, going.from, new Date(2026, 11, 10, 17, 50).getTime());
   assert.deepEqual([on.stage, on.free, on.item.name, on.dineAt], ["leave", true, "甲地", null]);
 });
+
+test("首頁功能卡片的插圖會動：看得到才播，設定成減少動態效果就不動", () => {
+  const read = (f) => readFileSync(new URL(`../web/${f}`, import.meta.url), "utf8");
+  assert.match(read("home/page.js"), /IntersectionObserver/);
+  const [still, moving] = read("home/style.css").split("@media (prefers-reduced-motion: no-preference)");
+  assert.match(moving, /@keyframes/);
+  assert.doesNotMatch(still, /animation:/);
+  assert.equal(read("index.html").match(/<svg class="art"/g).length, 6);
+});

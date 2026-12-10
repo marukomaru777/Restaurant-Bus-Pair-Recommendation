@@ -67,6 +67,55 @@
 .art .tick { fill: none; stroke: #06131f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .art .caret { stroke: #4ea3ea; stroke-width: 2; }
 
+/* 動畫開始：插圖循環播放，看得到的卡片才動（home/page.js 加 .play）；不動的時候就是完整的圖 */
+.art .todo { fill: none; stroke: #4b6379; stroke-width: 2; }
+.busline { stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .play .glow { animation: glow 9s ease-in-out infinite alternate; }
+  @keyframes glow { from { transform: translate(-70px, -12px); } to { transform: translate(70px, 14px); } }
+  .play .in1 { animation: in1 7s infinite; }
+  @keyframes in1 { 0%, 10% { opacity: 0; transform: translateY(6px); } 14%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .play .in2 { animation: in2 7s infinite; }
+  @keyframes in2 { 0%, 18% { opacity: 0; transform: translateY(6px); } 22%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .play .in3 { animation: in3 7s infinite; }
+  @keyframes in3 { 0%, 26% { opacity: 0; transform: translateY(6px); } 30%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .play .in4 { animation: in4 7s infinite; }
+  @keyframes in4 { 0%, 34% { opacity: 0; transform: translateY(6px); } 38%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .play .in5 { animation: in5 7s infinite; }
+  @keyframes in5 { 0%, 42% { opacity: 0; transform: translateY(6px); } 46%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .play .in6 { animation: in6 7s infinite; }
+  @keyframes in6 { 0%, 50% { opacity: 0; transform: translateY(6px); } 54%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .play .in7 { animation: in7 7s infinite; }
+  @keyframes in7 { 0%, 58% { opacity: 0; transform: translateY(6px); } 62%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  /* 打字 */
+  .play .type1 { animation: type1 7s infinite; }
+  .play .type2 { animation: type2 7s infinite; }
+  .play .type3 { animation: type3 7s infinite; }
+  @keyframes type1 { 0%, 3% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(12, end); } 22%, 95% { clip-path: inset(-9px 0 -9px 0); opacity: 1; } 100% { clip-path: inset(-9px 0 -9px 0); opacity: 0; } }
+  @keyframes type2 { 0%, 22% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(8, end); } 38%, 95% { clip-path: inset(-9px 0 -9px 0); opacity: 1; } 100% { clip-path: inset(-9px 0 -9px 0); opacity: 0; } }
+  @keyframes type3 { 0%, 6% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(4, end); } 24%, 95% { clip-path: inset(-9px 0 -9px 0); opacity: 1; } 100% { clip-path: inset(-9px 0 -9px 0); opacity: 0; } }
+  .play .caretmove { animation: caretmove 7s infinite; }
+  .play .caret { animation: blink 1s step-end infinite; }
+  @keyframes caretmove { 0%, 6% { transform: translateX(-58px); animation-timing-function: steps(4, end); } 24%, 98% { transform: none; } 100% { transform: translateX(-58px); } }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* 按「是」 */
+  .play .press { transform-box: fill-box; transform-origin: center; animation: press 7s infinite; }
+  @keyframes press { 0%, 42%, 50%, 100% { transform: none; } 46% { transform: scale(.88); } }
+  /* 路網：公車從上車站開到下車站 */
+  .play .ride { animation: ride 7s infinite; }
+  .play .busmove { animation: busmove 7s infinite; }
+  @keyframes ride { 0%, 22% { stroke-dashoffset: 1; opacity: 0; } 23% { stroke-dashoffset: 1; opacity: 1; } 38%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes busmove { 0%, 20% { opacity: 0; transform: translateX(-42px); } 24% { opacity: 1; transform: translateX(-42px); } 38%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  /* 追蹤：車往前開，快到了跳提醒 */
+  .play .drive { animation: drive 7s infinite; }
+  .play .driver { animation: driver 7s infinite; }
+  .play .pop { transform-box: fill-box; transform-origin: center; animation: pop 7s infinite; }
+  @keyframes drive { 0%, 5% { stroke-dashoffset: 1; opacity: 0; } 6% { stroke-dashoffset: 1; opacity: 1; } 28%, 34% { stroke-dashoffset: .5; } 58%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes driver { 0%, 6% { transform: translateX(-160px); opacity: 1; } 28%, 34% { transform: translateX(-80px); } 58%, 95% { transform: none; opacity: 1; } 99% { transform: none; opacity: 0; } 100% { transform: translateX(-160px); opacity: 0; } }
+  @keyframes pop { 0%, 60% { opacity: 0; transform: scale(.7); } 64% { opacity: 1; transform: scale(1.1); } 67%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+}
+/* 動畫結束 */
+
 /* 使用教學：步驟像公車路線的站 */
 .howto { padding: 0 0 80px; }
 .howto h2 { margin: 0 0 24px; font-size: 1.6rem; }
