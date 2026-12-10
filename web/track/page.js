@@ -1,10 +1,10 @@
-// 追蹤頁：每秒更新畫面、每分鐘問一次 TDX 即時到站，該提醒就跳通知、響聲、震動。判斷都在 track.js。
+// 追蹤頁：每秒更新畫面、每分鐘問一次 TDX 即時到站，該提醒就跳通知（沒有聲音）。判斷都在 track.js。
 import { fetchDirect, fetchShops, fetchStations, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
 import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetHeight, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
 const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
@@ -32,7 +32,7 @@ let lastFind = 0, finding = 0;                       // 上次從現在位置查
 const opened = new Set(["preview"]);    // 展開了哪些；「大概的走法」一開始就展開
 let view = null;   // 地圖要對準的點
 let map = null, layer = null, mapped = "";
-let audio = null, worker = null, drawn = "";
+let worker = null, drawn = "";
 
 const now = () => (trip?.demo ? simNow : Date.now());
 const baseUrl = () => cfg.apiBase;
@@ -44,32 +44,28 @@ function setTrip(next) {
 }
 
 // ---------------- 提醒 ----------------
-function beep() {
-  if (!audio) return;
-  for (const at of [0, 0.35]) {
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.frequency.value = 880;
-    gain.gain.value = 0.2;
-    osc.connect(gain).connect(audio.destination);
-    osc.start(audio.currentTime + at);
-    osc.stop(audio.currentTime + at + 0.2);
-  }
-}
-
+/** 跳通知（沒有聲音）；沒開通知、或瀏覽器不支援，就在頁面上方跳出來，點一下關掉。 */
 function alertUser(text) {
-  beep();
-  navigator.vibrate?.([300, 150, 300]);
   document.title = `提醒：${text}`;
-  if (globalThis.Notification?.permission !== "granted") return;
-  const options = { body: text, tag: "bus", renotify: true };
+  if (globalThis.Notification?.permission !== "granted") return showToast(text);
+  const options = { body: text, tag: "bus", renotify: true, silent: true };
   if (worker) worker.showNotification("追蹤公車", options);
-  else try { new Notification("追蹤公車", options); } catch { /* 手機不支援就只有聲音和震動 */ }
+  else try { new Notification("追蹤公車", options); } catch { showToast(text); }
 }
 
-/** 使用者按下開始：通知、聲音、定位都要在這一下點擊裡要求。 */
+let toastTimer;
+function showToast(text) {
+  const box = $("toast");
+  box.textContent = text;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, 15000);
+  box.onclick = () => { box.hidden = true; };
+}
+
+/** 使用者按下開始：通知、定位都要在這一下點擊裡要求。 */
 async function start() {
   running = true;
-  try { audio = new AudioContext(); } catch { /* 沒有聲音也能用 */ }
   if (globalThis.Notification?.permission === "default") Notification.requestPermission().then(draw, () => {});
   navigator.serviceWorker?.register("sw.js").then(() => navigator.serviceWorker.ready).then((r) => (worker = r), () => {});
   navigator.wakeLock?.request("screen").catch(() => {});   // 螢幕先別暗掉，不然收不到提醒
@@ -103,7 +99,7 @@ async function poll() {
   const { asks, spread } = askOnce(groups, ASK_MAX);
   try {
     const { buses } = await liveArrivals(asks, { baseUrl: baseUrl() });
-    const spot = (b) => { const o = infoOf(legs[0]).others.find((x) => x.bus === b.bus); return o && { off: { lat: o.lat, lng: o.lng }, walk: o.walk, toward: o.toward }; };   // 別路車的下車站在哪、走到店幾分
+    const spot = (b) => { const o = infoOf(legs[0]).others.find((x) => x.bus === b.bus); return o && { off: { lat: o.lat, lng: o.lng }, walk: o.walk, toward: o.toward }; };   // 別路車的下車站在哪、走到目的地幾分
     const got = spread(buses.map((b) => ({ ...b, at: Date.now() })));
     if (trip?.stage === stage && trip.leg === leg && trip.plate === plate) {
       live = mine.length ? got.slice(0, mine.length).map((g, i) => (i ? g : g.map((b) => ({ ...b, ...spot(b) })))) : null;
@@ -243,7 +239,7 @@ function boardView(s, rows) {
   const late = s.problem?.kind === "late" && button("會晚到也沒關係", () => { choose({ board: s.busAt, lateMin: 99 }); tick(); });
   if (!boardFor) return late && !trip.demo ? [late] : [];
   const search = () => { findBoard(boardFor).then(draw); draw(); };   // 一條路線都沒有：重整就重新查路線
-  if (board === "loading") return [note(trip.stage === "ride" ? "正在搜尋下車後到餐廳的路線，最多約 1 分鐘…" : `正在查從${trip.from?.label ?? "你現在的位置"}到${trip.home ? trip.item.name : "餐廳"}的路線，已經 ${Math.floor((Date.now() - lastFind) / 5000) * 5} 秒。TDX 每分鐘只能查 5 次，額度用完要排隊，通常 1 分鐘內會好。`)];
+  if (board === "loading") return [note(trip.stage === "ride" ? "正在搜尋下車後到目的地的路線，最多約 1 分鐘…" : `正在查從${trip.from?.label ?? "你現在的位置"}到${trip.home ? trip.item.name : "餐廳"}的路線，已經 ${Math.floor((Date.now() - lastFind) / 5000) * 5} 秒。TDX 每分鐘只能查 5 次，額度用完要排隊，通常 1 分鐘內會好。`)];
   // 正在走的這條，和同一站只換第一班車的（已經列在上車站那裡了）
   const same = (a) => trip.stage === "leave" && a.from === trip.legs[0].from && a.legs?.slice(1).map((l) => l.bus).join() === trip.legs.slice(1).map((l) => l.bus).join();
   rows = rows.filter((a) => a.ok && !same(a) && (trip.demo || board?.live)).sort((a, b) => a.board - b.board);   // 只列到得了的，先來的排前面
@@ -252,7 +248,7 @@ function boardView(s, rows) {
     go.onclick = () => { choose(a); tick(); };
     return el("li", {}, whenPill(a.when), el("div", { class: "live-main" }, busName(a), el("strong", {}, a.from),
       (a.legs ?? []).slice(1).map((l) => el("div", { class: "meta" }, `轉乘 ${l.bus}：${hm(l.board)} 在${l.from}（${l.basis}）`)),
-      el("div", { class: "meta" }, `${hm(a.arrive)} 到店${a.lateMin ? `，晚 ${a.lateMin} 分` : ""}（${a.basis}）`)), go);
+      el("div", { class: "meta" }, `${hm(a.arrive)} 抵達${a.lateMin ? `，晚 ${a.lateMin} 分` : ""}（${a.basis}）`)), go);
   });
   const waitingLive = board && board.options.length > 0 && !board.live && !board.error;
   return [trip.stage !== "leave" && heading(trip.stage === "pick" ? `從${trip.from?.label ?? "現在位置"}出發的路線` : "其他路線", !trip.demo && Boolean(board), null, board?.options?.length ? undefined : search),
@@ -455,32 +451,104 @@ function drawMap(line, trip) {
   if (refit && all.length) { view = all; fitView(); }
 }
 
-/** 整條路線放進看得到的地方：上面要避開起訖點，下面要避開面板的圓角。 */
+/** 整條路線放進看得到的地方：上面要避開起訖點，下面要避開面板。 */
 function fitView() {
   const top = $("ends").hidden ? 24 : $("ends").offsetTop + $("ends").offsetHeight + 24;
-  if (view) map.fitBounds(view, { paddingTopLeft: [24, top], paddingBottomRight: [24, 44], maxZoom: 16, animate: false });
+  if (view) map.fitBounds(view, { paddingTopLeft: [24, top], paddingBottomRight: [24, (parseFloat($("sheet").parentElement.style.getPropertyValue("--sheet")) || 0) + 24], maxZoom: 16, animate: false });
 }
 
-/** 底部面板：平常最多佔 62%。拉把手改高度，點一下拉到最高／縮回；超過就疊在地圖和起訖點上面，地圖不跟著縮。 */
+/** 底部面板，像 Google 地圖：上滑 full（98%）、點一下把手 half（預設，最多 62%）、下滑 peek（只露出時間）。地圖在下面鋪滿整頁。 */
 function bindSheet() {
-  const sheet = $("sheet"), grip = $("grip"), page = sheet.parentElement;
-  const setHeight = (wanted) => {
-    const h = wanted && sheetHeight(wanted, page.clientHeight);
-    sheet.style.height = h ? `${h}px` : "";
-    page.classList.toggle("sized", Boolean(h));
-    page.classList.toggle("raised", h > page.clientHeight * 0.62);
+  const sheet = $("sheet"), grip = $("grip"), panel = $("panel"), page = sheet.parentElement;
+  const state = () => ["full", "peek"].find((c) => page.classList.contains(c)) ?? "half";
+  const setState = (name) => { for (const c of ["full", "peek"]) page.classList.toggle(c, c === name); };
+  let settling;
+
+  /** 滑到某個高度；停好之後高度交給 CSS，內容變多變少會自己調整。 */
+  const snap = (name) => {
+    const from = sheet.offsetHeight;
+    page.classList.remove("dragging", "sliding");
+    setState(name);
+    if (name !== "full") panel.scrollTop = 0;
+    sheet.style.height = "";
+    const to = sheet.offsetHeight;
+    sheet.style.height = `${from}px`;
+    sheet.getBoundingClientRect();   // 先套用起點的高度，才有滑動的動畫
+    page.classList.add("sliding");
+    sheet.style.height = `${to}px`;
+    clearTimeout(settling);
+    settling = setTimeout(() => { page.classList.remove("sliding"); sheet.style.height = ""; sheetMoved(); }, 280);
   };
-  let from = null, dragged = false;
-  grip.onpointerdown = (e) => { grip.setPointerCapture(e.pointerId); from = { y: e.clientY, h: sheet.offsetHeight }; dragged = false; };
-  grip.onpointermove = (e) => {
-    if (!from || (!dragged && Math.abs(e.clientY - from.y) < 5)) return;
-    dragged = true;
-    setHeight(from.h + from.y - e.clientY);
+
+  let drag = null, dragged = false;
+  const begin = (y, t) => { dragged = false; drag = { y, h: sheet.offsetHeight, last: [y, t], speed: 0, heights: null }; };
+  const move = (y, t) => {
+    if (!drag.heights) {   // 真的開始拉了：先量好三種高度
+      clearTimeout(settling);
+      page.classList.remove("sliding");
+      sheet.style.height = "";
+      const now = state(), heights = {};
+      for (const name of ["peek", "half", "full"]) { setState(name); heights[name] = sheet.offsetHeight; }
+      setState(now);
+      Object.assign(drag, { heights, scrolled: panel.scrollTop });
+      setState("half");                    // 拉的時候內容都露出來
+      page.classList.add("dragging");
+      panel.scrollTop = drag.scrolled;
+      dragged = true;
+    }
+    if (t > drag.last[1]) { drag.speed = (y - drag.last[0]) / (t - drag.last[1]); drag.last = [y, t]; }
+    sheet.style.height = `${Math.max(drag.heights.peek, Math.min(drag.heights.full, drag.h + drag.y - y))}px`;
   };
-  grip.onpointerup = grip.onpointercancel = () => { from = null; };
-  grip.onclick = () => { if (!dragged) setHeight(page.classList.contains("sized") ? 0 : page.clientHeight); dragged = false; };
+  const end = (t) => {
+    const d = drag;
+    drag = null;
+    if (d?.heights) snap(sheetSnap(sheet.offsetHeight, t - d.last[1] > 100 ? 0 : d.speed, d.heights));   // 停了一下才放開，不算滑
+  };
+
+  // 手機：整個面板都能滑。拉到最高時先捲內容，捲到頂再往下才收起來
+  // 畫面會定時重畫，手指按著的東西可能被換掉：事件綁在按到的那個元素上，換掉了也收得到
+  const touchMove = (e) => {
+    if (!drag || drag.scrolling) return;
+    const y = e.touches[0].clientY, dy = y - drag.y;
+    if (!drag.heights) {
+      if (Math.abs(dy) < 4) return;
+      if (state() === "full" && drag.inPanel && (dy < 0 || panel.scrollTop > 0)) return void (drag.scrolling = true);
+    }
+    if (e.cancelable) e.preventDefault();
+    move(y, e.timeStamp);
+  };
+  sheet.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1) return end(e.timeStamp);
+    begin(e.touches[0].clientY, e.timeStamp);
+    drag.inPanel = panel.contains(e.target);
+    const gone = new AbortController(), { signal } = gone;
+    e.target.addEventListener("touchmove", touchMove, { passive: false, signal });
+    for (const type of ["touchend", "touchcancel"]) e.target.addEventListener(type, (up) => { gone.abort(); end(up.timeStamp); }, { signal });
+  }, { passive: true });
+
+  // 電腦：拉把手
+  grip.onpointerdown = (e) => { if (e.pointerType === "mouse") { grip.setPointerCapture(e.pointerId); begin(e.clientY, e.timeStamp); } };
+  grip.onpointermove = (e) => { if (e.pointerType === "mouse" && drag && (drag.heights || Math.abs(e.clientY - drag.y) >= 5)) move(e.clientY, e.timeStamp); };
+  grip.onpointerup = grip.onpointercancel = (e) => { if (e.pointerType === "mouse") end(e.timeStamp); };
+
+  // 點一下把手回到預設大小；收起來時點面板哪裡都可以。拉完放開不算點
+  sheet.addEventListener("click", (e) => {
+    if (dragged) { e.stopPropagation(); e.preventDefault(); }
+    else if (state() === "peek" || e.target === grip) { e.stopPropagation(); snap("half"); }
+    dragged = false;
+  }, true);
+  new ResizeObserver(() => { if (!page.classList.contains("dragging") && !page.classList.contains("sliding")) sheetMoved(); }).observe(sheet);
+  return { open: () => { if (state() === "peek") snap("half"); } };
 }
-bindSheet();
+
+/** 面板高度變了：地圖的版權字樣和路線避開面板。拉到最高時蓋住地圖，不用調。 */
+function sheetMoved() {
+  const page = $("sheet").parentElement;
+  if (page.classList.contains("full")) return;
+  page.style.setProperty("--sheet", `${$("sheet").offsetHeight}px`);
+  if (map) fitView();
+}
+const sheet = bindSheet();
 
 function lineView(line) {
   if (!line) return [];
@@ -573,6 +641,7 @@ async function tick() {
     if (!alerted.has(key)) {
       alerted.add(key);
       alertUser(text);
+      sheet.open();   // 面板收起來時有提醒：打開來看
     }
     if (trip.demo && key.startsWith("miss") && !boardFor) findBoard(key);
   } else if (ready && s && !s.problem && boardFor && boardFor !== "manual") board = boardFor = null;
@@ -585,7 +654,7 @@ async function tick() {
   }
   if (trip.stage === "pick" && (!boardFor || (board?.at && Date.now() - board.at > REFIND_MS))) findBoard("manual").then(draw);
   if (board?.options && polledAt && (board.live || board.error) && (trip.stage === "pick" || (trip.stage === "ride" && boardFor === "miss"))) {
-    const best = choices().find((a) => a.ok);   // 先走最快到店的；還沒上車時其他路線列在下面，可以換
+    const best = choices().find((a) => a.ok);   // 先走最快抵達的；還沒上車時其他路線列在下面，可以換
     if (best) {
       const riding = trip.stage === "ride";
       choose(best);

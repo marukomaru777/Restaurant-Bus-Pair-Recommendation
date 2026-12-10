@@ -7,12 +7,18 @@ const TITLES = {
 const FIELDS = { context: "用餐情境", budget: "每人預算", dine_at: "訂位時間", walk: "單段步行上限", meal: "用餐時長" };
 const STATES = { T: "通過", U: "不確定", F: "不通過" };
 
+/** 訊息裡的店家代號換成店名，不給使用者看代號。 */
+function withNames(text, names) {
+  for (const [id, name] of Object.entries(names)) text = text.replaceAll(id, name);
+  return text.replace(/ext-[0-9a-z]+/g, "某家店");
+}
+
 /** 回傳 [{ title, detail, blocked }]；blocked 表示被護欄擋下、沒有執行。 */
 export function traceLines(trace) {
   const names = {};
   return trace.map((t) => {
     const title = TITLES[t.tool] || t.tool;
-    if (t.error) return { title, detail: `護欄擋下：${t.error}`, blocked: true };
+    if (t.error) return { title, detail: `護欄擋下：${withNames(t.error, names)}`, blocked: true };
     const r = t.result || {};
     let detail = "";
     if (t.tool === "retrieve_candidates") {

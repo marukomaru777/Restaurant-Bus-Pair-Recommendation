@@ -62,12 +62,12 @@ class ProtoTest(unittest.TestCase):
         assert check_route(ends("18:55"), 10, dep, now=datetime(2026, 11, 20, 18, 40)) == (F, "要 18:30 出發，已經來不及")
         assert check_route(ends("18:55"), 10, dep, now=datetime(2026, 11, 20, 18, 20))[0] == T
         assert combine([T, U, T]) == U and combine([T, U, F]) == F and combine([T, T]) == T  # 有 U 無 F
-        # D033：加權分數過門檻就推薦；情境查不到扣得少，其他項查不到還是暫定；有 F 一律排除
+        # D033：加權分數過門檻就推薦；情境查不到扣得少，其他項查不到還是暫定；程式查的有 F 一律排除；情境是 AI 判的，F 只降成暫定
         from proto import match, verdict
         six = {k: (T, "") for k in ("情境", "預算", "交通", "上車", "轉乘", "營業")}
         assert match(six) == 1 and verdict(six) == T
         assert verdict({**six, "情境": (U, "評論沒提到")}) == T and 0.85 <= match({**six, "情境": (U, "")}) < 1
-        assert verdict({**six, "營業": (U, "")}) == U and verdict({**six, "情境": (F, "")}) == F and verdict({**six, "交通": (F, "")}) == F
+        assert verdict({**six, "營業": (U, "")}) == U and verdict({**six, "情境": (F, "")}) == U and verdict({**six, "交通": (F, "")}) == F
         assert verdict({**six, "情境": (U, ""), "預算": (U, "")}) == U
         five = {k: v for k, v in six.items() if k != "情境"}                            # 對照組沒有情境這項：照舊全 T 才過
         assert verdict(five) == T and all(verdict({**five, k: (U, "")}) == U for k in five)
@@ -234,6 +234,15 @@ class ProtoTest(unittest.TestCase):
         assert check_hours([["12:00", "20:55"]], six, 90, slack=20)[0] == F
         assert check_hours([["20:00", "23:00"]], six, 90, slack=20) == (T, "19:46 到，20:00 才開，等 14 分（緩衝內）")
         assert check_hours([["12:00", "21:30"]], six, 90, slack=20)[1] == "19:46 到、21:16 吃完，21:30 打烊前"
+        # 宵夜：半夜還在前一天的營業時段裡（17:00–02:00）也算有開；前一天公休或早就打烊就不算
+        half = datetime(2026, 11, 20, 0, 10)
+        assert check_hours([["17:00", "02:00"]], half, 90, night=[["17:00", "02:00"]]) == (T, "00:10 到、01:40 吃完，02:00 打烊前")
+        assert check_hours([["17:00", "02:00"]], half, 90)[0] == F and check_hours([["11:00", "14:00"]], half, 90, night=[["11:00", "14:00"]])[0] == F
+        assert check_hours([["17:00", "02:00"]], half.replace(hour=3), 90, night=[["17:00", "02:00"]])[0] == F
+        assert check_hours([["00:00", "00:00"]], half, 90, closed=[half.weekday()], night=[["17:00", "02:00"]])[0] == T   # 今天公休，昨晚開到兩點
+        owl = {"structured": [{"start": "T170000", "duration": "PT09H00M", "recurrence": "FREQ:DAILY;BYDAY:TH"}]}
+        from proto import fill_hours
+        assert fill_hours({}, [owl], half)[0]["night_hours"] == [["17:00", "02:00"]]    # 11/20 是週五，前一天週四有開
         # 即時到站看板：同一站名兩個方向都有車，用「上車站排在下車站前面」決定方向
         def n1(stop, direction, seq, **kw):
             return {"RouteName": {"Zh_tw": "89"}, "StopName": {"Zh_tw": stop}, "Direction": direction, "StopSequence": seq,

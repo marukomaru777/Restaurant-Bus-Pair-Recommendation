@@ -52,8 +52,11 @@ export const choosing = (trip) => trip.stage === "leave" && !trip.picked && !tri
 /** 換出發地（from：{ label, lat, lng }，null＝你的位置）：還沒開始或還沒上車都可以換，換了就重新選路線。 */
 export const setFrom = (trip, from) => ({ ...trip, from, stage: "pick", leg: 0, picked: false, next: null, note: null });
 
-/** 底部面板的高度（px）：最高留一條地圖，最矮放得下標題和按鈕。 */
-export const sheetHeight = (wanted, page) => Math.max(170, Math.min(Math.round(page * 0.98), wanted));
+/** 放開面板後停在哪：快速上滑 → full（98%）、快速下滑 → peek（只露出時間）；慢慢拉就停在最近的高度。speed：每毫秒幾 px，往上是負的。 */
+export function sheetSnap(height, speed, heights) {
+  if (Math.abs(speed) > 0.3) return speed < 0 ? "full" : "peek";
+  return Object.keys(heights).sort((a, b) => Math.abs(heights[a] - height) - Math.abs(heights[b] - height))[0];
+}
 
 /** 換目的地（item：店家，或自己搜尋的地點 { id, name, to }；null＝原本追蹤的餐廳）。訂位時間只有原本的餐廳有。 */
 export function setTo(trip, item) {
@@ -155,7 +158,7 @@ function catchAny(leg, lives, ready, strict) {
 }
 
 /** waitMax：轉乘最多等幾分鐘；next：已經說好要轉乘的那台車，接得到就不換。
- *  一段一段接下去：每班車的即時到站、到下車站的時間、走路，算出接不接得到和幾點到店。first：第一段已經確定的 { board, off, basis }。 */
+ *  一段一段接下去：每班車的即時到站、到下車站的時間、走路，算出接不接得到和幾點抵達。first：第一段已經確定的 { board, off, basis }。 */
 export function journey(legs, lastWalk, lives, start, first = null, waitMax = Infinity, next = null) {
   const out = [];
   let t = start;
@@ -278,7 +281,7 @@ export function status(trip, lives, now, distM = null) {
     const detail = byPlate ? `${trip.plate} 再 ${minutesLeft(left, 0)} 分到${leg.to}（即時）` : distM != null ? `離${leg.to}還有 ${distM < 1000 ? `${Math.round(distM / 50) * 50} 公尺` : `${(distM / 1000).toFixed(1)} 公里`}` : `照班表大約還有 ${minutesLeft(left, 0)} 分`;
     const go = outlook(trip, lives, now);
     if (go.fail && !soon) return out("轉乘會接不到", `${detail}；${go.fail}`, { key: `miss${trip.leg}-t`, text: go.fail }, { problem: { kind: "transfer", text: go.fail } });
-    if (trip.note && !soon) return out(`在 ${leg.bus} 車上，到${leg.to}下車`, `${detail}；${trip.note}`, { key: `swap-${trip.note}`, text: trip.note });
+    if (trip.note && !soon) return out(`在 ${leg.bus} 車上，到${leg.to}下車`, `${detail}；${trip.note}`, { key: `swap${trip.leg}`, text: trip.note });
     return out(soon ? `下一站下車：${leg.to}` : `在 ${leg.bus} 車上，到${leg.to}下車`, detail, soon ? { key: `off${trip.leg}`, text: `下一站${leg.to}，準備下車` } : null);
   }
   const bus = busAt(trip, live, now, distM);
@@ -286,7 +289,7 @@ export function status(trip, lives, now, distM = null) {
   const walk = Math.ceil(walkLeft(trip, now, distM));
   const more = { basis: bus.basis, busAt: bus.ms, problem };
   const detail = `${leg.bus}${leg.headsign ? ` 往${leg.headsign}` : ""}，${hm(bus.ms)} 到${leg.from}（${bus.basis}）`;
-  if (problem) return out(problem.kind === "late" ? "會遲到" : problem.kind === "transfer" ? "轉乘會接不到" : problem.kind === "none" ? "這路車沒有了" : "趕不上這班車", problem.text, { key: `miss${trip.leg}-${leg.boardAt}`, text: problem.text }, more);
+  if (problem) return out(problem.kind === "late" ? "會遲到" : problem.kind === "transfer" ? "轉乘會接不到" : problem.kind === "none" ? "這路車沒有了" : "趕不上這班車", problem.text, { key: `miss${trip.leg}-${leg.bus}-${problem.kind}`, text: problem.text }, more);
   const mins = minutesLeft(bus.ms, now);
   const title = mins < 1 ? `${leg.bus} 即將進站` : mins < 60 ? `${leg.bus} 再 ${mins} 分到${leg.from}` : `${leg.bus} ${hm(bus.ms)} 到${leg.from}`;
   if (trip.stage === "leave") {
@@ -379,7 +382,7 @@ export function withDirect(options, othersOf) {
   return out;
 }
 
-/** 現在出發的各種搭法→ 搭得到的排前面、早到店的先；搭不到的也列，ok 是 false、why 是原因。
+/** 現在出發的各種搭法→ 搭得到的排前面、早抵達的先；搭不到的也列，ok 是 false、why 是原因。
  *  lives：每個搭法、每一段公車的 /live 結果（null＝還在查）；只有一段時也可以直接給那一筆。start：從哪個時刻開始（車上是下車的時刻）。 */
 export function alternatives(options, lives, now, dineAt, start = now) {
   return options.map((option, i) => {
@@ -408,7 +411,7 @@ export function simLive(trip, now) {
   return { minutes: minutes >= 1 ? Math.floor(minutes) : null, status: minutes >= 1 ? null : "即將進站", time: null, at: minutes >= 1 ? trip.legs[trip.leg].boardAt - Math.floor(minutes) * MIN : now };
 }
 
-/** 模擬的人：提醒後自動出門、上車、下車、走到店。 */
+/** 模擬的人：提醒後自動出門、上車、下車、走到目的地。 */
 export function demoStep(trip, now) {
   const leg = trip.legs[trip.leg];
   if (trip.stage === "leave" && now >= leg.boardAt - (leg.walk + 1) * MIN) return advance(trip, "left", now);

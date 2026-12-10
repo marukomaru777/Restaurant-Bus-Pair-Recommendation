@@ -197,6 +197,8 @@ test("Agent 過程轉成給人看的步驟；護欄擋下的步驟標示出來",
   const read = traceLines([{ tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "R1", name: "A", reviews: [] }], notes: ["程式先排除 3 家：停業 3"] } }]);
   assert.equal(read[0].detail, "讀了 1 家的評論，由 AI 挑選｜程式先排除 3 家：停業 3");   // AI 自己挑時不把上百家店名列出來
   assert.ok(lines[1].blocked && lines[1].detail.includes("要先召回"));
+  const again = traceLines([{ tool: "retrieve_candidates", args: {}, result: { candidates: [{ id: "ext-a1", name: "A" }] } }, { tool: "check_restaurants", args: {}, error: "ext-a1、ext-b2 已經查過" }]);
+  assert.equal(again[1].detail, "護欄擋下：A、某家店 已經查過");   // 店家代號不給使用者看
   assert.equal(lines[2].detail, "A 通過、B 不通過");   // 用召回時的店名
   assert.equal(lines[3].detail, "改 19:15？（提議：訂位時間 → 2026-12-10T19:15）");
   assert.equal(lines[4].detail, "同意（已套用，重新召回與查核）");
@@ -706,14 +708,19 @@ test("現在出發的查詢：leave_at 送給後端，結果不寫訂位時間",
   }
 });
 
-test("面板：拉到最高幾乎蓋滿（只留一條地圖），往下拉還留得下標題和按鈕", async () => {
-  const { sheetHeight } = await import("../web/track/track.js");
-  assert.equal(sheetHeight(9999, 852), 835);   // 最高：畫面的 98%
-  assert.equal(sheetHeight(500, 852), 500);
-  assert.equal(sheetHeight(20, 852), 170);
+test("面板像 Google 地圖：快速上滑到 98%、快速下滑只露出時間；慢慢拉就停在最近的高度", async () => {
+  const { sheetSnap } = await import("../web/track/track.js");
+  const heights = { peek: 80, half: 528, full: 835 };
+  assert.equal(sheetSnap(560, -1, heights), "full");   // 速度：每毫秒幾 px，往上是負的
+  assert.equal(sheetSnap(700, 1, heights), "peek");
+  assert.equal(sheetSnap(760, 0.1, heights), "full");
+  assert.equal(sheetSnap(500, 0.1, heights), "half");
+  assert.equal(sheetSnap(150, -0.1, heights), "peek");
   const css = readFileSync(new URL("../web/track/style.css", import.meta.url), "utf8");
   const z = (rule) => Number(css.match(new RegExp(`${rule} \\{[^}]*z-index: (\\d)`))[1]);
   assert.ok(z("#sheet") > z("\\n\\.ends"));   // 拉高時蓋住起訖點
+  assert.match(css, /#map \{[^}]*position: absolute; inset: 0/);   // 地圖鋪滿整頁，在面板下層
+  assert.match(css, /\.full #sheet \{[^}]*height: 98%/);
 });
 
 test("追蹤頁只留圓形箭頭重整，沒有「重新查路線」「搜尋從現在位置出發的路線」按鈕", () => {
@@ -808,6 +815,22 @@ test("路線寫出建議幾點出發、訂位幾點；早到的話從訂位時�
   assert.equal(route.dine, res.request.dine_at.slice(11, 16));
   assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: "19:00" }), "建議 18:32 出發，18:53 到（訂位 19:00）");
   assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: null }), "18:32 出發，18:53 到");
+});
+
+test("提醒只跳通知、沒有聲音；同一件事時間變了也不重複提醒；首頁不放真實店名", async () => {
+  const { makeTrip, status } = await import("../web/track/track.js");
+  const page = readFileSync(new URL("../web/track/page.js", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /AudioContext|beep|vibrate/);
+  assert.match(page, /silent: true/);
+  const t = makeTrip(trackItem, trackRoute, trackPlan), later = { ...t, legs: t.legs.map((l) => ({ ...l, boardAt: l.boardAt + 60000 })) };
+  const key = (trip, at) => status(trip, null, clock(at)).alert.key;
+  assert.equal(key(t, "18:55"), key(later, "18:56"));   // 即時到站每分鐘都會改發車時間，還是同一班趕不上
+  assert.doesNotMatch(readFileSync(new URL("../web/index.html", import.meta.url), "utf8"), /祥戎華/);
+});
+
+test("追蹤的目的地不一定是餐廳：字樣用抵達、目的地", () => {
+  const page = readFileSync(new URL("../web/track/page.js", import.meta.url), "utf8").replace(/\/\/.*|\/\*\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(page, /到店|下車後到餐廳/);
 });
 
 test("首頁：介紹功能，連到推薦和追蹤公車；兩頁都能回首頁", () => {

@@ -539,7 +539,7 @@ def agent_json(session_id, s, out, offline):
         "trace": [{k: v for k, v in t.items() if k != "_model" and not (k == "result" and t["tool"] == "finish")}
                   for t in out["trace"]],
         **({k: [item_json(x) for x in out[k]] for k in ("recommended", "uncertain", "rejected")} if done else {}),
-        "notes": found + (["offline：所有店套用同一份路線樣本，交通結果不是真的"] if offline else [])
+        "notes": ([s.why_none] if done and s.why_none and not out["recommended"] else []) + found + (["offline：所有店套用同一份路線樣本，交通結果不是真的"] if offline else [])
                  + ([no_match(s)] if done and not any(out[k] for k in ("recommended", "uncertain", "rejected")) else []),
     }
 

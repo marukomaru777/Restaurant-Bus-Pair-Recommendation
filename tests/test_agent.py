@@ -118,7 +118,7 @@ class AgentTest(unittest.TestCase):
         assert s.checked["近"]["rel"] == 0.8 and s.checked["近"]["quote"] == "【料理風味】近的湯很好喝"
         assert s.checked["遠"]["rel"] == 0.2 and s.checked["遠"]["quote"] is None
         assert s.checked["近"]["style"] == "保守" and s.checked["遠"]["style"] == "大膽"
-        # 驗證 agent：AI 判斷情境（T／F／U），成為多出來的一項查核；F 不查公車，U 進暫定，T 要有對得上的引文
+        # 驗證 agent：AI 判斷情境（T／F／U），成為多出來的一項查核；F 列暫定，T 要有對得上的引文
         calls, asked_bus = [], []
 
         def judge(context, picked):
@@ -137,7 +137,7 @@ class AgentTest(unittest.TestCase):
         assert [(c, sorted(ids)) for c, ids in calls] == [("晚餐", sorted(["近", "遠", "價格不明", "漏掉"]))]
         said = {x["id"]: (x["state"], x["checks"]["情境"]) for x in out["results"]}
         assert said["近"] == ("T", "T 評論說湯好喝「湯很好喝」"), said
-        assert said["遠"] == ("F", "F 不是晚餐") and "遠" not in asked_bus          # 情境不符就不浪費 TDX
+        assert said["遠"] == ("U", "F 不是晚餐") and "遠" in asked_bus              # 情境是 AI 判的：不符合也不直接淘汰，列暫定
         assert said["價格不明"][1].startswith("U ") and said["價格不明"][0] == "U"   # 引文對不上：不能當成通過
         assert said["漏掉"][0] == "T" and said["漏掉"][1].startswith("U ") and "沒有判斷" in said["漏掉"][1]   # D033：只有情境查不到，加權分數還在門檻以上
         ranked = checked_by_ai.results()["recommended"]
@@ -148,6 +148,12 @@ class AgentTest(unittest.TestCase):
             raise AssertionError("有店通過時應該直接 finish")
         except GuardrailError as e:
             assert "finish" in str(e)
+        # 半夜：沒有一家確定有開時說明原因，也不逼模型一輪一輪再挑（都查不到營業時間，不可能通過）
+        late = Session({**query, "context": "宵夜", "budget": 200, "dine_at": "2026-11-20T04:00"}, [*shops, *[place(f"不明{i}", hours=None, geo_source="here") for i in range(6)]], proto.plans_offline, selection="llm", verify=lambda *a: [])
+        why = "04:00 沒有查得到營業中的店，剩下 6 家查不到營業時間，最多只能列為暫定"
+        assert why in late.retrieve_candidates()["notes"] and late.why_none == why
+        late.check_restaurants(picks=[{"id": "不明0", "fit": "高", "quote": "", "style": "保守"}])
+        assert late.finish()["recommended"] == []
         # AI 說 T 也推翻不了程式的判定：超出步行上限照樣不通過
         strict = Session({**query, "context": "晚餐", "budget": 200, "walk": 1}, shops, proto.plans_offline, selection="llm", verify=judge)
         strict.retrieve_candidates()

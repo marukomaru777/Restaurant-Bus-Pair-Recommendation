@@ -1,6 +1,6 @@
 """選餐 agent（D019、D029）：提案 agent 從候選挑店，驗證 agent 判斷情境並用程式查硬條件。
 
-語言模型決定下一步呼叫哪個工具，判定與分數只由程式工具產生；驗證 agent 只多一項「情境」，推翻不了程式的判定（情境 T 也救不回其他項的 F、U）。
+語言模型決定下一步呼叫哪個工具，判定與分數只由程式工具產生；驗證 agent 只多一項「情境」，推翻不了程式的判定（情境 T 也救不回其他項的 F、U，情境 F 只降成暫定）。
 
 護欄（程式強制，不靠提示詞）：
 - 先召回情境再查交通（D002）：沒召回過不能查公車，只能查召回到的店。
@@ -91,6 +91,7 @@ class Session:
         self.get_plans, self.get_eta = get_plans, get_eta
         self.candidates = None        # 最近一次召回：{id: {"score", "quote"}}
         self.checked = {}             # id → proto.recommend 的單店結果
+        self.why_none = None          # 這個時間沒有確定有開的店：原因
         self.urged = 0   # 已在第幾輪後催過再挑
         self.rounds = 0               # 已查核幾輪（每次 check_restaurants 算一輪）
         self.trace = []
@@ -124,7 +125,7 @@ class Session:
             why = ("停業" if shop.get("closed") else "沒有座標" if shop.get("lat") is None
                    else "超出預算" if proto.check_budget(shop.get("price"), self.query["budget"])[0] == proto.F
                    else "來不及用餐" if proto.check_hours(shop.get("hours"), dine_at, self.query["meal"],
-                                                        shop.get("closed_weekdays", ()), proto.setting("defaults", "time_slack_min"))[0] == proto.F else None)
+                                                        shop.get("closed_weekdays", ()), proto.setting("defaults", "time_slack_min"), shop.get("night_hours", ()))[0] == proto.F else None)
             if why:
                 dropped[why] += 1
                 continue
@@ -139,6 +140,12 @@ class Session:
         self.candidates = {c["id"]: {"score": 0.0, "quote": None} for c in out}   # 分數等模型挑店時才有
         n = sum(dropped.values())
         notes = [f"程式先排除 {n} 家：" + "、".join(f"{k} {v}" for k, v in dropped.items() if v)] if n else []
+        # 留下來的店都查不到營業時間：不可能通過，說清楚原因，也不用一輪一輪再挑
+        looked = {r["id"] for r in self.restaurants if r.get("geo_source")}   # 已經查過店家資料的，之後也不會再補
+        unknown = out and all(not c["hours"] and c["id"] in looked for c in out)
+        self.why_none = f"{dine_at:%H:%M} 沒有查得到營業中的店，剩下 {len(out)} 家查不到營業時間，最多只能列為暫定" if unknown else None
+        if self.why_none:
+            notes.append(self.why_none)
         if self.direct:
             source, rides = self.direct(at)
             for c in out:
@@ -204,11 +211,11 @@ class Session:
         if len(ids) > setting("agent", "per_round"):
             raise GuardrailError(f"一輪最多查 {setting('agent', 'per_round')} 家，請挑情境分數最高的幾家")
         if bad := [i for i in ids if i not in self.candidates]:
-            raise GuardrailError(f"{bad} 不在這次召回的候選裡，不能查（D002）")
+            raise GuardrailError(f"{'、'.join(bad)} 不在這次召回的候選裡，不能查（D002）")
         if self.rounds >= setting("agent", "max_rounds"):
             raise GuardrailError(f"已經查核 {setting('agent', 'max_rounds')} 輪，不能再查；請用 ask_user 提替代方案，或 finish")
         if again := [i for i in ids if i in self.checked]:
-            raise GuardrailError(f"{again} 已經查過，請從候選清單換其他還沒查過的店")
+            raise GuardrailError(f"{'、'.join(again)} 已經查過，請從候選清單換其他還沒查過的店")
         if len(set(self.checked) | set(ids)) > setting("agent", "max_checks"):
             raise GuardrailError(f"一次查詢最多查 {setting('agent', 'max_checks')} 家公車（TDX 每分鐘 5 次），請用已查的結果 finish")
         dine_at = datetime.fromisoformat(self.query["dine_at"])
@@ -231,7 +238,7 @@ class Session:
         passed = sum(x["state"] == proto.T for x in self.checked.values())
         short = setting("defaults", "recall_k") - passed
         rest = len(set(self.candidates or ()) - set(self.checked))
-        if self.selection != "llm" or not self.checked or short <= 0 or not rest or self.rounds >= setting("agent", "max_rounds") or self.urged == self.rounds:
+        if self.why_none or self.selection != "llm" or not self.checked or short <= 0 or not rest or self.rounds >= setting("agent", "max_rounds") or self.urged == self.rounds:
             return
         self.urged = self.rounds
         raise GuardrailError(f"目前 {passed} 家通過，還差 {short} 家；候選裡還有 {rest} 家沒挑過，請從裡面再挑符合情境的店查核。真的沒有符合的，才再呼叫一次")
@@ -320,7 +327,8 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的提案 agent。�
 流程與原則：
 1. 先 retrieve_candidates。程式已排除停業、超出預算、來不及用餐的店，其餘每家都附上評論、價位與距離，由你讀完後自己挑。
 2. 挑店看整體語意，不是找一樣的字：
-   - 使用者只說時段（早餐、晚餐、宵夜、隨便吃）→ 挑當那一餐吃得飽的；正餐不要挑飲料、甜點、單賣麵包蛋糕的店。
+   - 使用者只說時段（早餐、晚餐、隨便吃）→ 挑當那一餐吃得飽的；正餐不要挑飲料、甜點、單賣麵包蛋糕的店。
+     宵夜（消夜）→ 正餐、小吃、炸物、滷味、甜湯都可以，評論不用寫到「宵夜」；只賣飲料的放後面。有沒有開由程式查。
    - 說場合（約會、慶生、聚餐）→ 看氣氛、座位、份量是否合適，小吃攤通常不適合約會。
    - 情境用「、」列了好幾個（例如「約會、慶生」）→ 優先挑同時適合的，不夠再挑只符合其中一個的。
    - 說食物或料理 → 店名或評論要明確寫到有賣那種東西（同義詞可以，例如「鍋物」算「火鍋」）。
@@ -342,7 +350,7 @@ SYSTEM_INSTRUCTION = """你是臺中公車餐廳推薦系統的提案 agent。�
      依情境決定怎麼大膽，例如約會可以是有個性的小酒館，一個人的晚餐可以是沒吃過的異國小吃；不能為了大膽而不合情境。
    每家附 fit（情境符合程度：高、中、低）與 quote（支持的評論，逐字複製 4–40 字；沒有相關評論就空字串）。
    驗證 agent 會先判斷情境符不符合，程式再查公車並判定預算、步行、上車、轉乘、營業（T 通過、U 查不到、F 不符）。
-   情境被判 F 或 U 的店等於退回給你，下一輪換評論依據更明確的店，不要換成同一類的店。
+   情境被判 F 的店等於退回給你，下一輪換評論依據更明確的店，不要換成同一類的店。情境 U 只是評論沒寫，不影響通過。
 4. 目標是 %d 家全部通過（T）。通過的會保留；還不夠就從沒查過的候選再挑一輪，滿了就 finish。結果與排序由程式決定，你不能改。
    候選裡真的沒有符合情境的店了，才可以不滿就結束，不要硬湊；最多查 3 輪（程式會擋），同一家不能重查，每輪一樣 3 保守 2 大膽。
 5. 都沒有通過時，看 F 與 U 的原因，用 ask_user 向使用者提出一個具體的替代方案並說明原因，例如：
@@ -372,7 +380,8 @@ VERIFY_INSTRUCTION = """你是臺中公車餐廳推薦系統的驗證 agent。�
 - U：評論沒有足夠的依據，看不出符不符合。寧可判 U，不要猜。
 判斷方式：
 - 食物或料理：店名或評論要寫到有賣（同義詞可以）。
-- 時段（早餐、午餐、晚餐、宵夜）：看得出賣的是吃得飽的正餐就判 T，引用寫到餐點的店名或評論；只賣飲料甜點判 F。
+- 宵夜（消夜）：看得出賣的是吃的（正餐、小吃、炸物、甜湯都算）就判 T，引用寫到餐點的店名或評論，不必寫到「宵夜」；只賣飲料判 F。
+- 時段（早餐、午餐、晚餐）：看得出賣的是吃得飽的正餐就判 T，引用寫到餐點的店名或評論；只賣飲料甜點判 F。
 - 場合（約會、慶生、聚餐）：看評論寫到的氣氛、座位、份量或用途。只寫好吃、沒寫到這些，判 U。
   不必出現「約會」「聚餐」這幾個字：例如寫裝潢典雅、浪漫、有包廂可以支持約會或慶生，寫份量大、適合分食、座位多可以支持聚餐。
 - 情境用「、」列了好幾個時，符合其中一個就可以判 T。

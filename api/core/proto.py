@@ -172,6 +172,8 @@ def fill_hours(shop, opening_hours, depart):
     out = {**shop}
     if shop.get("hours"):
         return out, []
+    if night := [x for x in hours_on(opening_hours, depart - timedelta(days=1))[0] or [] if x[1] <= x[0]]:
+        out["night_hours"] = night   # 前一天開過午夜的：半夜用餐可能還在這段裡
     spans, closed = hours_on(opening_hours, depart)
     if closed:
         out["closed_weekdays"] = sorted(set(shop.get("closed_weekdays") or []) | {depart.weekday()})
@@ -464,19 +466,16 @@ def check_budget(price, budget, cap_only=False):
 WEEK = "一二三四五六日"
 
 
-def check_hours(hours, arrive, meal_min, closed=(), slack=0):
+def check_hours(hours, arrive, meal_min, closed=(), slack=0, night=()):
     """hours：當天營業時段 [["11:30","14:00"],["17:30","21:00"]]；closed：公休星期（0=週一）。
     打烊早於開店視為跨午夜（17:00–00:00）。slack：早到或晚離幾分鐘內仍算可以（時間都是大約）。
-    ponytail: 凌晨到店算前一天時段的情況不處理。"""
-    if not hours:
-        return U, "缺營業時間"
-    if arrive.weekday() in closed:
-        return F, f"週{WEEK[arrive.weekday()]}公休"
+    night：前一天的營業時段；跨午夜的（17:00–02:00）凌晨還算有開。"""
     leave = arrive + timedelta(minutes=meal_min)
     # 說明欄常寫 24:00，strptime 不收，當成 00:00（下面會視為跨午夜）
     at = lambda h: datetime.combine(arrive.date(), datetime.strptime(h.replace("24:00", "00:00"), "%H:%M").time())
-    spans = []
-    for o, c in hours:
+    spans = [(o, c, at(o) - timedelta(days=1), at(c)) for o, c in night if at(c) <= at(o)]
+    shut = arrive.weekday() in closed
+    for o, c in () if shut else hours or ():
         open_t, close_t = at(o), at(c)
         spans.append((o, c, open_t, close_t + timedelta(days=1) if close_t <= open_t else close_t))
     for o, c, open_t, close_t in spans:
@@ -489,6 +488,10 @@ def check_hours(hours, arrive, meal_min, closed=(), slack=0):
             if late > 0:
                 return T, f"{arrive:%H:%M} 到、{max(arrive, open_t) + timedelta(minutes=meal_min):%H:%M} 吃完，比 {c} 打烊晚 {late} 分（緩衝內），用餐抓短一點"
             return T, f"{arrive:%H:%M} 到，{o} 才開，等 {wait} 分（緩衝內）"
+    if shut:
+        return F, f"週{WEEK[arrive.weekday()]}公休"
+    if not hours:
+        return U, "缺營業時間"
     return F, f"{arrive:%H:%M} 到、{leave:%H:%M} 吃完，不在營業時段 {'、'.join(f'{o}–{c}' for o, c in hours)} 內"
 
 
@@ -602,9 +605,11 @@ def match(checks):
 
 
 def verdict(checks):
-    """有一項不符合（F）就是 F；沒有的話，加權分數過門檻就算通過，不用每項都查得到（D033）。"""
-    if any(c[0] == F for c in checks.values()):
+    """程式查的有一項不符合（F）就是 F；情境是 AI 判的，不符合不直接淘汰，只降成暫定。沒有 F 的話，加權分數過門檻就算通過，不用每項都查得到（D033）。"""
+    if any(c[0] == F for k, c in checks.items() if k != "情境"):
         return F
+    if checks.get("情境", (T,))[0] == F:
+        return U
     return T if match(checks) >= setting("checks", "pass_score") else U
 
 
@@ -643,8 +648,8 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
     # 模組 6 粗篩：預算、營業已確定不符的不查 TDX，也不佔召回名額 K
     for r in relevant:
         budget = check_budget(r.get("price"), args.budget, cap_only)
-        hours = check_hours(r.get("hours"), dine, args.meal, r.get("closed_weekdays", ()), slack)
-        if F in (budget[0], hours[0], *(c[0] for c in fit(r).values())):
+        hours = check_hours(r.get("hours"), dine, args.meal, r.get("closed_weekdays", ()), slack, r.get("night_hours", ()))
+        if F in (budget[0], hours[0]):
             results.append(dict(**tag(r), state=F,
                                 checks={**fit(r), "預算": budget, "交通": (U, "未查（其他條件已不符）"), "營業": hours}))
         elif len(cands) < args.k:
@@ -670,7 +675,7 @@ def recommend(args, restaurants, get_plans, get_eta=lambda route_name, depart: N
             checks = {**fit(r), "預算": budget, "交通": check_route(route, args.walk, meet, setting("defaults", "late_max_min"), now),
                       "上車": tuple(aboard),
                       "轉乘": check_transfers(route, setting("defaults", "transfer_buffer_min"), setting("defaults", "max_transfers")),
-                      "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack)}
+                      "營業": check_hours(r.get("hours"), max(arrive, meet), args.meal, r.get("closed_weekdays", ()), slack, r.get("night_hours", ()))}
             state = verdict(checks)
             s = match(checks) - 1 + score(hits[r["id"]]["score"], r.get("price"), None if cap_only else args.budget, transit_burden(route, meet)) if state == T else None
             options.append((state, route["travel_time"], checks, route, s, arrive > meet, basis))
