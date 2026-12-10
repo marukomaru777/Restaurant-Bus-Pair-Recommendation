@@ -1,4 +1,4 @@
-/* data-theme 由 index.html 開頭的 script 設定（預設跟隨系統），右上角按鈕切換 */
+/* data-theme 由 index.html 開頭的 script 設定（預設淺色），右上角按鈕切換 */
 :root {
   color-scheme: light;
   /* 方向 A 訊息風淺色（使用者選定，取代墨綠米白）：藍色使用者泡泡、淺灰 AI 泡泡、白底 */

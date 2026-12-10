@@ -739,3 +739,16 @@ test("路線寫出建議幾點出發、訂位幾點；早到的話從訂位時�
   assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: "19:00" }), "建議 18:32 出發，18:53 到（訂位 19:00）");
   assert.equal(routeLine({ start: "18:32", arrive: "18:53", dine: null }), "18:32 出發，18:53 到");
 });
+
+test("外觀：預設淺色，不跟隨系統；按過切換才用記住的選擇", async () => {
+  const html = readFileSync(new URL("../web/index.html", import.meta.url), "utf8");
+  const script = html.match(/<script>([\s\S]*?localStorage\.getItem\("theme"\)[\s\S]*?)<\/script>/)[1];
+  const themeWhen = (getItem) => {
+    const document = { documentElement: { dataset: {} } };
+    new Function("document", "localStorage", "matchMedia", script)(document, { getItem }, () => ({ matches: true }));   // 系統是深色
+    return document.documentElement.dataset.theme;
+  };
+  assert.equal(themeWhen(() => null), "light");
+  assert.equal(themeWhen(() => "dark"), "dark");
+  assert.equal(themeWhen(() => { throw new Error("無痕模式"); }), "light");
+});
