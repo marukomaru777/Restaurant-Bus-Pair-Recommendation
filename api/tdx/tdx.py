@@ -71,7 +71,7 @@ def call(path, **params):
         get_token()
     # MaaS 路線規劃不接受 $format（實測回 400），只有 basic API 加
     fmt = {"$format": "JSON"} if path.startswith("/basic") else {}
-    url = f"{API}{path}?" + urllib.parse.urlencode({**fmt, **params})
+    url = f"{API}{urllib.parse.quote(path)}?" + urllib.parse.urlencode({**fmt, **params})
     for _ in range(2):
         _wait_turn(spare.get())
         req = urllib.request.Request(url, headers={"authorization": f"Bearer {_token}",

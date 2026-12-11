@@ -312,6 +312,12 @@ class ProtoTest(unittest.TestCase):
         assert live(etas, bus="51")["status"] == "沒有即時資料" and live([])["status"] == "沒有即時資料"
         # 兩個人同時查：TDX 呼叫共用同一條隊伍。每分鐘 5 次是總量：前 5 次馬上打，第 6 次等到第 1 次滿一分鐘
         import tdx
+        # 路線名有中文（綠1、105副）：網址要編碼，不然會丟 UnicodeEncodeError
+        from unittest import mock
+        with mock.patch.object(tdx, "_token", "x"), mock.patch.object(tdx, "_wait_turn"), mock.patch("urllib.request.urlopen") as opened:
+            opened.return_value.__enter__.return_value.status = 200
+            tdx.call("/basic/v2/Bus/EstimatedTimeOfArrival/City/Taichung/綠1")
+        assert "/Taichung/%E7%B6%A01?" in opened.call_args[0][0].full_url, opened.call_args[0][0].full_url
         clock, waits = [100.0], []
         # 推薦在背景查很多家時，永遠留一個名額給正在等畫面的人（追蹤公車）
         t2, w2 = [0.0], []
