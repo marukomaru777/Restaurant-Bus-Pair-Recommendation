@@ -16,7 +16,7 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from settings import secret, setting  # noqa: E402
+from settings import gemini_key, gemini_user, setting  # noqa: E402
 
 TAIPEI = timezone(timedelta(hours=8))   # ponytail: 臺灣沒有日光節約，固定 +8 就好，不必裝 tzdata
 WEEK = "一二三四五六日"
@@ -185,6 +185,8 @@ def now_taipei():
 def gemini_error(e):
     """給使用者看的失敗原因。"""
     msg = str(e)
+    if "API key not valid" in msg or "API_KEY_INVALID" in msg:
+        return "Gemini API key 無效，請檢查後重新填寫" if gemini_user.get().key else "伺服器的 Gemini API key 無效"
     if "PerDay" in msg:
         return "Gemini 今日免費額度已用完，太平洋時間午夜重置（臺灣下午 3 或 4 點）"
     if any(c in msg for c in ("503", "UNAVAILABLE", "504", "DEADLINE")):
@@ -198,7 +200,7 @@ def gemini_json(system, prompt, schema, temperature=None):
     import time
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=secret("GEMINI_API_KEY"), http_options=types.HttpOptions(timeout=30_000))
+    client = genai.Client(api_key=gemini_key(), http_options=types.HttpOptions(timeout=30_000))
     config = types.GenerateContentConfig(
         system_instruction=system, temperature=temperature,
         thinking_config=types.ThinkingConfig(thinking_budget=512),
@@ -210,27 +212,32 @@ def gemini_json(system, prompt, schema, temperature=None):
         resp = client.models.generate_content(model=model, contents=prompt, config=config)
         return schema.model_validate_json(resp.text)
 
-    models = gemini_models({k: setting("gemini", k) for k in ("model", "fallback_model")})
-    return call_with_fallback(call, models, time.sleep)
+    return call_with_fallback(call, models_to_try(), time.sleep)
 
 
-def gemini_models(cfg):
-    """主模型在前、備援模型在後；備援沒設或和主模型相同就只用主模型。設定見 config.toml [gemini]，可用 .env 的 GEMINI_MODEL、GEMINI_FALLBACK_MODEL 覆寫。"""
-    return [cfg["model"]] + ([cfg["fallback_model"]] if cfg["fallback_model"] not in ("", cfg["model"]) else [])
+def models_to_try():
+    """這次請求依序要試的模型：使用者選的 → 主模型 → 備援。"""
+    return gemini_models({k: setting("gemini", k) for k in ("model", "fallback_model")}, gemini_user.get().model)
+
+
+def gemini_models(cfg, chosen=""):
+    """使用者選的模型（有選才有）、主模型、備援模型，去掉空的和重複的。設定見 config.toml [gemini]，可用 .env 的 GEMINI_MODEL、GEMINI_FALLBACK_MODEL 覆寫。"""
+    return [m for m in dict.fromkeys((chosen, cfg["model"], cfg["fallback_model"])) if m]
 
 
 def call_with_fallback(call, models, sleep):
-    """依序試每個模型：忙線（503）、每分鐘額度（429）等一下重試，重試完或每日額度用完（PerDay）就換下一個模型；其他錯誤直接丟出。"""
+    """依序試每個模型：忙線（503）、每分鐘額度（429）等一下重試，重試完、每日額度用完（PerDay）、逾時（504）或這把 key 不能用（404）就換下一個模型；其他錯誤直接丟出。"""
     for i, model in enumerate(models):
         last_model = i == len(models) - 1
         for attempt in range(4):
             try:
                 return call(model)
             except Exception as e:
-                busy = any(c in str(e) for c in ("503", "429", "UNAVAILABLE"))
-                if not busy:
+                msg = str(e)
+                skip = any(c in msg for c in ("PerDay", "504 DEADLINE", "404 NOT_FOUND"))   # 重試也沒用
+                if not skip and not any(c in msg for c in ("503", "429", "UNAVAILABLE")):
                     raise
-                if "PerDay" in str(e) or attempt == 3:
+                if skip or attempt == 3:
                     if last_model:
                         raise
                     break

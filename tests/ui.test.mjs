@@ -825,7 +825,7 @@ test("提醒只跳通知、沒有聲音；同一件事時間變了也不重複�
   const t = makeTrip(trackItem, trackRoute, trackPlan), later = { ...t, legs: t.legs.map((l) => ({ ...l, boardAt: l.boardAt + 60000 })) };
   const key = (trip, at) => status(trip, null, clock(at)).alert.key;
   assert.equal(key(t, "18:55"), key(later, "18:56"));   // 即時到站每分鐘都會改發車時間，還是同一班趕不上
-  assert.doesNotMatch(readFileSync(new URL("../web/index.html", import.meta.url), "utf8"), /祥戎華/);
+  assert.doesNotMatch(readFileSync(new URL("../web/index.html", import.meta.url), "utf8"), /祥戎華|到店/);
 });
 
 test("追蹤的目的地不一定是餐廳：字樣用抵達、目的地", () => {
@@ -916,7 +916,7 @@ test("追蹤：趕不上、會遲到或沒車時要說出來", async () => {
   assert.equal(kind(t, null, "18:47"), "miss");                                  // 沒有即時資料也看班表
   const walking = advance(t, "left", clock("18:40"));
   assert.equal(kind(walking, liveAt(clock("18:46"), 3), "18:46"), null);         // 已經走了 6 分，剩 2 分
-  assert.equal(kind(walking, liveAt(clock("18:52"), 14), "18:52"), "late");      // 車過了，下一班 19:06，到店 19:30
+  assert.equal(kind(walking, liveAt(clock("18:52"), 14), "18:52"), "late");      // 車過了，下一班 19:06，抵達 19:30
   assert.equal(kind(retarget(walking, clock("19:06")), liveAt(clock("18:52"), 14), "18:52"), null); // 使用者說要等這班
   assert.equal(kind(walking, liveAt(clock("18:48"), null, "末班車已過"), "18:48"), "none");
   assert.equal(kind(t, null, "18:10"), null);
@@ -1284,4 +1284,30 @@ test("首頁功能卡片的插圖會動：看得到才播，設定成減少動�
   assert.match(moving, /@keyframes/);
   assert.doesNotMatch(still, /animation:/);
   assert.equal(read("index.html").match(/<svg class="art"/g).length, 6);
+});
+
+test("自己的 Gemini API key 和模型：只存瀏覽器，只跟會用到 AI 的請求一起送", async () => {
+  const { loadGemini, saveGemini } = await import("../web/chat/prefs.js");
+  const { geminiHeaders, parseRequest, fetchModels, liveArrivals } = await import("../web/shared/backend.js");
+  const data = {}, box = { getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; }, removeItem: (k) => { delete data[k]; } };
+  assert.deepEqual(loadGemini(box), { key: "", model: "" });
+  assert.deepEqual(saveGemini(box, { key: " my-key ", model: "m1" }), { key: "my-key", model: "m1" });
+  assert.deepEqual(loadGemini(box), { key: "my-key", model: "m1" });
+  assert.match(saveGemini(box, { key: "中文 key", model: "" }).error, /key/);   // 不能放進標頭的字
+  assert.deepEqual(loadGemini(box).key, "my-key");
+  saveGemini(box, { key: "", model: "" });
+  assert.deepEqual(data, {});                                                  // 清掉就不留
+  assert.deepEqual(geminiHeaders({ key: "", model: "" }), {});
+  assert.deepEqual(geminiHeaders({ key: "k", model: "m" }), { "X-Gemini-Key": "k", "X-Gemini-Model": "m" });
+
+  const real = globalThis.fetch, calls = [];
+  globalThis.fetch = async (url, opts) => { calls.push([url, opts?.headers ?? {}, opts?.body ?? ""]); return { ok: true, json: async () => ({ models: [], default: "m" }) }; };
+  try {
+    await parseRequest("火鍋", { baseUrl: "http://x", gemini: { key: "k", model: "m" } });
+    await liveArrivals([], { baseUrl: "http://x" });
+    await fetchModels("http://x");
+  } finally { globalThis.fetch = real; }
+  assert.equal(calls[0][1]["X-Gemini-Key"], "k");
+  assert.ok(!calls.some(([url, , body]) => `${url}${body}`.includes('"k"')));   // key 不進網址和內容
+  assert.ok(!calls[1][1]["X-Gemini-Key"]);
 });

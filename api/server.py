@@ -8,7 +8,6 @@ ponytail: 路由用一般 def（FastAPI 會丟到執行緒池跑），TDX 免費
 多人同時查會被擋（429）；要多人用時先換付費 TDX 方案或加佇列。
 """
 import json
-import os
 import re
 import sys
 from datetime import datetime, timedelta
@@ -31,7 +30,7 @@ import graph  # noqa: E402
 import parse as parser  # noqa: E402
 import proto  # noqa: E402
 import recordings  # noqa: E402
-from settings import setting, system  # noqa: E402
+from settings import GeminiUser, gemini_user, has_gemini_key, setting, system  # noqa: E402
 
 State = Literal["T", "U", "F"]
 
@@ -159,7 +158,7 @@ class Section(BaseModel):
 class Route(BaseModel):
     leave_by: str = Field(description="建議幾點出門：方案起步時間再早一個上車緩衝")
     depart: str
-    arrive: str = Field(description="到店時間")
+    arrive: str = Field(description="抵達時間")
     travel_min: int
     transfers: int
     fare: Optional[int] = None
@@ -352,6 +351,11 @@ async def tape(request: Request, call_next):
         request.scope["path"] = path = path.removeprefix("/demo")
     request.state.demo = demo
     request.state.mode = mode = "mock" if demo else recordings.mode()
+    if mode != "mock":
+        model = request.headers.get("x-gemini-model", "")
+        if model and model not in setting("gemini", "choices"):
+            return JSONResponse({"error": "不能用這個 Gemini 模型，請在「我的偏好」重新選"}, status_code=400)
+        gemini_user.set(GeminiUser(request.headers.get("x-gemini-key", "").strip(), model))   # 放標頭：內容會被錄音存檔，標頭不會
     if request.method != "POST" or mode == "real" or (mode == "record" and not recordings.PATHS.fullmatch(path)):
         return await call_next(request)
     raw = await request.body()
@@ -394,6 +398,11 @@ def bad_request(request: Request, exc: RequestValidationError):
 @app.get("/health", response_model=Health, summary="確認伺服器活著、目前用哪份資料")
 def health():
     return {"ok": True, "data": data_path().relative_to(ROOT).as_posix()}
+
+
+@app.get("/models", summary="使用者可以選的 Gemini 模型（config.toml [gemini] choices）")
+def models():
+    return {"models": [{"id": k, "label": v} for k, v in setting("gemini", "choices").items()], "default": setting("gemini", "model")}
 
 
 @app.get("/examples", summary="範例句；MOCK=true 或 /demo 時只有錄好回應的")
@@ -525,7 +534,7 @@ SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就�
 def no_match(s):
     """三組都空 = 召回不到情境相符的店；說清楚是資料裡沒有、所以沒查公車（D002：先找店才查交通）。"""
     kind = "示意資料" if s.source.startswith("api/core/") else "影片抽取的資料"
-    return (f"資料裡沒有和「{s.query['context']}」相符的餐廳，所以沒有查公車（要先找到店才查交通）。"
+    return (f"資料裡沒有和「{s.query['context']}」相符的餐廳，所以沒有查公車（要先找到餐廳才查交通）。"
             f"目前用的是{kind}（{s.source}，共 {len(s.restaurants)} 家）。可以換個料理或場合再試，例如 火鍋、約會")
 
 
@@ -600,7 +609,7 @@ def run_agent(session_id):
                      422: {"description": "不會出現：驗證錯誤一律改回 400"}},
           summary="把一句需求解析成 /recommend 的欄位，缺的列成補問（Gemini）")
 def parse_text(req: ParseRequest):
-    if not os.environ.get("GEMINI_API_KEY"):
+    if not has_gemini_key():
         return JSONResponse({"error": "伺服器沒設定 GEMINI_API_KEY，請直接填表單"}, status_code=503)
     try:
         return parser.parse(req.text)

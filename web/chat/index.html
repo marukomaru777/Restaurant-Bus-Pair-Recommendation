@@ -44,6 +44,20 @@
       <ul class="tag-box" aria-label="避開的清單"></ul>
     </div>
   </form>
+  <form id="geminiForm" class="pref-form gemini-form" autocomplete="off" hidden>
+    <h3>AI 設定</h3>
+    <div>
+      <div class="tag-label"><label for="geminiKey">Gemini API key</label><span id="geminiState" class="meta" role="status"></span></div>
+      <div class="tag-add"><input id="geminiKey" type="password" placeholder="沒填就用系統的" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="submit">儲存</button></div>
+      <p class="meta">只存在這台瀏覽器，查詢時才送到後端轉給 Gemini，後端不保存。可以到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 申請。</p>
+      <button id="geminiClear" type="button" class="side-btn" hidden>移除我的 key</button>
+    </div>
+    <div id="geminiModelRow" hidden>
+      <div class="tag-label"><label for="geminiModel">模型</label></div>
+      <select id="geminiModel"></select>
+      <p class="meta">忙線或額度用完時會自動改用備援模型。</p>
+    </div>
+  </form>
   <section>
     <h3>儲存的推薦</h3>
     <ul id="savedList" class="side-list"></ul>

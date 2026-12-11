@@ -17,14 +17,13 @@
 import hashlib
 import json
 import math
-import os
 import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]   # repo 根目錄
 sys.path.insert(0, str(ROOT / "api"))
-from settings import setting  # noqa: E402
+from settings import gemini_key, has_gemini_key, setting  # noqa: E402
 
 K1, B = 1.5, 0.75
 CACHE = ROOT / "offline-data" / "raw" / "embeddings.json"   # 由語料衍生，可重新產生
@@ -75,7 +74,7 @@ def embed(texts, task):
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() and task == "RETRIEVAL_DOCUMENT" else {}
     todo = [t for t in dict.fromkeys(texts) if key(t) not in cache]
     if todo:
-        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=30_000))
+        client = genai.Client(api_key=gemini_key(), http_options=types.HttpOptions(timeout=30_000))
         config = types.EmbedContentConfig(task_type=task)
         for i in range(0, len(todo), 100):   # 一次最多 100 則
             batch = todo[i:i + 100]
@@ -112,7 +111,7 @@ def retrieve(context, restaurants, method=None):
     vector = None
     if method in ("vector", "hybrid"):
         try:
-            if not os.environ.get("GEMINI_API_KEY"):
+            if not has_gemini_key():
                 raise RuntimeError("沒有 GEMINI_API_KEY")
             vector = vector_scores(context, restaurants)
         except Exception as e:

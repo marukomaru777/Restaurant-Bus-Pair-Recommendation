@@ -96,6 +96,9 @@ class ParseTest(unittest.TestCase):
         assert call_with_fallback(call, ["main", "backup"], no_sleep) == "backup" and calls == ["main"] * 4 + ["backup"]
         call, calls = fake({"main": "429 GenerateRequestsPerDay"})
         assert call_with_fallback(call, ["main", "backup"], no_sleep) == "backup" and calls == ["main", "backup"]
+        for error in ("504 DEADLINE_EXCEEDED", "404 NOT_FOUND"):   # 逾時、這把 key 不能用這個模型：不重試，直接換
+            call, calls = fake({"main": error})
+            assert call_with_fallback(call, ["main", "backup"], no_sleep) == "backup" and calls == ["main", "backup"]
         call, calls = fake({"main": "400 INVALID_ARGUMENT"})
         try:
             call_with_fallback(call, ["main", "backup"], no_sleep)
@@ -105,6 +108,8 @@ class ParseTest(unittest.TestCase):
         assert gemini_models({"model": "a", "fallback_model": ""}) == ["a"]
         assert gemini_models({"model": "a", "fallback_model": "a"}) == ["a"]
         assert gemini_models({"model": "a", "fallback_model": "b"}) == ["a", "b"]
+        assert gemini_models({"model": "a", "fallback_model": "b"}, "c") == ["c", "a", "b"]   # 使用者選的先試，備援照舊
+        assert gemini_models({"model": "a", "fallback_model": "b"}, "b") == ["b", "a"]
 
 
 if __name__ == "__main__":

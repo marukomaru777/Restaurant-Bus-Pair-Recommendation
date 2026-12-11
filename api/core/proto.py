@@ -695,7 +695,7 @@ def describe_route(route):
             parts.append(f"{s['departure']['time'][11:16]} 搭 {s['transport']['name']} 到 {s['arrival']['place'].get('name', '')}")
         elif s["type"] == "pedestrian":
             parts.append(f"走 {walk_minutes(s)} 分")
-    return "，".join(parts) + f"（{route['end_time'][11:16]} 到店，{route['transfers']} 次轉乘）"
+    return "，".join(parts) + f"（{route['end_time'][11:16]} 抵達，{route['transfers']} 次轉乘）"
 
 
 def show(ok, maybe, no, context):

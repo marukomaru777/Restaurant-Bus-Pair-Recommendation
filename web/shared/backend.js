@@ -42,12 +42,15 @@ export async function waitForServer({ ping, onSlow, giveUpMs = 240000, retryMs =
   return (done = true);
 }
 
-async function post(baseUrl, path, body, timeoutMs) {
+/** 使用者自己的 Gemini API key 和選的模型 → 請求標頭（不放內容：後端錄音會存內容）。沒設定就不帶。 */
+export const geminiHeaders = (g) => ({ ...(g?.key && { "X-Gemini-Key": g.key }), ...(g?.model && { "X-Gemini-Model": g.model }) });
+
+async function post(baseUrl, path, body, timeoutMs, headers = {}) {
   let res, data;
   try {
     res = await fetch(baseUrl.replace(/\/+$/, "") + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -186,9 +189,9 @@ const perPersonBudget = (b) => (b.unit === "none" ? null : b.unit === "group" ? 
 
 // ---------------- 對外介面 ----------------
 /** 一句話 → /recommend 欄位與補問。mock 用簡單規則；api 會呼叫 Gemini，免費方案一天只有 20 次。 */
-export async function parseRequest(text, { source = "api", baseUrl = DEFAULT_API } = {}) {
+export async function parseRequest(text, { source = "api", baseUrl = DEFAULT_API, gemini } = {}) {
   // 後端忙線時會重試，所以等久一點
-  return source === "api" ? post(baseUrl, "/parse", { text }, 150000) : mockParse(text);
+  return source === "api" ? post(baseUrl, "/parse", { text }, 150000, geminiHeaders(gemini)) : mockParse(text);
 }
 
 /** query 欄位：context、dine_at、origin{lat,lng}、budget{amount,unit,party_size?}、walk_max_min、meal_min?。 */
@@ -252,16 +255,16 @@ export async function runAgent(query, opts = {}) {
   if (query.cap_only) body.cap_only = true;            // 預算只當上限
   // 使用者偏好（喜歡吃／避開）給 agent 挑候選時參考；沒設定就不帶（錄音的請求內容不變）
   if (prefs?.likes?.length || prefs?.avoids?.length) Object.assign(body, { likes: prefs.likes, avoids: prefs.avoids });
-  if (opts.source === "api") return agentView(await post(opts.baseUrl || DEFAULT_API, "/agent", body, 600000), query.meal_min);
+  if (opts.source === "api") return agentView(await post(opts.baseUrl || DEFAULT_API, "/agent", body, 600000, geminiHeaders(opts.gemini)), query.meal_min);
   const result = await getRecommendations(query, opts);
   return { sessionId: null, status: "done", question: null, options: [], proposal: null,
     query, trace: fixedTrace(result), result, replayed: false };
 }
 
 /** 回答 agent 的問題。accept 只在有 proposal 時給（true 同意、false 不要）。 */
-export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_API } = {}) {
+export async function answerAgent(sessionId, text, accept, { baseUrl = DEFAULT_API, gemini } = {}) {
   const body = accept === undefined || accept === null ? { text } : { text, accept };
-  return agentView(await post(baseUrl, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000));
+  return agentView(await post(baseUrl, `/agent/${encodeURIComponent(sessionId)}/answer`, body, 600000, geminiHeaders(gemini)));
 }
 
 /** 從現在位置到一家店：所有搭得到的公車，加上現在去不了的原因（例如公休）。不呼叫 AI。 */
@@ -273,6 +276,16 @@ export async function recheckShop(item, plan, { dine_at, leave_at }, { baseUrl =
   const { hours, transit } = raw.item.checks;
   const failed = [hours, !raw.options.length && !/^未查/.test(transit.reason) && transit].filter((c) => c && (c.state === "F" || c === transit));
   return { options: raw.options.map((r) => normalizeRoute(r, item, plan.meal, leave_at ? null : dine_at)), warnings: failed.map((c) => `${leave_at ? "現在出發的話：" : ""}${c.reason}`) };
+}
+
+/** 可以選的 Gemini 模型：{ models: [{ id, label }], default }；查不到回 null，畫面就不給選。 */
+export async function fetchModels(baseUrl = DEFAULT_API) {
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/models`, { signal: AbortSignal.timeout(8000) });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 範例句：後端給；MOCK=true 時只有錄好回應的。 */

@@ -61,6 +61,27 @@ export function removeLink(prefs, url) {
 
 export const linkKind = (url) => (/^https?:\/\/([^/]+\.)?(youtube\.com|youtu\.be)\//.test(url) ? "影片" : "文章");
 
+const GEMINI = "gemini";
+
+/** 使用者自己的 Gemini API key 和選的模型；沒設定就是空字串。 */
+export function loadGemini(storage) {
+  try {
+    const { key = "", model = "" } = JSON.parse(storage.getItem(GEMINI)) ?? {};
+    return { key, model };
+  } catch {
+    return { key: "", model: "" };
+  }
+}
+
+/** 存起來並回傳存的內容；key 有空白或中文就不存，回 { error }。兩個都空就從瀏覽器刪掉。 */
+export function saveGemini(storage, { key, model }) {
+  const clean = key.trim();
+  if (!/^[\x21-\x7e]*$/.test(clean)) return { error: "API key 只會有英文、數字和符號，請重新複製" };
+  if (clean || model) storage.setItem(GEMINI, JSON.stringify({ key: clean, model }));
+  else storage.removeItem(GEMINI);
+  return { key: clean, model };
+}
+
 /** 標籤輸入：一次可貼多個（頓號、逗號、空白分開），已有的不重複加。 */
 export function addTags(tags, text) {
   const words = text.split(/[、，,\s]+/).map((w) => w.trim()).filter(Boolean);

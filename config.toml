@@ -28,6 +28,8 @@ recheck_routes = 10       # 查即時交通時，向 TDX 要幾條搭法（實�
 [gemini]   # offline-data/2_餐廳抽取.ipynb 與 api/core/parse.py、explain.py 用；金鑰 GEMINI_API_KEY 放 .env
 model = "gemini-3.5-flash-lite"            # 可用 .env 的 GEMINI_MODEL 覆寫
 fallback_model = "gemini-3.1-flash-lite"   # 主模型忙線或額度用完時改用；GEMINI_FALLBACK_MODEL 覆寫，留空表示不用備援
+# 使用者可以選的模型（後端只接受這裡列的）：代號 = 畫面上的名稱
+choices = { "gemini-3.5-flash-lite" = "Gemini 3.5 Flash-Lite", "gemini-3.1-flash-lite" = "Gemini 3.1 Flash-Lite", "gemini-3.5-flash" = "Gemini 3.5 Flash" }
 
 [retrieval]   # 情境召回（api/core/retrieve.py；RQ1 比較用，O005 未定案）
 method = "bm25"              # bigram／bm25／vector／hybrid

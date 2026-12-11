@@ -447,23 +447,24 @@ def gemini_llm(query):
     """回傳 llm(trace)：每次呼叫 Gemini 一次、強制呼叫一個工具（mode ANY）、溫度 0（D019：評估要可重現）。"""
     from google import genai
     from google.genai import types
-    from parse import call_with_fallback, gemini_models
-    from settings import secret
+    from parse import call_with_fallback, models_to_try
+    from settings import gemini_key
     import time
-    client = genai.Client(api_key=secret("GEMINI_API_KEY"), http_options=types.HttpOptions(timeout=60_000))
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION, temperature=0,
         tools=[types.Tool(function_declarations=declarations())],
         tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="ANY")),
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
-    models = gemini_models({k: setting("gemini", k) for k in ("model", "fallback_model")})
 
     def llm(trace):
+        # 每一步才建：對話會存在記憶體，不能把使用者的 key 留在裡面
+        client = genai.Client(api_key=gemini_key(), http_options=types.HttpOptions(timeout=60_000))
+
         def call(model):
             resp = client.models.generate_content(model=model, contents=contents(query, trace), config=config)
             fc = resp.function_calls[0]
             return {"tool": fc.name, "args": dict(fc.args or {}), "_model": resp.candidates[0].content}
-        return call_with_fallback(call, models, time.sleep)
+        return call_with_fallback(call, models_to_try(), time.sleep)
     return llm
 
 

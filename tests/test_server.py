@@ -15,6 +15,7 @@ import urllib.request
 
 import paths  # noqa: F401  先設好模組路徑
 from paths import CORE
+import settings  # noqa: E402
 from settings import setting  # noqa: E402
 import agent  # noqa: E402
 import parse as parser  # noqa: E402
@@ -263,6 +264,63 @@ class ServerTest(unittest.TestCase):
         with urllib.request.urlopen(base + "/openapi.json") as r:
             assert "/recommend" in json.load(r)["paths"]
         server.should_exit = True
+
+
+class UserGeminiTest(unittest.TestCase):
+    """使用者自己的 Gemini API key 與模型：只在那一次請求用，不保存。"""
+
+    def setUp(self):
+        from fastapi.testclient import TestClient
+        self.client = TestClient(api.app)
+        for p in (mock.patch.object(recordings, "mode", lambda: "real"), mock.patch.dict(os.environ, {"GEMINI_API_KEY": "server-key"})):
+            p.start()
+            self.addCleanup(p.stop)
+        self.seen = []
+
+        def fake(text, now=None):
+            self.seen.append((settings.gemini_key(), settings.gemini_user.get().model))
+            return {"request": {}, "tags": {"occasions": [], "companions": [], "aspects": []}, "people": None, "origin_text": None, "questions": [], "ready": True, "notes": []}
+        p = mock.patch.object(parser, "parse", fake)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_uses_own_key_for_one_request_only(self):
+        self.client.post("/parse", json={"text": "火鍋"}, headers={"X-Gemini-Key": "my-key", "X-Gemini-Model": "gemini-3.1-flash-lite"})
+        self.client.post("/parse", json={"text": "火鍋"})
+        assert self.seen == [("my-key", "gemini-3.1-flash-lite"), ("server-key", "")], self.seen
+
+    def test_works_without_server_key(self):
+        del os.environ["GEMINI_API_KEY"]
+        assert self.client.post("/parse", json={"text": "火鍋"}).status_code == 503
+        self.client.post("/parse", json={"text": "火鍋"}, headers={"X-Gemini-Key": "my-key"})
+        assert self.seen == [("my-key", "")], self.seen
+
+    def test_rejects_model_not_listed(self):
+        r = self.client.post("/parse", json={"text": "火鍋"}, headers={"X-Gemini-Model": "gemini-expensive"})
+        assert r.status_code == 400 and "模型" in r.json()["error"] and not self.seen, r.text
+
+    def test_lists_models(self):
+        ids = [m["id"] for m in self.client.get("/models").json()["models"]]
+        assert ids == list(setting("gemini", "choices")) and setting("gemini", "model") in ids
+
+    def test_agent_session_does_not_keep_key(self):
+        """agent 的對話會存在記憶體：每一步都用那次請求帶來的 key，不能把第一次的 key 留著。"""
+        from google import genai
+        used = []
+
+        class Client:
+            def __init__(self, api_key, **_):
+                used.append(api_key)
+                raise RuntimeError("stop")
+        with mock.patch.object(genai, "Client", Client):
+            llm = agent.gemini_llm({"context": "火鍋", "budget": 300, "dine_at": "2026-12-20T18:00", "origin": "24.1,120.6", "walk": 10, "meal": 90})
+            assert used == []
+            for key in ("key-1", "key-2"):
+                token = settings.gemini_user.set(settings.GeminiUser(key, ""))
+                with self.assertRaises(RuntimeError):
+                    llm([])
+                settings.gemini_user.reset(token)
+        assert used == ["key-1", "key-2"]
 
 
 if __name__ == "__main__":

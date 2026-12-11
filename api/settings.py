@@ -13,7 +13,9 @@
 """
 import os
 import tomllib
+from contextvars import ContextVar
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).parent.parent   # repo 根目錄：.env、config.toml 放這裡
 
@@ -52,6 +54,23 @@ def secret(name):
     if not value:
         raise MissingKey(f"缺少 {name}：請在 {ROOT / '.env'} 加一行 {name}=...（格式見 .env.example）")
     return value
+
+
+class GeminiUser(NamedTuple):
+    key: str = ""     # 使用者自己的 API key；空的用伺服器的
+    model: str = ""   # 使用者選的模型；空的用 config.toml 的
+
+
+gemini_user = ContextVar("gemini_user", default=GeminiUser())   # 只在那一次請求有效，不寫進檔案、log 或 SESSIONS
+
+
+def gemini_key():
+    """這次請求要用的 Gemini API key：使用者自己的優先，沒有才用伺服器的。"""
+    return gemini_user.get().key or secret("GEMINI_API_KEY")
+
+
+def has_gemini_key():
+    return bool(gemini_user.get().key or os.environ.get("GEMINI_API_KEY"))
 
 
 def system(name, default):

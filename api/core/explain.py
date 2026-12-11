@@ -10,13 +10,13 @@ ponytail: 只能查「可比對的事實」；「氣氛很好」這類沒有數�
 靠 system instruction 要求不加；要更嚴格就改成只填空模板。
 """
 import json
-import os
 import re
 from typing import List
 
 from pydantic import BaseModel, Field
 
 from parse import gemini_error, gemini_json
+from settings import has_gemini_key  # noqa: E402
 
 TAG = re.compile(r"^【[^】]*】")
 NUM = re.compile(r"\d+(?::\d+)?")
@@ -79,7 +79,7 @@ class Explanations(BaseModel):
 
 SYSTEM_INSTRUCTION = f"""你替臺中公車餐廳推薦系統寫推薦說明。輸入是使用者的用餐情境，和每間推薦餐廳已查證的事實（JSON）。
 每間寫 1–2 句（{MAX_LEN} 字以內），只說明這家餐廳為什麼適合這個情境。規則：
-- 不要寫交通（路線、車程、步行、到店時間），畫面另外有。
+- 不要寫交通（路線、車程、步行、抵達時間），畫面另外有。
 - 只能用事實裡有的內容；不要補充事實沒寫的店家特色、氣氛、評價或建議。
 - 數字、時間照事實原樣用阿拉伯數字（例如 450 元、20:30），不要換算、不要四捨五入、不要寫中文數字。
 - 情境是指定料理、而事實看不出這家有賣時，不要說它適合或符合這個情境。
@@ -94,7 +94,7 @@ def explain(items, context, use_llm=True):
         x["explanation"], x["explanation_source"] = template(f), "template"
     if not items or not use_llm:
         return []
-    if not os.environ.get("GEMINI_API_KEY"):
+    if not has_gemini_key():
         return ["沒有設定 GEMINI_API_KEY，推薦說明使用固定模板"]
     try:
         prompt = f"用餐情境：{context}\n餐廳事實：\n{json.dumps(fs, ensure_ascii=False, indent=1)}"

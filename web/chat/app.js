@@ -2,12 +2,12 @@
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
 import { addBase } from "../shared/map.js";
 import { agentNote, boardingNote, budgetChoices, chatTarget, exampleSentences, homeHeader, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
-import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchWeather, parseRequest, pingServer, runAgent, waitForServer } from "../shared/backend.js";
+import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchModels, fetchWeather, parseRequest, pingServer, runAgent, waitForServer } from "../shared/backend.js";
 import { modeText, uiConfig } from "../shared/config.js";
 import { $, el, note, store } from "../shared/dom.js";
 import { followUp, withSuggestions } from "../shared/mock_parse.js";
 import { ORIGIN_CHOICES, PRESETS, DEFAULT_ORIGIN, matchPlace, searchPlaces } from "../shared/places.js";
-import { addHistory, addLink, addTags, linkKind, loadPrefs, removeLink, prefMarks, prefsSummary, savePrefs, toggleFavorite } from "./prefs.js";
+import { addHistory, addLink, addTags, linkKind, loadGemini, loadPrefs, removeLink, prefMarks, prefsSummary, saveGemini, savePrefs, toggleFavorite } from "./prefs.js";
 import { addSaved, dayLabel, loadSaved, removeSaved, toPlan, toSaved } from "./saved.js";
 import { loadTrip, makeTrip, saveTrip } from "../track/track.js";
 // 地點搜尋（OpenStreetMap）：地標、路名找得到；臺中門牌資料少，查不到門牌時退而給路段位置（標示出來）。
@@ -118,7 +118,7 @@ async function runParse() {
   setBusy(true);
   const thinking = say("agent", waiting("正在理解你的需求"));
   try {
-    parsed = ask ? withSuggestions(await parseRequest(sentText(), { baseUrl: cfg.apiBase }), request)
+    parsed = ask ? withSuggestions(await parseRequest(sentText(), settings()), request)
       : followUp(firstParse, sentText(), firstParse.recorded_at ? new Date(firstParse.recorded_at) : new Date()); // 重播：「明天」從錄音那天算
     if (parsed.blocked) return askAnother(thinking);
     if (ask) firstParse = parsed;
@@ -243,6 +243,7 @@ const settings = () => ({
   source: "api",
   baseUrl: cfg.apiBase || DEFAULT_API,
   offline: false,
+  gemini: cfg.mock ? null : gemini,
 });
 
 let shownInputs = null; // 目前畫面上的結果是用哪組輸入查的
@@ -692,7 +693,7 @@ async function replyAgent(text, accept) {
   resultBubble = null;
   show(waiting("繼續查詢"));
   try {
-    renderAgent(await answerAgent(res.sessionId, text, accept, agentOptions), agentOptions);
+    renderAgent(await answerAgent(res.sessionId, text, accept, { ...agentOptions, gemini: settings().gemini }), agentOptions);
   } catch (e) {
     showError(e);
   } finally {
@@ -728,6 +729,7 @@ function renderAgent(res, options) {
 // ---------------- 個人化（我的偏好、收藏、最近推薦；只存在這台瀏覽器） ----------------
 // /demo 是展示用：偏好與儲存的推薦只留到分頁關閉，不和真實模式混在一起
 let prefs = loadPrefs(store);
+let gemini = loadGemini(store);
 // 收藏店家、最近推薦、收藏網址先隱藏（使用者要求）；程式保留，改成 true 就會出現
 const SHOW_SAVED = false;
 
@@ -892,6 +894,37 @@ function setupPrefs() {
   renderTags();
 }
 
+/** 自己的 Gemini API key 和模型（只有真實模式）。 */
+async function setupGemini() {
+  if (cfg.mock) return;
+  const show = (text) => {
+    $("geminiState").textContent = text ?? (gemini.key ? "使用自己的 key" : "使用系統的 key");
+    $("geminiKey").placeholder = gemini.key ? "已儲存，重新填寫可更換" : "沒填就用系統的";
+    $("geminiClear").hidden = !gemini.key;
+  };
+  const save = (change) => {
+    const next = saveGemini(store, { ...gemini, ...change });
+    if (next.error) return show(next.error);
+    gemini = next;
+    $("geminiKey").value = "";
+    show();
+  };
+  $("geminiForm").onsubmit = (e) => {
+    e.preventDefault();
+    if ($("geminiKey").value.trim()) save({ key: $("geminiKey").value });
+  };
+  $("geminiClear").onclick = () => save({ key: "" });
+  $("geminiForm").hidden = false;
+  show();
+
+  const list = await fetchModels(settings().baseUrl);
+  if (!list?.models.length) return;
+  if (gemini.model && !list.models.some((m) => m.id === gemini.model)) save({ model: "" });   // 選過的模型下架了
+  $("geminiModel").replaceChildren(...list.models.map((m) => el("option", { value: m.id }, m.id === list.default ? `${m.label}（預設）` : m.label)));
+  $("geminiModel").value = gemini.model || list.default;
+  $("geminiModel").onchange = (e) => save({ model: e.target.value === list.default ? "" : e.target.value });
+  $("geminiModelRow").hidden = false;
+}
 
 // ---------------- 外觀 ----------------
 // 圖示由 CSS 依 data-theme 切換；提示文字說明按了會換成什麼
@@ -960,6 +993,7 @@ async function main() {
   setupLinks();
   document.querySelectorAll(".saved-area").forEach((sec) => (sec.hidden = !SHOW_SAVED));
   await ensureAwake();
+  setupGemini();
   loadExamples();
   home();
 }
