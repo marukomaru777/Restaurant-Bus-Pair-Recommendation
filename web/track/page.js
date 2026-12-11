@@ -408,12 +408,12 @@ function timelineView(eff, go, line) {
   return [trip.stage === "ride" ? steps : fold("steps", "路線細節", steps)];
 }
 
-/** 地圖：搭乘的路段、步行（虛線）、你的位置、車的位置（TDX 只給到站，畫在下一站）。 */
+/** 地圖：搭乘的路段、步行（虛線）、你的位置、車的位置（TDX 只給到站，畫在下一站）；抵達後只留目的地。 */
 function drawMap(line, trip) {
   const box = $("map");
-  box.hidden = !globalThis.L || trip.stage === "done";
+  box.hidden = !globalThis.L;
   if (box.hidden) return;
-  const legs = trip.legs.slice(trip.leg).filter((l) => l.at && l.off && trip.stage !== "walk"), shop = trip.shopAt;
+  const legs = trip.legs.slice(trip.leg).filter((l) => l.at && l.off && !["walk", "done"].includes(trip.stage)), shop = trip.shopAt;
   const points = legs.map((l) => infoOf(l).points), busAt = trip.stage === "ride" && line?.at >= 0 ? points[0]?.[line.at] : null;
   const shape = JSON.stringify([trip.stage, trip.legs.length ? 0 : startAt(trip, pos), legs.map(legKey), points.map((x) => x.length)]), state = JSON.stringify([shape, pos, trip.from, busAt]);
   if (state === mapped) return;
@@ -430,7 +430,7 @@ function drawMap(line, trip) {
   const xy = (p) => [p.lat, p.lng], all = [], blue = "#1a73e8";
   const walk = (a, b) => a && b && L.polyline([xy(a), xy(b)], { color: blue, weight: 4, dashArray: "1 9", lineCap: "round" }).addTo(layer);
   const dot = (p, opt, text) => { const m = L.circleMarker(xy(p), { radius: 7, color: "#202124", weight: 2, fillColor: "#fff", fillOpacity: 1, ...opt }).addTo(layer); if (text) m.bindTooltip(text); };
-  let from = trip.stage === "ride" ? null : trip.stage === "walk" ? trip.legs.at(-1).off : startAt(trip, pos) ?? (trip.stage === "leave" ? trip.plan.origin : null);
+  let from = ["ride", "done"].includes(trip.stage) ? null : trip.stage === "walk" ? trip.legs.at(-1).off : startAt(trip, pos) ?? (trip.stage === "leave" ? trip.plan.origin : null);
   if (from) all.push(xy(from));
   legs.forEach((l, i) => {
     const path = points[i].length ? points[i] : [l.at, l.off];

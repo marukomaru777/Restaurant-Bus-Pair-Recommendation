@@ -2,6 +2,10 @@
 
 ![系統功能](docs/images/features.png)
 
+## Demo 影片
+
+[![系統 Demo 影片](https://img.youtube.com/vi/_ePMgnatOtg/maxresdefault.jpg)](https://youtu.be/_ePMgnatOtg)
+
 ## 期末繳交
 
 檔案都在 [期末繳交資料夾](Proposal%20doc/期末/)。
@@ -10,8 +14,6 @@
 | --- | --- |
 | 1. GitHub with demo site | [GitHub](https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation)、[Demo 版](https://demo-restaurant-bus.vercel.app)、[正式版](https://restaurant-bus.vercel.app) |
 | 2. Conference style draft | [draft.pdf](Proposal%20doc/期末/2.draft.pdf)、[LaTeX 原始檔](Proposal%20doc/conference_paper/) |
-| 3. Video（10 分鐘） | 待補 |
-| 4. PPT（20 頁） | 待補 |
 | 5. Report：專案解析（DIC3）＋資訊圖表 | [專案解析.pdf](Proposal%20doc/期末/5.專案解析.pdf)、[資訊圖表](Proposal%20doc/期末/5.資訊圖表.png) |
 | 6. 對話開發 log 匯出 | [開發對話紀錄.pdf](Proposal%20doc/期末/6.開發對話紀錄.pdf)、[決策紀錄.pdf](Proposal%20doc/期末/6.決策紀錄.pdf) |
 

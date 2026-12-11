@@ -1316,7 +1316,7 @@ test("自己的 Gemini API key 和模型：只存瀏覽器，只跟會用到 AI 
   assert.ok(!calls[1][1]["X-Gemini-Key"]);
 });
 
-test("追蹤：走完全程顯示「已抵達」", async () => {
+test("追蹤：走完全程顯示「已抵達目的地」", async () => {
   const { status } = await import("../web/track/track.js");
-  assert.equal(status({ stage: "done", legs: [{}], leg: 0 }, [null], 0).title, "已抵達，用餐愉快");
+  assert.equal(status({ stage: "done", legs: [{}], leg: 0 }, [null], 0).title, "已抵達目的地");
 });

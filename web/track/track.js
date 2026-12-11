@@ -269,7 +269,7 @@ export function status(trip, lives, now, distM = null) {
   const leg = trip.legs[trip.leg];
   const out = (title, detail, alert = null, more = {}) => ({ title, detail, alert, problem: null, ...more });
   if (trip.stage === "pick") return out(`搜尋${trip.from?.label ?? "現在位置"}到${trip.home ? trip.item.name : "餐廳"}的路線`, "");
-  if (trip.stage === "done") return out("已抵達，用餐愉快", "");
+  if (trip.stage === "done") return out("已抵達目的地", "");
   if (trip.stage === "walk") return out(`走 ${trip.lastWalk} 分到${trip.item.name}`, trip.item.address || "");
   if (trip.stage === "ride") {
     const byPlate = trip.plate && live?.ride_minutes != null;   // 選了車牌：TDX 說那台車幾分後到下車站
