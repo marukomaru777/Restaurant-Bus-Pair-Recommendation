@@ -77,7 +77,7 @@ export function pick(trip, { option, board, lateMin, legs }, origin, now) {
   return { ...next, ...(trip.from && { from: trip.from }), ...(trip.home && { home: trip.home }), ...(trip.free && { free: true }), stage: trip.stage === "pick" ? "leave" : trip.stage, leg: option ? 0 : trip.leg, since: now, plate: null, picked: true, demo: trip.demo, dineAt, waitMax, next: null, note: null };
 }
 
-/** 使用者按了「我出門了」「上車了」「下車了」「到了」。 */
+/** 使用者按了「我出門了」「上車了」「下車了」「我已抵達」。 */
 export function advance(trip, event, now, plate = null) {
   if (event === "alighted" && trip.leg + 1 < trip.legs.length) return { ...trip, stage: "wait", leg: trip.leg + 1, since: now, plate: null, next: null, note: null };
   return { ...trip, stage: { left: "wait", boarded: "ride", alighted: "walk", arrived: "done" }[event], since: now, plate };
@@ -269,7 +269,7 @@ export function status(trip, lives, now, distM = null) {
   const leg = trip.legs[trip.leg];
   const out = (title, detail, alert = null, more = {}) => ({ title, detail, alert, problem: null, ...more });
   if (trip.stage === "pick") return out(`搜尋${trip.from?.label ?? "現在位置"}到${trip.home ? trip.item.name : "餐廳"}的路線`, "");
-  if (trip.stage === "done") return out("到了，用餐愉快", "");
+  if (trip.stage === "done") return out("已抵達，用餐愉快", "");
   if (trip.stage === "walk") return out(`走 ${trip.lastWalk} 分到${trip.item.name}`, trip.item.address || "");
   if (trip.stage === "ride") {
     const byPlate = trip.plate && live?.ride_minutes != null;   // 選了車牌：TDX 說那台車幾分後到下車站

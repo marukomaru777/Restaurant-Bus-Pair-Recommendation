@@ -14,7 +14,7 @@ const SEARCHING = ["pick", "leave", "wait", "ride"];   // 這些階段可以（�
 const REFIND_MS = 5 * 60000;    // 一直搭不到車時，多久重新找一次路線
 const RETRY_MS = 2 * 60000;     // 剛查完路線又出問題，至少隔多久才自動再查
 const SIM_SPEED = 40;           // Demo：1 秒當 40 秒
-const NEXT = { ride: ["我下車了", "alighted"], walk: ["我到了", "arrived"] };
+const NEXT = { ride: ["我下車了", "alighted"], walk: ["我已抵達", "arrived"] };
 
 const store = localStorage;   // 行程一律放這裡，開著的追蹤頁才收得到換目的地的通知
 let trip = loadTrip(store) ?? freeTrip();
