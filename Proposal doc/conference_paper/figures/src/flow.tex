@@ -26,8 +26,8 @@
 \node[llm] (h) at (8,-1.7)  {7 Verifier agent\\LLM judges context T/F/U};
 \node[st]  (i) at (8,-3.5)  {8 Program queries TDX,\\back-calculates departure,\\checks the other five};
 \node[dc]  (j) at (8,-5.6)  {9 Any F?\\Score $\geq 0.9$?};
-\node[dc]  (l) at (8,-8.1)  {10 5 passed or\\3 rounds done?};
-\node[st]  (m) at (8,-10.3) {11 Rank by Eq.~(4)\\at most 5};
+\node[dc]  (l) at (8,-8.1)  {\footnotesize 10 $\geq$1 passes and\\5 with provisional,\\or 3 rounds done?};
+\node[st]  (m) at (8,-10.3) {11 Rank by Eq.~(4)\\at most 5 incl.\ provisional};
 \node[dc]  (n) at (8,-12.3) {12 Any\\recommendation?};
 \node[llm] (o) at (8,-14.4) {13 LLM writes reasons\\program checks facts};
 \node[tm]  (p) at (8,-16.1) {14 Show recommended,\\provisional and rejected;\\start bus tracking};

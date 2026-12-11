@@ -101,7 +101,7 @@ BRIGHT shows that dense retrieval does not always beat keyword search on reasoni
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.74\textwidth]{figures/flow.pdf}
-\caption{Decision flow. The program builds candidates from the knowledge graph; the proposer agent picks restaurants and the verifier agent checks them, repeating for up to three rounds when fewer than five pass; finally the program ranks the results and checks the explanation.}
+\caption{Decision flow. The program builds candidates from the knowledge graph; the proposer agent picks restaurants and the verifier agent checks them, repeating for up to three rounds until at least one is recommended and the recommended and provisional ones total five; finally the program ranks the results and checks the explanation.}
 \label{fig:flow}
 \end{figure*}
 
@@ -117,7 +117,7 @@ Table~\ref{tab:summary} summarizes six AI-technique papers and six domain papers
 \subsection{Problem Definition}
 The input is one sentence, an origin $o$ and a booking time $t_{\mathrm{book}}$. A request is
 $q=(c,o,t_{\mathrm{book}},B,L_{\max},W_{\max},N_{\max},D_{\mathrm{meal}})$:
-context, origin, booking time, per-person budget (possibly unlimited), per-leg walking limit, waiting limit, transfer limit and meal duration. The output is at most five restaurants, each with review evidence, six verdicts and a bus plan. The decision object is the restaurant; only the best route of each restaurant enters the ranking.
+context, origin, booking time, per-person budget (possibly unlimited), per-leg walking limit, waiting limit, transfer limit and meal duration. The output is at most five recommended and provisional restaurants in total, each with review evidence, six verdicts and a bus plan. The decision object is the restaurant; only the best route of each restaurant enters the ranking.
 
 \subsection{Architecture and Data}
 Fig.~\ref{fig:arch} shows the architecture. Offline, an LLM extracts 171 restaurants and 292 review snippets from the subtitles of 25 YouTube food videos and labels each snippet as positive (244), negative (18) or neutral (30). Coordinates, opening hours and prices are filled in with HERE and Google Places~\cite{google_places_policy} and imported into Neo4j together with the TDX static bus network. The graph has 8,544 nodes (including 7,069 stops and 954 routes) and 54,236 relationships (mainly \emph{stops-at}, \emph{transfers-to} and \emph{near}).
@@ -125,7 +125,7 @@ Fig.~\ref{fig:arch} shows the architecture. Offline, an LLM extracts 171 restaur
 Fig.~\ref{fig:flow} shows the online flow. The LLM parses the request and predicts all missing fields in one call; the program then asks the user to confirm each field with yes or no. Requests for non-existent cuisines or unrelated tasks are rejected with an explanation. The program queries the graph from the origin for walkable stops, the routes through them and the restaurants those routes reach, and removes restaurants that are closed, over budget, unable to fit the meal or missing coordinates. This screening does not call TDX, which keeps the system within the free plan limit of five calls per minute.
 
 \subsection{Proposer and Verifier Agents}
-The proposer agent receives the candidate list with reviews and picks five restaurants per round (three safe and two bold), each with a fit level (high, medium or low, mapped to a context score of 0.8, 0.5 or 0.2) and a verbatim quote. The program checks that each pick is a candidate and that the safe/bold ratio holds; a quote is accepted only if it appears verbatim in that restaurant's reviews. The verifier agent sees only names and reviews and judges the context as T, F or U. A T verdict needs a quote the program can match, otherwise it becomes U; negative reviews can support F. The other five constraints are checked by program tools. If fewer than five restaurants pass, the proposer picks again from unchecked ones, for at most three rounds and 15 restaurants. If none pass, it may propose an alternative, which is applied only if the user agrees.
+The proposer agent receives the candidate list with reviews and picks five restaurants per round (three safe and two bold), each with a fit level (high, medium or low, mapped to a context score of 0.8, 0.5 or 0.2) and a verbatim quote. The program checks that each pick is a candidate and that the safe/bold ratio holds; a quote is accepted only if it appears verbatim in that restaurant's reviews. The verifier agent sees only names and reviews and judges the context as T, F or U. A T verdict needs a quote the program can match, otherwise it becomes U; negative reviews can support F. The other five constraints are checked by program tools. If no restaurant is recommended, or the recommended and provisional ones total fewer than five, the proposer picks again from unchecked ones, for at most three rounds and 15 restaurants. If none pass, it may propose an alternative, which is applied only if the user agrees.
 
 \subsection{Six Verdicts and Weighted Threshold}
 The six constraints are context (verifier agent), budget, walking and route, boarding, transfer and opening hours (program), each with a verdict $h_j\in\{T,F,U\}$ (Table~\ref{tab:checks}). The weighted score is
