@@ -286,7 +286,7 @@ class AgentTest(unittest.TestCase):
         s.answer("同意", accept=True)                      # 使用者同意改需求 → 重新召回，輪數重算
         s.retrieve_candidates()
         assert s.check_restaurants(["R1"])["round"] == 1
-        # 通過的不到召回數量（recall_k）就不能停：留下通過的，再從沒挑過的店挑；每輪擋一次，模型確認沒有合適的才放行
+        # 至少 1 家推薦、推薦＋暫定滿 max_results 家才能停（D035）：留下查過的，再從沒挑過的店挑；每輪擋一次，模型確認沒有合適的才放行
         more = [{**restaurants[0], "id": f"M{i}", "lat": 24.1462, "lng": 120.6869, "price": [100, 150], "hours": None, "closed": None} for i in range(7)]
         pick = lambda *ids: [{"id": f"M{i}", "fit": "高", "quote": "", "style": "保守"} for i in ids]
         s = Session({**query, "context": "晚餐", "budget": 200}, more, proto.plans_offline, selection="llm")
@@ -298,9 +298,9 @@ class AgentTest(unittest.TestCase):
             s.urged = 0
             try:
                 early()
-                raise AssertionError("通過的店不夠，應該要再挑")
+                raise AssertionError("店不夠，應該要再挑")
             except GuardrailError as e:
-                assert "還差 4 家" in str(e) and "5 家沒挑過" in str(e), e
+                assert "推薦 1 家、暫定 1 家" in str(e) and "5 家沒挑過" in str(e), e
         assert [x["r"]["id"] for x in s.finish()["recommended"]] == ["M0"]    # 同一輪再說一次要結束：放行，通過的留著
         s.check_restaurants(picks=pick(2))
         assert "M0" in s.checked                                             # 通過的保留
@@ -308,6 +308,18 @@ class AgentTest(unittest.TestCase):
             x["state"], x["score"] = "T", 0.5
         s.checked.update({f"補{i}": {"state": "T", "score": 0.4, "r": {"id": f"補{i}"}} for i in range(2)})
         assert len(s.finish()["recommended"]) == 5                           # 滿了就結束
+        states = lambda text: {f"K{i}": {"state": st, "score": 0.5 if st == "T" else None, "rel": 0.5, "r": {"id": f"K{i}"},
+                                         "checks": {"預算": ("T", ""), "交通": (st, ""), "營業": ("T" if i % 2 else st, "")}} for i, st in enumerate(text)}
+        s.checked, s.urged = states("TUUUU"), 0
+        out = s.finish()                                                     # 1 家推薦＋4 家暫定：夠了，不用再挑
+        assert [len(out[k]) for k in ("recommended", "uncertain")] == [1, 4], out
+        s.checked, s.urged = states("UUUUU"), 0
+        with self.assertRaises(GuardrailError):                              # 一家推薦都沒有：再挑
+            s.finish()
+        s.checked, s.urged = states("TTUUUUUF"), 0
+        out = s.finish()                                                     # 推薦＋暫定最多 5 家；暫定留查到最多的
+        assert [len(out[k]) for k in ("recommended", "uncertain", "rejected")] == [2, 3, 1], out
+        assert [x["r"]["id"] for x in out["uncertain"]] == ["K3", "K5", "K2"], out
         s.checked, s.rounds, s.urged = {"M0": {"state": "F", "r": {"id": "M0"}}}, setting("agent", "max_rounds"), 0
         s.finish()                                                           # 輪數用完就停，不會無限找
         # 規則版規劃器（沒有 Gemini 或離線 demo 時用；也是做法 A 的對照）：召回 → 每輪查 k 家，沒通過就查下一批 → 結束

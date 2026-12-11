@@ -250,10 +250,10 @@ export function soonest(trip, lives, now, distM = null) {
   return { trip: { ...next, legs: next.legs.map((l, i) => (i === trip.leg ? { ...l, boardAt: got.board } : l)) }, lives: [cands.find((c) => c?.bus === got.bus), ...rest] };
 }
 
-/** 路線摘要：走幾分、搭哪路車，一個接一個（車上就從這班車開始）。 */
-export function chips(trip) {
+/** 路線摘要：走幾分、搭哪路車，一個接一個（車上就從這班車開始）。go：outlook 的結果；轉乘改搭別班時顯示改搭的車。 */
+export function chips(trip, go = null) {
   const riding = trip.stage === "ride";
-  return [...trip.legs.slice(trip.leg).flatMap((l, i) => [l.walk && !(riding && i === 0) && { walk: l.walk }, { bus: l.bus }]), trip.lastWalk && { walk: trip.lastWalk }].filter(Boolean);
+  return [...trip.legs.slice(trip.leg).flatMap((l, i) => [l.walk && !(riding && i === 0) && { walk: l.walk }, { bus: go?.legs?.[i]?.bus ?? l.bus }]), trip.lastWalk && { walk: trip.lastWalk }].filter(Boolean);
 }
 
 /** 即時到站和班表差幾分；差太多（不是同一班）或一樣就不說。 */

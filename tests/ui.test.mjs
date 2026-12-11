@@ -1218,6 +1218,10 @@ test("追蹤：轉乘的車先到就算錯過，先換轉乘點其他公車；�
   const missed = connect(t, [me(15), [bus("51", ["X", 13], ["Z", 35]), bus("60", ["Y", 19])]], now);
   assert.deepEqual([missed.next.bus, missed.next.plate], ["60", "Y"]);
   assert.match(missed.note, /接不到 51.*改搭 60/);
+  // 上方的路線標籤跟著換成改搭的車
+  const lives = [me(15), [bus("51", ["X", 13], ["Z", 35]), bus("60", ["Y", 19])]];
+  const { chips, outlook } = await import("../web/track/track.js");
+  assert.deepEqual(chips(missed, outlook(missed, lives, now)).flatMap((c) => c.bus ?? []), ["89", "60"]);
   const s = status(missed, [me(15), [bus("51", ["X", 13], ["Z", 35]), bus("60", ["Y", 19])]], now);
   assert.deepEqual([s.problem, /^swap/.test(s.alert.key)], [null, true]);
   // 轉乘點其他車要等 20 分以上、或沒有車：要重新查

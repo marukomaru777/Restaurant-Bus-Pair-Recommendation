@@ -267,7 +267,7 @@ function routeView(eff, go) {
   const arrive = go?.arrive, left = arrive && minutesLeft(arrive, now());
   return [el("div", { class: "route-top" }, el("p", { class: "route-total" }, arrive ? `${left >= 60 ? `${Math.floor(left / 60)} 小時 ` : ""}${left % 60} 分鐘` : "接不上"),
     arrive && el("p", { class: "meta" }, `抵達時間：${hm(arrive)}${trip.dineAt && trip.dineAt > now() ? `・訂位 ${hm(trip.dineAt)}` : ""}`)),
-    chipRow(chips(eff))].filter(Boolean);
+    chipRow(chips(eff, go))].filter(Boolean);
 }
 
 /** 可以搭的公車：左邊幾分到站（一小時以上寫時刻），右邊路線往哪裡、在哪一站上車。按「上車了」就照那台車追。 */
