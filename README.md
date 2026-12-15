@@ -4,7 +4,7 @@
 
 ## Demo 影片
 
-[![系統 Demo 影片](https://img.youtube.com/vi/_ePMgnatOtg/maxresdefault.jpg)](https://youtu.be/_ePMgnatOtg)
+[![系統 Demo 影片](https://img.youtube.com/vi/V6yg1AYhRdo/maxresdefault.jpg)](https://youtu.be/V6yg1AYhRdo)
 
 ## 期末繳交
 
