@@ -1239,6 +1239,12 @@ test("追蹤：轉乘的車先到就算錯過，先換轉乘點其他公車；�
   const patient = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0, legs: [{ wait: 0 }, { wait: 32 * 60000 }] }, trackPlan.origin, now);
   const later = { ...advance(advance(patient, "left", now), "boarded", now, "AAA-1"), dineAt: null };
   assert.equal(status(later, [me(15), [bus("51", ["Z", 40])]], now).problem, null);
+  // 比預計早下車，選好的那班 51 還是同一班：等得比原本算的久，也不再重新規劃
+  const chosen = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0, legs: [{ wait: 0, board: clock("18:50") }, { wait: 25 * 60000, board: now + 40 * 60000 }] }, trackPlan.origin, now);
+  const early = advance({ ...advance(advance(chosen, "left", now), "boarded", now, "AAA-1"), dineAt: null }, "alighted", now);
+  assert.equal(status(early, [[bus("51", ["Z", 40])]], now).problem, null);
+  assert.equal(status({ ...early, legs: early.legs }, [me(0), [bus("51", ["Z", 40])]], now).problem, null);
+  assert.equal(status(early, [[bus("51", ["W", 70])]], now).problem.kind, "transfer");   // 選的那班沒了、下一班更晚：還是要重新查
 });
 
 test("追蹤：還沒出門時原本那班趕不上，先看同一站其他到得了的車", async () => {
@@ -1347,4 +1353,17 @@ test("重新規劃：原本的路線也一起比，多轉一次車當成晚 10 �
   assert.deepEqual(again({ ...trip, stage: "ride" }), [["51", "丙站", "丁站", 2, 6]]);
   assert.equal(keptOption({ ...trip, stage: "ride", leg: 1 }), null);                   // 最後一段已經在車上：沒有要比的
   assert.equal(keptOption({ ...trip, legs: [] }), null);
+});
+
+test("到了轉乘站：從轉乘站重新查一次到目的地的班次，每個轉乘站只查一次", async () => {
+  const { advance, choosing, makeTrip, pick, transferCheck } = await import("../web/track/track.js");
+  const now = clock("18:52");
+  const start = pick(choosing(makeTrip(trackItem, trackRoute, trackPlan)), { option: trackRoute, board: clock("18:50"), lateMin: 0 }, trackPlan.origin, now);
+  const riding = advance(advance(start, "left", now), "boarded", now);
+  assert.equal(transferCheck(riding), null);                                  // 還在車上
+  assert.equal(transferCheck(advance(start, "left", now)), null);             // 第一段的上車站不算轉乘
+  const there = advance(riding, "alighted", clock("18:58"));
+  const key = transferCheck(there);
+  assert.ok(key);
+  assert.equal(transferCheck(there, key), null);                              // 查過了
 });

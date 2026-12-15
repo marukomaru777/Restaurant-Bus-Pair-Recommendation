@@ -75,8 +75,10 @@ export function pick(trip, { option, board, lateMin, legs }, origin, now) {
   const dineAt = lateMin > LATE_OK ? null : trip.dineAt;   // 會遲到使用者已經知道了，不再提醒
   const next = retarget(option ? makeTrip(trip.item, option, { ...trip.plan, origin }, { base: now }) : trip, board);
   const waitMax = Math.max(TRANSFER_WAIT, ...(legs ?? []).map((l) => Math.ceil((l.wait ?? 0) / MIN) + 5));   // 使用者自己選了要等比較久的
-  if (option && trip.stage === "ride") return { ...trip, legs: [...trip.legs.slice(0, trip.leg + 1), ...next.legs], lastWalk: next.lastWalk, shopAt: next.shopAt, arriveAt: next.arriveAt, dineAt, waitMax, next: null, note: null };
-  return { ...next, ...(trip.from && { from: trip.from }), ...(trip.home && { home: trip.home }), ...(trip.free && { free: true }), stage: trip.stage === "pick" ? "leave" : trip.stage, leg: option ? 0 : trip.leg, since: now, plate: null, picked: true, demo: trip.demo, dineAt, waitMax, next: null, note: null };
+  const from = option && trip.stage === "ride" ? trip.leg + 1 : 0;
+  const waitFor = Object.fromEntries((legs ?? []).flatMap((l, i) => (l.board != null ? [[from + i, l.board]] : [])));   // 第幾段選好要搭幾點的車：比預計早到、等比較久也不用再重新查
+  if (option && trip.stage === "ride") return { ...trip, legs: [...trip.legs.slice(0, trip.leg + 1), ...next.legs], lastWalk: next.lastWalk, shopAt: next.shopAt, arriveAt: next.arriveAt, dineAt, waitMax, waitFor, next: null, note: null };
+  return { ...next, ...(trip.from && { from: trip.from }), ...(trip.home && { home: trip.home }), ...(trip.free && { free: true }), stage: trip.stage === "pick" ? "leave" : trip.stage, leg: option ? 0 : trip.leg, since: now, plate: null, picked: true, demo: trip.demo, dineAt, waitMax, waitFor, next: null, note: null };
 }
 
 /** 使用者按了「我出門了」「上車了」「下車了」「我已抵達」。 */
@@ -162,16 +164,19 @@ function catchAny(leg, lives, ready, strict) {
   return now[0] ?? catchBus(leg, list[0], ready, strict);
 }
 
+/** 等的是使用者選好的那班（晚個幾分也算）：等再久都不算出問題。 */
+const chosen = (board, ms) => board != null && ms <= board + LATE_OK * MIN;
+
 /** waitMax：轉乘最多等幾分鐘；next：已經說好要轉乘的那台車，接得到就不換。
  *  一段一段接下去：每班車的即時到站、到下車站的時間、走路，算出接不接得到和幾點抵達。first：第一段已經確定的 { board, off, basis }。 */
-export function journey(legs, lastWalk, lives, start, first = null, waitMax = Infinity, next = null) {
+export function journey(legs, lastWalk, lives, start, first = null, waitMax = Infinity, next = null, waitFor = []) {
   const out = [];
   let t = start;
   for (const [i, leg] of legs.entries()) {
     const ready = t + leg.walk * MIN;
     const planned = i === 1 && next?.board >= ready ? [lives?.[i]].flat().map((live) => live?.bus === next.bus ? catchBus(leg, live, next.board, false) : null).find((g) => g?.plate === next.plate) : null;
     const got = i === 0 && first ? first : planned ?? catchAny(leg, lives?.[i], ready, i === 0);
-    if (got && got.wait > waitMax * MIN) return { legs: out, arrive: null, fail: `${hm(ready)} 到${leg.from}，下一班 ${got.bus} 要等 ${Math.round(got.wait / MIN)} 分`, basis: null };
+    if (got && got.wait > waitMax * MIN && !chosen(waitFor[i], got.board)) return { legs: out, arrive: null, fail: `${hm(ready)} 到${leg.from}，下一班 ${got.bus} 要等 ${Math.round(got.wait / MIN)} 分`, basis: null };
     if (!got) {
       const gone = [lives?.[i]].flat()[0]?.status;
       return { legs: out, arrive: null, fail: NO_BUS.includes(gone) ? `${leg.bus} ${gone}` : `${hm(ready)} 才到${leg.from}，接不到 ${leg.bus}`, basis: null };
@@ -194,7 +199,7 @@ export function outlook(trip, lives, now, distM = null) {
     const a = live?.arrivals?.find((x) => x.to_minutes != null && live.at + x.minutes * MIN === bus.ms);
     first = { board: bus.ms, off: a ? live.at + a.to_minutes * MIN : bus.ms + leg.ride * MIN, basis: bus.basis };
   } else return null;
-  return journey(legs, trip.lastWalk, lives, now, first, trip.waitMax ?? TRANSFER_WAIT, trip.next);
+  return journey(legs, trip.lastWalk, lives, now, first, trip.waitMax ?? TRANSFER_WAIT, trip.next, legs.map((_, i) => trip.waitFor?.[trip.leg + i]));
 }
 
 /** 車上：記下要轉乘的那台車。它會比我先到轉乘點，就換成轉乘點其他接得到的，note 說明換成哪一班；沒有可以換的不動（status 會說要重新查）。 */
@@ -229,7 +234,7 @@ function busAt(trip, live, now, distM) {
 function problemOf(trip, lives, now, bus, distM) {
   const live = lives[0];
   const wait = Math.round((bus.ms - now) / MIN - walkLeft(trip, now, distM));
-  if (trip.stage === "wait" && trip.leg > 0 && wait > (trip.waitMax ?? TRANSFER_WAIT)) return { kind: "transfer", text: `下一班 ${trip.legs[trip.leg].bus} 要等 ${wait} 分` };
+  if (trip.stage === "wait" && trip.leg > 0 && wait > (trip.waitMax ?? TRANSFER_WAIT) && !chosen(trip.waitFor?.[trip.leg], bus.ms)) return { kind: "transfer", text: `下一班 ${trip.legs[trip.leg].bus} 要等 ${wait} 分` };
   const leg = trip.legs[trip.leg];
   if (live && NO_BUS.includes(live.status)) return { kind: "none", text: `${leg.bus} ${live.status}` };
   const need = walkLeft(trip, now, distM);
@@ -406,6 +411,13 @@ export function alternatives(options, lives, now, dineAt, start = now) {
     return { ...base, ok: true, why: null, when: first.basis === "即時" ? inMinutes(minutesLeft(first.board, now)) : hm(first.board), board: first.board, arrive: go.arrive, basis: go.basis,
       legs: go.legs.map((l, k) => ({ ...l, bus: trip.legs[k].bus, from: trip.legs[k].from })), lateMin: dineAt ? Math.max(0, Math.round((go.arrive - dineAt) / MIN)) : 0 };
   }).filter(Boolean).sort((a, b) => b.ok - a.ok || a.arrive - b.arrive);
+}
+
+/** 到了轉乘站（下車在等下一段）：要從轉乘站重新查一次到目的地的班次 → 這次的代號；不用查或 done 已經查過回 null。 */
+export function transferCheck(trip, done = null) {
+  if (trip.stage !== "wait" || trip.leg === 0) return null;
+  const key = `${trip.leg}|${trip.legs[trip.leg].from}|${trip.since}`;
+  return key === done ? null : key;
 }
 
 /** 重新規劃時，原本的路線（從這一段開始，車上就從下一段）換成查路線的格式，和新查到的一起比；沒有要比的回 null。 */

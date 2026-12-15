@@ -4,7 +4,7 @@ import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, askOnce, bestRoute, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, keptOption, loadTrip, meters, minutesLeft, needsLive, offBy, onBus, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, bestRoute, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, keptOption, loadTrip, meters, minutesLeft, needsLive, offBy, onBus, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, transferCheck, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
 const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
@@ -29,6 +29,7 @@ let simNow = 0, simFrozen = false;
 let alerted = new Set();
 let seen = [];                          // 在上車站看到快進站的車（TDX 一進站就不列了）
 const stopInfo = new Map();             // 每一段經過的站、座標、同一段路的其他公車
+let checked = null;                    // 哪一個轉乘站已經重新查過班次
 let lastFind = 0, finding = 0;                       // 上次從現在位置查路線的時間
 const opened = new Set(["preview"]);    // 展開了哪些；「大概的走法」一開始就展開
 let view = null;   // 地圖要對準的點
@@ -676,7 +677,7 @@ async function tick() {
       sheet.open();   // 面板收起來時有提醒：打開來看
     }
     if (trip.demo && key.startsWith("miss") && !boardFor) findBoard(key);
-  } else if (ready && s && !s.problem && boardFor && boardFor !== "manual") board = boardFor = null;
+  } else if (ready && s && !s.problem && boardFor && !["manual", "transfer"].includes(boardFor)) board = boardFor = null;
   // 這班搭不到、轉乘接不到而且同一站沒有別的車：重新查路線，重新跑一次（在車上就從這台車的下車站接著查）
   const dead = ready && !trip.demo && ["miss", "none", "transfer"].includes(s?.problem?.kind);
   if (dead && board !== "loading" && Date.now() - lastFind > (board?.at ? REFIND_MS : RETRY_MS)) {
@@ -685,11 +686,17 @@ async function tick() {
     findBoard("miss", at).then(draw);
   }
   if (trip.stage === "pick" && (!boardFor || (board?.at && Date.now() - board.at > REFIND_MS))) findBoard("manual").then(draw);
-  if (board?.options && polledAt && (board.live || board.error) && (trip.stage === "pick" || (trip.stage === "ride" && boardFor === "miss"))) {
+  // 到了轉乘站：從這裡重新查一次到目的地的班次，和原本選的那班一起比，沒有比較好就照原本的
+  const check = ready && !trip.demo && !boardFor && transferCheck(trip, checked);
+  if (check) { checked = check; findBoard("transfer", trip.legs[trip.leg].at).then(draw); }
+  if (boardFor === "transfer" && trip.stage === "wait" && (board?.error || (board?.options && !board.options.length))) board = boardFor = null;
+  if (board?.options && polledAt && (board.live || board.error) && (trip.stage === "pick" || (trip.stage === "ride" && boardFor === "miss") || (trip.stage === "wait" && boardFor === "transfer"))) {
     const best = bestRoute(choices());   // 先走最快抵達的（多轉一次車算晚 10 分，一樣就留原本的）；還沒上車時其他路線列在下面，可以換
+    if (boardFor === "transfer" && (!best || best.option.kept)) { board = boardFor = null; return tick(); }   // 轉乘站重新查：原本的還是最好就不換
     if (best) {
-      const riding = trip.stage === "ride";
+      const riding = trip.stage === "ride", transfer = boardFor === "transfer";
       choose(best);
+      if (transfer) setTrip({ ...trip, note: `在轉乘站重新查過，改搭 ${best.bus}，${hm(best.board)} 到${best.from}` });
       if (riding) setTrip({ ...trip, note: `原本的轉乘接不到，下車後${best.option.kept ? "等下一班" : "改搭"} ${best.bus}，${hm(best.board)} 到${best.from}` });
       return tick();
     }
