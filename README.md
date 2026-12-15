@@ -10,12 +10,14 @@
 
 檔案都在 [期末繳交資料夾](Proposal%20doc/期末/)。
 
-| 項目 | 位置 |
-| --- | --- |
-| 1. GitHub with demo site | [GitHub](https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation)、[Demo 版](https://demo-restaurant-bus.vercel.app)、[正式版](https://restaurant-bus.vercel.app) |
-| 2. Conference style draft | [draft.pdf](Proposal%20doc/期末/2.draft.pdf)、[LaTeX 原始檔](Proposal%20doc/conference_paper/) |
-| 5. Report：專案解析（DIC3）＋資訊圖表 | [專案解析.pdf](Proposal%20doc/期末/5.專案解析.pdf)、[資訊圖表](Proposal%20doc/期末/5.資訊圖表.png) |
-| 6. 對話開發 log 匯出 | [開發對話紀錄.pdf](Proposal%20doc/期末/6.開發對話紀錄.pdf)、[決策紀錄.pdf](Proposal%20doc/期末/6.決策紀錄.pdf) |
+| 項目                        | 位置                                                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. GitHub with demo site  | [GitHub](https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation)、[Demo 版](https://demo-restaurant-bus.vercel.app)、[正式版](https://restaurant-bus.vercel.app) |
+| 2. Conference style draft | [draft.pdf](Proposal%20doc/期末/2.draft.pdf)、[LaTeX 原始檔](Proposal%20doc/conference_paper/)                                                                                |
+| 3. video 10 min           | [10分鐘報告影片](https://youtu.be/im7gGpzb2zg)                                                                                                                                |
+| 4. ppt 20 pages           | [ppt 20 pages.pdf](Proposal%20doc/期末/4.ppt-20%20pages.pdf)                                                                                                              |
+| 5. Report：專案解析（DIC3）＋資訊圖表 | [專案解析.pdf](Proposal%20doc/期末/5.專案解析.pdf)、[資訊圖表](Proposal%20doc/期末/5.資訊圖表.png)                                                                                           |
+| 6. 對話開發 log 匯出            | [開發對話紀錄.pdf](Proposal%20doc/期末/6.開發對話紀錄.pdf)、[決策紀錄.pdf](Proposal%20doc/期末/6.決策紀錄.pdf)                                                                                   |
 
 ## 期中繳交
 
