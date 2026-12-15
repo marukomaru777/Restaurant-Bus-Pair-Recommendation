@@ -94,6 +94,12 @@ html, body { height: 100%; overflow: hidden; }
 .buses .live-when { width: 80px; min-height: 48px; border-radius: 24px; border-width: 3px; font-size: 1.15rem; }
 .buses .live-when.soon { font-size: 1.5rem; gap: 4px; }
 .buses .live-when small { font-size: .9rem; font-weight: 400; }
+/* 即時的車：倒數框的邊框上有一段亮色繞著框跑；快到站的框變實心、跑得更快 */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.buses .live-when.pulse { border-color: transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, conic-gradient(from var(--sweep), var(--accent-soft) 0 55%, var(--accent) 85%, var(--accent-soft)) border-box; animation: sweep 2.4s linear infinite; }
+.buses .live-when.near { color: #fff; background: linear-gradient(var(--accent), var(--accent)) padding-box, conic-gradient(from var(--sweep), var(--accent) 0 55%, var(--accent-soft) 85%, var(--accent)) border-box; animation-duration: 1.2s; }
+@keyframes sweep { to { --sweep: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .buses .live-when.pulse { animation: none; border-color: var(--accent); background: var(--bg); } .buses .live-when.near { background: var(--accent); } }
 .track-page .buses > li { padding: 6px 0; }
 .buses .bus-name { line-height: 1.35; }
 .buses .bus-name span { color: var(--muted); }
@@ -129,3 +135,8 @@ html, body { height: 100%; overflow: hidden; }
 
 /* 沒開通知時，提醒跳在頁面最上面 */
 .toast { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; padding: 14px 18px; border-radius: 16px; background: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .25); cursor: pointer; }
+.other-bus { margin-top: 12px; }
+.other-bus label { display: block; color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
+.other-row { display: flex; gap: 8px; }
+.other-row input { flex: 1; min-width: 0; min-height: 44px; font-size: 1rem; padding: 0 12px; border: 1px solid var(--chip-line); border-radius: 10px; background: transparent; color: inherit; }
+.other-row button { min-height: 44px; }

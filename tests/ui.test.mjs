@@ -1019,7 +1019,7 @@ test("追蹤：路線圖列出上車站到下車站，每站幾點或還幾分�
   assert.deepEqual(gone.stops.map((s) => [s.when, s.passed]), [["", true], ["3 分", false], ["8 分", false]]);
   // 快到的站寫「進站」
   const near = stopLine(ride, { line: { plate: "AAA-1", at: 1, stops: [{ name: "甲站", minutes: null }, { name: "中站", minutes: 0 }, { name: "乙站", minutes: 8 }] }, at: clock("18:52") }, names, clock("18:52"));
-  assert.equal(near.stops[1].when, "進站");
+  assert.equal(near.stops[1].when, "進站中");
   // 車上沒選車牌：從上車時刻估車在哪
   const guess = stopLine(advance(ride, "boarded", clock("18:52")), null, names, clock("18:58"));
   assert.deepEqual([guess.at, guess.plate, guess.stops[0].passed, guess.stops[2].when], [2, null, true, "19:02"]);
@@ -1087,9 +1087,11 @@ test("追蹤：列出到轉乘點可以搭的每一班公車和幾分到站，�
   const cands = [{ bus: "89", arrivals: [{ plate: "AAA-1", minutes: 10, to_minutes: 20 }, { plate: "AAA-2", minutes: 30, to_minutes: 41 }], minutes: 10, status: null, time: null, at: now },
     { bus: "50", arrivals: [{ plate: "BBB-1", minutes: 3, to_minutes: 12 }], minutes: 3, status: null, time: null, at: now },
     { bus: "73", arrivals: [], minutes: null, status: "末班車已過", time: null, at: now }];
-  // 走過去要 8 分：3 分後到的那班趕不上，但人已經在站牌也可以點
-  assert.deepEqual(busRows(trip, cands, now).map((r) => [r.bus, r.plate, r.when, r.ok]), [["50", "BBB-1", "3 分", false], ["89", "AAA-1", "10 分", true], ["89", "AAA-2", "30 分", true]]);
-  assert.equal(busRows(trip, cands, now, 60)[0].ok, true);                       // 定位：就在站牌旁
+  // 不算走到站牌要多久：每一班都列、都能點
+  assert.deepEqual(busRows(trip, cands, now).map((r) => [r.bus, r.plate, r.when, r.ok]), [["50", "BBB-1", "3 分", true], ["89", "AAA-1", "10 分", true], ["89", "AAA-2", "30 分", true]]);
+  // 進站中的車也列
+  const inNow = busRows(trip, [{ ...cands[1], arrivals: [{ plate: "BBB-0", minutes: 0, to_minutes: 9 }, ...cands[1].arrivals] }], now);
+  assert.deepEqual(inNow.slice(0, 1).map((r) => [r.plate, r.when, r.ok]), [["BBB-0", "進站中", true]]);
   // 剛進站、TDX 已經不列的那台，3 分鐘內還能點
   const seen = [{ bus: "50", plate: "BBB-1", at: clock("18:43") }, { bus: "33", plate: "CCC-1", at: clock("18:30") }];
   assert.deepEqual(busRows(trip, [{ ...cands[0], at: clock("18:44") }], clock("18:44"), null, seen).map((r) => [r.plate, r.when])[0], ["BBB-1", "剛到站"]);
@@ -1319,4 +1321,11 @@ test("自己的 Gemini API key 和模型：只存瀏覽器，只跟會用到 AI 
 test("追蹤：走完全程顯示「已抵達目的地」", async () => {
   const { status } = await import("../web/track/track.js");
   assert.equal(status({ stage: "done", legs: [{}], leg: 0 }, [null], 0).title, "已抵達目的地");
+});
+
+test("輸入搭的公車號碼：離使用者最近、夠近的那台當成搭上的車", async () => {
+  const { onBus } = await import("../web/track/track.js");
+  assert.equal(onBus([{ plate: "A", meters: 40 }, { plate: "B", meters: 900 }]), "A");
+  assert.equal(onBus([{ plate: "B", meters: 900 }]), null);   // 都太遠：不猜，只照路線追
+  assert.equal(onBus([]), null);
 });

@@ -10,6 +10,7 @@ const EARLIER_BUS = 10;     // 即時到站比班表早超過這麼多分，當�
 const TRANSFER_WAIT = 20;   // 轉乘點要等超過幾分鐘，就重新查路線
 const OFF_PLAN_MAX = 15;    // 和班表差超過幾分鐘，當成不是同一班
 const WAIT_MAX = 60;        // 現在出發要等超過幾分鐘的車，當成搭不到
+const ON_BUS_M = 300;       // 公車 GPS 離使用者幾公尺內，當成就是搭的那台
 const SEEN_FOR = 3;         // 車到站後幾分鐘內還能點「上了這班」
 const LATE_OK = 5;          // 比訂位晚幾分內不算遲到（同 config late_max_min）
 const POLL_BEFORE = 30;     // 出門前幾分鐘開始查即時到站
@@ -88,6 +89,9 @@ export function board(trip, { plate, ...got }, now) {
   return advance(swapBus(trip, got), "boarded", now, plate);
 }
 
+/** 使用者輸入搭的公車號碼：那路車離使用者最近的幾台（/near_bus，由近到遠）→ 搭上的車牌；最近的也太遠（GPS 誤差以外）回 null。 */
+export const onBus = (buses) => (buses[0]?.meters <= ON_BUS_M ? buses[0].plate : null);
+
 /** 這一段改搭別路車。to、off、walk：它停的下車站不一樣時（走得到餐廳的另一站）也跟著換。 */
 function swapBus(trip, { bus, to, off, walk, toward }) {
   const leg = trip.legs[trip.leg];
@@ -97,13 +101,13 @@ function swapBus(trip, { bus, to, off, walk, toward }) {
   return { ...trip, legs, lastWalk: moved && walk != null ? walk : trip.lastWalk };
 }
 
-/** 從這個上車站到這一段下車站，每一班能搭的公車：幾分到站、來不來得及走到。cands：同一段路每一路車的 /live（原本那路在最前面）；
+/** 從這個上車站到這一段下車站，每一班能搭的公車（進站中的也列）：幾分到站。cands：同一段路每一路車的 /live（原本那路在最前面）；
  *  seen：在站牌看到過的車（剛進站的 TDX 就不列了，幾分鐘內還能點）。 */
 export function busRows(trip, cands, now, distM = null, seen = []) {
   if (!["leave", "wait"].includes(trip.stage)) return [];
-  const list = [cands].flat().filter(Boolean), leg = trip.legs[trip.leg], need = Math.max(0, walkLeft(trip, now, distM) - 1) * MIN;
+  const list = [cands].flat().filter(Boolean), leg = trip.legs[trip.leg];
   const stopOf = (bus) => { const { to, off, walk, toward } = list.find((c) => c.bus === bus) ?? {}; return { to: to ?? leg.to, off, walk, toward, headsign: bus === leg.bus ? leg.headsign : toward }; };
-  const row = (bus, plate, ms, basis) => ({ bus, plate, ms, basis, ...stopOf(bus), when: minutesLeft(ms, now) < 60 ? inMinutes(minutesLeft(ms, now)) : hm(ms), ok: ms - now >= need });
+  const row = (bus, plate, ms, basis) => ({ bus, plate, ms, basis, ...stopOf(bus), when: minutesLeft(ms, now) < 60 ? inMinutes(minutesLeft(ms, now)) : hm(ms), ok: true });   // 不算走到站牌要多久，每一班都能點
   const rows = list.flatMap((c) => coming(c).map((a) => row(c.bus ?? leg.bus, a.plate ?? null, c.at + a.minutes * MIN, trip.demo ? "模擬" : "即時")));
   if (!rows.some((r) => r.bus === leg.bus) && !NO_BUS.includes(list[0]?.status)) {
     const { ms } = busAt(trip, list[0], now, distM);
@@ -113,7 +117,7 @@ export function busRows(trip, cands, now, distM = null, seen = []) {
     if (c.bus && c.bus !== leg.bus && c.time && !coming(c).length) rows.push(row(c.bus, null, near(c.time, c.at), "班表"));
   }
   for (const x of seen) {
-    if (x.plate && now - x.at <= SEEN_FOR * MIN && !rows.some((r) => r.plate === x.plate)) rows.push({ ...row(x.bus, x.plate, x.at, "即時"), when: "剛到站", ok: true });
+    if (x.plate && now - x.at <= SEEN_FOR * MIN && !rows.some((r) => r.plate === x.plate)) rows.push({ ...row(x.bus, x.plate, x.at, "即時"), when: "剛到站" });
   }
   return rows.sort((a, b) => a.ms - b.ms);
 }
@@ -299,7 +303,7 @@ export function status(trip, lives, now, distM = null) {
   return out(title, detail, bus.ms - now <= BUS_SOON * MIN ? { key: `bus${trip.leg}`, text: `${leg.bus} 快到${leg.from}了` } : null, more);
 }
 
-const inMinutes = (m) => (m < 1 ? "進站" : `${m} 分`);
+const inMinutes = (m) => (m < 1 ? "進站中" : `${m} 分`);
 
 /** 這班車從上車站到下車站的站序圖。names：站名（沒有即時資料時用）。at：車下一個要到第幾站（負的＝還差幾站到上車站，不知道是 null）。 */
 export function stopLine(trip, live, names, now) {

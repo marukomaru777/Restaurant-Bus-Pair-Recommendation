@@ -1,10 +1,10 @@
 // 追蹤頁：每秒更新畫面、每分鐘問一次 TDX 即時到站，該提醒就跳通知（沒有聲音）。判斷都在 track.js。
-import { fetchDirect, fetchShops, fetchStations, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
+import { fetchDirect, fetchShops, nearBus, fetchStations, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
 import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, loadTrip, meters, minutesLeft, needsLive, offBy, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, loadTrip, meters, minutesLeft, needsLive, offBy, onBus, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
 const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
@@ -13,6 +13,7 @@ const STALE_MS = 150000;        // 查失敗時，上一次的即時資料最多
 const SEARCHING = ["pick", "leave", "wait", "ride"];   // 這些階段可以（改）選搭哪一班
 const REFIND_MS = 5 * 60000;    // 一直搭不到車時，多久重新找一次路線
 const RETRY_MS = 2 * 60000;     // 剛查完路線又出問題，至少隔多久才自動再查
+const NEAR_MIN = 3;             // 幾分鐘內到站的車，倒數框跳得比較快
 const SIM_SPEED = 40;           // Demo：1 秒當 40 秒
 const NEXT = { ride: ["我下車了", "alighted"], walk: ["我已抵達", "arrived"] };
 
@@ -211,10 +212,11 @@ const badge = (bus) => el("span", { class: "rt" }, bus);
 const chipRow = (list) => el("div", { class: "chips" }, list.flatMap((c, i) => [i > 0 && el("span", { class: "chip-sep" }, "›"),
   c.bus ? badge(c.bus) : el("span", { class: "chip-walk" }, `走 ${c.walk} 分`)]));
 
-/** 公車列表的一列：膠囊倒數（一小時以上寫時刻）、路線往哪裡。 */
-function whenPill(text) {
+/** 公車列表的一列：膠囊倒數（一小時以上寫時刻）、路線往哪裡。pulse：即時的車邊框有一段亮色繞著跑，快到（3 分內、進站中）框變實心、跑得更快。 */
+function whenPill(text, pulse = false) {
   const [, n] = text.match(/^(\d+) 分$/) ?? [];
-  return el("span", { class: `live-when${n ? " soon" : ""}` }, n ? [n, el("small", {}, "分")] : text);
+  const near = pulse && (!n ? !/:/.test(text) : Number(n) <= NEAR_MIN);
+  return el("span", { class: ["live-when", n && "soon", pulse && "pulse", near && "near"].filter(Boolean).join(" ") }, n ? [n, el("small", {}, "分")] : text);
 }
 const busName = ({ bus, headsign }) => el("div", { class: "bus-name" }, bus, headsign && el("span", {}, ` 往${headsign}`));
 
@@ -277,16 +279,40 @@ function busList(buses, leg, clock) {
     x.onclick = () => { setTrip(boardBus(trip, r, now())); polledAt = 0; tick(); };
     return x;
   };
-  const rows = buses.map((r) => el("li", { class: r.ok ? "" : "off" },
-    whenPill(r.when),
+  const rows = buses.map((r) => el("li", {},
+    whenPill(r.when, r.basis !== "班表"),
     el("div", { class: "live-main" }, busName(r), el("strong", {}, leg.from),
       r.to !== leg.to && el("div", { class: "meta" }, `到${r.to}下車，走 ${r.walk} 分`),
-      !r.ok && el("div", { class: "meta" }, "走過去來不及"), r.basis === "班表" && el("div", { class: "meta" }, "班表")),
+      r.basis === "班表" && el("div", { class: "meta" }, "班表")),
     tap("上車了", r, `上了 ${r.bus} ${r.plate ?? ""}`)));
   return [heading(trip.leg + 1 < trip.legs.length ? `可以搭到轉乘站${leg.to}的公車` : "可以搭的公車", !trip.demo, clock),
     !buses.length && el("p", { class: "meta" }, live ? "目前查不到會來的車。" : "正在查即時到站…"),
     el("ul", { class: "live buses" }, rows),
-    !buses.some((r) => r.bus === leg.bus) && tap(`我上了 ${leg.bus}`, { bus: leg.bus, plate: null })];
+    otherBus()];
+}
+
+/** 列表裡沒有搭的那班：輸入公車號碼（不是車牌），用使用者的位置找那路車最近的一台。每分鐘重畫時沿用同一個，打到一半的字才不會不見。 */
+let otherForm = null;
+const otherBus = () => (otherForm ??= busForm());
+function busForm() {
+  const input = el("input", { type: "text", inputmode: "text", maxlength: "20", placeholder: "例如 304、155副", "aria-label": "搭的公車號碼", autocomplete: "off" });
+  const go = el("button", { type: "submit" }, "我上了這路");
+  const msg = el("p", { class: "meta", "aria-live": "polite" });
+  const form = el("form", { class: "other-bus" }, el("label", {}, "上面沒有你搭的車？輸入公車號碼"), el("div", { class: "other-row" }, input, go), msg);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const bus = input.value.trim().replace(/\s+/g, "");
+    if (!bus) return void input.focus();
+    go.disabled = input.disabled = true;
+    msg.textContent = pos ? `正在找你附近的 ${bus}…` : "";
+    const plate = pos && !trip.demo ? onBus(await nearBus(bus, pos, { baseUrl: baseUrl() })) : null;
+    setTrip(boardBus(trip, { bus, plate }, now()));
+    input.value = msg.textContent = "";
+    go.disabled = input.disabled = false;
+    polledAt = 0;
+    tick();
+  };
+  return form;
 }
 
 // ---------------- 出發地 ----------------

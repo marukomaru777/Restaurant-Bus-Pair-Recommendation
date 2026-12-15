@@ -494,6 +494,14 @@ def live(req: LiveRequest):
                                               "ride_minutes": b["plate"] and proto.ride_minutes(b, etas, now, b["plate"])} for b in buses]}
 
 
+@app.get("/near_bus", responses={502: {"model": Error}}, summary="使用者說搭了哪路車：那路車離使用者最近的幾台（TDX 公車 GPS），用來判斷搭上的是哪一台")
+def near_bus(bus: str = Query(min_length=1, max_length=20), lat: float = Query(ge=-90, le=90), lng: float = Query(ge=-180, le=180)):
+    status, text = proto.tdx_get(f"/basic/v2/Bus/RealTimeByFrequency/City/Taichung/{bus}")
+    if status != 200:
+        return JSONResponse({"error": f"TDX 查詢失敗 HTTP {status}" + ("，超過每分鐘 5 次" if status == 429 else "")}, status_code=502)
+    return {"buses": proto.near_buses(json.loads(text), (lat, lng), datetime.now())[:3]}
+
+
 @app.get("/direct", summary="從這裡走得到的站，搭一班車就到目的地的公車（知識圖譜的路網，不呼叫 TDX）")
 def direct(lat: float, lng: float, to_lat: float, to_lng: float, walk: int = Query(10, ge=1, le=60),
            from_walk: int | None = Query(None, ge=1, le=60)):
@@ -525,7 +533,9 @@ def stops(bus: str = Query(max_length=20), from_: str = Query(alias="from", max_
 
 @cache
 def bus_network():
-    return json.loads((ROOT / "offline-data" / "bus_network.json").read_text(encoding="utf-8"))
+    """公車路網，只留市區公車和幹線（公路客運、觀光公車都不用）。"""
+    net = json.loads((ROOT / "offline-data" / "bus_network.json").read_text(encoding="utf-8"))
+    return {**net, "routes": [r for r in net["routes"] if proto.city_bus(r["name"])]}
 
 
 SESSIONS = {}   # ponytail: 存在記憶體、單一行程；重開伺服器就沒了，多台部署要改放外部儲存

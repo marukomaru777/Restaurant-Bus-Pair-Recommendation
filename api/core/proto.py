@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -43,6 +44,16 @@ def without_waiting(route):
     return {**route, "sections": [s for s in route["sections"] if s["type"] != "waiting"]}
 
 
+def city_bus(name):
+    """臺中市區公車才用（1～999 號、幹線，和綠／黃線、市民小巴這類有名字的路線）；公路客運、國道客運（4 位數）、台灣好行都不用。"""
+    return re.match(r"\d{4}", name) is None and "台灣好行" not in name
+
+
+def city_route(route):
+    """這個方案搭的每一班車都是市區公車。"""
+    return all(city_bus(s["transport"]["name"]) for s in route["sections"] if s["type"] == "transit")
+
+
 def plans_online(origin, r, when, walk_min, top=5, by="arrival"):
     """TDX 公車方案。by="arrival"：when 是要到的時間（訂位時間），往回推出發；by="depart"：when 是出發時間。"""
     import tdx  # 延後載入：offline 不需要金鑰
@@ -56,7 +67,7 @@ def plans_online(origin, r, when, walk_min, top=5, by="arrival"):
                                 last_mile_mode="0", last_mile_time=str(walk_min))
         if status != 200:
             return status  # 工具失敗 → 交通條件 U（429 通常是同一把金鑰同時有人在跑）
-        return [without_waiting(r) for r in json.loads(text).get("data", {}).get("routes", [])]
+        return [without_waiting(r) for r in json.loads(text).get("data", {}).get("routes", []) if city_route(r)]
     return search_routes(ask, origin, r, when, walk_min, by)
 
 
@@ -427,6 +438,20 @@ def seconds_left(e, now, estimate=None):
 
 def real_plate(e):
     return e.get("PlateNumb") if e.get("PlateNumb") not in ("", "-1") else None
+
+
+def near_buses(records, at, now, fresh_s=180):
+    """TDX 公車 GPS（RealTimeByFrequency）→ 離 at 由近到遠的車：plate、meters、direction。太久沒回報位置、已收班（DutyStatus 2）的不列。"""
+    out = []
+    for e in records:
+        p, plate = e.get("BusPosition") or {}, real_plate(e)
+        when = e.get("GPSTime")
+        if not plate or p.get("PositionLat") is None or e.get("DutyStatus") == 2 or not when:
+            continue
+        if (now - datetime.fromisoformat(when).replace(tzinfo=None)).total_seconds() > fresh_s:
+            continue
+        out.append({"plate": plate, "meters": round(distance_m(at, (p["PositionLat"], p["PositionLon"]))), "direction": e.get("Direction")})
+    return sorted(out, key=lambda b: b["meters"])
 
 
 def heading_rows(bus, etas):

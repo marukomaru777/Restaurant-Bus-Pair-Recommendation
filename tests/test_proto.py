@@ -7,7 +7,7 @@ import unittest
 
 import paths  # noqa: F401  先設好模組路徑
 from settings import setting  # noqa: E402
-from proto import (F, T, U, boarding, check_boarding, check_budget, price_fit, check_hours, check_route, check_transfers, combine, enrich, eta_fetcher, here_lookup, here_match, here_search, hours_on, in_time, live_bus, recommend, score, transit_burden, without_waiting)
+from proto import (F, T, U, boarding, check_boarding, check_budget, price_fit, check_hours, check_route, check_transfers, combine, enrich, eta_fetcher, here_lookup, here_match, here_search, hours_on, in_time, city_bus, city_route, live_bus, near_buses, recommend, score, transit_burden, without_waiting)
 
 
 class ProtoTest(unittest.TestCase):
@@ -312,6 +312,16 @@ class ProtoTest(unittest.TestCase):
         assert live(etas, bus="51")["status"] == "沒有即時資料" and live([])["status"] == "沒有即時資料"
         # 兩個人同時查：TDX 呼叫共用同一條隊伍。每分鐘 5 次是總量：前 5 次馬上打，第 6 次等到第 1 次滿一分鐘
         import tdx
+        # 只用市區公車（1～999 號，含副、延、區、繞，和綠／黃線、市民小巴、巡迴公車、梨山、自達這些有名字的路線）；公路客運、國道客運（4 位數）、台灣好行不用
+        names = ["1", "300", "155副", "900繞", "99延", "綠1", "黃24延", "市民小巴2區間車", "綠美圖會展中心巡迴公車", "梨山1路延", "自達1路", "1617", "9017", "1832A", "台灣好行日月潭線"]
+        assert [n for n in names if city_bus(n)] == names[:11]
+        ride = lambda *names: {"sections": [{"type": "pedestrian"}, *({"type": "transit", "transport": {"name": n}} for n in names)]}
+        assert [city_route(ride("300", "12")), city_route(ride("300", "1617")), city_route({"sections": [{"type": "pedestrian"}]})] == [True, False, True]
+        # 使用者輸入搭的公車號碼：用 TDX 的公車 GPS，找離使用者最近、最近 3 分鐘內有回報位置的車
+        gps = lambda plate, lat, lng, t="20:05:20", duty=0: {"PlateNumb": plate, "Direction": 0, "DutyStatus": duty, "GPSTime": f"2026-12-15T{t}+08:00", "BusPosition": {"PositionLat": lat, "PositionLon": lng}}
+        me, at = (24.1480, 120.6834), datetime(2026, 12, 15, 20, 6)
+        found = near_buses([gps("FAR", 24.20, 120.70), gps("NEAR", 24.1481, 120.6835), gps("OLD", 24.1480, 120.6834, "19:50:00"), gps("OFF", 24.1480, 120.6834, duty=2)], me, at)
+        assert [(b["plate"], b["meters"] < 50) for b in found] == [("NEAR", True), ("FAR", False)], found
         # 路線名有中文（綠1、105副）：網址要編碼，不然會丟 UnicodeEncodeError
         from unittest import mock
         with mock.patch.object(tdx, "_token", "x"), mock.patch.object(tdx, "_wait_turn"), mock.patch("urllib.request.urlopen") as opened:

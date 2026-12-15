@@ -175,6 +175,16 @@ class ServerTest(unittest.TestCase):
         assert len(asked) == 1 and asked[0][1]["$filter"] == "StopName/Zh_tw eq '車站' or StopName/Zh_tw eq '郵局'", asked   # 還沒上車：只抓上下車那兩站
         post_to("/live", {"buses": [{**buses[1], "plate": "AAA-1"}]})   # 已經上車：抓整條路線
         assert asked[1][1]["$filter"] == "RouteName/Zh_tw eq 'O''1'", asked
+        # 路網只留市區公車：直達、同一段路的其他公車都不會出現公路客運
+        net = api.bus_network()["routes"]
+        assert all(proto.city_bus(r["name"]) for r in net) and len(net) > 500
+        # /near_bus：輸入搭的公車號碼，回離使用者最近的幾台車（TDX 公車 GPS）
+        now_gps = datetime.now().strftime("%Y-%m-%dT%H:%M:%S+08:00")
+        cars = [{"PlateNumb": p, "Direction": 0, "DutyStatus": 0, "GPSTime": now_gps, "BusPosition": {"PositionLat": lat, "PositionLon": 120.68}} for p, lat in (("B", 24.20), ("A", 24.1481))]
+        proto.tdx_get = lambda path, **q: asked.append((path, q)) or (200, json.dumps(cars))
+        with urllib.request.urlopen(base + "/near_bus?" + urllib.parse.urlencode({"bus": "綠1", "lat": 24.148, "lng": 120.68})) as r:
+            near = json.loads(r.read())
+        assert asked[-1][0].endswith("/RealTimeByFrequency/City/Taichung/綠1") and [b["plate"] for b in near["buses"]] == ["A", "B"], (asked[-1], near)
         proto.tdx_get = lambda path, **q: (429, "")
         assert post_to("/live", {"buses": buses})[0] == 502
         assert post_to("/live", {"buses": []})[0] == 400

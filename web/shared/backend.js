@@ -303,6 +303,16 @@ export async function fetchExamples(baseUrl = DEFAULT_API) {
 /** 每條公車的即時到站：[{bus, from, to}] → { updated, buses }，順序相同。 */
 export const liveArrivals = (buses, { baseUrl = DEFAULT_API } = {}) => post(baseUrl, "/live", { buses }, 120000);
 
+/** 這路車離 at 最近的幾台（TDX 公車 GPS，由近到遠）；查不到或連不上回 []。 */
+export async function nearBus(bus, at, { baseUrl = DEFAULT_API } = {}) {
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/near_bus?${new URLSearchParams({ bus, lat: at.lat, lng: at.lng })}`, { signal: AbortSignal.timeout(20000) });
+    return res.ok ? (await res.json()).buses : [];
+  } catch {
+    return [];
+  }
+}
+
 /** 用店名找店；查不到或連不上回 []。 */
 export async function fetchShops(q, { baseUrl = DEFAULT_API } = {}) {
   try {
