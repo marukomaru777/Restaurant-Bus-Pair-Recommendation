@@ -1329,3 +1329,22 @@ test("輸入搭的公車號碼：離使用者最近、夠近的那台當成搭�
   assert.equal(onBus([{ plate: "B", meters: 900 }]), null);   // 都太遠：不猜，只照路線追
   assert.equal(onBus([]), null);
 });
+
+test("重新規劃：原本的路線也一起比，多轉一次車當成晚 10 分到，沒有比較好就留原本的", async () => {
+  const { bestRoute, keptOption, makeTrip } = await import("../web/track/track.js");
+  const alt = (arrive, buses, kept = false) => ({ ok: true, arrive: clock(arrive), option: { kept, sections: buses.map((bus) => ({ type: "bus", bus })) } });
+  const mine = alt("19:20", ["89"], true);
+  assert.equal(bestRoute([alt("19:15", ["50", "51"]), mine]), mine);                     // 早 5 分但多轉一次：留原本的
+  assert.equal(bestRoute([alt("19:05", ["50", "51"]), mine]).arrive, clock("19:05"));    // 早 15 分：換
+  assert.equal(bestRoute([alt("19:19", ["50"]), mine]).arrive, clock("19:19"));          // 一樣不用轉乘、比較早：換
+  assert.equal(bestRoute([alt("19:20", ["50"]), mine]), mine);                           // 一樣：留原本的
+  assert.equal(bestRoute([{ ...mine, ok: false }, alt("19:40", ["50", "51"])]).arrive, clock("19:40"));   // 原本的搭不到了
+  assert.equal(bestRoute([]), undefined);
+  // 原本的路線換成查路線的格式：從這一段開始（車上就從下一段），同樣的車、同樣的站
+  const trip = makeTrip(trackItem, trackRoute, trackPlan);
+  const again = (t) => makeTrip(trackItem, keptOption(t), trackPlan, { base: clock("18:40") }).legs.map((l) => [l.bus, l.from, l.to, l.walk, l.ride]);
+  assert.deepEqual(again(trip), [["89", "甲站", "乙站", 8, 10], ["51", "丙站", "丁站", 2, 6]]);
+  assert.deepEqual(again({ ...trip, stage: "ride" }), [["51", "丙站", "丁站", 2, 6]]);
+  assert.equal(keptOption({ ...trip, stage: "ride", leg: 1 }), null);                   // 最後一段已經在車上：沒有要比的
+  assert.equal(keptOption({ ...trip, legs: [] }), null);
+});

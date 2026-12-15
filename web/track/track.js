@@ -7,6 +7,7 @@ const BUS_SOON = 3;         // 車幾分鐘內到就提醒
 const OFF_SOON = 2;         // 不知道車在哪一站：剩幾分鐘提醒下車
 const OFF_NEAR_M = 500;     // 有定位：離下車站幾公尺提醒
 const EARLIER_BUS = 10;     // 即時到站比班表早超過這麼多分，當成前一班車
+const TRANSFER_COST = 10;   // 重新規劃時，多轉一次車當成晚幾分到
 const TRANSFER_WAIT = 20;   // 轉乘點要等超過幾分鐘，就重新查路線
 const OFF_PLAN_MAX = 15;    // 和班表差超過幾分鐘，當成不是同一班
 const WAIT_MAX = 60;        // 現在出發要等超過幾分鐘的車，當成搭不到
@@ -405,6 +406,21 @@ export function alternatives(options, lives, now, dineAt, start = now) {
     return { ...base, ok: true, why: null, when: first.basis === "即時" ? inMinutes(minutesLeft(first.board, now)) : hm(first.board), board: first.board, arrive: go.arrive, basis: go.basis,
       legs: go.legs.map((l, k) => ({ ...l, bus: trip.legs[k].bus, from: trip.legs[k].from })), lateMin: dineAt ? Math.max(0, Math.round((go.arrive - dineAt) / MIN)) : 0 };
   }).filter(Boolean).sort((a, b) => b.ok - a.ok || a.arrive - b.arrive);
+}
+
+/** 重新規劃時，原本的路線（從這一段開始，車上就從下一段）換成查路線的格式，和新查到的一起比；沒有要比的回 null。 */
+export function keptOption(trip) {
+  const legs = trip.legs.slice(trip.leg + (trip.stage === "ride" ? 1 : 0));
+  if (!legs.length) return null;
+  const sections = legs.flatMap((l) => [{ type: "walk", minutes: l.walk },
+    { type: "bus", bus: l.bus, headsign: l.headsign, minutes: l.ride, start: hm(l.boardAt), end: hm(l.boardAt + l.ride * MIN), from: l.from, to: l.to, from_location: l.at, to_location: l.off }]);
+  return { kept: true, start: hm(legs[0].boardAt - legs[0].walk * MIN), arrive: hm(trip.arriveAt), sections: [...sections, { type: "walk", minutes: trip.lastWalk, to_location: trip.shopAt }] };
+}
+
+/** 搭得到的路線裡選一條：多轉一次車當成晚 TRANSFER_COST 分到，算起來一樣就留原本的路線（keptOption）。 */
+export function bestRoute(alts) {
+  const cost = (a) => a.arrive + (a.option.sections.filter((x) => x.type === "bus").length - 1) * TRANSFER_COST * MIN;
+  return alts.filter((a) => a.ok).sort((a, b) => cost(a) - cost(b) || Boolean(b.option.kept) - Boolean(a.option.kept))[0];
 }
 
 // ---------------- Demo：模擬時間 ----------------

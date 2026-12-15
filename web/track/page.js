@@ -4,7 +4,7 @@ import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
-import { advance, alternatives, askOnce, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, loadTrip, meters, minutesLeft, needsLive, offBy, onBus, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
+import { advance, alternatives, askOnce, bestRoute, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, keptOption, loadTrip, meters, minutesLeft, needsLive, offBy, onBus, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, withDirect } from "./track.js";
 
 const POLL_MS = 60000;          // 一次一個 TDX 呼叫；額度是每分鐘 5 次
 const SAME_STOP = 3;            // 走幾分鐘內的站牌當成同一站
@@ -151,7 +151,7 @@ async function findBoard(key, fallback = trip.plan.origin) {
     const failed = [];
     const { options: planned, warnings } = await recheckShop(trip.item, { ...trip.plan, origin }, recheckTimes(new Date(start)), { baseUrl: baseUrl() })
       .catch((e) => (failed.push(e), { options: [], warnings: [] }));
-    const options = await alsoRides(planned, origin, riding);
+    const options = withKept(await alsoRides(planned, origin, riding));
     if (!boardFor || mine !== finding) return;
     if (!options.length && failed.length) throw failed[0];
     board = { options, warnings: options.length ? [] : warnings, origin, start: riding ? start : null, live: null, error: null, at: Date.now() };
@@ -160,6 +160,12 @@ async function findBoard(key, fallback = trip.plan.origin) {
     if (!boardFor || mine !== finding) return;
     board = { options: [], warnings: [], error: e.message, at: Date.now() };
   }
+}
+
+/** 原本的路線也放進去一起比（新查到一樣的就不重複列）。 */
+function withKept(options) {
+  const kept = keptOption(trip), rides = (o) => o.sections.filter((x) => x.type === "bus").map((x) => `${x.bus}|${x.from}|${x.to}`).join();
+  return kept ? [kept, ...options.filter((o) => rides(o) !== rides(kept))] : options;
 }
 
 /** TDX 給的路線，加上知識圖譜裡從同一個上車站到同一個下車站（要轉乘就是到轉乘站）的其他公車。TDX 沒給路線：看附近每一站到餐廳的直達車。 */
@@ -250,7 +256,7 @@ function boardView(s, rows) {
     go.onclick = () => { choose(a); tick(); };
     return el("li", {}, whenPill(a.when), el("div", { class: "live-main" }, busName(a), el("strong", {}, a.from),
       (a.legs ?? []).slice(1).map((l) => el("div", { class: "meta" }, `轉乘 ${l.bus}：${hm(l.board)} 在${l.from}（${l.basis}）`)),
-      el("div", { class: "meta" }, `${hm(a.arrive)} 抵達${a.lateMin ? `，晚 ${a.lateMin} 分` : ""}（${a.basis}）`)), go);
+      el("div", { class: "meta" }, `${hm(a.arrive)} 抵達${a.lateMin ? `，晚 ${a.lateMin} 分` : ""}（${a.basis}）${a.option.kept ? "・原本的路線" : ""}`)), go);
   });
   const waitingLive = board && board.options.length > 0 && !board.live && !board.error;
   return [trip.stage !== "leave" && heading(trip.stage === "pick" ? `從${trip.from?.label ?? "現在位置"}出發的路線` : "其他路線", !trip.demo && Boolean(board), null, board?.options?.length ? undefined : search),
@@ -680,11 +686,11 @@ async function tick() {
   }
   if (trip.stage === "pick" && (!boardFor || (board?.at && Date.now() - board.at > REFIND_MS))) findBoard("manual").then(draw);
   if (board?.options && polledAt && (board.live || board.error) && (trip.stage === "pick" || (trip.stage === "ride" && boardFor === "miss"))) {
-    const best = choices().find((a) => a.ok);   // 先走最快抵達的；還沒上車時其他路線列在下面，可以換
+    const best = bestRoute(choices());   // 先走最快抵達的（多轉一次車算晚 10 分，一樣就留原本的）；還沒上車時其他路線列在下面，可以換
     if (best) {
       const riding = trip.stage === "ride";
       choose(best);
-      if (riding) setTrip({ ...trip, note: `原本的轉乘接不到，下車後改搭 ${best.bus}，${hm(best.board)} 到${best.from}` });
+      if (riding) setTrip({ ...trip, note: `原本的轉乘接不到，下車後${best.option.kept ? "等下一班" : "改搭"} ${best.bus}，${hm(best.board)} 到${best.from}` });
       return tick();
     }
   }
