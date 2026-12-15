@@ -12,7 +12,7 @@
 
 | 項目                        | 位置                                                                                                                                                                      |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. GitHub with demo site  | [GitHub](https://github.com/marukomaru777/Restaurant-Bus-Pair-Recommendation)、[Demo 版](https://demo-restaurant-bus.vercel.app)、[正式版](https://restaurant-bus.vercel.app) |
+| 1. GitHub with demo site  | [GitHub](https://github.com/marukomaru777/restaurant-bus-recommend)、[Demo 版](https://demo-restaurant-bus.vercel.app)、[正式版](https://restaurant-bus.vercel.app) |
 | 2. Conference style draft | [draft.pdf](Proposal%20doc/期末/2.draft.pdf)、[LaTeX 原始檔](Proposal%20doc/conference_paper/)                                                                                |
 | 3. video 10 min           | [10分鐘報告影片](https://youtu.be/im7gGpzb2zg)                                                                                                                                |
 | 4. ppt 20 pages           | [ppt 20 pages.pdf](Proposal%20doc/期末/4.ppt-20%20pages.pdf)                                                                                                              |
