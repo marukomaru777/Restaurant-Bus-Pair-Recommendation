@@ -42,7 +42,7 @@
 | 前端 | HTML、CSS、JavaScript（ES modules，無框架）、Leaflet、MapLibre GL |
 | AI | Gemini（google-genai） |
 | 知識圖譜 | Neo4j；連不上時改讀 JSON 檔 |
-| 外部資料 | TDX（公車路線、即時到站與公車位置）、HERE（店家資料） |
+| 外部資料 | TDX（公車路線、即時到站與公車位置）、HERE/Google Place（店家資料） |
 | 部署 | Vercel（前端）、Render（後端）、GitHub Actions（測試） |
 
 ## 核心功能
