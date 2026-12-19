@@ -2,6 +2,7 @@
 import { fetchDirect, fetchShops, nearBus, fetchStations, fetchStops, liveArrivals, recheckShop } from "../shared/backend.js";
 import { uiConfig } from "../shared/config.js";
 import { $, el, note } from "../shared/dom.js";
+import { ensureAwake } from "../shared/wake.js";
 import { addBase } from "../shared/map.js";
 import { ORIGIN_CHOICES, PRESETS, matchPlace, searchPlaces } from "../shared/places.js";
 import { advance, alternatives, askOnce, bestRoute, board as boardBus, busRows, chips, choosing, connect, demoStep, freeTrip, hm, keptOption, loadTrip, meters, minutesLeft, needsLive, offBy, onBus, outlook, pick, recheckTimes, retarget, rideOption, saveTrip, setFrom, setTo, sheetSnap, simLive, soonest, startAt, status, stopLine, target, transferCheck, withDirect } from "./track.js";
@@ -711,4 +712,5 @@ try {
   cfg = await (await fetch("../config.json")).json();
 } catch { /* 用預設 */ }
 draw();
+await ensureAwake(baseUrl());   // 後端在休眠：先鎖住畫面等它醒來，查站牌、公車才不會一直失敗
 if (trip.item.name) loadStops().then(() => running || draw());   // 地圖上的路線照站牌畫

@@ -1,8 +1,9 @@
 // 臺中餐廳＋公車推薦介面。整個畫面是一個和 AI 的對話窗（結果也在對話裡）：一句話 → 解析 → 追問 → 確認條件 → agent 推薦（D021）。
 // 畫面上的文字一律用 textContent 放入（el() 不吃 HTML 字串），後端或影片內容不會被當成 HTML。
 import { addBase } from "../shared/map.js";
-import { agentNote, boardingNote, budgetChoices, chatTarget, exampleSentences, homeHeader, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines, waitText } from "./chat.js";
-import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchModels, fetchWeather, parseRequest, pingServer, runAgent, waitForServer } from "../shared/backend.js";
+import { agentNote, boardingNote, budgetChoices, chatTarget, exampleSentences, homeHeader, mapUrl, nowQuery, resultMessage, routeLine, routeSteps, slackNotes, timetableRows, traceLines } from "./chat.js";
+import { ApiError, DEFAULT_API, answerAgent, fetchExamples, fetchModels, fetchWeather, parseRequest, runAgent } from "../shared/backend.js";
+import { ensureAwake, waiting } from "../shared/wake.js";
 import { modeText, uiConfig } from "../shared/config.js";
 import { $, el, note, store } from "../shared/dom.js";
 import { followUp, withSuggestions } from "../shared/mock_parse.js";
@@ -113,7 +114,7 @@ function pendingQuestion() {
 
 /** 原句交給 AI 解析一次；追問的回答由程式解析，保留 AI 已解析的欄位（D021）。 */
 async function runParse() {
-  await ensureAwake();
+  await ensureAwake(cfg.apiBase);
   const ask = !(firstParse && answers.length);
   setBusy(true);
   const thinking = say("agent", waiting("正在理解你的需求"));
@@ -598,7 +599,7 @@ async function submit() {
     say("agent", `還不能開始：${errors.join("；")}`);
     return;
   }
-  await ensureAwake();
+  await ensureAwake(cfg.apiBase);
   const inputs = signature();
   shownInputs = null;
   $("submitBtn").disabled = true;
@@ -621,72 +622,17 @@ async function submit() {
 }
 
 
-/** 等待動畫：跳動的三個點＋已等秒數；訊息被換掉就自己停。 */
-function waiting(text) {
-  const secs = el("span", { class: "wait-secs", "aria-hidden": "true" });
-  const node = el("div", { class: "waiting meta" },
-    el("span", { class: "dots", "aria-hidden": "true" }, el("i"), el("i"), el("i")), el("span", {}, text), secs);
-  const from = Date.now();
-  const timer = setInterval(() => {
-    if (!node.isConnected) return clearInterval(timer);
-    secs.textContent = waitText(Math.round((Date.now() - from) / 1000));
-  }, 1000);
-  return node;
-}
 
 function showError(e) {
   show(`查詢失敗：${e.message}`, e.status === 429 && el("div", { class: "meta" }, "超過每分鐘 5 次，稍後重試。"));
   if (!(e instanceof ApiError)) console.error(e);
 }
 
-// ---------------- 喚醒伺服器 ----------------
-const AWAKE_MS = 10 * 60000;   // Render 15 分鐘沒人用才休眠：10 分鐘內連過就不再確認
-let awakeAt = 0;
-let waking = null;             // 正在等：同時好幾個動作要用後端，只等一次
-
-/** 後端沒醒就鎖住整個畫面，等它回應才解鎖。 */
-function ensureAwake() {
-  if (Date.now() - awakeAt < AWAKE_MS) return Promise.resolve();
-  waking ||= wake().finally(() => (waking = null));
-  return waking;
-}
-
-async function wake() {
-  const dialog = $("wake");
-  const keepOpen = (e) => e.preventDefault();          // 按 Esc 不能關
-  const reopen = () => dialog.open || dialog.showModal();             // 瀏覽器硬關（連按 Esc）就再打開
-  let shown = false;
-  const lock = () => {
-    if (shown) return;
-    shown = true;
-    $("wakeTitle").textContent = "正在喚醒伺服器";
-    $("wakeBody").replaceChildren(waiting("請稍候，準備好會自動解鎖"),
-      el("p", { class: "meta" }, "免費主機一陣子沒人用會休眠，醒來大約要一分鐘。"));
-    reopen();
-  };
-  dialog.addEventListener("cancel", keepOpen);
-  dialog.addEventListener("close", reopen);
-  while (!(await waitForServer({ ping: () => pingServer(cfg.apiBase), onSlow: lock }))) {
-    await new Promise((again) => {
-      const btn = el("button", { type: "button" }, "再試一次");
-      btn.onclick = again;
-      $("wakeTitle").textContent = "伺服器沒有回應";
-      $("wakeBody").replaceChildren(el("p", {}, `連不上 ${cfg.apiBase}。`), btn);
-    });
-    shown = false;
-    lock();
-  }
-  dialog.removeEventListener("cancel", keepOpen);
-  dialog.removeEventListener("close", reopen);
-  if (dialog.open) dialog.close();
-  awakeAt = Date.now();
-}
-
 let agentOptions = null; // 這次查詢的資料來源設定，回答 agent 時沿用
 
 /** 回答 agent 的提問；accept 是按「同意」「不要」時的明確表態，自己打字時為 null。 */
 async function replyAgent(text, accept) {
-  await ensureAwake();
+  await ensureAwake(cfg.apiBase);
   const res = agentAsking;
   agentAsking = null;
   setBusy(true);
@@ -992,7 +938,7 @@ async function main() {
   setupPrefs();
   setupLinks();
   document.querySelectorAll(".saved-area").forEach((sec) => (sec.hidden = !SHOW_SAVED));
-  await ensureAwake();
+  await ensureAwake(cfg.apiBase);
   setupGemini();
   loadExamples();
   home();
